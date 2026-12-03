@@ -16,7 +16,6 @@ import {
   ServerScope,
   ServerService,
   ServersService,
-  SubscriptionService,
   ValidatorProvider,
 } from '@affine/core/modules/cloud';
 import { registerNativePreviewHandlers } from '@affine/core/modules/code-block-preview-renderer';
@@ -41,10 +40,6 @@ import {
 } from '@affine/core/modules/workspace';
 import { configureBrowserWorkspaceFlavours } from '@affine/core/modules/workspace-engine';
 import { getWorkerUrl } from '@affine/env/worker';
-import {
-  refreshSubscriptionMutation,
-  requestApplySubscriptionMutation,
-} from '@affine/graphql';
 import { I18n } from '@affine/i18n';
 import { serveAuthRequests } from '@affine/mobile-shared/auth/channel';
 import { StoreManagerClient } from '@affine/nbstore/worker/client';
@@ -435,55 +430,6 @@ registerNativeImageFilesPicker(async () => {
     workspaceRef?.dispose();
   }
 };
-(window as any).getSubscriptionState = async () => {
-  const globalContextService = frameworkProvider.get(GlobalContextService);
-  const currentServerId = globalContextService.globalContext.serverId.get();
-  const serversService = frameworkProvider.get(ServersService);
-  const defaultServerService = frameworkProvider.get(DefaultServerService);
-  const currentServer =
-    (currentServerId ? serversService.server$(currentServerId).value : null) ??
-    defaultServerService.server;
-  const subscriptionService = currentServer.scope.get(SubscriptionService);
-  await subscriptionService.subscription.waitForRevalidation();
-  return {
-    pro: subscriptionService.subscription.pro$.value,
-    ai: subscriptionService.subscription.ai$.value,
-  };
-};
-(window as any).updateSubscriptionState = async () => {
-  const globalContextService = frameworkProvider.get(GlobalContextService);
-  const currentServerId = globalContextService.globalContext.serverId.get();
-  const serversService = frameworkProvider.get(ServersService);
-  const defaultServerService = frameworkProvider.get(DefaultServerService);
-  const currentServer =
-    (currentServerId ? serversService.server$(currentServerId).value : null) ??
-    defaultServerService.server;
-  await currentServer
-    .gql({
-      query: refreshSubscriptionMutation,
-    })
-    .catch(console.error);
-  const subscriptionService = currentServer.scope.get(SubscriptionService);
-  subscriptionService.subscription.revalidate();
-};
-(window as any).requestApplySubscription = async (transactionId: string) => {
-  const globalContextService = frameworkProvider.get(GlobalContextService);
-  const currentServerId = globalContextService.globalContext.serverId.get();
-  const serversService = frameworkProvider.get(ServersService);
-  const defaultServerService = frameworkProvider.get(DefaultServerService);
-  const currentServer =
-    (currentServerId ? serversService.server$(currentServerId).value : null) ??
-    defaultServerService.server;
-  await currentServer
-    .gql({
-      query: requestApplySubscriptionMutation,
-      variables: { transactionId },
-    })
-    .catch(console.error);
-  const subscriptionService = currentServer.scope.get(SubscriptionService);
-  subscriptionService.subscription.revalidate();
-};
-
 // setup application lifecycle events, and emit application start event
 window.addEventListener('focus', () => {
   frameworkProvider.get(LifecycleService).applicationFocus();
