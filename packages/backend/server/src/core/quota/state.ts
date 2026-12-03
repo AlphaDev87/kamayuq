@@ -72,9 +72,10 @@ export class QuotaStateService {
       ]);
     const flags = {
       ...resolved.flags,
-      unlimitedCopilot: entitlements.some(
-        entitlement => entitlement.plan === 'ai'
-      ),
+      // kamayuq: IA ilimitada para todos (ver core/entitlement/kamayuq.ts)
+      unlimitedCopilot:
+        resolved.flags.unlimitedCopilot ||
+        entitlements.some(entitlement => entitlement.plan === 'ai'),
     };
     const now = new Date();
 

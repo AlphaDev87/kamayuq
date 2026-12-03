@@ -9,6 +9,7 @@ import {
   SubscriptionStatus,
   SubscriptionVariant,
 } from '../../plugins/payment/types';
+import { assertKamayuqDevOnly, kamayuqEntitlement } from './kamayuq';
 
 type TargetType = 'user' | 'workspace' | 'instance';
 type EntitlementStatus =
@@ -73,7 +74,9 @@ export class EntitlementService {
     private readonly db: PrismaClient,
     private readonly crypto: CryptoHelper,
     private readonly event: EventBus
-  ) {}
+  ) {
+    assertKamayuqDevOnly();
+  }
 
   getUserEntitlements(userId: string) {
     return this.db.entitlement.findMany({
@@ -491,6 +494,11 @@ export class EntitlementService {
     targetType: TargetType,
     targetId: string
   ) {
+    // kamayuq: plan forzado (Team / Lifetime Pro), ver ./kamayuq.ts
+    if (targetType !== 'instance') {
+      return kamayuqEntitlement(targetType, targetId);
+    }
+
     const entitlement = await this.getBestEntitlement(targetType, targetId);
 
     if (!entitlement) {

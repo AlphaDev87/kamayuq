@@ -100,7 +100,24 @@ Los crea [`core/auth/dev.ts`](packages/backend/server/src/core/auth/dev.ts) al a
 | `pro@affine.pro` | `pro` | Pro + AI |
 | `team@affine.pro` | `team` | Pro + AI + workspace **Team** (10 asientos) |
 
-Para probar otros planes, asientos o estados de suscripción se edita `dev.ts`; no se toca la capa de licencia.
+## Plan Team forzado
+
+En kamayuq **todo workspace es Team** y **todo usuario es Lifetime Pro**, siempre. Se ignoran las suscripciones, las licencias self-host y el plan Free:
+
+| | Plan | Límites |
+|---|---|---|
+| Workspace | Team | 100.000 miembros (el máximo del catálogo), unos 2 PB de almacenamiento, archivos de hasta 500 MB, historial de 30 días |
+| Usuario | Lifetime Pro | 1 TB |
+| IA | Ilimitada para todos | (igual necesita un proveedor configurado) |
+
+Dónde está:
+- [`core/entitlement/kamayuq.ts`](packages/backend/server/src/core/entitlement/kamayuq.ts): el plan forzado y el freno de producción.
+- `core/entitlement/service.ts`: `resolveBestEntitlement` devuelve el plan forzado. El constructor llama al freno.
+- `core/quota/state.ts`: la IA ilimitada del usuario respeta el plan forzado.
+
+Las capas de licencia, pagos y validación siguen en el código para estudiarlas, pero ya no deciden el plan. Algunos tests de `entitlement`, `quota` y `license` esperan el comportamiento original y van a fallar.
+
+**Freno de producción:** con este cambio el server **no arranca** fuera de `NODE_ENV=development` o `test`. La licencia EE solo permite modificar el backend para desarrollo y pruebas.
 
 ## Mapa del código
 
