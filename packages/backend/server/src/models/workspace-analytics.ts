@@ -755,12 +755,7 @@ export class WorkspaceAnalyticsModel extends BaseModel {
   }): Promise<DocPageAnalyticsDto> {
     const defaultWindowDays = DEFAULT_ANALYTICS_WINDOW_DAYS;
     const requestedWindowDays = input.windowDays ?? defaultWindowDays;
-    const windowDays = clampInt(
-      requestedWindowDays,
-      1,
-      90,
-      defaultWindowDays
-    );
+    const windowDays = clampInt(requestedWindowDays, 1, 90, defaultWindowDays);
     const timezone = normalizeTimezone(input.timezone);
     const now = new Date();
     const currentDay = startOfUtcDay(now);

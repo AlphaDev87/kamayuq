@@ -5,9 +5,7 @@ import type {
   AIModelService,
   AIToolsConfigService,
 } from '@affine/core/modules/ai-button';
-import type {
-  ServerService,
-} from '@affine/core/modules/cloud';
+import type { ServerService } from '@affine/core/modules/cloud';
 import type { WorkspaceDialogService } from '@affine/core/modules/dialogs';
 import type { CopilotChatHistoryFragment } from '@affine/graphql';
 import { SignalWatcher, WithDisposable } from '@blocksuite/affine/global/lit';

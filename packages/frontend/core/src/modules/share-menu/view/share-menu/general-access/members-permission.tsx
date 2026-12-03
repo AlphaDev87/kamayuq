@@ -34,11 +34,7 @@ const getRoleName = (t: ReturnType<typeof useI18n>, role?: DocRole) => {
   }
 };
 
-export const MembersPermission = ({
-  disabled,
-}: {
-  disabled?: boolean;
-}) => {
+export const MembersPermission = ({ disabled }: { disabled?: boolean }) => {
   const t = useI18n();
   const shareInfoService = useService(ShareInfoService);
   const docGrantedUsersService = useService(DocGrantedUsersService);

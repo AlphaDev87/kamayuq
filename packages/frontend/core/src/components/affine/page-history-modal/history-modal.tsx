@@ -1,6 +1,6 @@
 import { Avatar, Loading, Scrollable } from '@affine/component';
 import { EditorLoading } from '@affine/component/page-detail-skeleton';
-import { Button} from '@affine/component/ui/button';
+import { Button } from '@affine/component/ui/button';
 import { Modal, useConfirmModal } from '@affine/component/ui/modal';
 import { DocDisplayMetaService } from '@affine/core/modules/doc-display-meta';
 import { EditorService } from '@affine/core/modules/editor';
@@ -21,7 +21,7 @@ import {
   useCallback,
   useLayoutEffect,
   useMemo,
-  useState
+  useState,
 } from 'react';
 import { encodeStateAsUpdate } from 'yjs';
 

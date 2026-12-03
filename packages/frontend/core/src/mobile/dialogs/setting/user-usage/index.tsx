@@ -1,8 +1,5 @@
 import { Skeleton } from '@affine/component';
-import {
-  AuthService,
-  UserQuotaService,
-} from '@affine/core/modules/cloud';
+import { AuthService, UserQuotaService } from '@affine/core/modules/cloud';
 import { useLiveData, useService } from '@toeverything/infra';
 import { cssVarV2 } from '@toeverything/theme/v2';
 import { type ReactNode, useEffect } from 'react';
@@ -68,7 +65,6 @@ const Loading = () => {
 };
 
 const UsagePanel = () => {
-
   return (
     <SettingGroup title="Storage" contentStyle={{ padding: '10px 16px' }}>
       <CloudUsage />

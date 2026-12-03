@@ -1,10 +1,4 @@
-import {
-  Avatar,
-  Button,
-  Loading,
-  Menu,
-  MenuItem,
-} from '@affine/component';
+import { Avatar, Button, Loading, Menu, MenuItem } from '@affine/component';
 import { useQuery } from '@affine/core/components/hooks/use-query';
 import { WorkspacePermissionService } from '@affine/core/modules/permissions';
 import {
@@ -12,13 +6,10 @@ import {
   getDocPageAnalyticsQuery,
 } from '@affine/graphql';
 import { i18nTime, useI18n } from '@affine/i18n';
-import {
-  ArrowDownSmallIcon,
-  CalendarPanelIcon,
-} from '@blocksuite/icons/rc';
-import {  useService } from '@toeverything/infra';
+import { ArrowDownSmallIcon, CalendarPanelIcon } from '@blocksuite/icons/rc';
+import { useService } from '@toeverything/infra';
 import { cssVar } from '@toeverything/theme';
-import {  useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Area,
   CartesianGrid,

@@ -49,7 +49,7 @@ export const AIChatBlockPeekView = ({
       affineWorkspaceDialogService,
       aiDraftService,
       aiToolsConfigService,
-      aiModelService,
+      aiModelService
     );
     return toReactNode(template);
   }, [

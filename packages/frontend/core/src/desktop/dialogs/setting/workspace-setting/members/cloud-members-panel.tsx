@@ -166,10 +166,7 @@ export const CloudWorkspaceMembersPanel = () => {
       </SettingRow>
 
       <div className={styles.membersPanel}>
-        <MemberList
-          isOwner={!!isOwner}
-          isAdmin={!!isAdmin}
-        />
+        <MemberList isOwner={!!isOwner} isAdmin={!!isAdmin} />
       </div>
     </>
   );

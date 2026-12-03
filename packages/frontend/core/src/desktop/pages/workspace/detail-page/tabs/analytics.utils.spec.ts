@@ -13,9 +13,7 @@ describe('analytics.utils', () => {
   test('clampAnalyticsWindowDays returns default for unsupported values', () => {
     expect(clampAnalyticsWindowDays(28)).toBe(28);
     expect(clampAnalyticsWindowDays(90)).toBe(90);
-    expect(clampAnalyticsWindowDays(15)).toBe(
-      DEFAULT_ANALYTICS_WINDOW_DAYS
-    );
+    expect(clampAnalyticsWindowDays(15)).toBe(DEFAULT_ANALYTICS_WINDOW_DAYS);
   });
 
   test('getAvailableAnalyticsWindowOptions keeps all options visible', () => {

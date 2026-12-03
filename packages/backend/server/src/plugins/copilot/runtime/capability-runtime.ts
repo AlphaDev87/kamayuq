@@ -15,9 +15,7 @@ import {
   type LlmToolLoopStreamEvent,
   llmValidateJsonSchema,
 } from '../../../native';
-import {
-  getByokSourceCoverage,
-} from '../access/feature-coverage';
+import { getByokSourceCoverage } from '../access/feature-coverage';
 import { assertCopilotEnabled } from '../availability';
 import type { ByokFeatureKind } from '../byok/types';
 import { ValidatedStructuredValueSchema } from '../core/types';

@@ -777,5 +777,4 @@ export class WorkspaceMemberResolver {
       throw new SpaceAccessDenied({ spaceId: workspaceId });
     }
   }
-
 }

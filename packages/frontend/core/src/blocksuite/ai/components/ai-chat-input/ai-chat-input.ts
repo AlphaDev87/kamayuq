@@ -3,9 +3,7 @@ import type {
   AIModelService,
   AIToolsConfigService,
 } from '@affine/core/modules/ai-button';
-import type {
-  ServerService,
-} from '@affine/core/modules/cloud';
+import type { ServerService } from '@affine/core/modules/cloud';
 import type { FeatureFlagService } from '@affine/core/modules/feature-flag';
 import type { CopilotChatHistoryFragment } from '@affine/graphql';
 import track, { type EventArgs } from '@affine/track';

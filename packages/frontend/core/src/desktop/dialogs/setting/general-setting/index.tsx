@@ -124,12 +124,7 @@ export const useGeneralSettingList = (): GeneralSettingList => {
       }
     );
     return settings;
-  }, [
-    t,
-    loggedIn,
-    enableEditorSettings,
-    meetingSettings?.enabled,
-  ]);
+  }, [t, loggedIn, enableEditorSettings, meetingSettings?.enabled]);
 };
 
 interface GeneralSettingProps {

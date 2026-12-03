@@ -100,9 +100,7 @@ export const AFFiNESharePage = (
         <div className={styles.generalAccessStyle}>
           {t['com.affine.share-menu.generalAccess']()}
         </div>
-        <MembersPermission
-          disabled={!canManageUsers}
-        />
+        <MembersPermission disabled={!canManageUsers} />
         <PublicDoc disabled={!canPublish} />
       </div>
       <Divider className={styles.divider} />

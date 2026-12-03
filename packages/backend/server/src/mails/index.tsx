@@ -2,10 +2,7 @@ import { type ComponentType, createElement } from 'react';
 
 import { Comment, CommentMention, Mention } from './docs';
 import { render } from './render';
-import {
-  TeamBecomeAdmin,
-  TeamBecomeCollaborator,
-} from './teams';
+import { TeamBecomeAdmin, TeamBecomeCollaborator } from './teams';
 import TestMail from './test-mail';
 import {
   ChangeEmail,

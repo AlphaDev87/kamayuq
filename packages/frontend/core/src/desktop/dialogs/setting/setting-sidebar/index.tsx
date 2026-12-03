@@ -30,10 +30,7 @@ export type UserInfoProps = {
   active?: boolean;
 };
 
-export const UserInfo = ({
-  onAccountSettingClick,
-  active,
-}: UserInfoProps) => {
+export const UserInfo = ({ onAccountSettingClick, active }: UserInfoProps) => {
   const account = useLiveData(useService(AuthService).session.account$);
 
   if (!account) {

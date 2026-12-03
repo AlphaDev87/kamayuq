@@ -100,7 +100,6 @@ export class WorkspaceService {
     });
   }
 
-
   async sendReviewRequestNotification(inviteId: string) {
     const { workspaceId, inviteeUserId } = await this.getInviteInfo(inviteId);
     if (!inviteeUserId) {
@@ -266,5 +265,4 @@ export class WorkspaceService {
     }
     return await this.mailer.trySend(command);
   }
-
 }

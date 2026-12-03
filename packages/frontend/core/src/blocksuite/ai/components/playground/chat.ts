@@ -2,9 +2,7 @@ import type {
   AIModelService,
   AIToolsConfigService,
 } from '@affine/core/modules/ai-button';
-import type {
-  ServerService,
-} from '@affine/core/modules/cloud';
+import type { ServerService } from '@affine/core/modules/cloud';
 import type { WorkspaceDialogService } from '@affine/core/modules/dialogs';
 import type { FeatureFlagService } from '@affine/core/modules/feature-flag';
 import type { AppThemeService } from '@affine/core/modules/theme';

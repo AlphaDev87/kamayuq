@@ -85,12 +85,7 @@ export const MemberItem = ({
         <div className={clsx(styles.memberRoleStyle, 'disable')}>{role}</div>
       ) : (
         <Menu
-          items={
-            <Options
-              userId={user.id}
-              memberRole={grantedUser.role}
-            />
-          }
+          items={<Options userId={user.id} memberRole={grantedUser.role} />}
           contentOptions={{
             align: 'start',
           }}
@@ -233,9 +228,7 @@ const Options = ({
           selected={memberRole === item.role}
           disabled={!canManageUsers}
         >
-          <div className={styles.planTagContainer}>
-            {item.label}
-          </div>
+          <div className={styles.planTagContainer}>{item.label}</div>
         </MenuItem>
       ))}
       <MenuItem onSelect={openTransferOwnerModal} disabled={!canTransferOwner}>

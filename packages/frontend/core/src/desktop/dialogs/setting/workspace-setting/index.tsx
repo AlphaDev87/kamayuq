@@ -34,9 +34,7 @@ export const WorkspaceSetting = ({
     case 'workspace:properties':
       return <WorkspaceSettingProperties />;
     case 'workspace:members':
-      return (
-        <MembersPanel onCloseSetting={onCloseSetting} />
-      );
+      return <MembersPanel onCloseSetting={onCloseSetting} />;
     case 'workspace:storage':
       return <WorkspaceSettingStorage onCloseSetting={onCloseSetting} />;
     case 'workspace:integrations':

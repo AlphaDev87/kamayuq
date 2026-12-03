@@ -196,10 +196,7 @@ export const AIOnboardingGeneral = () => {
           />
         </main>
 
-        <section
-          className={styles.privacy}
-          aria-hidden={!isLast}
-        >
+        <section className={styles.privacy} aria-hidden={!isLast}>
           <Trans
             i18nKey="com.affine.ai-onboarding.general.privacy"
             components={{

@@ -411,7 +411,6 @@ const FileCellComponent: ForwardRefRenderFunction<
           >
             Choose a file
           </Button>
-
         </div>
       );
     }

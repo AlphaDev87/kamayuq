@@ -5,7 +5,7 @@ import { useI18n } from '@affine/i18n';
 import type { BlobSyncState } from '@affine/nbstore';
 import { useLiveData, useService } from '@toeverything/infra';
 import { debounce } from 'lodash-es';
-import {  useEffect } from 'react';
+import { useEffect } from 'react';
 
 /**
  * TODO(eyhn): refactor this

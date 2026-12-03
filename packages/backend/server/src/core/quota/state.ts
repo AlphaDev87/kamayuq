@@ -321,8 +321,7 @@ export class QuotaStateService {
       previous.readonly !== current.readonly ||
       previous.known !== current.known ||
       previous.stale !== current.stale ||
-      previous.readonlyReasons.join(',') !==
-        current.readonlyReasons.join(',')
+      previous.readonlyReasons.join(',') !== current.readonlyReasons.join(',')
     );
   }
 

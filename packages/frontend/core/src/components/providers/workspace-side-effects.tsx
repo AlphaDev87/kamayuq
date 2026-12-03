@@ -17,9 +17,7 @@ import {
   GraphQLService,
   RealtimeService,
 } from '@affine/core/modules/cloud';
-import {
-  GlobalDialogService,
-} from '@affine/core/modules/dialogs';
+import { GlobalDialogService } from '@affine/core/modules/dialogs';
 import { DocsService } from '@affine/core/modules/doc';
 import { EditorSettingService } from '@affine/core/modules/editor-setting';
 import { useRegisterNavigationCommands } from '@affine/core/modules/navigation/view/use-register-navigation-commands';

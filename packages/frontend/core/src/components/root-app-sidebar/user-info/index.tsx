@@ -5,10 +5,7 @@ import {
   Menu,
   type MenuProps,
 } from '@affine/component';
-import {
-  type AuthAccountInfo,
-  AuthService,
-} from '@affine/core/modules/cloud';
+import { type AuthAccountInfo, AuthService } from '@affine/core/modules/cloud';
 import { GlobalDialogService } from '@affine/core/modules/dialogs';
 import { useLiveData, useService } from '@toeverything/infra';
 import { useCallback } from 'react';
@@ -68,7 +65,6 @@ const UnauthorizedUserInfo = () => {
 };
 
 const OperationMenu = () => {
-
   return (
     <>
       <Account />

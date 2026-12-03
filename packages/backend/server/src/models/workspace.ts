@@ -226,7 +226,6 @@ export class WorkspaceModel extends BaseModel {
     return workspace?.enableDocEmbedding ?? false;
   }
 
-
   private withAccessPolicy(
     workspace: Prisma.WorkspaceGetPayload<{
       include: { accessPolicy: true };
