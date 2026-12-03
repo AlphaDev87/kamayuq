@@ -11,23 +11,18 @@ import { RealtimeLiveQuery } from '../../cloud/realtime/live-query';
 import type { WorkspaceService } from '../../workspace';
 import type { WorkspaceQuotaStore } from '../stores/quota';
 
+// kamayuq: sin planes, solo límites técnicos y uso.
 type QuotaType = {
-  name: string;
   blobLimit: number;
   storageQuota: number;
   usedStorageQuota: number;
   historyPeriod: number;
-  memberLimit: number;
   memberCount: number;
-  overcapacityMemberCount: number;
   humanReadable: {
-    name: string;
     blobLimit: string;
     storageQuota: string;
     historyPeriod: string;
-    memberLimit: string;
     memberCount: string;
-    overcapacityMemberCount: string;
   };
 };
 
@@ -42,44 +37,20 @@ function formatHistoryPeriod(value: number) {
   return `${(value / DAY_SECONDS).toFixed(0)} days`;
 }
 
-function planName(plan: string) {
-  switch (plan) {
-    case 'pro':
-    case 'selfhost_free':
-      return 'Pro';
-    case 'lifetime_pro':
-      return 'Lifetime Pro';
-    case 'ai':
-      return 'AI';
-    case 'team':
-    case 'selfhost_team':
-      return 'Team';
-    default:
-      return 'Free';
-  }
-}
-
 function workspaceQuotaFromState(
   state: WorkspaceQuotaStateSnapshot
 ): QuotaType {
-  const name = planName(state.plan);
   return {
-    name,
     blobLimit: state.blobLimit,
     storageQuota: state.storageQuota,
     usedStorageQuota: state.usedStorageQuota,
     historyPeriod: state.historyPeriodSeconds,
-    memberLimit: state.seatLimit,
     memberCount: state.memberCount,
-    overcapacityMemberCount: state.overcapacityMemberCount,
     humanReadable: {
-      name,
       blobLimit: formatSize(state.blobLimit),
       storageQuota: formatSize(state.storageQuota),
       historyPeriod: formatHistoryPeriod(state.historyPeriodSeconds),
-      memberLimit: state.seatLimit.toString(),
       memberCount: state.memberCount.toString(),
-      overcapacityMemberCount: state.overcapacityMemberCount.toString(),
     },
   };
 }

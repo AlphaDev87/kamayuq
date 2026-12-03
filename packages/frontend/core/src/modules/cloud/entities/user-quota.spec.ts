@@ -20,14 +20,10 @@ function createQuotaState(
 ): UserQuotaStateSnapshot {
   return {
     userId: 'user-1',
-    plan: 'pro',
-    sourceEntitlementId: 'entitlement-1',
     blobLimit: 1024,
     storageQuota: 2048,
     usedStorageQuota: 512,
     historyPeriodSeconds: 30 * 24 * 60 * 60,
-    copilotActionLimit: null,
-    flags: {},
     known: true,
     stale: false,
     lastReconciledAt: null,

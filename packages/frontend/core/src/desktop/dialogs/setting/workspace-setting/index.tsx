@@ -22,7 +22,6 @@ export const WorkspaceSetting = ({
   activeTab,
   scrollAnchor,
   onCloseSetting,
-  onChangeSettingState,
 }: {
   activeTab: SettingTab;
   scrollAnchor?: string;
@@ -36,10 +35,7 @@ export const WorkspaceSetting = ({
       return <WorkspaceSettingProperties />;
     case 'workspace:members':
       return (
-        <MembersPanel
-          onCloseSetting={onCloseSetting}
-          onChangeSettingState={onChangeSettingState}
-        />
+        <MembersPanel onCloseSetting={onCloseSetting} />
       );
     case 'workspace:storage':
       return <WorkspaceSettingStorage onCloseSetting={onCloseSetting} />;

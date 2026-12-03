@@ -24,7 +24,6 @@ export class WorkspacePermission extends Entity {
   isOwnerOrAdmin$ = this.cache$.map(
     cache => (cache?.isOwner ?? null) || (cache?.isAdmin ?? null)
   );
-  isTeam$ = this.cache$.map(cache => cache?.isTeam ?? null);
   isRevalidating$ = new LiveData(false);
   private readonly subscription?: Subscription;
 
@@ -63,20 +62,18 @@ export class WorkspacePermission extends Entity {
             isOwner,
             isAdmin:
               !isOwner && info.workspace.permissions.Workspace_Settings_Update,
-            isTeam: info.workspace.team,
           };
         } else {
-          return { isOwner: true, isAdmin: false, isTeam: false };
+          return { isOwner: true, isAdmin: false };
         }
       }).pipe(
         backoffRetry({
           count: Infinity,
         }),
-        tap(({ isOwner, isAdmin, isTeam }) => {
+        tap(({ isOwner, isAdmin }) => {
           this.store.setWorkspacePermissionCache({
             isOwner,
             isAdmin,
-            isTeam,
           });
         }),
         onStart(() => this.isRevalidating$.setValue(true)),

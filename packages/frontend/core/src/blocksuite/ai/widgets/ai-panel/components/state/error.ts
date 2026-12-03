@@ -157,26 +157,6 @@ export class AIPanelError extends WithDisposable(LitElement) {
                 </div>
               </div>`,
         ],
-        [
-          AIErrorType.PaymentRequired,
-          () =>
-            html` <div class="error-info">
-                You've reached the current usage cap for AFFiNE AI. You can
-                subscribe to AFFiNE AI(with free 7-day-trial) to continue the AI
-                experience!
-              </div>
-              <div class="action-button-group">
-                <div @click=${this.config.cancel} class="action-button">
-                  <span>Cancel</span>
-                </div>
-                <div
-                  @click=${this.config.upgrade}
-                  class="action-button primary"
-                >
-                  <span>Upgrade</span>
-                </div>
-              </div>`,
-        ],
       ],
       // default error handler
       () => {

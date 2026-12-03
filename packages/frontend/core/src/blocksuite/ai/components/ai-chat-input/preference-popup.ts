@@ -13,8 +13,7 @@ import {
   ArrowDownSmallIcon,
   CloudWorkspaceIcon,
   DoneIcon,
-  LockIcon,
-  ThinkingIcon,
+  ThinkingIcon
 } from '@blocksuite/icons/lit';
 import { ShadowlessElement } from '@blocksuite/std';
 import { autoPlacement, offset, shift } from '@floating-ui/dom';
@@ -107,9 +106,6 @@ export class ChatInputPreference extends SignalWatcher(
   @property({ attribute: false })
   accessor notificationService!: NotificationService;
 
-  @property({ attribute: false })
-  accessor onAISubscribe!: () => Promise<void>;
-
   private readonly model = computed(() =>
     this.aiModelService.models.value.find(
       model => model.id === this.aiModelService.modelId.value
@@ -161,19 +157,7 @@ export class ChatInputPreference extends SignalWatcher(
                       }
                     </div>
                   `,
-                  postfix: html`
-                    <div class="ai-model-postfix">
-                      ${model.available ? undefined : LockIcon()}
-                    </div>
-                  `,
                   select: () => {
-                    if (!model.available) {
-                      this.notificationService.toast(
-                        'This model requires an AFFiNE AI subscription.'
-                      );
-                      this.onAISubscribe().catch(console.error);
-                      return;
-                    }
                     this.aiModelService.setModel(model.id);
                   },
                 })

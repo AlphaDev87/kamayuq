@@ -29,9 +29,6 @@ export { PublicUserService } from './services/public-user';
 export { RealtimeService } from './services/realtime';
 export { ServerService } from './services/server';
 export { ServersService } from './services/servers';
-export { SubscriptionPlan } from './entities/subscription';
-export { SubscriptionService } from './services/subscription';
-export { UserCopilotQuotaService } from './services/user-copilot-quota';
 export { UserFeatureService } from './services/user-feature';
 export { UserQuotaService } from './services/user-quota';
 export {
@@ -39,7 +36,6 @@ export {
   UserSettingsService,
 } from './services/user-settings';
 export { WorkspaceServerService } from './services/workspace-server';
-export { WorkspaceSubscriptionService } from './services/workspace-subscription';
 export type { ServerConfig } from './types';
 
 // oxlint-disable-next-line simple-import-sort/imports
@@ -53,11 +49,8 @@ import { WorkspaceScope, WorkspaceService } from '../workspace';
 import { CloudDocMeta } from './entities/cloud-doc-meta';
 import { Server } from './entities/server';
 import { AuthSession } from './entities/session';
-import { Subscription } from './entities/subscription';
-import { UserCopilotQuota } from './entities/user-copilot-quota';
 import { UserFeature } from './entities/user-feature';
 import { UserQuota } from './entities/user-quota';
-import { WorkspaceSubscription } from './entities/workspace-subscription';
 import { configureDefaultAuthProvider } from './impl/auth';
 import { AuthProvider } from './provider/auth';
 import { ValidatorProvider } from './provider/validator';
@@ -75,13 +68,10 @@ import { PublicUserService } from './services/public-user';
 import { RealtimeService } from './services/realtime';
 import { ServerService } from './services/server';
 import { ServersService } from './services/servers';
-import { SubscriptionService } from './services/subscription';
-import { UserCopilotQuotaService } from './services/user-copilot-quota';
 import { UserFeatureService } from './services/user-feature';
 import { UserQuotaService } from './services/user-quota';
 import { UserSettingsService } from './services/user-settings';
 import { WorkspaceServerService } from './services/workspace-server';
-import { WorkspaceSubscriptionService } from './services/workspace-subscription';
 import { AcceptInviteStore } from './stores/accept-invite';
 import { AuthStore } from './stores/auth';
 import { CloudDocMetaStore } from './stores/cloud-doc-meta';
@@ -89,7 +79,6 @@ import { InviteInfoStore } from './stores/invite-info';
 import { PublicUserStore } from './stores/public-user';
 import { ServerConfigStore } from './stores/server-config';
 import { ServerListStore } from './stores/server-list';
-import { UserCopilotQuotaStore } from './stores/user-copilot-quota';
 import { UserQuotaStore } from './stores/user-quota';
 import { UserSettingsStore } from './stores/user-settings';
 import { DocCreatedByService } from './services/doc-created-by';
@@ -146,18 +135,9 @@ export function configureCloudModule(framework: Framework) {
       NbstoreService,
     ])
     .entity(AuthSession, [AuthStore])
-    .service(SubscriptionService)
-    .entity(Subscription, [AuthService])
     .service(UserQuotaService)
     .store(UserQuotaStore, [NbstoreService])
     .entity(UserQuota, [AuthService, UserQuotaStore])
-    .service(UserCopilotQuotaService)
-    .store(UserCopilotQuotaStore, [GraphQLService])
-    .entity(UserCopilotQuota, [
-      AuthService,
-      UserCopilotQuotaStore,
-      ServerService,
-    ])
     .service(UserFeatureService)
     .entity(UserFeature, [AuthService])
     .store(InviteInfoStore, [GraphQLService])
@@ -181,8 +161,6 @@ export function configureCloudModule(framework: Framework) {
     .store(CloudDocMetaStore, [WorkspaceServerService]);
   framework
     .scope(WorkspaceScope)
-    .service(WorkspaceSubscriptionService)
-    .entity(WorkspaceSubscription)
     .service(BlocksuiteWriterInfoService, [WorkspaceServerService])
     .service(DocCreatedByUpdatedBySyncService, [
       WorkspaceService,

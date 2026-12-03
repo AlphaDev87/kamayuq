@@ -1146,21 +1146,6 @@ export const createCopilotMessageMutation = {
   file: true,
 };
 
-export const copilotQuotaQuery = {
-  id: 'copilotQuotaQuery' as const,
-  op: 'copilotQuota',
-  query: `query copilotQuota {
-  currentUser {
-    copilot {
-      quota {
-        limit
-        used
-      }
-    }
-  }
-}`,
-};
-
 export const getCopilotRouteOptionsQuery = {
   id: 'getCopilotRouteOptionsQuery' as const,
   op: 'getCopilotRouteOptions',
@@ -1968,7 +1953,6 @@ export const getWorkspacesQuery = {
   workspaces {
     id
     initialized
-    team
     owner {
       id
     }
@@ -2217,17 +2201,13 @@ export const quotaQuery = {
   currentUser {
     id
     quota {
-      name
       blobLimit
       storageQuota
       historyPeriod
-      memberLimit
       humanReadable {
-        name
         blobLimit
         storageQuota
         historyPeriod
-        memberLimit
       }
     }
     quotaUsage {
@@ -2566,9 +2546,6 @@ export const workspaceByokSettingsQuery = {
     id
     byokSettings {
       workspaceId
-      entitled
-      serverEntitled
-      localEntitled
       policy {
         enabled
         allowedProviders

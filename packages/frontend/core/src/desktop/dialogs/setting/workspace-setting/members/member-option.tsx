@@ -2,11 +2,10 @@ import { MenuItem, notify, useConfirmModal } from '@affine/component';
 import {
   type Member,
   WorkspaceMembersService,
-  WorkspacePermissionService,
 } from '@affine/core/modules/permissions';
 import { Permission, WorkspaceMemberStatus } from '@affine/graphql';
 import { useI18n } from '@affine/i18n';
-import { useLiveData, useService } from '@toeverything/infra';
+import {  useService } from '@toeverything/infra';
 import { useCallback, useMemo } from 'react';
 
 export const MemberOptions = ({
@@ -14,18 +13,14 @@ export const MemberOptions = ({
   isOwner,
   isAdmin,
   openAssignModal,
-  goToTeamBilling,
 }: {
   member: Member;
   isOwner: boolean;
   isAdmin: boolean;
   openAssignModal: () => void;
-  goToTeamBilling: () => void;
 }) => {
   const t = useI18n();
   const membersService = useService(WorkspaceMembersService);
-  const permission = useService(WorkspacePermissionService).permission;
-  const isTeam = useLiveData(permission.isTeam$);
   const { openConfirmModal } = useConfirmModal();
 
   const openRemoveConfirmModal = useCallback(
@@ -165,48 +160,12 @@ export const MemberOptions = ({
       });
   }, [member, membersService, t]);
 
-  const handleRetryPayment = useCallback(() => {
-    openConfirmModal({
-      title: t['com.affine.payment.member.team.retry-payment.title'](),
-      description:
-        t[
-          `com.affine.payment.member.team.retry-payment.${isOwner ? 'owner' : 'admin'}.description`
-        ](),
-      confirmText:
-        t[
-          isOwner
-            ? 'com.affine.payment.member.team.retry-payment.update-payment'
-            : 'Got it'
-        ](),
-      confirmButtonOptions: {
-        variant: 'primary',
-      },
-      onConfirm: isOwner ? goToTeamBilling : undefined,
-      cancelText: t['Cancel'](),
-      cancelButtonOptions: {
-        style: {
-          visibility: isOwner ? 'visible' : 'hidden',
-        },
-      },
-    });
-  }, [goToTeamBilling, isOwner, openConfirmModal, t]);
-
   const operationButtonInfo = useMemo(() => {
     return [
-      {
-        label: t['com.affine.payment.member.team.retry-payment'](),
-        onClick: handleRetryPayment,
-        show: member.status === WorkspaceMemberStatus.NeedMoreSeat,
-      },
       {
         label: t['com.affine.payment.member.team.approve'](),
         onClick: handleApprove,
         show: member.status === WorkspaceMemberStatus.UnderReview,
-      },
-      {
-        label: t['com.affine.payment.member.team.approve'](),
-        onClick: handleRetryPayment,
-        show: member.status === WorkspaceMemberStatus.NeedMoreSeatAndReview,
       },
       {
         label: t['com.affine.payment.member.team.decline'](),
@@ -249,7 +208,6 @@ export const MemberOptions = ({
         label: t['com.affine.payment.member.team.change.admin'](),
         onClick: handleChangeToAdmin,
         show:
-          isTeam &&
           isOwner &&
           member.permission !== Permission.Owner &&
           member.permission !== Permission.Admin &&
@@ -268,11 +226,9 @@ export const MemberOptions = ({
     handleChangeToCollaborator,
     handleDecline,
     handleRemove,
-    handleRetryPayment,
     handleRevoke,
     isAdmin,
     isOwner,
-    isTeam,
     member.permission,
     member.status,
     t,

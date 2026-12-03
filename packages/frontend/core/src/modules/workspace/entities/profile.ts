@@ -23,7 +23,6 @@ export interface WorkspaceProfileInfo {
   name?: string;
   isOwner?: boolean;
   isAdmin?: boolean;
-  isTeam?: boolean;
   isEmpty?: boolean;
 }
 

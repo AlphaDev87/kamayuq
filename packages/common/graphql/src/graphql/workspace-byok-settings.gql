@@ -3,9 +3,6 @@ query workspaceByokSettings($id: String!, $from: DateTime!, $to: DateTime!) {
     id
     byokSettings {
       workspaceId
-      entitled
-      serverEntitled
-      localEntitled
       policy {
         enabled
         allowedProviders

@@ -24,7 +24,6 @@ import { getCurrentStore } from '@toeverything/infra';
 
 import {
   GeneralNetworkError,
-  PaymentRequiredError,
   SelectedSourcesFailedError,
   SelectedSourcesLimitExceededError,
   SelectedSourcesProcessingError,
@@ -71,8 +70,6 @@ function codeToError(error: UserFriendlyError) {
   switch (error.status) {
     case 401:
       return new UnauthorizedError();
-    case 402:
-      return new PaymentRequiredError();
     default:
       return new GeneralNetworkError(
         error.code

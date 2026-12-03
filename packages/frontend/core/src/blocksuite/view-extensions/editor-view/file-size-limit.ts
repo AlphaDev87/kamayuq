@@ -1,5 +1,4 @@
-import { WorkspaceDialogService } from '@affine/core/modules/dialogs';
-import track from '@affine/track';
+import { notify } from '@affine/component';
 import type { Container } from '@blocksuite/affine/global/di';
 import {
   FileSizeLimitProvider,
@@ -8,9 +7,7 @@ import {
 import { Extension } from '@blocksuite/affine/store';
 import type { FrameworkProvider } from '@toeverything/infra';
 
-export function patchFileSizeLimitExtension(framework: FrameworkProvider) {
-  const workspaceDialogService = framework.get(WorkspaceDialogService);
-
+export function patchFileSizeLimitExtension(_framework: FrameworkProvider) {
   class AffineFileSizeLimitService
     extends Extension
     implements IFileSizeLimitService
@@ -18,12 +15,12 @@ export function patchFileSizeLimitExtension(framework: FrameworkProvider) {
     // 2GB
     maxFileSize = 2 * 1024 * 1024 * 1024;
 
+    // kamayuq: sin planes; el límite es técnico, solo se avisa.
     onOverFileSize() {
-      workspaceDialogService.open('setting', {
-        activeTab: 'plans',
-        scrollAnchor: 'cloudPricingPlan',
+      notify.error({
+        title: 'File too large',
+        message: 'The maximum size per file is 2 GB.',
       });
-      track.$.paywall.storage.viewPlans();
     }
 
     static override setup(di: Container) {

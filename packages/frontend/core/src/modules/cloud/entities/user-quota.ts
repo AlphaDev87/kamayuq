@@ -10,18 +10,15 @@ import { RealtimeLiveQuery } from '../realtime/live-query';
 import type { AuthService } from '../services/auth';
 import type { UserQuotaStore } from '../stores/user-quota';
 
+// kamayuq: sin planes, solo límites técnicos.
 type QuotaType = {
-  name: string;
   blobLimit: number;
   storageQuota: number;
   historyPeriod: number;
-  memberLimit: number;
   humanReadable: {
-    name: string;
     blobLimit: string;
     storageQuota: string;
     historyPeriod: string;
-    memberLimit: string;
   };
 };
 
@@ -35,41 +32,15 @@ function formatHistoryPeriod(value: number) {
   return `${(value / DAY_SECONDS).toFixed(0)} days`;
 }
 
-function userMemberLimit(plan: string) {
-  return plan === 'pro' || plan === 'lifetime_pro' || plan === 'selfhost_free'
-    ? 10
-    : 3;
-}
-
-function planName(plan: string) {
-  switch (plan) {
-    case 'pro':
-    case 'selfhost_free':
-      return 'Pro';
-    case 'lifetime_pro':
-      return 'Lifetime Pro';
-    case 'ai':
-      return 'AI';
-    default:
-      return 'Free';
-  }
-}
-
 function userQuotaFromState(state: UserQuotaStateSnapshot): QuotaType {
-  const name = planName(state.plan);
-  const memberLimit = userMemberLimit(state.plan);
   return {
-    name,
     blobLimit: state.blobLimit,
     storageQuota: state.storageQuota,
     historyPeriod: state.historyPeriodSeconds,
-    memberLimit,
     humanReadable: {
-      name,
       blobLimit: formatSize(state.blobLimit),
       storageQuota: formatSize(state.storageQuota),
       historyPeriod: formatHistoryPeriod(state.historyPeriodSeconds),
-      memberLimit: memberLimit.toString(),
     },
   };
 }

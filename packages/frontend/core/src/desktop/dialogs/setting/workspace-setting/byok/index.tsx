@@ -89,8 +89,7 @@ export const WorkspaceByokSetting = () => {
     setSettings({
       ...data.workspace.byokSettings,
       keys: serverKeys,
-      localStorageSupported:
-        data.workspace.byokSettings.localEntitled && localStorageSupported,
+      localStorageSupported,
     });
     setUsage(data.workspace.byokUsage);
     setLocalKeys(nextLocalKeys);
@@ -117,12 +116,10 @@ export const WorkspaceByokSetting = () => {
   const policyAllowsCreation =
     (settings?.policy.enabled ?? false) &&
     (settings?.policy.allowedProviders.length ?? 0) > 0;
-  const canAddServerKey =
-    (settings?.serverEntitled ?? false) && policyAllowsCreation;
+  // kamayuq: sin planes, BYOK permitido para todos.
+  const canAddServerKey = policyAllowsCreation;
   const canAddLocalKey =
-    (settings?.localEntitled ?? false) &&
-    (settings?.localStorageSupported ?? false) &&
-    policyAllowsCreation;
+    (settings?.localStorageSupported ?? false) && policyAllowsCreation;
   const canManageKeys = canAddServerKey || canAddLocalKey;
 
   const clearAll = useCallback(async () => {
@@ -130,7 +127,7 @@ export const WorkspaceByokSetting = () => {
       return;
     }
     const deletions: Promise<unknown>[] = [];
-    if (settings.serverEntitled && workspaceServer.server) {
+    if (workspaceServer.server) {
       const gql = workspaceServer.server.gql as GqlFn;
       deletions.push(
         ...settings.keys.map(key =>
@@ -265,28 +262,6 @@ export const WorkspaceByokSetting = () => {
   if (!settings) {
     return (
       <SettingHeader title={byokT(t, 'title')} subtitle={byokT(t, 'loading')} />
-    );
-  }
-
-  if (!settings.entitled) {
-    return (
-      <>
-        <SettingHeader
-          title={byokT(t, 'title')}
-          subtitle={byokT(t, 'subtitle')}
-        />
-        <SettingWrapper>
-          <div className={styles.locked} data-testid="workspace-byok-locked">
-            <div>
-              <div className={styles.title}>{byokT(t, 'locked.title')}</div>
-              <div className={styles.description}>
-                {byokT(t, 'locked.description')}
-              </div>
-            </div>
-            <div className={styles.tags}></div>
-          </div>
-        </SettingWrapper>
-      </>
     );
   }
 

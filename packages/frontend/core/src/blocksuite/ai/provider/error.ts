@@ -4,7 +4,6 @@ abstract class BaseAIError extends Error {
 
 export enum AIErrorType {
   GeneralNetworkError = 'GeneralNetworkError',
-  PaymentRequired = 'PaymentRequired',
   Unauthorized = 'Unauthorized',
   RequestTimeout = 'RequestTimeout',
   SelectedSourcesProcessing = 'SelectedSourcesProcessing',
@@ -18,15 +17,6 @@ export class UnauthorizedError extends BaseAIError {
 
   constructor() {
     super('Unauthorized');
-  }
-}
-
-// user has used up the quota
-export class PaymentRequiredError extends BaseAIError {
-  readonly type = AIErrorType.PaymentRequired;
-
-  constructor() {
-    super('Payment required');
   }
 }
 
@@ -82,7 +72,6 @@ export class SelectedSourcesLimitExceededError extends BaseAIError {
 
 export type AIError =
   | UnauthorizedError
-  | PaymentRequiredError
   | GeneralNetworkError
   | RequestTimeoutError
   | SelectedSourcesProcessingError

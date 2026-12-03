@@ -602,8 +602,6 @@ export interface Copilot {
   chats: PaginatedCopilotHistoriesType;
   /** @deprecated use `chats` instead */
   histories: Array<CopilotHistories>;
-  /** Get the quota of the user in the workspace */
-  quota: CopilotQuota;
   /** List native built-in route choices for a prompt */
   routeOptions: Maybe<CopilotRouteOptions>;
   /** Get the session by id */
@@ -706,12 +704,6 @@ export interface CopilotProviderSideErrorDataType {
   kind: Scalars['String']['output'];
   message: Scalars['String']['output'];
   provider: Scalars['String']['output'];
-}
-
-export interface CopilotQuota {
-  __typename?: 'CopilotQuota';
-  limit: Maybe<Scalars['SafeInt']['output']>;
-  used: Scalars['SafeInt']['output'];
 }
 
 export interface CopilotRouteOptions {
@@ -3026,10 +3018,7 @@ export type UserOrLimitedUser = LimitedUserType | UserType;
 export interface UserQuotaHumanReadableType {
   __typename?: 'UserQuotaHumanReadableType';
   blobLimit: Scalars['String']['output'];
-  copilotActionLimit: Scalars['String']['output'];
   historyPeriod: Scalars['String']['output'];
-  memberLimit: Scalars['String']['output'];
-  name: Scalars['String']['output'];
   storageQuota: Scalars['String']['output'];
   usedStorageQuota: Scalars['String']['output'];
 }
@@ -3037,11 +3026,8 @@ export interface UserQuotaHumanReadableType {
 export interface UserQuotaType {
   __typename?: 'UserQuotaType';
   blobLimit: Scalars['SafeInt']['output'];
-  copilotActionLimit: Maybe<Scalars['Int']['output']>;
   historyPeriod: Scalars['SafeInt']['output'];
   humanReadable: UserQuotaHumanReadableType;
-  memberLimit: Scalars['Int']['output'];
-  name: Scalars['String']['output'];
   storageQuota: Scalars['SafeInt']['output'];
   usedStorageQuota: Scalars['SafeInt']['output'];
 }
@@ -3251,11 +3237,8 @@ export interface WorkspaceByokProfileType {
 export interface WorkspaceByokSettingsType {
   __typename?: 'WorkspaceByokSettingsType';
   catalog: WorkspaceByokCatalogType;
-  entitled: Scalars['Boolean']['output'];
-  localEntitled: Scalars['Boolean']['output'];
   policy: WorkspaceByokPolicyType;
   profiles: Array<WorkspaceByokProfileType>;
-  serverEntitled: Scalars['Boolean']['output'];
   workspaceId: Scalars['String']['output'];
 }
 
@@ -3366,9 +3349,6 @@ export interface WorkspaceQuotaHumanReadableType {
   blobLimit: Scalars['String']['output'];
   historyPeriod: Scalars['String']['output'];
   memberCount: Scalars['String']['output'];
-  memberLimit: Scalars['String']['output'];
-  name: Scalars['String']['output'];
-  overcapacityMemberCount: Scalars['String']['output'];
   storageQuota: Scalars['String']['output'];
   storageQuotaUsed: Scalars['String']['output'];
 }
@@ -3379,9 +3359,6 @@ export interface WorkspaceQuotaType {
   historyPeriod: Scalars['SafeInt']['output'];
   humanReadable: WorkspaceQuotaHumanReadableType;
   memberCount: Scalars['Int']['output'];
-  memberLimit: Scalars['Int']['output'];
-  name: Scalars['String']['output'];
-  overcapacityMemberCount: Scalars['Int']['output'];
   storageQuota: Scalars['SafeInt']['output'];
   usedStorageQuota: Scalars['SafeInt']['output'];
 }
@@ -3456,8 +3433,6 @@ export interface WorkspaceType {
   search: SearchResultObjectType;
   /** Search docs by keyword */
   searchDocs: Array<SearchDocObjectType>;
-  /** if workspace is team workspace */
-  team: Scalars['Boolean']['output'];
 }
 
 export interface WorkspaceTypeAggregateArgs {
@@ -4947,23 +4922,6 @@ export type CreateCopilotMessageMutation = {
   createCopilotMessage: string;
 };
 
-export type CopilotQuotaQueryVariables = Exact<{ [key: string]: never }>;
-
-export type CopilotQuotaQuery = {
-  __typename?: 'Query';
-  currentUser: {
-    __typename?: 'UserType';
-    copilot: {
-      __typename?: 'Copilot';
-      quota: {
-        __typename?: 'CopilotQuota';
-        limit: number | null;
-        used: number;
-      };
-    };
-  } | null;
-};
-
 export type GetCopilotRouteOptionsQueryVariables = Exact<{
   promptName: Scalars['String']['input'];
 }>;
@@ -6187,7 +6145,6 @@ export type GetWorkspacesQuery = {
     __typename?: 'WorkspaceType';
     id: string;
     initialized: boolean;
-    team: boolean;
     owner: { __typename?: 'UserType'; id: string };
   }>;
 };
@@ -6480,18 +6437,14 @@ export type QuotaQuery = {
     id: string;
     quota: {
       __typename?: 'UserQuotaType';
-      name: string;
       blobLimit: number;
       storageQuota: number;
       historyPeriod: number;
-      memberLimit: number;
       humanReadable: {
         __typename?: 'UserQuotaHumanReadableType';
-        name: string;
         blobLimit: string;
         storageQuota: string;
         historyPeriod: string;
-        memberLimit: string;
       };
     };
     quotaUsage: { __typename?: 'UserQuotaUsageType'; storageQuota: number };
@@ -6881,9 +6834,6 @@ export type WorkspaceByokSettingsQuery = {
     byokSettings: {
       __typename?: 'WorkspaceByokSettingsType';
       workspaceId: string;
-      entitled: boolean;
-      serverEntitled: boolean;
-      localEntitled: boolean;
       policy: {
         __typename?: 'WorkspaceByokPolicyType';
         enabled: boolean;
@@ -7247,11 +7197,6 @@ export type Queries =
       name: 'getCopilotHistoriesQuery';
       variables: GetCopilotHistoriesQueryVariables;
       response: GetCopilotHistoriesQuery;
-    }
-  | {
-      name: 'copilotQuotaQuery';
-      variables: CopilotQuotaQueryVariables;
-      response: CopilotQuotaQuery;
     }
   | {
       name: 'getCopilotRouteOptionsQuery';

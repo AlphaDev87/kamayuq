@@ -1,11 +1,9 @@
 import { Button, IconButton, Modal } from '@affine/component';
 import { useBlurRoot } from '@affine/core/components/hooks/use-blur-root';
-import { AuthService, SubscriptionService } from '@affine/core/modules/cloud';
-import { WorkspaceDialogService } from '@affine/core/modules/dialogs';
+import { AuthService } from '@affine/core/modules/cloud';
 import { Trans, useI18n } from '@affine/i18n';
-import { track } from '@affine/track';
 import { ArrowLeftSmallIcon } from '@blocksuite/icons/rc';
-import { useLiveData, useService, useServices } from '@toeverything/infra';
+import { useLiveData, useServices } from '@toeverything/infra';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -81,9 +79,8 @@ function prefetchVideos() {
 }
 
 export const AIOnboardingGeneral = () => {
-  const { authService, subscriptionService } = useServices({
+  const { authService } = useServices({
     AuthService,
-    SubscriptionService,
   });
 
   const videoWrapperRef = useRef<HTMLDivElement | null>(null);
@@ -92,10 +89,8 @@ export const AIOnboardingGeneral = () => {
   const isLoggedIn = loginStatus === 'authenticated';
   const t = useI18n();
   const open = useLiveData(showAIOnboardingGeneral$);
-  const aiSubscription = useLiveData(subscriptionService.subscription.ai$);
   const [index, setIndex] = useState(0);
   const list = useMemo(() => getPlayList(t), [t]);
-  const workspaceDialogService = useService(WorkspaceDialogService);
   const readyToOpen = isLoggedIn;
   useBlurRoot(open && readyToOpen);
 
@@ -109,24 +104,12 @@ export const AIOnboardingGeneral = () => {
     showAIOnboardingGeneral$.next(false);
     toggleGeneralAIOnboarding(false);
   }, []);
-  const goToPricingPlans = useCallback(() => {
-    workspaceDialogService.open('setting', {
-      activeTab: 'plans',
-      scrollAnchor: 'aiPricingPlan',
-    });
-    track.$.aiOnboarding.dialog.viewPlans();
-    closeAndDismiss();
-  }, [closeAndDismiss, workspaceDialogService]);
   const onPrev = useCallback(() => {
     setIndex(i => Math.max(0, i - 1));
   }, []);
   const onNext = useCallback(() => {
     setIndex(i => Math.min(list.length - 1, i + 1));
   }, [list.length]);
-
-  useEffect(() => {
-    subscriptionService.subscription.revalidate();
-  }, [subscriptionService]);
 
   useEffect(() => {
     prefetchVideos();
@@ -215,7 +198,7 @@ export const AIOnboardingGeneral = () => {
 
         <section
           className={styles.privacy}
-          aria-hidden={!isLast || !!aiSubscription}
+          aria-hidden={!isLast}
         >
           <Trans
             i18nKey="com.affine.ai-onboarding.general.privacy"
@@ -240,28 +223,9 @@ export const AIOnboardingGeneral = () => {
               <IconButton size="20" onClick={onPrev}>
                 <ArrowLeftSmallIcon />
               </IconButton>
-              {aiSubscription ? (
-                <Button
-                  size="large"
-                  onClick={closeAndDismiss}
-                  variant="primary"
-                >
-                  {t['com.affine.ai-onboarding.general.get-started']()}
-                </Button>
-              ) : (
-                <div className={styles.subscribeActions}>
-                  <Button size="large" onClick={goToPricingPlans}>
-                    {t['com.affine.ai-onboarding.general.purchase']()}
-                  </Button>
-                  <Button
-                    size="large"
-                    onClick={closeAndDismiss}
-                    variant="primary"
-                  >
-                    {t['com.affine.ai-onboarding.general.try-for-free']()}
-                  </Button>
-                </div>
-              )}
+              <Button size="large" onClick={closeAndDismiss} variant="primary">
+                {t['com.affine.ai-onboarding.general.get-started']()}
+              </Button>
             </>
           ) : (
             <>

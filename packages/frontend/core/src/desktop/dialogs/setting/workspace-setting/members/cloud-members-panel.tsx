@@ -2,15 +2,10 @@ import { Button, notify } from '@affine/component';
 import {
   InviteTeamMemberModal,
   type InviteTeamMemberModalProps,
-  MemberLimitModal,
 } from '@affine/component/member-components';
 import { SettingRow } from '@affine/component/setting-components';
 import { useAsyncCallback } from '@affine/core/components/hooks/affine-async-hooks';
 import { Upload } from '@affine/core/components/pure/file-upload';
-import {
-  ServerService,
-  SubscriptionService,
-} from '@affine/core/modules/cloud';
 import {
   WorkspaceMembersService,
   WorkspacePermissionService,
@@ -21,12 +16,10 @@ import { copyTextToClipboard } from '@affine/core/utils/clipboard';
 import { emailRegex } from '@affine/core/utils/email-regex';
 import type { WorkspaceInviteLinkExpireTime } from '@affine/graphql';
 import { useI18n } from '@affine/i18n';
-import { track } from '@affine/track';
 import { ExportIcon } from '@blocksuite/icons/rc';
 import { useLiveData, useService } from '@toeverything/infra';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import type { SettingState } from '../../types';
 import { MemberList, MemberListError, MemberListFallback } from './member-list';
 import * as styles from './styles.css';
 
@@ -45,20 +38,10 @@ const parseCSV = async (blob: Blob): Promise<string[]> => {
   }
 };
 
-export const CloudWorkspaceMembersPanel = ({
-  onChangeSettingState,
-  isTeam,
-}: {
-  onChangeSettingState: (settingState: SettingState) => void;
-  isTeam?: boolean;
-}) => {
+export const CloudWorkspaceMembersPanel = () => {
   const workspaceShareSettingService = useService(WorkspaceShareSettingService);
   const inviteLink = useLiveData(
     workspaceShareSettingService.sharePreview.inviteLink$
-  );
-  const serverService = useService(ServerService);
-  const hasPaymentFeature = useLiveData(
-    serverService.server.features$.map(f => f?.payment)
   );
   const membersService = useService(WorkspaceMembersService);
   const permissionService = useService(WorkspacePermissionService);
@@ -87,19 +70,13 @@ export const CloudWorkspaceMembersPanel = ({
   const isLoading = useLiveData(workspaceQuotaService.quota.isRevalidating$);
   const error = useLiveData(workspaceQuotaService.quota.error$);
   const workspaceQuota = useLiveData(workspaceQuotaService.quota.quota$);
-  const subscriptionService = useService(SubscriptionService);
-  const plan = useLiveData(
-    subscriptionService.subscription.pro$.map(s => s?.plan)
-  );
 
   const t = useI18n();
 
   const [openInvite, setOpenInvite] = useState(false);
-  const [openMemberLimit, setOpenMemberLimit] = useState(false);
   const [isMutating, setIsMutating] = useState(false);
 
-  // kamayuq: sin pagos. No hay facturación a la que ir ni suscripción que reactivar.
-  const goToTeamBilling = useCallback(() => {}, []);
+  // kamayuq: sin pagos.
   const openInviteModal = useCallback(() => {
     setOpenInvite(true);
   }, []);
@@ -125,16 +102,6 @@ export const CloudWorkspaceMembersPanel = ({
     }: Parameters<InviteTeamMemberModalProps['onConfirm']>[0]) => {
       setIsMutating(true);
       const uniqueEmails = deduplicateEmails(emails);
-      if (
-        !isTeam &&
-        workspaceQuota &&
-        uniqueEmails.length >
-          workspaceQuota.memberLimit - workspaceQuota.memberCount
-      ) {
-        setOpenMemberLimit(true);
-        setIsMutating(false);
-        return;
-      }
       const results = await membersService.inviteMembers(uniqueEmails);
       if (results) {
         notify({
@@ -149,7 +116,7 @@ export const CloudWorkspaceMembersPanel = ({
       }
       setIsMutating(false);
     },
-    [isTeam, membersService, t, workspaceQuota, workspaceQuotaService.quota]
+    [membersService, t, workspaceQuotaService.quota]
   );
 
   const onImportCSV = useAsyncCallback(
@@ -162,52 +129,12 @@ export const CloudWorkspaceMembersPanel = ({
     [onInviteBatchConfirm]
   );
 
-  const handleUpgradeConfirm = useCallback(() => {
-    onChangeSettingState({
-      activeTab: 'plans',
-      scrollAnchor: 'cloudPricingPlan',
-    });
-    track.$.settingsPanel.workspace.viewPlans({
-      control: 'inviteMember',
-    });
-  }, [onChangeSettingState]);
-
   const desc = useMemo(() => {
     if (!workspaceQuota) return null;
+    return <span>{t['com.affine.payment.member.team.description']()}</span>;
+  }, [t, workspaceQuota]);
 
-    if (isTeam) {
-      return <span>{t['com.affine.payment.member.team.description']()}</span>;
-    }
-    return (
-      <span>
-        {t['com.affine.payment.member.description2']()}
-        {hasPaymentFeature && isOwner ? (
-          <div
-            className={styles.goUpgradeWrapper}
-            onClick={handleUpgradeConfirm}
-          >
-            <span className={styles.goUpgrade}>
-              {t['com.affine.payment.member.description.choose-plan']()}
-            </span>
-          </div>
-        ) : null}
-      </span>
-    );
-  }, [
-    handleUpgradeConfirm,
-    hasPaymentFeature,
-    isOwner,
-    isTeam,
-    t,
-    workspaceQuota,
-  ]);
-
-  const title = useMemo(() => {
-    if (isTeam) {
-      return `${t['Members']()} (${workspaceQuota?.memberCount})`;
-    }
-    return `${t['Members']()} (${workspaceQuota?.memberCount}/${workspaceQuota?.memberLimit})`;
-  }, [isTeam, t, workspaceQuota?.memberCount, workspaceQuota?.memberLimit]);
+  const title = `${t['Members']()} (${workspaceQuota?.memberCount})`;
 
   if (workspaceQuota === null) {
     if (isLoading) {
@@ -223,16 +150,6 @@ export const CloudWorkspaceMembersPanel = ({
         {isOwnerOrAdmin ? (
           <>
             <Button onClick={openInviteModal}>{t['Invite Members']()}</Button>
-            {!isTeam ? (
-              <MemberLimitModal
-                isFreePlan={!plan}
-                open={openMemberLimit}
-                plan={workspaceQuota.humanReadable.name ?? ''}
-                quota={workspaceQuota.humanReadable.memberLimit ?? ''}
-                setOpen={setOpenMemberLimit}
-                onConfirm={handleUpgradeConfirm}
-              />
-            ) : null}
             <InviteTeamMemberModal
               open={openInvite}
               setOpen={setOpenInvite}
@@ -252,7 +169,6 @@ export const CloudWorkspaceMembersPanel = ({
         <MemberList
           isOwner={!!isOwner}
           isAdmin={!!isAdmin}
-          goToTeamBilling={goToTeamBilling}
         />
       </div>
     </>

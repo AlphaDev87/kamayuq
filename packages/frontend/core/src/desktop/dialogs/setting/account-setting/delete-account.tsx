@@ -21,8 +21,12 @@ export const DeleteAccount = () => {
   const serverService = useService(ServerService);
   const workspacesService = useService(WorkspacesService);
   const workspaceProfiles = workspacesService.getAllWorkspaceProfile();
+  // kamayuq: todo workspace del servidor es Team; hay que transferirlo antes
+  // de borrar la cuenta (los locales no cuentan, el servidor no los conoce).
   const isTeamWorkspaceOwner = workspaceProfiles.some(
-    profile => profile.profile$.value?.isTeam && profile.profile$.value.isOwner
+    profile =>
+      profile.props.metadata.flavour !== 'local' &&
+      profile.profile$.value?.isOwner
   );
   const [showModal, setShowModal] = useState(false);
   const openModal = useCallback(() => {

@@ -121,7 +121,6 @@ export type PublicDocModeSnapshot = 'Page' | 'Edgeless' | string;
 export interface WorkspaceAccessSnapshot {
   role: WorkspaceRoleSnapshot;
   permissions: Record<string, boolean>;
-  team: boolean;
 }
 
 export interface WorkspaceConfigSnapshot {
@@ -206,14 +205,10 @@ export interface CommentChangeSnapshot {
 
 export interface UserQuotaStateSnapshot {
   userId: string;
-  plan: string;
-  sourceEntitlementId: string | null;
   blobLimit: number;
   storageQuota: number;
   usedStorageQuota: number;
   historyPeriodSeconds: number;
-  copilotActionLimit: number | null;
-  flags: Record<string, unknown>;
   known: boolean;
   stale: boolean;
   lastReconciledAt: string | Date | null;
@@ -224,20 +219,13 @@ export interface UserQuotaStateSnapshot {
 
 export interface WorkspaceQuotaStateSnapshot {
   workspaceId: string;
-  plan: string;
-  sourceEntitlementId: string | null;
-  ownerUserId: string | null;
-  usesOwnerQuota: boolean;
-  seatLimit: number;
   memberCount: number;
-  overcapacityMemberCount: number;
   blobLimit: number;
   storageQuota: number;
   usedStorageQuota: number;
   historyPeriodSeconds: number;
   readonly: boolean;
   readonlyReasons: string[];
-  flags: Record<string, unknown>;
   known: boolean;
   stale: boolean;
   lastReconciledAt: string | Date | null;

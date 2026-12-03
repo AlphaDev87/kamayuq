@@ -22,10 +22,10 @@ export const WorkspaceSettingStorage = ({
   const workspacePermissionService = useService(
     WorkspacePermissionService
   ).permission;
-  const isTeam = useLiveData(workspacePermissionService.isTeam$);
   const isOwner = useLiveData(workspacePermissionService.isOwner$);
 
-  const canExport = !isTeam || isOwner;
+  // kamayuq: comportamiento Team, solo el dueño exporta el workspace.
+  const canExport = isOwner;
   return (
     <>
       <SettingHeader
@@ -43,11 +43,9 @@ export const WorkspaceSettingStorage = ({
         </>
       ) : (
         <>
-          {isTeam ? (
-            <SettingWrapper>
-              <WorkspaceQuotaPanel />
-            </SettingWrapper>
-          ) : null}
+          <SettingWrapper>
+            <WorkspaceQuotaPanel />
+          </SettingWrapper>
 
           {BUILD_CONFIG.isElectron && canExport && (
             <SettingWrapper>

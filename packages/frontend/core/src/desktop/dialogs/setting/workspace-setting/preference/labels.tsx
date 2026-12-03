@@ -13,7 +13,6 @@ type WorkspaceStatus =
   | 'selfHosted'
   | 'joinedWorkspace'
   | 'availableOffline'
-  | 'teamWorkspace'
   | 'publishedToWeb';
 
 type LabelProps = {
@@ -40,8 +39,7 @@ const Label = ({ value, background }: LabelProps) => {
 
 const getConditions = (
   isOwner: boolean | null,
-  flavour: string,
-  isTeam: boolean | null
+  flavour: string
 ): labelConditionsProps[] => {
   return [
     { condition: !isOwner, label: 'joinedWorkspace' },
@@ -49,10 +47,6 @@ const getConditions = (
     {
       condition: flavour === 'affine-cloud',
       label: 'syncCloud',
-    },
-    {
-      condition: !!isTeam,
-      label: 'teamWorkspace',
     },
     {
       condition: flavour !== 'affine-cloud' && flavour !== 'local',
@@ -86,17 +80,12 @@ const getLabelMap = (t: ReturnType<typeof useI18n>): LabelMap => ({
     value: t['com.affine.settings.workspace.state.published'](),
     background: cssVarV2('chip/label/blue'),
   },
-  teamWorkspace: {
-    value: t['com.affine.settings.workspace.state.team'](),
-    background: cssVarV2('chip/label/purple'),
-  },
 });
 
 export const LabelsPanel = () => {
   const workspace = useService(WorkspaceService).workspace;
   const permissionService = useService(WorkspacePermissionService);
   const isOwner = useLiveData(permissionService.permission.isOwner$);
-  const isTeam = useLiveData(permissionService.permission.isTeam$);
   const t = useI18n();
 
   useEffect(() => {
@@ -106,8 +95,8 @@ export const LabelsPanel = () => {
   const labelMap = useMemo(() => getLabelMap(t), [t]);
 
   const labelConditions = useMemo(
-    () => getConditions(isOwner, workspace.flavour, isTeam),
-    [isOwner, isTeam, workspace.flavour]
+    () => getConditions(isOwner, workspace.flavour),
+    [isOwner, workspace.flavour]
   );
 
   return (

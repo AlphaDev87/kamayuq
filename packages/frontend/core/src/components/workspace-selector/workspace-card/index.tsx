@@ -25,7 +25,6 @@ import {
   NoNetworkIcon,
   SelfhostIcon,
   SettingsIcon,
-  TeamWorkspaceIcon,
   UnsyncIcon,
 } from '@blocksuite/icons/rc';
 import { LiveData, useLiveData, useService } from '@toeverything/infra';
@@ -295,7 +294,6 @@ export const WorkspaceCard = forwardRef<
     avatarSize?: number;
     disable?: boolean;
     hideCollaborationIcon?: boolean;
-    hideTeamWorkspaceIcon?: boolean;
     active?: boolean;
     infoClassName?: string;
     dense?: boolean;
@@ -314,7 +312,6 @@ export const WorkspaceCard = forwardRef<
       infoClassName,
       disable,
       hideCollaborationIcon,
-      hideTeamWorkspaceIcon,
       active,
       dense,
       avatarSize = dense ? 20 : 32,
@@ -418,11 +415,6 @@ export const WorkspaceCard = forwardRef<
               content={t['com.affine.settings.workspace.state.joined']()}
             >
               <CollaborationIcon className={styles.collaborationIcon} />
-            </Tooltip>
-          )}
-          {hideTeamWorkspaceIcon || !information?.isTeam ? null : (
-            <Tooltip content={t['com.affine.settings.workspace.state.team']()}>
-              <TeamWorkspaceIcon className={styles.collaborationIcon} />
             </Tooltip>
           )}
           {active && (

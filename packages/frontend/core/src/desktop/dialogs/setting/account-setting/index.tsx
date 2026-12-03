@@ -11,7 +11,6 @@ import { useAsyncCallback } from '@affine/core/components/hooks/affine-async-hoo
 import { useCatchEventCallback } from '@affine/core/components/hooks/use-catch-event-hook';
 import { Upload } from '@affine/core/components/pure/file-upload';
 import { GlobalDialogService } from '@affine/core/modules/dialogs';
-import { SubscriptionPlan } from '@affine/core/modules/cloud';
 import { useI18n } from '@affine/i18n';
 import { track } from '@affine/track';
 import { ArrowRightSmallIcon, CameraIcon } from '@blocksuite/icons/rc';
@@ -145,22 +144,8 @@ export const AvatarAndName = () => {
   );
 };
 
-const StoragePanel = ({
-  onChangeSettingState,
-}: {
-  onChangeSettingState?: (settingState: SettingState) => void;
-}) => {
+const StoragePanel = () => {
   const t = useI18n();
-
-  const onUpgrade = useCallback(() => {
-    track.$.settingsPanel.accountUsage.viewPlans({
-      plan: SubscriptionPlan.Pro,
-    });
-    onChangeSettingState?.({
-      activeTab: 'plans',
-      scrollAnchor: 'cloudPricingPlan',
-    });
-  }, [onChangeSettingState]);
 
   return (
     <SettingRow
@@ -168,7 +153,7 @@ const StoragePanel = ({
       desc=""
       spreadCol={false}
     >
-      <StorageProgress onUpgrade={onUpgrade} />
+      <StorageProgress />
     </SettingRow>
   );
 };
@@ -355,7 +340,7 @@ export const AccountSetting = ({
           </Button>
         </SettingRow>
         <DevicesPanel />
-        <StoragePanel onChangeSettingState={onChangeSettingState} />
+        <StoragePanel />
         <IntegrationsPanel onChangeSettingState={onChangeSettingState} />
         <SettingRow
           name={t[`Sign out`]()}

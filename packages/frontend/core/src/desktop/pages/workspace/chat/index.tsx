@@ -16,7 +16,6 @@ import { getViewManager } from '@affine/core/blocksuite/manager/view';
 import { NotificationServiceImpl } from '@affine/core/blocksuite/view-extensions/editor-view/notification-service';
 import { useAIChatConfig } from '@affine/core/components/hooks/affine/use-ai-chat-config';
 import { useAISpecs } from '@affine/core/components/hooks/affine/use-ai-specs';
-import { useAISubscribe } from '@affine/core/components/hooks/affine/use-ai-subscribe';
 import {
   AIDraftService,
   AIModelService,
@@ -26,7 +25,6 @@ import {
   EventSourceService,
   GraphQLService,
   ServerService,
-  SubscriptionService,
 } from '@affine/core/modules/cloud';
 import { WorkspaceDialogService } from '@affine/core/modules/dialogs';
 import { FeatureFlagService } from '@affine/core/modules/feature-flag';
@@ -158,7 +156,6 @@ export const Component = () => {
   );
   const specs = useAISpecs();
   const mockStd = useMockStd();
-  const handleAISubscribe = useAISubscribe();
 
   const deleteSession = useCallback(
     async (sessionToDelete: BlockSuitePresets.AIRecentSession) => {
@@ -207,8 +204,6 @@ export const Component = () => {
       content.aiToolsConfigService = framework.get(AIToolsConfigService);
       content.aiModelService = framework.get(AIModelService);
       content.serverService = framework.get(ServerService);
-      content.subscriptionService = framework.get(SubscriptionService);
-      content.onAISubscribe = handleAISubscribe;
       content.onOpenDoc = onOpenDoc;
     },
     onElementReady: content => {

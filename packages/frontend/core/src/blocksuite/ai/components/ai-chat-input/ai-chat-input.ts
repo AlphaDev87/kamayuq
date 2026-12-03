@@ -5,7 +5,6 @@ import type {
 } from '@affine/core/modules/ai-button';
 import type {
   ServerService,
-  SubscriptionService,
 } from '@affine/core/modules/cloud';
 import type { FeatureFlagService } from '@affine/core/modules/feature-flag';
 import type { CopilotChatHistoryFragment } from '@affine/graphql';
@@ -410,12 +409,6 @@ export class AIChatInput extends SignalWatcher(
   accessor notificationService!: NotificationService;
 
   @property({ attribute: false })
-  accessor subscriptionService!: SubscriptionService;
-
-  @property({ attribute: false })
-  accessor onAISubscribe!: () => Promise<void>;
-
-  @property({ attribute: false })
   accessor isRootSession: boolean = true;
 
   @property({ attribute: false })
@@ -651,8 +644,6 @@ export class AIChatInput extends SignalWatcher(
           .toolsConfigService=${this.aiToolsConfigService}
           .aiModelService=${this.aiModelService}
           .notificationService=${this.notificationService}
-          .subscriptionService=${this.subscriptionService}
-          .onAISubscribe=${this.onAISubscribe}
         ></chat-input-preference>
         ${
           status === 'transmitting' || status === 'loading'

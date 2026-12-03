@@ -1,14 +1,8 @@
-import { Tabs, Tooltip, useConfirmModal } from '@affine/component';
+import { Tabs, Tooltip } from '@affine/component';
 import { Button } from '@affine/component/ui/button';
 import { Menu } from '@affine/component/ui/menu';
-import { ServerService } from '@affine/core/modules/cloud';
-import { WorkspaceDialogService } from '@affine/core/modules/dialogs';
-import { WorkspacePermissionService } from '@affine/core/modules/permissions';
-import { WorkspaceQuotaService } from '@affine/core/modules/quota';
 import { ShareInfoService } from '@affine/core/modules/share-doc';
 import type { WorkspaceMetadata } from '@affine/core/modules/workspace';
-import { SubscriptionPlan } from '@affine/core/modules/cloud';
-import { ServerDeploymentType } from '@affine/graphql';
 import { useI18n } from '@affine/i18n';
 import type { Store } from '@blocksuite/affine/store';
 import { LockIcon, PublishIcon } from '@blocksuite/icons/rc';
@@ -19,7 +13,6 @@ import {
   type Ref,
   useCallback,
   useEffect,
-  useMemo,
   useState,
 } from 'react';
 
@@ -34,8 +27,6 @@ export interface ShareMenuProps extends PropsWithChildren {
   currentPage: Store;
   onEnableAffineCloud: () => void;
   onOpenShareModal?: (open: boolean) => void;
-  openPaywallModal?: () => void;
-  hittingPaywall?: boolean;
   disabled?: boolean;
   disabledReason?: string;
 }
@@ -51,83 +42,13 @@ export const ShareMenuContent = (props: ShareMenuProps) => {
   const t = useI18n();
   const [currentTab, setCurrentTab] = useState(ShareMenuTab.Share);
 
-  const serverService = useService(ServerService);
-  const isSelfhosted = useLiveData(
-    serverService.server.config$.selector(
-      c => c.type === ServerDeploymentType.Selfhosted
-    )
-  );
-  const workspaceQuotaService = useService(WorkspaceQuotaService);
-  const quota = useLiveData(workspaceQuotaService.quota.quota$);
-  const hittingPaywall = useMemo(() => {
-    if (isSelfhosted) {
-      return false;
-    }
-    if (quota) {
-      const { name } = quota;
-      return name.toLowerCase() === SubscriptionPlan.Free.toLowerCase();
-    }
-    return true;
-  }, [isSelfhosted, quota]);
-
-  const permissionService = useService(WorkspacePermissionService);
-  const isOwner = useLiveData(permissionService.permission.isOwner$);
-
-  const workspaceDialogService = useService(WorkspaceDialogService);
-
   const onValueChange = useCallback((value: string) => {
     setCurrentTab(value as ShareMenuTab);
   }, []);
 
-  useEffect(() => {
-    workspaceQuotaService.quota.revalidate();
-  }, [workspaceQuotaService]);
-
-  const { openConfirmModal } = useConfirmModal();
-
-  const onConfirm = useCallback(() => {
-    if (!isOwner) {
-      return;
-    }
-    workspaceDialogService.open('setting', {
-      activeTab: 'plans',
-      scrollAnchor: 'cloudPricingPlan',
-    });
-    return;
-  }, [isOwner, workspaceDialogService]);
-
-  const openPaywallModal = useCallback(() => {
-    openConfirmModal({
-      title:
-        t[
-          `com.affine.share-menu.paywall.${isOwner ? 'owner' : 'member'}.title`
-        ](),
-      description:
-        t[
-          `com.affine.share-menu.paywall.${isOwner ? 'owner' : 'member'}.description`
-        ](),
-      confirmText:
-        t[
-          `com.affine.share-menu.paywall.${isOwner ? 'owner' : 'member'}.confirm`
-        ](),
-      onConfirm: onConfirm,
-      cancelText: t['Cancel'](),
-      cancelButtonOptions: {
-        style: {
-          visibility: isOwner ? 'visible' : 'hidden',
-        },
-      },
-      confirmButtonOptions: {
-        variant: isOwner ? 'primary' : 'custom',
-      },
-    });
-  }, [isOwner, onConfirm, openConfirmModal, t]);
-
   if (currentTab === ShareMenuTab.Members) {
     return (
       <MemberManagement
-        openPaywallModal={openPaywallModal}
-        hittingPaywall={!!hittingPaywall}
         onClickBack={() => {
           setCurrentTab(ShareMenuTab.Share);
         }}
@@ -140,8 +61,6 @@ export const ShareMenuContent = (props: ShareMenuProps) => {
   if (currentTab === ShareMenuTab.Invite) {
     return (
       <InviteMemberEditor
-        openPaywallModal={openPaywallModal}
-        hittingPaywall={!!hittingPaywall}
         onClickCancel={() => {
           setCurrentTab(ShareMenuTab.Share);
         }}
@@ -180,8 +99,6 @@ export const ShareMenuContent = (props: ShareMenuProps) => {
         </Tabs.List>
         <Tabs.Content value={ShareMenuTab.Share}>
           <SharePage
-            hittingPaywall={!!hittingPaywall}
-            openPaywallModal={openPaywallModal}
             onClickInvite={() => {
               setCurrentTab(ShareMenuTab.Invite);
             }}

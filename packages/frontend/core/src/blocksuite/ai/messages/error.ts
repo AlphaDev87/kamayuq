@@ -12,7 +12,6 @@ import { property } from 'lit/decorators.js';
 import {
   AIAppEvents,
   type AIError,
-  PaymentRequiredError,
   SelectedSourcesFailedError,
   SelectedSourcesLimitExceededError,
   SelectedSourcesProcessingError,
@@ -206,14 +205,6 @@ export class AIErrorWrapper extends SignalWatcher(WithDisposable(LitElement)) {
   accessor testId = 'ai-error';
 }
 
-const PaymentRequiredErrorRenderer = (host?: EditorHost | null) => html`
-  <ai-error-wrapper
-    .text=${"You've reached the current usage cap for AFFiNE AI. You can subscribe to AFFiNE AI(with free 7-day-trial) to continue the AI experience!"}
-    .actionText=${'Upgrade'}
-    .onClick=${() => AIAppEvents.requestUpgradePlan.next({ host })}
-  ></ai-error-wrapper>
-`;
-
 const LoginRequiredErrorRenderer = (host?: EditorHost | null) => html`
   <ai-error-wrapper
     .text=${'You need to login to AFFiNE Cloud to continue using AFFiNE AI.'}
@@ -255,9 +246,7 @@ export function AIChatErrorRenderer(
   host?: EditorHost | null,
   retry?: () => void
 ) {
-  if (error instanceof PaymentRequiredError) {
-    return PaymentRequiredErrorRenderer(host);
-  } else if (error instanceof UnauthorizedError) {
+  if (error instanceof UnauthorizedError) {
     return LoginRequiredErrorRenderer(host);
   } else if (error instanceof SelectedSourcesProcessingError) {
     return GeneralErrorRenderer({

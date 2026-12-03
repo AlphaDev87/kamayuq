@@ -48,14 +48,12 @@ export class WorkspacePermissionStore extends Store {
     return this.workspaceLocalState.watch<{
       isOwner: boolean;
       isAdmin: boolean;
-      isTeam: boolean;
     }>('permission');
   }
 
   setWorkspacePermissionCache(permission: {
     isOwner: boolean;
     isAdmin: boolean;
-    isTeam: boolean;
   }) {
     this.workspaceLocalState.set('permission', permission);
   }

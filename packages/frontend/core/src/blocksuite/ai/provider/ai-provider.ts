@@ -34,7 +34,6 @@ export type ActionEventType =
   | 'started'
   | 'finished'
   | 'error'
-  | 'aborted:paywall'
   | 'aborted:login-required'
   | 'aborted:server-error'
   | 'aborted:stop'

@@ -360,7 +360,7 @@ class CloudWorkspaceFlavourProvider implements WorkspaceFlavourProvider {
       !isOwner && info.workspace.permissions.Workspace_Settings_Update;
 
     if (!cloudData && !localData) {
-      return { isOwner, isAdmin, isTeam: info.workspace.team, isEmpty };
+      return { isOwner, isAdmin, isEmpty };
     }
 
     const client = getWorkspaceProfileWorker();
@@ -375,7 +375,6 @@ class CloudWorkspaceFlavourProvider implements WorkspaceFlavourProvider {
       avatar: result.avatar,
       isOwner,
       isAdmin,
-      isTeam: info.workspace.team,
       isEmpty,
     };
   }
