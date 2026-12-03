@@ -1,0 +1,203 @@
+# kamayuq: imagen de staging y deploy automático a staging.kamayuq.com.ar.
+#
+# - Cada push a la rama `staging` compila la app (web, admin, módulo nativo y
+#   servidor), publica ghcr.io/alphadev87/kamayuq:staging-<sha> (y el tag
+#   móvil `staging`) y cambia la línea `image:` de kamayuq-staging/ en
+#   AlphaDev87/alphadev-infra. El deploy de infra ve que solo cambió esa línea
+#   y despliega solo.
+# - Producción (kamayuq.com.ar) no se toca desde acá.
+#
+# Secret necesario: INFRA_DEPLOY_TOKEN, token fine-grained con acceso solo a
+# AlphaDev87/alphadev-infra y permiso Contents: Read and write.
+name: Staging
+
+on:
+  push:
+    branches:
+      - staging
+  workflow_dispatch:
+
+concurrency:
+  group: staging-deploy
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/alphadev87/kamayuq
+  # Producción de la app sin CDN externo: los assets los sirve el propio servidor
+  BUILD_TYPE: stable
+  PUBLIC_PATH: /
+
+jobs:
+  build-web:
+    name: Build web
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: ./.github/actions/setup-node
+        with:
+          electron-install: false
+      - name: Build web
+        run: yarn affine @affine/web build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: ./packages/frontend/apps/web/dist
+          if-no-files-found: error
+
+  build-admin:
+    name: Build admin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: ./.github/actions/setup-node
+        with:
+          electron-install: false
+      - name: Build admin
+        run: yarn affine @affine/admin build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: admin
+          path: ./packages/frontend/admin/dist
+          if-no-files-found: error
+
+  build-server:
+    name: Build server
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: ./.github/actions/setup-node
+        with:
+          electron-install: false
+          extra-flags: workspaces focus @affine/monorepo @affine/server @affine/server-native @types/affine__env
+      - name: Read Rust toolchain
+        id: rust
+        run: echo "version=$(grep 'channel' rust-toolchain.toml | head -1 | awk -F '"' '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ steps.rust.outputs.version }}
+          targets: x86_64-unknown-linux-gnu
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: server-native-x86_64-linux-release
+      - name: Build server native
+        env:
+          CC: clang -D_BSD_SOURCE
+          TARGET_CC: clang -D_BSD_SOURCE
+        run: |
+          yarn workspace @affine/server-native build --target x86_64-unknown-linux-gnu
+          mv ./packages/backend/native/server-native.node ./packages/backend/native/server-native.x64.node
+      - name: Build server
+        run: yarn workspace @affine/server build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-native
+          path: ./packages/backend/native/server-native.x64.node
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-dist
+          path: ./packages/backend/server/dist
+          if-no-files-found: error
+
+  image:
+    name: Build and push image
+    runs-on: ubuntu-latest
+    needs: [build-web, build-admin, build-server]
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Image tag
+        id: tag
+        run: echo "tag=staging-${GITHUB_SHA::9}" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: server-dist
+          path: ./packages/backend/server/dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: server-native
+          path: ./packages/backend/native
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: ./packages/frontend/apps/web/dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: admin
+          path: ./packages/frontend/admin/dist
+      # Sin caché de yarn: la caché de Prisma no es compatible con la imagen
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Install production dependencies
+        run: |
+          yarn config set --json supportedArchitectures.cpu '["x64"]'
+          yarn config set --json supportedArchitectures.libc '["glibc"]'
+          yarn workspaces focus @affine/server --production
+      - name: Generate Prisma client
+        run: yarn workspace @affine/server prisma generate
+      - name: Move node_modules into the server
+        run: mv ./node_modules ./packages/backend/server
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: .github/deployment/node/Dockerfile
+          platforms: linux/amd64
+          push: true
+          pull: true
+          provenance: false
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
+            ${{ env.IMAGE }}:staging
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+  deploy:
+    name: Deploy to staging
+    runs-on: ubuntu-latest
+    needs: image
+    steps:
+      - name: Checkout alphadev-infra
+        uses: actions/checkout@v7
+        with:
+          repository: AlphaDev87/alphadev-infra
+          token: ${{ secrets.INFRA_DEPLOY_TOKEN }}
+          path: infra
+      - name: Bump staging image
+        working-directory: infra
+        env:
+          TAG: ${{ needs.image.outputs.tag }}
+        run: |
+          set -euo pipefail
+          file=kamayuq-staging/docker-compose.yml
+          sed -i -E "s|^(  image: ghcr\.io/alphadev87/kamayuq:)staging-[0-9a-f]+$|\1${TAG}|" "$file"
+          if git diff --quiet; then
+            echo "::notice::La imagen ${TAG} ya estaba desplegada"
+            exit 0
+          fi
+          git diff
+          git config user.name "kamayuq-staging[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "deploy(staging): kamayuq ${TAG}" -m "Desde AlphaDev87/kamayuq@${GITHUB_SHA}"
+          git push origin HEAD:main
