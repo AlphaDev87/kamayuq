@@ -30,10 +30,7 @@ import {
   TableRow,
 } from '@affine/admin/components/ui/table';
 import { useQuery } from '@affine/admin/use-query';
-import {
-  adminDashboardQuery,
-  adminMailDeliveriesQuery,
-} from '@affine/graphql';
+import { adminDashboardQuery, adminMailDeliveriesQuery } from '@affine/graphql';
 import { ROUTES } from '@affine/routes';
 import {
   DatabaseIcon,
@@ -42,12 +39,7 @@ import {
   RefreshCwIcon,
   UsersIcon,
 } from 'lucide-react';
-import {
-  type ReactNode,
-  Suspense,
-  useMemo,
-  useState,
-} from 'react';
+import { type ReactNode, Suspense, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Area, CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
 
@@ -565,27 +557,25 @@ function DashboardActions({
   onRefresh: () => void;
 }) {
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <span className="text-xs text-muted-foreground tabular-nums">
-          Updated at {formatDateTime(updatedAt)}
-        </span>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onRefresh}
-            disabled={isValidating}
-          >
-            <RefreshCwIcon
-              className={`h-3.5 w-3.5 mr-1.5 ${isValidating ? 'animate-spin' : ''}`}
-              aria-hidden="true"
-            />
-            Refresh
-          </Button>
-        </div>
+    <div className="flex flex-wrap items-center justify-end gap-3">
+      <span className="text-xs text-muted-foreground tabular-nums">
+        Updated at {formatDateTime(updatedAt)}
+      </span>
+      <div className="flex items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={onRefresh}
+          disabled={isValidating}
+        >
+          <RefreshCwIcon
+            className={`h-3.5 w-3.5 mr-1.5 ${isValidating ? 'animate-spin' : ''}`}
+            aria-hidden="true"
+          />
+          Refresh
+        </Button>
       </div>
-    </>
+    </div>
   );
 }
 

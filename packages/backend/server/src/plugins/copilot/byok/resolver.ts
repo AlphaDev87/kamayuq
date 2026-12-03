@@ -607,9 +607,6 @@ export class WorkspaceByokResolver {
     @Args('input') input: ProbeWorkspaceByokDraftInput
   ) {
     await this.assertUpdate(user.id, input.workspaceId);
-    if (input.profileId) {
-    } else {
-    }
     return projectProbeResult(
       await this.runtime.probeByokDraft({
         ...input,
