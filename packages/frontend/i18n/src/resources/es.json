@@ -1854,7 +1854,7 @@
   "error.MAILER_SERVICE_IS_NOT_CONFIGURED": "El servicio de correo no está configurado.",
   "error.CANNOT_DELETE_ALL_ADMIN_ACCOUNT": "No se pueden borrar todas las cuentas de administrador.",
   "error.CANNOT_DELETE_OWN_ACCOUNT": "No se puede borrar la propia cuenta.",
-  "error.CANNOT_DELETE_ACCOUNT_WITH_OWNED_TEAM_WORKSPACE": "No se puede eliminar la cuenta. Eres el propietario de uno o más espacios de trabajo de equipo. Por favor, transfiera la propiedad o elimínelos primero.",
+  "error.CANNOT_DELETE_ACCOUNT_WITH_OWNED_TEAM_WORKSPACE": "No se puede eliminar la cuenta. Eres propietario de uno o más espacios de trabajo con otros miembros. Transfiere la propiedad o elimínalos primero.",
   "error.CAPTCHA_VERIFICATION_FAILED": "Error en la verificación de Captcha.",
   "error.INVALID_LICENSE_SESSION_ID": "ID de sesión no válida para generar la clave de licencia.",
   "error.LICENSE_REVEALED": "La clave de la licencia ha sido revelada. Por favor, revisa el buzón de correo que proporcionaste durante el pago.",
