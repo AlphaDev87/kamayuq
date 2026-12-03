@@ -740,10 +740,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.ai-onboarding.edgeless.message"](): string;
     /**
-      * `Upgrade to unlimited usage`
-      */
-    ["com.affine.ai-onboarding.edgeless.purchase"](): string;
-    /**
       * `Right-clicking to select content AI`
       */
     ["com.affine.ai-onboarding.edgeless.title"](): string;
@@ -796,17 +792,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.ai-onboarding.general.prev"](): string;
     /**
-      * `Get unlimited usage`
-      */
-    ["com.affine.ai-onboarding.general.purchase"](): string;
-    /**
       * `Remind me later`
       */
     ["com.affine.ai-onboarding.general.skip"](): string;
-    /**
-      * `Try for free`
-      */
-    ["com.affine.ai-onboarding.general.try-for-free"](): string;
     /**
       * `Dismiss`
       */
@@ -2538,18 +2526,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.history.confirm-restore-modal.load-more"](): string;
     /**
-      * `LIMITED DOC HISTORY`
-      */
-    ["com.affine.history.confirm-restore-modal.plan-prompt.limited-title"](): string;
-    /**
-      * `HELP INFO`
-      */
-    ["com.affine.history.confirm-restore-modal.plan-prompt.title"](): string;
-    /**
-      * `Upgrade`
-      */
-    ["com.affine.history.confirm-restore-modal.pro-plan-prompt.upgrade"](): string;
-    /**
       * `Restore`
       */
     ["com.affine.history.confirm-restore-modal.restore"](): string;
@@ -3218,10 +3194,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.other-page.nav.official-website"](): string;
     /**
-      * `Open AFFiNE`
-      */
-    ["com.affine.other-page.nav.open-affine"](): string;
-    /**
       * `Add linked doc`
       */
     ["com.affine.page-operation.add-linked-page"](): string;
@@ -3592,199 +3564,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.pageMode.page"](): string;
     /**
-      * `Congratulations on your successful purchase of AFFiNE AI! You're now empowered to refine your content, generate images, and craft comprehensive mindmaps directly within AFFiNE AI, dramatically enhancing your productivity.`
-      */
-    ["com.affine.payment.ai-upgrade-success-page.text"](): string;
-    /**
-      * `Purchase successful!`
-      */
-    ["com.affine.payment.ai-upgrade-success-page.title"](): string;
-    /**
-      * `Cancel subscription`
-      */
-    ["com.affine.payment.ai.action.cancel.button-label"](): string;
-    /**
-      * `Keep AFFiNE AI`
-      */
-    ["com.affine.payment.ai.action.cancel.confirm.cancel-text"](): string;
-    /**
-      * `Cancel subscription`
-      */
-    ["com.affine.payment.ai.action.cancel.confirm.confirm-text"](): string;
-    /**
-      * `If you end your subscription now, you can still use AFFiNE AI until the end of this billing period.`
-      */
-    ["com.affine.payment.ai.action.cancel.confirm.description"](): string;
-    /**
-      * `Cancel subscription`
-      */
-    ["com.affine.payment.ai.action.cancel.confirm.title"](): string;
-    /**
-      * `Login`
-      */
-    ["com.affine.payment.ai.action.login.button-label"](): string;
-    /**
-      * `Resume`
-      */
-    ["com.affine.payment.ai.action.resume.button-label"](): string;
-    /**
-      * `Cancel`
-      */
-    ["com.affine.payment.ai.action.resume.confirm.cancel-text"](): string;
-    /**
-      * `Confirm`
-      */
-    ["com.affine.payment.ai.action.resume.confirm.confirm-text"](): string;
-    /**
-      * `Are you sure you want to resume the subscription for AFFiNE AI? This means your payment method will be charged automatically at the end of each billing cycle, starting from the next billing cycle.`
-      */
-    ["com.affine.payment.ai.action.resume.confirm.description"](): string;
-    /**
-      * `You will be charged in the next billing cycle.`
-      */
-    ["com.affine.payment.ai.action.resume.confirm.notify.msg"](): string;
-    /**
-      * `Subscription updated`
-      */
-    ["com.affine.payment.ai.action.resume.confirm.notify.title"](): string;
-    /**
-      * `Resume auto-renewal?`
-      */
-    ["com.affine.payment.ai.action.resume.confirm.title"](): string;
-    /**
-      * `Write with you`
-      */
-    ["com.affine.payment.ai.benefit.g1"](): string;
-    /**
-      * `Create quality content from sentences to articles on topics you need`
-      */
-    ["com.affine.payment.ai.benefit.g1-1"](): string;
-    /**
-      * `Rewrite like the professionals`
-      */
-    ["com.affine.payment.ai.benefit.g1-2"](): string;
-    /**
-      * `Change the tones / fix spelling & grammar`
-      */
-    ["com.affine.payment.ai.benefit.g1-3"](): string;
-    /**
-      * `Draw with you`
-      */
-    ["com.affine.payment.ai.benefit.g2"](): string;
-    /**
-      * `Visualize your mind, magically`
-      */
-    ["com.affine.payment.ai.benefit.g2-1"](): string;
-    /**
-      * `Turn your outline into beautiful, engaging presentations`
-      */
-    ["com.affine.payment.ai.benefit.g2-2"](): string;
-    /**
-      * `Summarize your content into structured mind-map`
-      */
-    ["com.affine.payment.ai.benefit.g2-3"](): string;
-    /**
-      * `Plan with you`
-      */
-    ["com.affine.payment.ai.benefit.g3"](): string;
-    /**
-      * `Memorize and tidy up your knowledge`
-      */
-    ["com.affine.payment.ai.benefit.g3-1"](): string;
-    /**
-      * `Auto-sorting and auto-tagging`
-      */
-    ["com.affine.payment.ai.benefit.g3-2"](): string;
-    /**
-      * `Open source & Privacy ensured`
-      */
-    ["com.affine.payment.ai.benefit.g3-3"](): string;
-    /**
-      * `You have purchased AFFiNE AI. The expiration date is {{end}}.`
-      */
-    ["com.affine.payment.ai.billing-tip.end-at"](options: {
-        readonly end: string;
-    }): string;
-    /**
-      * `You have purchased AFFiNE AI. The next payment date is {{due}}.`
-      */
-    ["com.affine.payment.ai.billing-tip.next-bill-at"](options: {
-        readonly due: string;
-    }): string;
-    /**
-      * `Your recent payment failed, the next payment date is {{due}}.`
-      */
-    ["com.affine.payment.billing-tip.past-due"](options: {
-        readonly due: string;
-    }): string;
-    /**
-      * `You are currently on the Free plan.`
-      */
-    ["com.affine.payment.ai.pricing-plan.caption-free"](): string;
-    /**
-      * `You have purchased AFFiNE AI`
-      */
-    ["com.affine.payment.ai.pricing-plan.caption-purchased"](): string;
-    /**
-      * `Learn about AFFiNE AI`
-      */
-    ["com.affine.payment.ai.pricing-plan.learn"](): string;
-    /**
-      * `AFFiNE AI`
-      */
-    ["com.affine.payment.ai.pricing-plan.title"](): string;
-    /**
-      * `Turn all your ideas into reality`
-      */
-    ["com.affine.payment.ai.pricing-plan.title-caption-1"](): string;
-    /**
-      * `A true multimodal AI copilot.`
-      */
-    ["com.affine.payment.ai.pricing-plan.title-caption-2"](): string;
-    /**
-      * `Billed annually`
-      */
-    ["com.affine.payment.ai.subscribe.billed-annually"](): string;
-    /**
-      * `You have purchased AFFiNE AI.`
-      */
-    ["com.affine.payment.ai.usage-description-purchased"](): string;
-    /**
-      * `AFFiNE AI usage`
-      */
-    ["com.affine.payment.ai.usage-title"](): string;
-    /**
-      * `Change plan`
-      */
-    ["com.affine.payment.ai.usage.change-button-label"](): string;
-    /**
-      * `Purchase`
-      */
-    ["com.affine.payment.ai.usage.purchase-button-label"](): string;
-    /**
-      * `Times used`
-      */
-    ["com.affine.payment.ai.usage.used-caption"](): string;
-    /**
-      * `{{used}}/{{limit}} times`
-      */
-    ["com.affine.payment.ai.usage.used-detail"](options: Readonly<{
-        used: string;
-        limit: string;
-    }>): string;
-    /**
-      * `Active`
-      */
-    ["com.affine.payment.subscription-status.active"](): string;
-    /**
-      * `Past-due bill`
-      */
-    ["com.affine.payment.subscription-status.past-due"](): string;
-    /**
-      * `Trialing`
-      */
-    ["com.affine.payment.subscription-status.trialing"](): string;
-    /**
       * `Unlimited local workspaces`
       */
     ["com.affine.payment.benefit-1"](): string;
@@ -3821,143 +3600,21 @@ export function useAFFiNEI18N(): {
         readonly capacity: string;
     }): string;
     /**
-      * `AFFiNE AI`
-      */
-    ["com.affine.payment.billing-setting.ai-plan"](): string;
-    /**
       * `Purchase`
       */
     ["com.affine.payment.billing-setting.ai.purchase"](): string;
-    /**
-      * `Start free trial`
-      */
-    ["com.affine.payment.billing-setting.ai.start-free-trial"](): string;
-    /**
-      * `One-time payment`
-      */
-    ["com.affine.payment.billing-setting.believer.price-caption"](): string;
-    /**
-      * `AFFiNE Cloud`
-      */
-    ["com.affine.payment.billing-setting.believer.title"](): string;
-    /**
-      * `Cancel subscription`
-      */
-    ["com.affine.payment.billing-setting.cancel-subscription"](): string;
-    /**
-      * `Once you canceled subscription you will no longer enjoy the plan benefits.`
-      */
-    ["com.affine.payment.billing-setting.cancel-subscription.description"](): string;
-    /**
-      * `Change plan`
-      */
-    ["com.affine.payment.billing-setting.change-plan"](): string;
-    /**
-      * `AFFiNE Cloud`
-      */
-    ["com.affine.payment.billing-setting.current-plan"](): string;
-    /**
-      * `Expiration date`
-      */
-    ["com.affine.payment.billing-setting.expiration-date"](): string;
-    /**
-      * `Your subscription is valid until {{expirationDate}}`
-      */
-    ["com.affine.payment.billing-setting.expiration-date.description"](options: {
-        readonly expirationDate: string;
-    }): string;
-    /**
-      * `Billing history`
-      */
-    ["com.affine.payment.billing-setting.history"](): string;
-    /**
-      * `Information`
-      */
-    ["com.affine.payment.billing-setting.information"](): string;
-    /**
-      * `month`
-      */
-    ["com.affine.payment.billing-setting.month"](): string;
-    /**
-      * `There are no invoices to display.`
-      */
-    ["com.affine.payment.billing-setting.no-invoice"](): string;
-    /**
-      * `Paid`
-      */
-    ["com.affine.payment.billing-setting.paid"](): string;
-    /**
-      * `Manage payment details`
-      */
-    ["com.affine.payment.billing-setting.payment-method"](): string;
-    /**
-      * `View future and past invoices, update billing information, and change payment methods. Provided by Stripe.`
-      */
-    ["com.affine.payment.billing-setting.payment-method.description"](): string;
-    /**
-      * `Go`
-      */
-    ["com.affine.payment.billing-setting.payment-method.go"](): string;
     /**
       * `Renew date`
       */
     ["com.affine.payment.billing-setting.renew-date"](): string;
     /**
-      * `Next billing date: {{renewDate}}`
-      */
-    ["com.affine.payment.billing-setting.renew-date.description"](options: {
-        readonly renewDate: string;
-    }): string;
-    /**
       * `Due date`
       */
     ["com.affine.payment.billing-setting.due-date"](): string;
     /**
-      * `Your subscription will end on {{dueDate}}`
-      */
-    ["com.affine.payment.billing-setting.due-date.description"](options: {
-        readonly dueDate: string;
-    }): string;
-    /**
-      * `Resume`
-      */
-    ["com.affine.payment.billing-setting.resume-subscription"](): string;
-    /**
-      * `Manage your billing information and invoices`
-      */
-    ["com.affine.payment.billing-setting.subtitle"](): string;
-    /**
-      * `Billing`
-      */
-    ["com.affine.payment.billing-setting.title"](): string;
-    /**
       * `Update`
       */
     ["com.affine.payment.billing-setting.update"](): string;
-    /**
-      * `Upgrade`
-      */
-    ["com.affine.payment.billing-setting.upgrade"](): string;
-    /**
-      * `View invoice`
-      */
-    ["com.affine.payment.billing-setting.view-invoice"](): string;
-    /**
-      * `year`
-      */
-    ["com.affine.payment.billing-setting.year"](): string;
-    /**
-      * `Please tell us more about your use case, to make AFFiNE better.`
-      */
-    ["com.affine.payment.billing-type-form.description"](): string;
-    /**
-      * `Go`
-      */
-    ["com.affine.payment.billing-type-form.go"](): string;
-    /**
-      * `Tell us your use case`
-      */
-    ["com.affine.payment.billing-type-form.title"](): string;
     /**
       * `You have reached the limit`
       */
@@ -3967,209 +3624,17 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.book-a-demo"](): string;
     /**
-      * `Buy Pro`
-      */
-    ["com.affine.payment.buy-pro"](): string;
-    /**
-      * `Change to {{to}} Billing`
-      */
-    ["com.affine.payment.change-to"](options: {
-        readonly to: string;
-    }): string;
-    /**
-      * `Include in FOSS`
-      */
-    ["com.affine.payment.cloud.free.benefit.g1"](): string;
-    /**
-      * `Unlimited local workspaces`
-      */
-    ["com.affine.payment.cloud.free.benefit.g1-1"](): string;
-    /**
-      * `Unlimited use and customization`
-      */
-    ["com.affine.payment.cloud.free.benefit.g1-2"](): string;
-    /**
-      * `Unlimited doc and edgeless editing`
-      */
-    ["com.affine.payment.cloud.free.benefit.g1-3"](): string;
-    /**
-      * `Include in Basic`
-      */
-    ["com.affine.payment.cloud.free.benefit.g2"](): string;
-    /**
-      * `10 GB of cloud storage.`
-      */
-    ["com.affine.payment.cloud.free.benefit.g2-1"](): string;
-    /**
-      * `10 MB of maximum file size.`
-      */
-    ["com.affine.payment.cloud.free.benefit.g2-2"](): string;
-    /**
-      * `Up to 3 members per workspace.`
-      */
-    ["com.affine.payment.cloud.free.benefit.g2-3"](): string;
-    /**
-      * `7-days cloud time machine file version history.`
-      */
-    ["com.affine.payment.cloud.free.benefit.g2-4"](): string;
-    /**
-      * `Up to 3 login devices.`
-      */
-    ["com.affine.payment.cloud.free.benefit.g2-5"](): string;
-    /**
-      * `Local Editor under MIT license.`
-      */
-    ["com.affine.payment.cloud.free.description"](): string;
-    /**
-      * `Local FOSS + Cloud Basic`
-      */
-    ["com.affine.payment.cloud.free.name"](): string;
-    /**
-      * `Free forever`
-      */
-    ["com.affine.payment.cloud.free.title"](): string;
-    /**
       * `Included in Pro plan`
       */
     ["com.affine.payment.cloud.onetime.included"](): string;
-    /**
-      * `Included in Believer plan`
-      */
-    ["com.affine.payment.cloud.lifetime.included"](): string;
-    /**
-      * `We host, no technical setup required.`
-      */
-    ["com.affine.payment.cloud.pricing-plan.select.caption"](): string;
-    /**
-      * `Hosted by AFFiNE.Pro`
-      */
-    ["com.affine.payment.cloud.pricing-plan.select.title"](): string;
-    /**
-      * `Billed annually`
-      */
-    ["com.affine.payment.cloud.pricing-plan.toggle-billed-yearly"](): string;
-    /**
-      * `Saving {{discount}}%`
-      */
-    ["com.affine.payment.cloud.pricing-plan.toggle-discount"](options: {
-        readonly discount: string;
-    }): string;
     /**
       * `Annually`
       */
     ["com.affine.payment.cloud.pricing-plan.toggle-yearly"](): string;
     /**
-      * `Include in Pro`
-      */
-    ["com.affine.payment.cloud.pro.benefit.g1"](): string;
-    /**
-      * `Everything in AFFiNE FOSS & Basic.`
-      */
-    ["com.affine.payment.cloud.pro.benefit.g1-1"](): string;
-    /**
-      * `100 GB of cloud storage.`
-      */
-    ["com.affine.payment.cloud.pro.benefit.g1-2"](): string;
-    /**
-      * `100 MB of maximum file size.`
-      */
-    ["com.affine.payment.cloud.pro.benefit.g1-3"](): string;
-    /**
-      * `Up to 10 members per workspace.`
-      */
-    ["com.affine.payment.cloud.pro.benefit.g1-4"](): string;
-    /**
-      * `30-days cloud time machine file version history.`
-      */
-    ["com.affine.payment.cloud.pro.benefit.g1-5"](): string;
-    /**
-      * `Add comments on Doc and Edgeless.`
-      */
-    ["com.affine.payment.cloud.pro.benefit.g1-6"](): string;
-    /**
-      * `Community support.`
-      */
-    ["com.affine.payment.cloud.pro.benefit.g1-7"](): string;
-    /**
-      * `Real-time syncing & collaboration for more people.`
-      */
-    ["com.affine.payment.cloud.pro.benefit.g1-8"](): string;
-    /**
-      * `Granular edit access to docs.`
-      */
-    ["com.affine.payment.cloud.pro.benefit.g1-9"](): string;
-    /**
-      * `For family and small teams.`
-      */
-    ["com.affine.payment.cloud.pro.description"](): string;
-    /**
-      * `Pro`
-      */
-    ["com.affine.payment.cloud.pro.name"](): string;
-    /**
-      * `annually`
-      */
-    ["com.affine.payment.cloud.pro.title.billed-yearly"](): string;
-    /**
-      * `{{price}} per month`
-      */
-    ["com.affine.payment.cloud.pro.title.price-monthly"](options: {
-        readonly price: string;
-    }): string;
-    /**
-      * `Include in Team Workspace`
-      */
-    ["com.affine.payment.cloud.team-workspace.benefit.g1"](): string;
-    /**
-      * `Everything in AFFiNE Pro.`
-      */
-    ["com.affine.payment.cloud.team-workspace.benefit.g1-1"](): string;
-    /**
-      * `100 GB initial storage + 20 GB per seat.`
-      */
-    ["com.affine.payment.cloud.team-workspace.benefit.g1-2"](): string;
-    /**
-      * `500 MB of maximum file size.`
-      */
-    ["com.affine.payment.cloud.team-workspace.benefit.g1-3"](): string;
-    /**
-      * `Unlimited team members (10+ seats).`
-      */
-    ["com.affine.payment.cloud.team-workspace.benefit.g1-4"](): string;
-    /**
-      * `Multiple admin roles.`
-      */
-    ["com.affine.payment.cloud.team-workspace.benefit.g1-5"](): string;
-    /**
-      * `Priority customer support.`
-      */
-    ["com.affine.payment.cloud.team-workspace.benefit.g1-6"](): string;
-    /**
-      * `Best for scalable teams.`
-      */
-    ["com.affine.payment.cloud.team-workspace.description"](): string;
-    /**
-      * `Team`
-      */
-    ["com.affine.payment.cloud.team-workspace.name"](): string;
-    /**
-      * `annually`
-      */
-    ["com.affine.payment.cloud.team-workspace.title.billed-yearly"](): string;
-    /**
-      * `{{price}} per seat/month`
-      */
-    ["com.affine.payment.cloud.team-workspace.title.price-monthly"](options: {
-        readonly price: string;
-    }): string;
-    /**
       * `Contact sales`
       */
     ["com.affine.payment.contact-sales"](): string;
-    /**
-      * `Current plan`
-      */
-    ["com.affine.payment.current-plan"](): string;
     /**
       * `Start 14-day free trial`
       */
@@ -4180,10 +3645,6 @@ export function useAFFiNEI18N(): {
     ["com.affine.payment.discount-amount"](options: {
         readonly amount: string;
     }): string;
-    /**
-      * `Downgrade`
-      */
-    ["com.affine.payment.downgrade"](): string;
     /**
       * `We'd like to hear more about where we fall short, so that we can make AFFiNE better.`
       */
@@ -4205,10 +3666,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.downgraded-notify.title"](): string;
     /**
-      * `You have successfully downgraded. After the current billing period ends, your account will automatically switch to the Free plan.`
-      */
-    ["com.affine.payment.downgraded-tooltip"](): string;
-    /**
       * `Best team workspace for collaboration and knowledge distilling.`
       */
     ["com.affine.payment.dynamic-benefit-1"](): string;
@@ -4229,39 +3686,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.dynamic-benefit-5"](): string;
     /**
-      * `Everything in AFFiNE Pro`
-      */
-    ["com.affine.payment.lifetime.benefit-1"](): string;
-    /**
-      * `Life-time personal usage`
-      */
-    ["com.affine.payment.lifetime.benefit-2"](): string;
-    /**
-      * `{{capacity}} Cloud Storage`
-      */
-    ["com.affine.payment.lifetime.benefit-3"](options: {
-        readonly capacity: string;
-    }): string;
-    /**
       * `Dedicated Discord support with AFFiNE makers`
       */
     ["com.affine.payment.lifetime.benefit-4"](): string;
-    /**
-      * `Become a Life-time supporter?`
-      */
-    ["com.affine.payment.lifetime.caption-1"](): string;
-    /**
-      * `Purchase`
-      */
-    ["com.affine.payment.lifetime.purchase"](): string;
-    /**
-      * `Purchased`
-      */
-    ["com.affine.payment.lifetime.purchased"](): string;
-    /**
-      * `Believer Plan`
-      */
-    ["com.affine.payment.lifetime.title"](): string;
     /**
       * `Upgrade`
       */
@@ -4300,10 +3727,6 @@ export function useAFFiNEI18N(): {
         planName: string;
         memberLimit: string;
     }>): string;
-    /**
-      * `Choose your plan`
-      */
-    ["com.affine.payment.member.description.choose-plan"](): string;
     /**
       * `go upgrade`
       */
@@ -4411,10 +3834,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.member.team.remove"](): string;
     /**
-      * `Retry payment`
-      */
-    ["com.affine.payment.member.team.retry-payment"](): string;
-    /**
       * `Change role to admin`
       */
     ["com.affine.payment.member.team.change.admin"](): string;
@@ -4426,34 +3845,6 @@ export function useAFFiNEI18N(): {
       * `Assign as owner`
       */
     ["com.affine.payment.member.team.assign"](): string;
-    /**
-      * `Insufficient Team Seats`
-      */
-    ["com.affine.payment.member.team.retry-payment.title"](): string;
-    /**
-      * `The payment for adding new team members has failed. To add more seats, please update your payment method and process unpaid invoices.`
-      */
-    ["com.affine.payment.member.team.retry-payment.owner.description"](): string;
-    /**
-      * `The payment for adding new team members has failed. Please contact your workspace owner to update the payment method and process unpaid invoices.`
-      */
-    ["com.affine.payment.member.team.retry-payment.admin.description"](): string;
-    /**
-      * `Update Payment`
-      */
-    ["com.affine.payment.member.team.retry-payment.update-payment"](): string;
-    /**
-      * `Subscription has been disabled for your team workspace. To add more seats, you'll need to resume subscription first.`
-      */
-    ["com.affine.payment.member.team.disabled-subscription.owner.description"](): string;
-    /**
-      * `Your team workspace has subscription disabled, which prevents adding more seats. Please contact your workspace owner to enable subscription.`
-      */
-    ["com.affine.payment.member.team.disabled-subscription.admin.description"](): string;
-    /**
-      * `Resume Subscription`
-      */
-    ["com.affine.payment.member.team.disabled-subscription.resume-subscription"](): string;
     /**
       * `Invitation Revoked`
       */
@@ -4571,97 +3962,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.member.team.remove.confirm.cancel"](): string;
     /**
-      * `Cancel`
-      */
-    ["com.affine.payment.modal.change.cancel"](): string;
-    /**
-      * `Change`
-      */
-    ["com.affine.payment.modal.change.confirm"](): string;
-    /**
-      * `Change your subscription`
-      */
-    ["com.affine.payment.modal.change.title"](): string;
-    /**
-      * `Cancel subscription`
-      */
-    ["com.affine.payment.modal.downgrade.cancel"](): string;
-    /**
-      * `You can still use AFFiNE Cloud Pro until the end of this billing period :)`
-      */
-    ["com.affine.payment.modal.downgrade.caption"](): string;
-    /**
-      * `Keep AFFiNE Cloud Pro`
-      */
-    ["com.affine.payment.modal.downgrade.confirm"](): string;
-    /**
-      * `Keep Team plan`
-      */
-    ["com.affine.payment.modal.downgrade.team-confirm"](): string;
-    /**
-      * `We're sorry to see you go, but we're always working to improve, and your feedback is welcome. We hope to see you return in the future.`
-      */
-    ["com.affine.payment.modal.downgrade.content"](): string;
-    /**
-      * `Are you sure?`
-      */
-    ["com.affine.payment.modal.downgrade.title"](): string;
-    /**
-      * `Cancel`
-      */
-    ["com.affine.payment.modal.resume.cancel"](): string;
-    /**
-      * `Confirm`
-      */
-    ["com.affine.payment.modal.resume.confirm"](): string;
-    /**
-      * `Are you sure you want to resume the subscription for your pro account? This means your payment method will be charged automatically at the end of each billing cycle, starting from the next billing cycle.`
-      */
-    ["com.affine.payment.modal.resume.content"](): string;
-    /**
-      * `Resume auto-renewal?`
-      */
-    ["com.affine.payment.modal.resume.title"](): string;
-    /**
-      * `Refresh`
-      */
-    ["com.affine.payment.plans-error-retry"](): string;
-    /**
-      * `Unable to load pricing plans, please check your network. `
-      */
-    ["com.affine.payment.plans-error-tip"](): string;
-    /**
-      * `monthly`
-      */
-    ["com.affine.payment.recurring-monthly"](): string;
-    /**
-      * `annually`
-      */
-    ["com.affine.payment.recurring-yearly"](): string;
-    /**
       * `Resume`
       */
     ["com.affine.payment.resume"](): string;
-    /**
-      * `Subscription Resumed`
-      */
-    ["com.affine.payment.resume.success.title"](): string;
-    /**
-      * `Your team workspace subscription has been enabled successfully. Changes will take effect immediately.`
-      */
-    ["com.affine.payment.resume.success.team.message"](): string;
-    /**
-      * `Resume auto-renewal`
-      */
-    ["com.affine.payment.resume-renewal"](): string;
-    /**
-      * `See all plans`
-      */
-    ["com.affine.payment.see-all-plans"](): string;
-    /**
-      * `Sign up free`
-      */
-    ["com.affine.payment.sign-up-free"](): string;
     /**
       * `Cloud storage is insufficient. Please contact the owner of that workspace.`
       */
@@ -4683,27 +3986,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.storage-limit.view"](): string;
     /**
-      * `You are currently on the {{plan}} plan. After the current billing period ends, your account will automatically switch to the Free plan.`
-      */
-    ["com.affine.payment.subtitle-canceled"](options: {
-        readonly plan: string;
-    }): string;
-    /**
-      * `This is the pricing plans of AFFiNE Cloud. You can sign up or sign in to your account first.`
-      */
-    ["com.affine.payment.subtitle-not-signed-in"](): string;
-    /**
-      * `See all plans`
-      */
-    ["com.affine.payment.tag-tooltips"](): string;
-    /**
       * `Tell us your use case`
       */
     ["com.affine.payment.tell-us-use-case"](): string;
-    /**
-      * `Pricing plans`
-      */
-    ["com.affine.payment.title"](): string;
     /**
       * `You have changed your plan to {{plan}} billing.`
       */
@@ -4742,38 +4027,6 @@ export function useAFFiNEI18N(): {
       * `Thanks for subscribing!`
       */
     ["com.affine.payment.upgrade-success-notify.title"](): string;
-    /**
-      * `Congratulations! Your AFFiNE account has been successfully upgraded to a Pro account.`
-      */
-    ["com.affine.payment.upgrade-success-page.text"](): string;
-    /**
-      * `Upgrade successful!`
-      */
-    ["com.affine.payment.upgrade-success-page.title"](): string;
-    /**
-      * `Congratulations! Your workspace has been successfully upgraded to a Team Workspace. Now you can invite unlimited members to collaborate in this workspace.`
-      */
-    ["com.affine.payment.upgrade-success-page.team.text-1"](): string;
-    /**
-      * `Thank you for your purchase!`
-      */
-    ["com.affine.payment.license-success.title"](): string;
-    /**
-      * `Thank you for purchasing the AFFiNE self-hosted license.`
-      */
-    ["com.affine.payment.license-success.text-1"](): string;
-    /**
-      * `You can use this key to upgrade in Settings > Workspace > License > Use purchased key`
-      */
-    ["com.affine.payment.license-success.hint"](): string;
-    /**
-      * `Open AFFiNE`
-      */
-    ["com.affine.payment.license-success.open-affine"](): string;
-    /**
-      * `Copied key to clipboard`
-      */
-    ["com.affine.payment.license-success.copy"](): string;
     /**
       * `View analytics`
       */
@@ -4834,14 +4087,6 @@ export function useAFFiNEI18N(): {
       * `Show all viewers`
       */
     ["com.affine.doc.analytics.viewers.show-all"](): string;
-    /**
-      * `Open pricing plans`
-      */
-    ["com.affine.doc.analytics.paywall.open-pricing"](): string;
-    /**
-      * `Doc analytics over 7 days require an AFFiNE Team subscription.`
-      */
-    ["com.affine.doc.analytics.paywall.toast"](): string;
     /**
       * `Close`
       */
@@ -6943,203 +6188,17 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.preferences"](): string;
     /**
-      * `Team's Billing`
-      */
-    ["com.affine.settings.workspace.billing"](): string;
-    /**
-      * `Team Workspace`
-      */
-    ["com.affine.settings.workspace.billing.team-workspace"](): string;
-    /**
       * `Your workspace is in a free trail period.`
       */
     ["com.affine.settings.workspace.billing.team-workspace.description.free-trail"](): string;
-    /**
-      * `Your workspace is billed annually.`
-      */
-    ["com.affine.settings.workspace.billing.team-workspace.description.billed.annually"](): string;
-    /**
-      * `Your workspace is billed monthly.`
-      */
-    ["com.affine.settings.workspace.billing.team-workspace.description.billed.monthly"](): string;
-    /**
-      * `Your subscription will end on {{date}}`
-      */
-    ["com.affine.settings.workspace.billing.team-workspace.not-renewed"](options: {
-        readonly date: string;
-    }): string;
-    /**
-      * `Next billing date: {{date}}`
-      */
-    ["com.affine.settings.workspace.billing.team-workspace.next-billing-date"](options: {
-        readonly date: string;
-    }): string;
-    /**
-      * `Cancel Plan`
-      */
-    ["com.affine.settings.workspace.billing.team-workspace.cancel-plan"](): string;
-    /**
-      * `License`
-      */
-    ["com.affine.settings.workspace.license"](): string;
-    /**
-      * `Manage license information and invoices for the self host team workspace.`
-      */
-    ["com.affine.settings.workspace.license.description"](): string;
-    /**
-      * `Get teams plan for your self hosted workspace.`
-      */
-    ["com.affine.settings.workspace.license.benefit.team.title"](): string;
-    /**
-      * `Need more seats? Best for scalable teams.`
-      */
-    ["com.affine.settings.workspace.license.benefit.team.subtitle"](): string;
-    /**
-      * `Everything in Self Hosted FOSS`
-      */
-    ["com.affine.settings.workspace.license.benefit.team.g1"](): string;
-    /**
-      * `{{initialQuota}} initial storage + {{quotaPerSeat}} per seat`
-      */
-    ["com.affine.settings.workspace.license.benefit.team.g2"](options: Readonly<{
-        initialQuota: string;
-        quotaPerSeat: string;
-    }>): string;
-    /**
-      * `{{quota}} of maximum file size`
-      */
-    ["com.affine.settings.workspace.license.benefit.team.g3"](options: {
-        readonly quota: string;
-    }): string;
-    /**
-      * `Unlimited team members (10+ seats)`
-      */
-    ["com.affine.settings.workspace.license.benefit.team.g4"](): string;
-    /**
-      * `Multiple admin roles`
-      */
-    ["com.affine.settings.workspace.license.benefit.team.g5"](): string;
-    /**
-      * `Priority customer support`
-      */
-    ["com.affine.settings.workspace.license.benefit.team.g6"](): string;
-    /**
-      * `Learn more`
-      */
-    ["com.affine.settings.workspace.license.learn-more"](): string;
     /**
       * `Selfhosted workspace`
       */
     ["com.affine.settings.workspace.license.self-host"](): string;
     /**
-      * `Self-host Team Workspace`
-      */
-    ["com.affine.settings.workspace.license.self-host-team"](): string;
-    /**
-      * `This license will expire on {{expirationDate}}, with {{leftDays}} days remaining.`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.team.description"](options: Readonly<{
-        expirationDate: string;
-        leftDays: string;
-    }>): string;
-    /**
-      * `Basic version: {{memberCount}} seats. For more, purchase or use activation key.`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.free.description"](options: {
-        readonly memberCount: string;
-    }): string;
-    /**
-      * `Seats`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.seats"](): string;
-    /**
-      * `Use purchased key`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.use-purchased-key"](): string;
-    /**
-      * `Upload license file`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.upload-license-file"](): string;
-    /**
-      * `Upload license file locally and verify the license information.`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.upload-license-file.description"](): string;
-    /**
-      * `To purchase a license:`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.upload-license-file.tips.title"](): string;
-    /**
-      * `Workspace id`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.upload-license-file.tips.workspace-id"](): string;
-    /**
-      * `Click to upload`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.upload-license-file.click-to-upload"](): string;
-    /**
-      * `Activation failed`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.upload-license-file.failed"](): string;
-    /**
-      * `Activation Success`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.upload-license-file.success.title"](): string;
-    /**
-      * `License has been successfully applied`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.upload-license-file.success.description"](): string;
-    /**
-      * `If you encounter any issues, contact support@toeverything.info.`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.upload-license-file.help"](): string;
-    /**
-      * `Deactivate`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.deactivate-license"](): string;
-    /**
-      * `Replace your license file`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.replace-license.title"](): string;
-    /**
-      * `Replace the existing license file with a new, updated version.`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.replace-license.description"](): string;
-    /**
-      * `Upload license file`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.replace-license.upload"](): string;
-    /**
       * `Buy more seat`
       */
     ["com.affine.settings.workspace.license.buy-more-seat"](): string;
-    /**
-      * `Activate License`
-      */
-    ["com.affine.settings.workspace.license.activate-modal.title"](): string;
-    /**
-      * `Enter license key to activate this self host workspace.`
-      */
-    ["com.affine.settings.workspace.license.activate-modal.description"](): string;
-    /**
-      * `License activated successfully.`
-      */
-    ["com.affine.settings.workspace.license.activate-success"](): string;
-    /**
-      * `Confirm deactivation?`
-      */
-    ["com.affine.settings.workspace.license.deactivate-modal.title"](): string;
-    /**
-      * `After deactivation, you will need to upload a new license to continue using team feature`
-      */
-    ["com.affine.settings.workspace.license.deactivate-modal.description-license"](): string;
-    /**
-      * `Manage Payment`
-      */
-    ["com.affine.settings.workspace.license.deactivate-modal.manage-payment"](): string;
-    /**
-      * `License deactivated successfully.`
-      */
-    ["com.affine.settings.workspace.license.deactivate-success"](): string;
     /**
       * `Local`
       */
@@ -7164,10 +6223,6 @@ export function useAFFiNEI18N(): {
       * `Published to Web`
       */
     ["com.affine.settings.workspace.state.published"](): string;
-    /**
-      * `Team Workspace`
-      */
-    ["com.affine.settings.workspace.state.team"](): string;
     /**
       * `Properties`
       */
@@ -7629,30 +6684,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.share-menu.invite-editor.sent-email"](): string;
     /**
-      * `Permission not available in Free plan`
-      */
-    ["com.affine.share-menu.paywall.owner.title"](): string;
-    /**
-      * `Upgrade to Pro or higher to unlock permission settings for this doc.`
-      */
-    ["com.affine.share-menu.paywall.owner.description"](): string;
-    /**
-      * `Upgrade`
-      */
-    ["com.affine.share-menu.paywall.owner.confirm"](): string;
-    /**
-      * `Permission requires a workspace upgrade`
-      */
-    ["com.affine.share-menu.paywall.member.title"](): string;
-    /**
-      * `Ask your workspace owner to upgrade to Pro or higher to enable permissions.`
-      */
-    ["com.affine.share-menu.paywall.member.description"](): string;
-    /**
-      * `Got it`
-      */
-    ["com.affine.share-menu.paywall.member.confirm"](): string;
-    /**
       * `Built with`
       */
     ["com.affine.share-page.footer.built-with"](): string;
@@ -7729,29 +6760,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.star-affine.title"](): string;
     /**
-      * `Change plan`
-      */
-    ["com.affine.storage.change-plan"](): string;
-    /**
-      * `You have reached the maximum capacity limit for your current account`
-      */
-    ["com.affine.storage.maximum-tips"](): string;
-    /**
-      * `Pro users will have unlimited storage capacity during the alpha test period of the team version`
-      */
-    ["com.affine.storage.maximum-tips.pro"](): string;
-    /**
-      * `Plan`
-      */
-    ["com.affine.storage.plan"](): string;
-    /**
       * `AFFiNE Sync storage`
       */
     ["com.affine.storage.title"](): string;
-    /**
-      * `Upgrade`
-      */
-    ["com.affine.storage.upgrade"](): string;
     /**
       * `Space used`
       */
@@ -7993,10 +7004,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.upgrade.tips.normal"](): string;
     /**
-      * `AI usage`
-      */
-    ["com.affine.user-info.usage.ai"](): string;
-    /**
       * `Sync storage`
       */
     ["com.affine.user-info.usage.cloud"](): string;
@@ -8048,26 +7055,6 @@ export function useAFFiNEI18N(): {
       * `Admin panel`
       */
     ["com.affine.workspace.cloud.account.admin"](): string;
-    /**
-      * `Team owner`
-      */
-    ["com.affine.workspace.cloud.account.team.owner"](): string;
-    /**
-      * `Team member`
-      */
-    ["com.affine.workspace.cloud.account.team.member"](): string;
-    /**
-      * `Multiple teams`
-      */
-    ["com.affine.workspace.cloud.account.team.multi"](): string;
-    /**
-      * `Click to open workspace`
-      */
-    ["com.affine.workspace.cloud.account.team.tips-1"](): string;
-    /**
-      * `Click to open workspace list`
-      */
-    ["com.affine.workspace.cloud.account.team.tips-2"](): string;
     /**
       * `Sign in / Sign up to AFFiNE`
       */
@@ -8591,70 +7578,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.editor.edgeless-embed-synced-doc-header.open"](): string;
     /**
-      * `Empower Your Team with Seamless Collaboration`
-      */
-    ["com.affine.upgrade-to-team-page.title"](): string;
-    /**
-      * `Select an existing workspace or create a new one`
-      */
-    ["com.affine.upgrade-to-team-page.workspace-selector.placeholder"](): string;
-    /**
-      * `Create Workspace`
-      */
-    ["com.affine.upgrade-to-team-page.workspace-selector.create-workspace"](): string;
-    /**
-      * `Upgrade to Team Workspace`
-      */
-    ["com.affine.upgrade-to-team-page.upgrade-button"](): string;
-    /**
-      * `Team Workspace gives you everything you need for seamless team collaboration:`
-      */
-    ["com.affine.upgrade-to-team-page.benefit.title"](): string;
-    /**
-      * `Invite unlimited members to your workspace`
-      */
-    ["com.affine.upgrade-to-team-page.benefit.g1"](): string;
-    /**
-      * `Set custom roles and permissions for better control`
-      */
-    ["com.affine.upgrade-to-team-page.benefit.g2"](): string;
-    /**
-      * `Access advanced team management features`
-      */
-    ["com.affine.upgrade-to-team-page.benefit.g3"](): string;
-    /**
-      * `Get priority customer support`
-      */
-    ["com.affine.upgrade-to-team-page.benefit.g4"](): string;
-    /**
-      * `Perfect for growing teams and organizations that need professional collaboration tools.`
-      */
-    ["com.affine.upgrade-to-team-page.benefit.description"](): string;
-    /**
-      * `Upgrade to Team Workspace`
-      */
-    ["com.affine.upgrade-to-team-page.upgrade-confirm.title"](): string;
-    /**
-      * `Name Your Workspace`
-      */
-    ["com.affine.upgrade-to-team-page.create-and-upgrade-confirm.title"](): string;
-    /**
-      * `A workspace is your virtual space to capture, create and plan as just one person or together as a team.`
-      */
-    ["com.affine.upgrade-to-team-page.create-and-upgrade-confirm.description"](): string;
-    /**
-      * `Set a workspace name`
-      */
-    ["com.affine.upgrade-to-team-page.create-and-upgrade-confirm.placeholder"](): string;
-    /**
-      * `Continue to Pricing`
-      */
-    ["com.affine.upgrade-to-team-page.create-and-upgrade-confirm.confirm"](): string;
-    /**
-      * `No workspace available`
-      */
-    ["com.affine.upgrade-to-team-page.no-workspace-available"](): string;
-    /**
       * `Workspace storage`
       */
     ["com.affine.workspace.storage"](): string;
@@ -8666,62 +7589,6 @@ export function useAFFiNEI18N(): {
       * `Select a specific date`
       */
     ["com.affine.cmdk.affine.category.affine.date-picker"](): string;
-    /**
-      * `Workspace sync paused`
-      */
-    ["com.affine.payment.sync-paused.title"](): string;
-    /**
-      * `Your workspace has exceeded both storage and member limits, causing synchronization to pause. To resume syncing, please either:`
-      */
-    ["com.affine.payment.sync-paused.owner.both.description"](): string;
-    /**
-      * `Reduce storage usage and remove some team members`
-      */
-    ["com.affine.payment.sync-paused.owner.both.tips-1"](): string;
-    /**
-      * `Upgrade your plan for increased capacity`
-      */
-    ["com.affine.payment.sync-paused.owner.both.tips-2"](): string;
-    /**
-      * `Your workspace has exceeded its storage limit and synchronization has been paused. To resume syncing, please either:`
-      */
-    ["com.affine.payment.sync-paused.owner.storage.description"](): string;
-    /**
-      * `Remove unnecessary files or content to reduce storage usage`
-      */
-    ["com.affine.payment.sync-paused.owner.storage.tips-1"](): string;
-    /**
-      * `Upgrade your plan for increased storage capacity`
-      */
-    ["com.affine.payment.sync-paused.owner.storage.tips-2"](): string;
-    /**
-      * `Your workspace has reached its maximum member capacity and synchronization has been paused. To resume syncing, you can either`
-      */
-    ["com.affine.payment.sync-paused.owner.member.description"](): string;
-    /**
-      * `Remove some team members from the workspace`
-      */
-    ["com.affine.payment.sync-paused.owner.member.tips-1"](): string;
-    /**
-      * `Upgrade your plan to accommodate more members`
-      */
-    ["com.affine.payment.sync-paused.owner.member.tips-2"](): string;
-    /**
-      * `This workspace has exceeded both storage and member limits, causing synchronization to pause. Please contact your workspace owner to address these limits and resume syncing.`
-      */
-    ["com.affine.payment.sync-paused.member.both.description"](): string;
-    /**
-      * `This workspace has exceeded its storage limit and synchronization has been paused. Please contact your workspace owner to either reduce storage usage or upgrade the plan to resume syncing.`
-      */
-    ["com.affine.payment.sync-paused.member.storage.description"](): string;
-    /**
-      * `This workspace has reached its maximum member capacity and synchronization has been paused. Please contact your workspace owner to either adjust team membership or upgrade the plan to resume syncing.`
-      */
-    ["com.affine.payment.sync-paused.member.member.description"](): string;
-    /**
-      * `Got It`
-      */
-    ["com.affine.payment.sync-paused.member.member.confirm"](): string;
     /**
       * `Delete Server`
       */
@@ -9588,18 +8455,6 @@ export function useAFFiNEI18N(): {
       * `Only current mode`
       */
     ["com.affine.comment.filter.only-current-mode"](): string;
-    /**
-      * `Unlock more features`
-      */
-    ["com.affine.payment.subscription.title"](): string;
-    /**
-      * `The universal editor that lets you work, play, present or create just about anything.`
-      */
-    ["com.affine.payment.subscription.description"](): string;
-    /**
-      * `Upgrade`
-      */
-    ["com.affine.payment.subscription.button"](): string;
     /**
       * `Reply`
       */
@@ -10602,18 +9457,6 @@ export const TypedTrans: {
         ["1"]: JSX.Element;
     }>>;
     /**
-      * `With the workspace creator's free account, every member can access up to <1>7 days<1> of version history.`
-      */
-    ["com.affine.history.confirm-restore-modal.free-plan-prompt.description"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `With the workspace creator's Pro account, every member enjoys the privilege of accessing up to <1>30 days<1> of version history.`
-      */
-    ["com.affine.history.confirm-restore-modal.pro-plan-prompt.description"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
       * `<0>{{count}}</0> selected`
     
       * - com.affine.page.toolbar.selected_one: `<0>{{count}}</0> doc selected`
@@ -10648,82 +9491,6 @@ export const TypedTrans: {
         readonly count: string;
     }, {
         ["0"]: JSX.Element;
-    }>>;
-    /**
-      * `You are currently on the <a>free plan</a>.`
-      */
-    ["com.affine.payment.billing-setting.ai.free-desc"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        a: JSX.Element;
-    }>>;
-    /**
-      * `You have purchased <a>Believer plan</a>. Enjoy with your benefits!`
-      */
-    ["com.affine.payment.billing-setting.believer.description"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        a: JSX.Element;
-    }>>;
-    /**
-      * `You are currently on the <1>{{planName}} plan</1>.`
-      */
-    ["com.affine.payment.billing-setting.current-plan.description"]: ComponentType<TypedTransProps<{
-        readonly planName: string;
-    }, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `You are currently on the believer <1>{{planName}} plan</1>.`
-      */
-    ["com.affine.payment.billing-setting.current-plan.description.lifetime"]: ComponentType<TypedTransProps<{
-        readonly planName: string;
-    }, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `You are currently on the monthly <1>{{planName}} plan</1>.`
-      */
-    ["com.affine.payment.billing-setting.current-plan.description.monthly"]: ComponentType<TypedTransProps<{
-        readonly planName: string;
-    }, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `You are currently on the annually <1>{{planName}} plan</1>.`
-      */
-    ["com.affine.payment.billing-setting.current-plan.description.yearly"]: ComponentType<TypedTransProps<{
-        readonly planName: string;
-    }, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `One-time Purchase. Personal use rights for up to 150 years. <a>Fair Usage Policies</a> may apply.`
-      */
-    ["com.affine.payment.lifetime.caption-2"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        a: JSX.Element;
-    }>>;
-    /**
-      * `You are currently on the {{currentPlan}} plan. If you have any questions, please contact our <3>customer support</3>.`
-      */
-    ["com.affine.payment.subtitle-active"]: ComponentType<TypedTransProps<{
-        readonly currentPlan: string;
-    }, {
-        ["3"]: JSX.Element;
-    }>>;
-    /**
-      * `If you have any questions, please contact our <1> customer support</1>.`
-      */
-    ["com.affine.payment.upgrade-success-page.support"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `If you have any questions, please contact our <1>customer support</1>.`
-      */
-    ["com.affine.payment.upgrade-success-page.team.text-2"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `If you have any questions, please contact our <1>customer support</1>.`
-      */
-    ["com.affine.payment.license-success.text-2"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
     }>>;
     /**
       * `This action deletes the old Favorites section. <b>Your documents are safe</b>, ensure you've moved your frequently accessed documents to the new personal Favorites section.`
@@ -10797,30 +9564,6 @@ export const TypedTrans: {
       * `Utilize the meeting notes and AI summarization features provided by AFFiNE. <1>Discuss more in the community</1>.`
       */
     ["com.affine.settings.meetings.enable.description"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `Activate using the local key from <1>Toeverything.Inc</1>`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.team.license"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `Copy your workspace id and <1>reach out to us</1>.`
-      */
-    ["com.affine.settings.workspace.license.self-host-team.upload-license-file.tips.content"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `If you encounter any issues, contact support@toeverything.info. No license yet? <1>Click to purchase</1>.`
-      */
-    ["com.affine.settings.workspace.license.activate-modal.tips"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `This will make the workspace read-only. Your key remains usable elsewhere. Deactivation doesn't cancel your Team plan. To cancel, go to <1>Manage Payment</1>.`
-      */
-    ["com.affine.settings.workspace.license.deactivate-modal.description"]: ComponentType<TypedTransProps<Readonly<{}>, {
         ["1"]: JSX.Element;
     }>>;
     /**
@@ -10911,14 +9654,6 @@ export const TypedTrans: {
       * ` We recommend the <1>Chrome</1> browser for optimal experience.`
       */
     recommendBrowser: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `Are you sure you want to upgrade <1>{{workspaceName}}</1> to a Team Workspace? This will allow unlimited members to collaborate in this workspace.`
-      */
-    ["com.affine.upgrade-to-team-page.upgrade-confirm.description"]: ComponentType<TypedTransProps<{
-        readonly workspaceName: string;
-    }, {
         ["1"]: JSX.Element;
     }>>;
     /**

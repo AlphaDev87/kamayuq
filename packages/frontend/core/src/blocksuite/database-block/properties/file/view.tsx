@@ -412,11 +412,6 @@ const FileCellComponent: ForwardRefRenderFunction<
             Choose a file
           </Button>
 
-          <div className={styles.fileInfoContainer}>
-            <div className={styles.fileSizeInfo}>
-              The maximum size per file is 100MB
-            </div>
-          </div>
         </div>
       );
     }
