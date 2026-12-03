@@ -3,9 +3,9 @@
   "description": "BlockSuite documentation",
   "private": true,
   "keywords": [],
-  "author": "toeverything",
+  "author": "kamayuq",
   "repository": "toeverything/blocksuite",
-  "license": "MPL-2.0",
+  "license": "MIT",
   "type": "module",
   "devDependencies": {
     "typedoc": "^0.28.18",

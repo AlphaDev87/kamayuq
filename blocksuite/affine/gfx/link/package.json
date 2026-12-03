@@ -7,7 +7,7 @@
   },
   "sideEffects": false,
   "keywords": [],
-  "author": "toeverything",
+  "author": "kamayuq",
   "license": "MIT",
   "dependencies": {
     "@blocksuite/affine-block-bookmark": "workspace:*",

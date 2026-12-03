@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.27.0",
   "main": "./dist/main.js",
-  "author": "toeverything",
+  "author": "kamayuq",
   "repository": {
     "url": "https://github.com/toeverything/AFFiNE",
     "type": "git"
