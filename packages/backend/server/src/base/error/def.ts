@@ -879,7 +879,7 @@ export const USER_FRIENDLY_ERRORS = {
   cannot_delete_account_with_owned_team_workspace: {
     type: 'action_forbidden',
     message:
-      'Cannot delete account. You are the owner of one or more team workspaces. Please transfer ownership or delete them first.',
+      'Cannot delete account. You own one or more workspaces with other members. Please transfer ownership or delete them first.',
   },
 
   // captcha errors

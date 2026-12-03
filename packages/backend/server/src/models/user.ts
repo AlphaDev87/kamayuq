@@ -282,12 +282,31 @@ export class UserModel extends BaseModel {
     });
   }
 
+  private async ownsSharedWorkspace(
+    id: string,
+    ownedWorkspaces: { workspaceId: string }[]
+  ) {
+    if (!ownedWorkspaces.length) {
+      return false;
+    }
+    const otherMembers = await this.db.workspaceMember.count({
+      where: {
+        workspaceId: { in: ownedWorkspaces.map(r => r.workspaceId) },
+        userId: { not: id },
+        state: 'active',
+      },
+    });
+    return otherMembers > 0;
+  }
+
   async delete(id: string) {
     const ownedWorkspaces = await this.ownedWorkspaces(id);
 
-    // kamayuq: todo workspace es Team, así que no se puede borrar la cuenta
-    // mientras sea dueña de alguno (hay que transferirlo antes).
-    if (ownedWorkspaces.length > 0) {
+    // kamayuq: no se puede borrar la cuenta mientras sea dueña de un workspace
+    // que tiene otros miembros activos (hay que transferirlo o borrarlo antes).
+    // Los workspaces donde está sola se borran junto con la cuenta
+    // (ver el evento user.deleted). Las invitaciones pendientes no bloquean.
+    if (await this.ownsSharedWorkspace(id, ownedWorkspaces)) {
       throw new CannotDeleteAccountWithOwnedTeamWorkspace();
     }
 

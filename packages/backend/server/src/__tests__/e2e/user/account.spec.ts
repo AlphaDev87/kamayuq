@@ -2,7 +2,6 @@ import {
   deleteAccountMutation,
   disableUserMutation,
   getCurrentUserQuery,
-  getWorkspaceQuery,
 } from '@affine/graphql';
 import { WorkspaceMemberStatus } from '@prisma/client';
 
@@ -13,16 +12,32 @@ const admin = await app.create(Mockers.User, {
   feature: 'administrator',
 });
 
+// Los workspaces del usuario se borran en el handler de user.deleted, que
+// corre de forma asíncrona.
+async function workspaceDeleted(id: string) {
+  for (let i = 0; i < 50; i++) {
+    if (!(await app.models.workspace.get(id))) return true;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  return false;
+}
+
+// kamayuq: se puede borrar la cuenta salvo que sea dueña de un workspace con
+// otros miembros activos. Los workspaces donde está sola se borran con ella.
+
 e2e('should be able to delete account', async t => {
   const user = await app.signup();
   const user2 = await app.create(Mockers.User);
-  const ws = await app.create(Mockers.Workspace, {
+  const soloWs = await app.create(Mockers.Workspace, {
     owner: user,
   });
-
+  // user es colaborador en un workspace de user2: no bloquea el borrado
+  const otherWs = await app.create(Mockers.Workspace, {
+    owner: user2,
+  });
   await app.create(Mockers.WorkspaceUser, {
-    workspaceId: ws.id,
-    userId: user2.id,
+    workspaceId: otherWs.id,
+    userId: user.id,
   });
 
   await app.gql({
@@ -43,41 +58,60 @@ e2e('should be able to delete account', async t => {
     message: `Wrong user email or password: ${user.email}`,
   });
 
-  // assert workspace access deleted
-  await app.login(user2);
-  await t.throwsAsync(
-    app.gql({
-      query: getWorkspaceQuery,
-      variables: {
-        id: ws.id,
-      },
-    }),
-    {
-      message: `You do not have permission to access Space ${ws.id}.`,
-    }
-  );
+  // el workspace donde estaba sola se borra; el de user2 sigue
+  t.true(await workspaceDeleted(soloWs.id));
+  t.truthy(await app.models.workspace.get(otherWs.id));
+  t.is(await app.models.workspaceUser.get(otherWs.id, user.id), null);
 });
 
-e2e('should not delete account if is owner of team workspace', async t => {
-  const user = await app.signup();
-  const ws = await app.create(Mockers.Workspace, {
-    owner: user,
-  });
+e2e(
+  'should not delete account if owns a workspace with other members',
+  async t => {
+    const user = await app.signup();
+    const member = await app.create(Mockers.User);
+    const ws = await app.create(Mockers.Workspace, {
+      owner: user,
+    });
+    await app.create(Mockers.WorkspaceUser, {
+      workspaceId: ws.id,
+      userId: member.id,
+    });
 
-  await app.create(Mockers.TeamWorkspace, {
-    id: ws.id,
-  });
+    await t.throwsAsync(
+      app.gql({
+        query: deleteAccountMutation,
+      }),
+      {
+        message:
+          'Cannot delete account. You own one or more workspaces with other members. Please transfer ownership or delete them first.',
+      }
+    );
+    t.truthy(await app.models.workspace.get(ws.id));
+  }
+);
 
-  await t.throwsAsync(
-    app.gql({
-      query: deleteAccountMutation,
-    }),
-    {
-      message:
-        'Cannot delete account. You are the owner of one or more team workspaces. Please transfer ownership or delete them first.',
-    }
-  );
-});
+e2e(
+  'should delete account when owned workspace only has pending invitations',
+  async t => {
+    const user = await app.signup();
+    const invitee = await app.create(Mockers.User);
+    const ws = await app.create(Mockers.Workspace, {
+      owner: user,
+    });
+    await app.create(Mockers.WorkspaceUser, {
+      workspaceId: ws.id,
+      userId: invitee.id,
+      status: WorkspaceMemberStatus.Pending,
+    });
+
+    await t.notThrowsAsync(
+      app.gql({
+        query: deleteAccountMutation,
+      })
+    );
+    t.true(await workspaceDeleted(ws.id));
+  }
+);
 
 e2e('should register deleted account again', async t => {
   const user = await app.signup();
