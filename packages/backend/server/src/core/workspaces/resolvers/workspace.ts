@@ -28,7 +28,6 @@ import {
   WorkspaceRole,
 } from '../../permission';
 import { QuotaService, WorkspaceQuotaType } from '../../quota';
-import { WorkspaceService } from '../service';
 import { UpdateWorkspaceInput, WorkspaceType } from '../types';
 
 const WorkspacePermissions = registerObjectType<
@@ -68,7 +67,6 @@ export class WorkspaceResolver {
     private readonly ac: PermissionAccess,
     private readonly quota: QuotaService,
     private readonly models: Models,
-    private readonly workspaceService: WorkspaceService,
     private readonly logger: AFFiNELogger
   ) {
     logger.setContext(WorkspaceResolver.name);
@@ -80,15 +78,6 @@ export class WorkspaceResolver {
   })
   async initialized(@Parent() workspace: WorkspaceType) {
     return this.models.doc.exists(workspace.id, workspace.id);
-  }
-
-  @ResolveField(() => Boolean, {
-    name: 'team',
-    description: 'if workspace is team workspace',
-    complexity: 2,
-  })
-  team(@Parent() workspace: WorkspaceType) {
-    return this.workspaceService.isTeamWorkspace(workspace.id);
   }
 
   @ResolveField(() => WorkspaceRole, {

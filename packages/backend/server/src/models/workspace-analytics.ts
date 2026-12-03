@@ -15,7 +15,6 @@ const DEFAULT_SYNC_HISTORY_HOURS = 48;
 const DEFAULT_SHARED_LINK_WINDOW_DAYS = 28;
 const DEFAULT_COPILOT_WINDOW_DAYS = 7;
 const DEFAULT_ANALYTICS_WINDOW_DAYS = 28;
-const NON_TEAM_ANALYTICS_WINDOW_DAYS = 7;
 const DEFAULT_TIMEZONE = 'UTC';
 const DOC_MEMBER_QUERY_MAX_LENGTH = 255;
 const MEMBER_PAGINATION_MAX = 50;
@@ -754,17 +753,12 @@ export class WorkspaceAnalyticsModel extends BaseModel {
     windowDays?: number;
     timezone?: string;
   }): Promise<DocPageAnalyticsDto> {
-    const isTeamWorkspace = await this.models.workspace.isTeamWorkspace(
-      input.workspaceId
-    );
-    const defaultWindowDays = isTeamWorkspace
-      ? DEFAULT_ANALYTICS_WINDOW_DAYS
-      : NON_TEAM_ANALYTICS_WINDOW_DAYS;
+    const defaultWindowDays = DEFAULT_ANALYTICS_WINDOW_DAYS;
     const requestedWindowDays = input.windowDays ?? defaultWindowDays;
     const windowDays = clampInt(
       requestedWindowDays,
       1,
-      isTeamWorkspace ? 90 : NON_TEAM_ANALYTICS_WINDOW_DAYS,
+      90,
       defaultWindowDays
     );
     const timezone = normalizeTimezone(input.timezone);
@@ -854,16 +848,6 @@ export class WorkspaceAnalyticsModel extends BaseModel {
     query?: string;
     includeTotal?: boolean;
   }): Promise<OptionalTotalPaginated<DocMemberLastAccessNode>> {
-    const isTeamWorkspace = await this.models.workspace.isTeamWorkspace(
-      input.workspaceId
-    );
-    const nonTeamAccessFrom = isTeamWorkspace
-      ? null
-      : addUtcDays(
-          startOfUtcDay(new Date()),
-          -(NON_TEAM_ANALYTICS_WINDOW_DAYS - 1)
-        );
-
     const pagination: PaginationInput = {
       ...input.pagination,
       first: Math.min(
@@ -880,9 +864,6 @@ export class WorkspaceAnalyticsModel extends BaseModel {
     const cursor = parseJsonCursor<MemberCursor>(pagination.after ?? null);
     const keywordCondition = keyword
       ? Prisma.sql`AND (u.name ILIKE ${`%${keyword}%`} OR u.email ILIKE ${`%${keyword}%`})`
-      : Prisma.empty;
-    const windowCondition = nonTeamAccessFrom
-      ? Prisma.sql`AND mla.last_accessed_at >= ${nonTeamAccessFrom}`
       : Prisma.empty;
     const cursorCondition = cursor
       ? (() => {
@@ -923,7 +904,6 @@ export class WorkspaceAnalyticsModel extends BaseModel {
        AND wm.state = 'active'
       WHERE mla.workspace_id = ${input.workspaceId}
       AND mla.last_doc_id = ${input.docId}
-      ${windowCondition}
       ${keywordCondition}
       ${cursorCondition}
       ORDER BY mla.last_accessed_at DESC, mla.user_id ASC
@@ -957,8 +937,7 @@ export class WorkspaceAnalyticsModel extends BaseModel {
       ? await this.countDocLastAccessedMembers(
           input.workspaceId,
           input.docId,
-          keyword,
-          nonTeamAccessFrom
+          keyword
         )
       : undefined;
 
@@ -1119,16 +1098,11 @@ export class WorkspaceAnalyticsModel extends BaseModel {
   private async countDocLastAccessedMembers(
     workspaceId: string,
     docId: string,
-    keyword?: string,
-    accessedFrom?: Date | null
+    keyword?: string
   ) {
     const keywordCondition = keyword
       ? Prisma.sql`AND (u.name ILIKE ${`%${keyword}%`} OR u.email ILIKE ${`%${keyword}%`})`
       : Prisma.empty;
-    const windowCondition = accessedFrom
-      ? Prisma.sql`AND mla.last_accessed_at >= ${accessedFrom}`
-      : Prisma.empty;
-
     const [row] = await this.db.$queryRaw<{ total: bigint | number }[]>`
       SELECT COUNT(*) AS total
       FROM workspace_member_last_access mla
@@ -1139,7 +1113,6 @@ export class WorkspaceAnalyticsModel extends BaseModel {
        AND wm.state = 'active'
       WHERE mla.workspace_id = ${workspaceId}
       AND mla.last_doc_id = ${docId}
-      ${windowCondition}
       ${keywordCondition}
     `;
 

@@ -17,12 +17,9 @@ import {
 } from '../../../native';
 import {
   getByokSourceCoverage,
-  getCopilotFeatureAccess,
 } from '../access/feature-coverage';
 import { assertCopilotEnabled } from '../availability';
-import { ByokEntitlementPolicy } from '../byok/policy';
 import type { ByokFeatureKind } from '../byok/types';
-import { ConversationPolicy } from '../conversation/policy';
 import { ValidatedStructuredValueSchema } from '../core/types';
 import {
   type CopilotChatOptions,
@@ -76,8 +73,6 @@ const attachmentCapability = {
 export class CapabilityRuntime {
   constructor(
     private readonly backend: BackendRuntimeProvider,
-    private readonly entitlement: ByokEntitlementPolicy,
-    private readonly conversations: ConversationPolicy,
     private readonly tools: ToolRuntime,
     private readonly events: CopilotRuntimeEventConsumer,
     private readonly config: Config
@@ -88,22 +83,13 @@ export class CapabilityRuntime {
     const workspaceId = options.workspace;
     const featureKind = (options.featureKind ?? 'chat') as ByokFeatureKind;
     const coverage = getByokSourceCoverage(featureKind);
-    const [serverByok, localByok, premium] = workspaceId
-      ? await Promise.all([
-          coverage.server && this.entitlement.hasServerEntitlement(workspaceId),
-          coverage.local &&
-            this.entitlement.hasLocalEntitlement(workspaceId, options.user),
-          this.entitlement.hasAiPlan(options.user),
-        ])
-      : [false, false, await this.entitlement.hasAiPlan(options.user)];
-    const routeAllowed =
-      options.quotaBackedRoutesAllowed ??
-      (!getCopilotFeatureAccess(featureKind).quotaMetered ||
-        !options.user ||
-        (await this.conversations.hasQuota(options.user)));
+    // kamayuq: sin planes ni cuota de IA. BYOK según lo que soporte cada
+    // función; todos los modelos (Premium) y sin límite de uso.
+    const serverByok = !!workspaceId && coverage.server;
+    const localByok = !!workspaceId && coverage.local;
     return {
-      routeAllowed,
-      managedTier: premium ? ('Premium' as const) : ('Standard' as const),
+      routeAllowed: true,
+      managedTier: 'Premium' as const,
       serverByok,
       localByok,
     };

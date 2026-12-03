@@ -11,7 +11,7 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
-import { GraphQLJSON, SafeIntResolver } from 'graphql-scalars';
+import { GraphQLJSON } from 'graphql-scalars';
 import GraphQLUpload from 'graphql-upload/GraphQLUpload.mjs';
 
 import {
@@ -32,7 +32,6 @@ import { DocAction, PermissionAccess } from '../../core/permission';
 import { UserType } from '../../core/user';
 import type { ListSessionOptions, UpdateChatSession } from '../../models';
 import { llmGetBuiltInRouteOptions } from '../../native';
-import { ByokEntitlementPolicy } from './byok';
 import { CompatHistoryProjector } from './compat/history-projector';
 import { ConversationInboxService } from './conversation/inbox';
 import { CopilotEnabled } from './feature';
@@ -287,15 +286,6 @@ export class PaginatedCopilotHistoriesType extends Paginated(
   CopilotHistoriesType
 ) {}
 
-@ObjectType('CopilotQuota')
-class CopilotQuotaType {
-  @Field(() => SafeIntResolver, { nullable: true })
-  limit?: number;
-
-  @Field(() => SafeIntResolver)
-  used!: number;
-}
-
 @ObjectType()
 export class CopilotSessionType {
   @Field(() => ID)
@@ -361,8 +351,7 @@ export class CopilotResolver {
     private readonly mutex: RequestMutex,
     private readonly chatSession: ChatSessionService,
     private readonly historyProjector: CompatHistoryProjector,
-    private readonly inbox: ConversationInboxService,
-    private readonly entitlement: ByokEntitlementPolicy
+    private readonly inbox: ConversationInboxService
   ) {}
 
   @ResolveField(() => CopilotRouteOptionsType, {
@@ -371,7 +360,7 @@ export class CopilotResolver {
     complexity: 2,
   })
   async routeOptions(
-    @CurrentUser() user: CurrentUser,
+    @CurrentUser() _user: CurrentUser,
     @Args('promptName') promptName: string
   ): Promise<CopilotRouteOptionsType | null> {
     const options = llmGetBuiltInRouteOptions(promptName);
@@ -379,28 +368,17 @@ export class CopilotResolver {
     if (env.selfhosted) {
       return { routeId: options.routeId, defaultTargetId: null, choices: [] };
     }
-    const premium = await this.entitlement.hasAiPlan(user.id);
+    // kamayuq: sin planes, todos los modelos disponibles para todos.
     return {
       routeId: options.routeId,
-      defaultTargetId: premium
-        ? (options.premiumDefaultTargetId ?? null)
-        : (options.standardDefaultTargetId ?? null),
+      defaultTargetId: options.premiumDefaultTargetId ?? null,
       choices: options.choices.map(choice => ({
         id: choice.id,
         displayName: choice.displayName,
         minimumTier: choice.minimumTier,
-        available: premium || choice.minimumTier === 'Standard',
+        available: true,
       })),
     };
-  }
-
-  @ResolveField(() => CopilotQuotaType, {
-    name: 'quota',
-    description: 'Get the quota of the user in the workspace',
-    complexity: 2,
-  })
-  async getQuota(@CurrentUser() user: CurrentUser): Promise<CopilotQuotaType> {
-    return await this.chatSession.getQuota(user.id);
   }
 
   private async assertPermission(

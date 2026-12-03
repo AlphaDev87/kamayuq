@@ -226,10 +226,6 @@ export class WorkspaceModel extends BaseModel {
     return workspace?.enableDocEmbedding ?? false;
   }
 
-  // kamayuq: sin planes ni pagos, todo workspace es Team (ver core/quota/plan.ts)
-  async isTeamWorkspace(_workspaceId: string) {
-    return true;
-  }
 
   private withAccessPolicy(
     workspace: Prisma.WorkspaceGetPayload<{

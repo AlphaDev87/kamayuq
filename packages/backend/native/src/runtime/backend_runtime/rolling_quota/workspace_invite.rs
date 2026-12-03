@@ -93,7 +93,7 @@ async fn load_invite_activity(
 async fn load_quota(pool: &PgPool, workspace_id: &str) -> RuntimeResult<Option<QuotaFacts>> {
   let row = sqlx::query(
     r#"
-    SELECT plan, owner_user_id, uses_owner_quota, seat_limit, member_count, known, stale, stale_after
+    SELECT member_count, known, stale, stale_after
     FROM effective_workspace_quota_states
     WHERE workspace_id = $1
     "#,
@@ -104,10 +104,6 @@ async fn load_quota(pool: &PgPool, workspace_id: &str) -> RuntimeResult<Option<Q
   .map_err(|err| RuntimeError::database("failed to load workspace quota state", err))?;
 
   Ok(row.map(|row| QuotaFacts {
-    plan: row.get("plan"),
-    owner_user_id: row.get("owner_user_id"),
-    uses_owner_quota: row.get("uses_owner_quota"),
-    seat_limit: row.get("seat_limit"),
     member_count: row.get("member_count"),
     known: row.get("known"),
     stale: row.get("stale"),

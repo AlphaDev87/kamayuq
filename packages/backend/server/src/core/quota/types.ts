@@ -3,11 +3,10 @@ import { SafeIntResolver } from 'graphql-scalars';
 
 import { UserQuota, WorkspaceQuota } from '../../models';
 
+// kamayuq: sin planes. Las cuotas solo exponen límites técnicos y uso.
+
 @ObjectType()
 export class UserQuotaHumanReadableType {
-  @Field()
-  name!: string;
-
   @Field()
   blobLimit!: string;
 
@@ -19,19 +18,10 @@ export class UserQuotaHumanReadableType {
 
   @Field()
   historyPeriod!: string;
-
-  @Field()
-  memberLimit!: string;
-
-  @Field()
-  copilotActionLimit!: string;
 }
 
 @ObjectType()
 export class UserQuotaType implements UserQuota {
-  @Field()
-  name!: string;
-
   @Field(() => SafeIntResolver)
   blobLimit!: number;
 
@@ -43,12 +33,6 @@ export class UserQuotaType implements UserQuota {
 
   @Field(() => SafeIntResolver)
   historyPeriod!: number;
-
-  @Field()
-  memberLimit!: number;
-
-  @Field(() => Number, { nullable: true })
-  copilotActionLimit?: number;
 
   @Field(() => UserQuotaHumanReadableType)
   humanReadable!: UserQuotaHumanReadableType;
@@ -66,9 +50,6 @@ export class UserQuotaUsageType {
 @ObjectType()
 export class WorkspaceQuotaHumanReadableType {
   @Field()
-  name!: string;
-
-  @Field()
   blobLimit!: string;
 
   @Field()
@@ -81,20 +62,11 @@ export class WorkspaceQuotaHumanReadableType {
   historyPeriod!: string;
 
   @Field()
-  memberLimit!: string;
-
-  @Field()
   memberCount!: string;
-
-  @Field()
-  overcapacityMemberCount!: string;
 }
 
 @ObjectType()
-export class WorkspaceQuotaType implements Partial<WorkspaceQuota> {
-  @Field()
-  name!: string;
-
+export class WorkspaceQuotaType implements WorkspaceQuota {
   @Field(() => SafeIntResolver)
   blobLimit!: number;
 
@@ -108,13 +80,7 @@ export class WorkspaceQuotaType implements Partial<WorkspaceQuota> {
   historyPeriod!: number;
 
   @Field()
-  memberLimit!: number;
-
-  @Field()
   memberCount!: number;
-
-  @Field()
-  overcapacityMemberCount!: number;
 
   @Field()
   humanReadable!: WorkspaceQuotaHumanReadableType;

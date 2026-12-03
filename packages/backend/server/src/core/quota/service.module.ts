@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 
+import './limits';
+
 import { StorageModule } from '../storage';
 import { QuotaStateRealtimeProvider } from './realtime';
 import { QuotaService } from './service';

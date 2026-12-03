@@ -8,7 +8,6 @@ import {
 } from '../../../../base';
 import { BackendRuntimeProvider } from '../../../../core/backend-runtime';
 import { CompatSubmissionStore } from '../../compat/submission-store';
-import { ConversationPolicy } from '../../conversation/policy';
 import {
   canonicalizeTurnTrace,
   promptMessageFromTurn,
@@ -46,7 +45,6 @@ export class ConversationHost {
     private readonly sessions: ChatSessionService,
     private readonly submissions: CompatSubmissionStore,
     private readonly mutex: Mutex,
-    private readonly policy: ConversationPolicy,
     private readonly runtime: BackendRuntimeProvider,
     private readonly attachmentAdmission: AttachmentAdmissionHost
   ) {}
@@ -221,13 +219,14 @@ export class ConversationHost {
   }
 
   private async appendSessionMessage(
-    userId: string,
+    _userId: string,
     session: ChatSession,
     sessionId: string,
     messageId?: string,
     retry = false
   ): Promise<AppendedSessionMessage> {
-    const quotaBackedRoutesAllowed = () => this.policy.hasQuota(userId);
+    // kamayuq: sin cuota de IA, las rutas siempre están permitidas.
+    const quotaBackedRoutesAllowed = async () => true;
 
     if (!messageId) {
       await this.sessions.revertLatestMessage(sessionId, false);

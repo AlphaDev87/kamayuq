@@ -1,38 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
-import { CopilotQuotaExceeded } from '../../../base';
-import { QuotaService } from '../../../core/quota/service';
-import { Models } from '../../../models';
 import type { Turn } from '../core';
 import type { ResolvedPrompt } from '../prompt';
 
 @Injectable()
 export class ConversationPolicy {
-  constructor(
-    private readonly models: Models,
-    private readonly quota: QuotaService
-  ) {}
-
-  async getQuota(userId: string) {
-    const quota = await this.quota.getUserQuota(userId);
-    const limit = quota.copilotActionLimit;
-
-    const used = await this.models.copilotSession.countUserMessages(userId);
-
-    return { limit, used };
-  }
-
-  async checkQuota(userId: string) {
-    if (!(await this.hasQuota(userId))) {
-      throw new CopilotQuotaExceeded();
-    }
-  }
-
-  async hasQuota(userId: string) {
-    const { limit, used } = await this.getQuota(userId);
-    return !(limit !== undefined && Number.isFinite(limit) && used >= limit);
-  }
-
   shouldScheduleTitle(prompt: Pick<ResolvedPrompt, 'action'>) {
     return !prompt.action;
   }

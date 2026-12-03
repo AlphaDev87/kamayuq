@@ -12,7 +12,6 @@ import { DocReader } from '../doc';
 import { Mailer } from '../mail';
 import type { SendMailCommand } from '../mail/types';
 import { WorkspaceRole } from '../permission';
-import { QuotaStateService } from '../quota/state';
 import { WorkspaceBlobStorage } from '../storage';
 
 export type InviteInfo = {
@@ -34,7 +33,6 @@ export class WorkspaceService {
     private readonly blobStorage: WorkspaceBlobStorage,
     private readonly mailer: Mailer,
     private readonly queue: JobQueue,
-    private readonly quotaState: QuotaStateService,
     private readonly runtime: BackendRuntimeProvider
   ) {}
 
@@ -102,56 +100,6 @@ export class WorkspaceService {
     });
   }
 
-  // ================ Team ================
-  async isTeamWorkspace(workspaceId: string) {
-    const state =
-      await this.quotaState.reconcileWorkspaceQuotaState(workspaceId);
-    return ['team', 'selfhost_team'].includes(state.plan);
-  }
-
-  async sendTeamWorkspaceUpgradedEmail(workspaceId: string) {
-    const owner = await this.models.workspaceUser.getOwner(workspaceId);
-    const admins = await this.models.workspaceUser.getAdmins(workspaceId);
-
-    const link = this.url.link(`/workspace/${workspaceId}`);
-    await this.trySendWorkspaceMail({
-      name: 'TeamWorkspaceUpgraded',
-      to: owner.email,
-      props: {
-        workspace: {
-          $$workspaceId: workspaceId,
-        },
-        isOwner: true,
-        url: link,
-      },
-      metadata: {
-        workspaceId,
-        recipientUserId: owner.id,
-        source: { trusted: false },
-      },
-    });
-
-    await Promise.allSettled(
-      admins.map(async user => {
-        await this.trySendWorkspaceMail({
-          name: 'TeamWorkspaceUpgraded',
-          to: user.email,
-          props: {
-            workspace: {
-              $$workspaceId: workspaceId,
-            },
-            isOwner: false,
-            url: link,
-          },
-          metadata: {
-            workspaceId,
-            recipientUserId: user.id,
-            source: { trusted: false },
-          },
-        });
-      })
-    );
-  }
 
   async sendReviewRequestNotification(inviteId: string) {
     const { workspaceId, inviteeUserId } = await this.getInviteInfo(inviteId);
@@ -319,26 +267,4 @@ export class WorkspaceService {
     return await this.mailer.trySend(command);
   }
 
-  async allocateSeats(workspaceId: string, quantity: number) {
-    const pendings = await this.models.workspaceUser.allocateSeats(
-      workspaceId,
-      quantity
-    );
-
-    if (!pendings.length) {
-      return;
-    }
-
-    const owner = await this.models.workspaceUser.getOwner(workspaceId);
-    for (const member of pendings) {
-      try {
-        await this.queue.add('notification.sendInvitation', {
-          inviterId: member.inviterId ?? owner.id,
-          inviteId: member.id,
-        });
-      } catch (e) {
-        this.logger.error('Failed to send invitation notification', e);
-      }
-    }
-  }
 }

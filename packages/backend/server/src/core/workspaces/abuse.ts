@@ -246,7 +246,9 @@ export class InviteQuotaAssertService {
     source?: RuntimeQuotaSourceInput;
   }): Promise<InviteQuotaAdmission> {
     const start = Date.now();
-    const seatQuota = await this.quota.getWorkspaceSeatQuota(input.workspaceId);
+    const { memberCount } = await this.quota.getWorkspaceQuotaWithUsage(
+      input.workspaceId
+    );
     let decision: RuntimeWorkspaceInviteQuotaDecision;
     try {
       decision = await this.runtime.assertWorkspaceInviteQuotaV1(input);
@@ -303,8 +305,7 @@ export class InviteQuotaAssertService {
           limit: decision.limit,
           current: decision.current,
           requested: decision.requested,
-          memberLimit: seatQuota.memberLimit,
-          memberCount: seatQuota.memberCount,
+          memberCount,
           retryAfter: decision.retryAfterSeconds,
           requestId: input.requestId,
           cfRay: input.source?.rayId,
@@ -342,8 +343,7 @@ export class InviteQuotaAssertService {
         limit: decision.limit,
         current: decision.current,
         requested: decision.requested,
-        memberLimit: seatQuota.memberLimit,
-        memberCount: seatQuota.memberCount,
+        memberCount,
         retryAfter: decision.retryAfterSeconds,
         requestId: input.requestId,
         cfRay: input.source?.rayId,

@@ -290,14 +290,6 @@ export class ChatSessionService {
     return states.filter((v): v is NonNullable<typeof v> => !!v);
   }
 
-  async getQuota(userId: string) {
-    return await this.conversationPolicy.getQuota(userId);
-  }
-
-  async checkQuota(userId: string) {
-    await this.conversationPolicy.checkQuota(userId);
-  }
-
   async create(options: ChatSessionOptions): Promise<string> {
     const sessionId = randomUUID();
     const prompt = await this.prompts.get(options.promptName);

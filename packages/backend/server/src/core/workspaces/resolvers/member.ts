@@ -14,7 +14,6 @@ import { nanoid } from 'nanoid';
 
 import {
   ActionForbidden,
-  ActionForbiddenOnNonTeamWorkspace,
   AlreadyInSpace,
   AuthenticationRequired,
   Cache,
@@ -26,7 +25,6 @@ import {
   isValidCacheTtl,
   mapAnyError,
   MemberNotFoundInSpace,
-  NoMoreSeat,
   OwnerCanNotLeaveWorkspace,
   QueryTooLong,
   RequestMutex,
@@ -46,7 +44,6 @@ import {
   WorkspacePolicyService,
   WorkspaceRole,
 } from '../../permission';
-import { QuotaService } from '../../quota';
 import { UserType } from '../../user';
 import { validators } from '../../utils/validators';
 import {
@@ -103,7 +100,6 @@ export class WorkspaceMemberResolver {
     private readonly mutex: RequestMutex,
     private readonly policy: WorkspacePolicyService,
     private readonly workspaceService: WorkspaceService,
-    private readonly quota: QuotaService,
     private readonly config: Config,
     private readonly inviteQuota: InviteQuotaAssertService,
     private readonly runtime: BackendRuntimeProvider
@@ -302,8 +298,6 @@ export class WorkspaceMemberResolver {
       targetDomains: aggregateTargetDomains(candidates),
       source: getAbuseRequestSource(context.req, this.config),
     });
-    const quota = await this.quota.getWorkspaceSeatQuota(workspaceId);
-    const isTeam = await this.workspaceService.isTeamWorkspace(workspaceId);
     const successfulCandidates: InviteCandidate[] = [];
     let reservationSettled = false;
 
@@ -326,57 +320,25 @@ export class WorkspaceMemberResolver {
             throw new AlreadyInSpace({ spaceId: workspaceId });
           }
 
-          if (!isTeam) {
-            const needMoreSeat =
-              quota.memberCount + successfulCandidates.length + 1 >
-              quota.memberLimit;
-            if (needMoreSeat) {
-              throw new NoMoreSeat({ spaceId: workspaceId });
-            }
-          }
-
-          // no need to check quota, directly go allocating seat path
-          if (isTeam) {
-            const role = await this.models.workspaceUser.set(
-              workspaceId,
-              target.id,
-              WorkspaceRole.Collaborator,
-              {
-                status: WorkspaceMemberStatus.AllocatingSeat,
-                source: WorkspaceMemberSource.Email,
-                inviterId: me.id,
-              }
-            );
-            await this.allocateAvailableTeamSeats(
-              workspaceId,
-              quota.memberLimit
-            );
-            results[candidate.index] = {
-              email: candidate.email,
-              inviteId: role.id,
-            };
-            successfulCandidates.push(candidate);
-          } else {
-            const role = await this.models.workspaceUser.set(
-              workspaceId,
-              target.id,
-              WorkspaceRole.Collaborator,
-              {
-                status: WorkspaceMemberStatus.Pending,
-                source: WorkspaceMemberSource.Email,
-                inviterId: me.id,
-              }
-            );
-            this.event.emit('workspace.members.invite', {
-              inviteId: role.id,
+          const role = await this.models.workspaceUser.set(
+            workspaceId,
+            target.id,
+            WorkspaceRole.Collaborator,
+            {
+              status: WorkspaceMemberStatus.Pending,
+              source: WorkspaceMemberSource.Email,
               inviterId: me.id,
-            });
-            results[candidate.index] = {
-              email: candidate.email,
-              inviteId: role.id,
-            };
-            successfulCandidates.push(candidate);
-          }
+            }
+          );
+          this.event.emit('workspace.members.invite', {
+            inviteId: role.id,
+            inviterId: me.id,
+          });
+          results[candidate.index] = {
+            email: candidate.email,
+            inviteId: role.id,
+          };
+          successfulCandidates.push(candidate);
         } catch (error) {
           results[candidate.index] = {
             email: candidate.email,
@@ -516,33 +478,15 @@ export class WorkspaceMemberResolver {
       .workspace(workspaceId)
       .assert('Workspace.Users.Manage');
 
-    const quota = await this.quota.getWorkspaceSeatQuota(workspaceId);
-    const isTeam = await this.workspaceService.isTeamWorkspace(workspaceId);
     const role = await this.models.workspaceUser.get(workspaceId, userId);
 
     if (role) {
       if (role.status === WorkspaceMemberStatus.UnderReview) {
-        if (isTeam) {
-          await this.models.workspaceUser.setStatus(
-            workspaceId,
-            userId,
-            WorkspaceMemberStatus.AllocatingSeat,
-            {
-              inviterId: me.id,
-            }
-          );
-          await this.allocateAvailableTeamSeats(workspaceId, quota.memberLimit);
-        } else {
-          if (quota.memberCount >= quota.memberLimit) {
-            throw new NoMoreSeat({ spaceId: workspaceId });
-          } else {
-            await this.models.workspaceUser.setStatus(
-              workspaceId,
-              userId,
-              WorkspaceMemberStatus.Accepted
-            );
-          }
-        }
+        await this.models.workspaceUser.setStatus(
+          workspaceId,
+          userId,
+          WorkspaceMemberStatus.Accepted
+        );
 
         this.event.emit('workspace.members.updated', {
           workspaceId,
@@ -585,12 +529,6 @@ export class WorkspaceMemberResolver {
     if (newRole === WorkspaceRole.Owner) {
       await this.models.workspaceUser.setOwner(workspaceId, userId);
     } else {
-      // non-team workspace can only transfer ownership, but no detailed permission control
-      const isTeam = await this.workspaceService.isTeamWorkspace(workspaceId);
-      if (!isTeam) {
-        throw new ActionForbiddenOnNonTeamWorkspace();
-      }
-
       await this.models.workspaceUser.set(workspaceId, userId, newRole);
       if (role.status !== WorkspaceMemberStatus.Accepted) {
         this.event.emit('workspace.members.updated', {
@@ -787,12 +725,6 @@ export class WorkspaceMemberResolver {
   private async acceptInvitationByEmail(role: WorkspaceUserCompat) {
     await this.assertWorkspaceAcceptsMemberChange(role.workspaceId);
 
-    const hasSeat = await this.quota.tryCheckSeat(role.workspaceId, true);
-
-    if (!hasSeat) {
-      throw new NoMoreSeat({ spaceId: role.workspaceId });
-    }
-
     await this.models.workspaceUser.setStatus(
       role.workspaceId,
       role.userId,
@@ -846,8 +778,4 @@ export class WorkspaceMemberResolver {
     }
   }
 
-  private async allocateAvailableTeamSeats(workspaceId: string, limit: number) {
-    if (limit <= 0) return;
-    await this.workspaceService.allocateSeats(workspaceId, limit);
-  }
 }

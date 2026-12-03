@@ -158,29 +158,22 @@ async fn insert_invite_quota_fixture(
     r#"
     INSERT INTO effective_workspace_quota_states (
       workspace_id,
-      plan,
-      owner_user_id,
-      uses_owner_quota,
-      seat_limit,
       member_count,
-      overcapacity_member_count,
       blob_limit,
       storage_quota,
       used_storage_quota,
       history_period_seconds,
       readonly,
       readonly_reasons,
-      flags,
       known,
       stale,
       last_reconciled_at,
       stale_after
     )
-    VALUES ($1, 'paid_team', $2, false, 10, 3, 0, 1, 1, 0, 1, false, ARRAY[]::TEXT[], '{}'::jsonb, true, $3, clock_timestamp(), clock_timestamp() + interval '1 day')
+    VALUES ($1, 3, 1, 1, 0, 1, false, ARRAY[]::TEXT[], true, $2, clock_timestamp(), clock_timestamp() + interval '1 day')
     "#,
   )
   .bind(&workspace_id)
-  .bind(&user_id)
   .bind(stale)
   .execute(&pool)
   .await?;

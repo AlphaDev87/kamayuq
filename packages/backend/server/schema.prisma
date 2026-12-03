@@ -27,8 +27,8 @@ model User {
 
   features                    UserFeature[]
   workspaceMembers            WorkspaceMember[]
-  workspaceInvitations        WorkspaceInvitation[]          @relation("workspace_invitation_invitee")
-  createdWorkspaceInvitations WorkspaceInvitation[]          @relation("workspace_invitation_inviter")
+  workspaceInvitations        WorkspaceInvitation[]       @relation("workspace_invitation_invitee")
+  createdWorkspaceInvitations WorkspaceInvitation[]       @relation("workspace_invitation_inviter")
   // Invite others to join the workspace
   connectedAccounts           ConnectedAccount[]
   calendarAccounts            CalendarAccount[]
@@ -37,21 +37,20 @@ model User {
   aiSessions                  AiSession[]
   appConfigs                  AppConfig[]
   userSnapshots               UserSnapshot[]
-  createdSnapshot             Snapshot[]                     @relation("createdSnapshot")
-  updatedSnapshot             Snapshot[]                     @relation("updatedSnapshot")
-  createdUpdate               Update[]                       @relation("createdUpdate")
-  createdHistory              SnapshotHistory[]              @relation("createdHistory")
-  createdAiJobs               AiJobs[]                       @relation("createdAiJobs")
+  createdSnapshot             Snapshot[]                  @relation("createdSnapshot")
+  updatedSnapshot             Snapshot[]                  @relation("updatedSnapshot")
+  createdUpdate               Update[]                    @relation("createdUpdate")
+  createdHistory              SnapshotHistory[]           @relation("createdHistory")
+  createdAiJobs               AiJobs[]                    @relation("createdAiJobs")
   // receive notifications
-  notifications               Notification[]                 @relation("user_notifications")
+  notifications               Notification[]              @relation("user_notifications")
   settings                    UserSettings?
   comments                    Comment[]
   replies                     Reply[]
-  commentAttachments          CommentAttachment[]            @relation("createdCommentAttachments")
+  commentAttachments          CommentAttachment[]         @relation("createdCommentAttachments")
   workspaceCalendars          WorkspaceCalendar[]
   workspaceMemberLastAccesses WorkspaceMemberLastAccess[]
   quotaState                  EffectiveUserQuotaState?
-  ownedQuotaStates            EffectiveWorkspaceQuotaState[]
 
   @@index([email])
   @@map("users")
@@ -216,13 +215,10 @@ model Workspace {
 
 model EffectiveUserQuotaState {
   userId               String    @id @map("user_id") @db.VarChar
-  plan                 String    @db.Text
   blobLimit            BigInt    @map("blob_limit") @db.BigInt
   storageQuota         BigInt    @map("storage_quota") @db.BigInt
   usedStorageQuota     BigInt    @default(0) @map("used_storage_quota") @db.BigInt
   historyPeriodSeconds Int       @map("history_period_seconds") @db.Integer
-  copilotActionLimit   Int?      @map("copilot_action_limit") @db.Integer
-  flags                Json      @default("{}") @db.JsonB
   known                Boolean   @default(false)
   stale                Boolean   @default(false)
   lastReconciledAt     DateTime? @map("last_reconciled_at") @db.Timestamptz(3)
@@ -238,31 +234,23 @@ model EffectiveUserQuotaState {
 }
 
 model EffectiveWorkspaceQuotaState {
-  workspaceId             String    @id @map("workspace_id") @db.VarChar
-  plan                    String    @db.Text
-  ownerUserId             String?   @map("owner_user_id") @db.VarChar
-  usesOwnerQuota          Boolean   @default(false) @map("uses_owner_quota")
-  seatLimit               Int       @map("seat_limit") @db.Integer
-  memberCount             Int       @default(0) @map("member_count") @db.Integer
-  overcapacityMemberCount Int       @default(0) @map("overcapacity_member_count") @db.Integer
-  blobLimit               BigInt    @map("blob_limit") @db.BigInt
-  storageQuota            BigInt    @map("storage_quota") @db.BigInt
-  usedStorageQuota        BigInt    @default(0) @map("used_storage_quota") @db.BigInt
-  historyPeriodSeconds    Int       @map("history_period_seconds") @db.Integer
-  readonly                Boolean   @default(false)
-  readonlyReasons         String[]  @default([]) @map("readonly_reasons") @db.Text
-  flags                   Json      @default("{}") @db.JsonB
-  known                   Boolean   @default(false)
-  stale                   Boolean   @default(false)
-  lastReconciledAt        DateTime? @map("last_reconciled_at") @db.Timestamptz(3)
-  staleAfter              DateTime? @map("stale_after") @db.Timestamptz(3)
-  createdAt               DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt               DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  workspaceId          String    @id @map("workspace_id") @db.VarChar
+  memberCount          Int       @default(0) @map("member_count") @db.Integer
+  blobLimit            BigInt    @map("blob_limit") @db.BigInt
+  storageQuota         BigInt    @map("storage_quota") @db.BigInt
+  usedStorageQuota     BigInt    @default(0) @map("used_storage_quota") @db.BigInt
+  historyPeriodSeconds Int       @map("history_period_seconds") @db.Integer
+  readonly             Boolean   @default(false)
+  readonlyReasons      String[]  @default([]) @map("readonly_reasons") @db.Text
+  known                Boolean   @default(false)
+  stale                Boolean   @default(false)
+  lastReconciledAt     DateTime? @map("last_reconciled_at") @db.Timestamptz(3)
+  staleAfter           DateTime? @map("stale_after") @db.Timestamptz(3)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  owner     User?     @relation(fields: [ownerUserId], references: [id], onDelete: SetNull)
 
-  @@index([ownerUserId])
   @@index([known, stale])
   @@index([readonly, stale])
   @@index([staleAfter])

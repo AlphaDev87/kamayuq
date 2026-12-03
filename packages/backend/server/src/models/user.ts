@@ -285,14 +285,10 @@ export class UserModel extends BaseModel {
   async delete(id: string) {
     const ownedWorkspaces = await this.ownedWorkspaces(id);
 
-    for (const ws of ownedWorkspaces) {
-      const isTeamWorkspace = await this.models.workspace.isTeamWorkspace(
-        ws.workspaceId
-      );
-
-      if (isTeamWorkspace) {
-        throw new CannotDeleteAccountWithOwnedTeamWorkspace();
-      }
+    // kamayuq: todo workspace es Team, así que no se puede borrar la cuenta
+    // mientras sea dueña de alguno (hay que transferirlo antes).
+    if (ownedWorkspaces.length > 0) {
+      throw new CannotDeleteAccountWithOwnedTeamWorkspace();
     }
 
     await this.event.emitAsync('user.preDelete', { id });

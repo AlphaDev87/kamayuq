@@ -540,9 +540,6 @@ type Copilot {
   chats(docId: String, options: QueryChatHistoriesInput, pagination: PaginationInput!): PaginatedCopilotHistoriesType!
   histories(docId: String, options: QueryChatHistoriesInput): [CopilotHistories!]! @deprecated(reason: "use `chats` instead")
 
-  """Get the quota of the user in the workspace"""
-  quota: CopilotQuota!
-
   """List native built-in route choices for a prompt"""
   routeOptions(promptName: String!): CopilotRouteOptions
 
@@ -605,11 +602,6 @@ type CopilotProviderSideErrorDataType {
   kind: String!
   message: String!
   provider: String!
-}
-
-type CopilotQuota {
-  limit: SafeInt
-  used: SafeInt!
 }
 
 type CopilotRouteOptions {
@@ -2394,21 +2386,15 @@ union UserOrLimitedUser = LimitedUserType | UserType
 
 type UserQuotaHumanReadableType {
   blobLimit: String!
-  copilotActionLimit: String!
   historyPeriod: String!
-  memberLimit: String!
-  name: String!
   storageQuota: String!
   usedStorageQuota: String!
 }
 
 type UserQuotaType {
   blobLimit: SafeInt!
-  copilotActionLimit: Int
   historyPeriod: SafeInt!
   humanReadable: UserQuotaHumanReadableType!
-  memberLimit: Int!
-  name: String!
   storageQuota: SafeInt!
   usedStorageQuota: SafeInt!
 }
@@ -2597,11 +2583,8 @@ type WorkspaceByokProfileType {
 
 type WorkspaceByokSettingsType {
   catalog: WorkspaceByokCatalogType!
-  entitled: Boolean!
-  localEntitled: Boolean!
   policy: WorkspaceByokPolicyType!
   profiles: [WorkspaceByokProfileType!]!
-  serverEntitled: Boolean!
   workspaceId: String!
 }
 
@@ -2699,9 +2682,6 @@ type WorkspaceQuotaHumanReadableType {
   blobLimit: String!
   historyPeriod: String!
   memberCount: String!
-  memberLimit: String!
-  name: String!
-  overcapacityMemberCount: String!
   storageQuota: String!
   storageQuotaUsed: String!
 }
@@ -2711,9 +2691,6 @@ type WorkspaceQuotaType {
   historyPeriod: SafeInt!
   humanReadable: WorkspaceQuotaHumanReadableType!
   memberCount: Int!
-  memberLimit: Int!
-  name: String!
-  overcapacityMemberCount: Int!
   storageQuota: SafeInt!
   usedStorageQuota: SafeInt!
 }
@@ -2808,9 +2785,6 @@ type WorkspaceType {
 
   """Search docs by keyword"""
   searchDocs(input: SearchDocsInput!): [SearchDocObjectType!]!
-
-  """if workspace is team workspace"""
-  team: Boolean!
 }
 
 type WorkspaceUserType {

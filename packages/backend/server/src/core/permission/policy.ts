@@ -5,7 +5,8 @@ import { OnEvent } from '../../base';
 import { Models, WorkspaceRole } from '../../models';
 import { QuotaStateService } from '../quota/state';
 
-export type WorkspaceReadonlyReason = 'member_overflow' | 'storage_overflow';
+// kamayuq: sin planes, solo el almacenamiento puede dejar un workspace en solo lectura.
+export type WorkspaceReadonlyReason = 'storage_overflow';
 type WorkspaceQuotaSnapshot = Awaited<
   ReturnType<QuotaStateService['reconcileWorkspaceQuotaState']>
 > & {
@@ -13,12 +14,9 @@ type WorkspaceQuotaSnapshot = Awaited<
 };
 
 export type WorkspaceState = {
-  isTeamWorkspace: boolean;
   isReadonly: boolean;
   readonlyReasons: WorkspaceReadonlyReason[];
-  canRecoverByRemovingMembers: boolean;
   canRecoverByDeletingBlobs: boolean;
-  usesFallbackOwnerQuota: boolean;
 };
 
 declare global {
@@ -57,12 +55,9 @@ export class WorkspacePolicyService {
     const readonlyReasons = quotaSnapshot.readonlyReasons;
 
     return {
-      isTeamWorkspace: ['team', 'selfhost_team'].includes(quotaSnapshot.plan),
       isReadonly: readonlyReasons.length > 0,
       readonlyReasons,
-      canRecoverByRemovingMembers: readonlyReasons.includes('member_overflow'),
       canRecoverByDeletingBlobs: readonlyReasons.includes('storage_overflow'),
-      usesFallbackOwnerQuota: quotaSnapshot.usesOwnerQuota,
     };
   }
 

@@ -5,8 +5,7 @@ import {
   PrismaClient,
 } from '@prisma/client';
 
-import { EventBus, OnEvent } from '../../base';
-import { type Quota, USER_PLAN, WORKSPACE_PLAN } from './plan';
+import { Config, EventBus, OnEvent } from '../../base';
 
 const STATE_TTL = 1000 * 60 * 10;
 
@@ -34,8 +33,19 @@ export class QuotaStateService {
 
   constructor(
     private readonly db: PrismaClient,
-    private readonly event: EventBus
+    private readonly event: EventBus,
+    private readonly config: Config
   ) {}
+
+  /** kamayuq: límites técnicos iguales para todos (ver ./limits.ts). */
+  private limits() {
+    const { blobLimit, storageQuota, historyPeriod } = this.config.quota;
+    return {
+      blobLimit: BigInt(blobLimit),
+      storageQuota: BigInt(storageQuota),
+      historyPeriodSeconds: historyPeriod,
+    };
+  }
 
   async getWorkspaceQuotaState(workspaceId: string) {
     return await this.db.effectiveWorkspaceQuotaState.findUnique({
@@ -57,8 +67,6 @@ export class QuotaStateService {
     userId: string,
     options: { emit?: boolean }
   ) {
-    // kamayuq: plan fijo (ver ./plan.ts)
-    const resolved = USER_PLAN;
     const [previous, usedStorageQuota] = await Promise.all([
       this.db.effectiveUserQuotaState.findUnique({ where: { userId } }),
       this.getOwnerStorageUsage(userId),
@@ -66,10 +74,8 @@ export class QuotaStateService {
     const now = new Date();
 
     const update = {
-      plan: resolved.plan,
-      ...this.quotaData(resolved.quota),
+      ...this.limits(),
       usedStorageQuota,
-      flags: resolved.flags,
       known: true,
       stale: false,
       lastReconciledAt: now,
@@ -121,40 +127,26 @@ export class QuotaStateService {
     workspaceId: string,
     options: { emit?: boolean }
   ) {
-    const owner = await this.getWorkspaceOwner(workspaceId);
-    // kamayuq: plan fijo (ver ./plan.ts). Todo workspace tiene cuota propia
-    // (Team), nunca usa la del dueño.
-    const resolved = WORKSPACE_PLAN;
     const [previous, memberCount, usedStorageQuota] = await Promise.all([
       this.db.effectiveWorkspaceQuotaState.findUnique({
         where: { workspaceId },
       }),
-      this.getChargedMemberCount(workspaceId),
+      this.getMemberCount(workspaceId),
       this.getWorkspaceStorageUsage(workspaceId),
     ]);
-    const usesOwnerQuota = false;
-    const { quota, plan } = resolved;
-    const storageQuota = BigInt(quota.storageQuota);
-    const seatLimit = quota.seatLimit ?? 0;
-    const overcapacityMemberCount = Math.max(memberCount - seatLimit, 0);
-    const readonlyReasons = [
-      overcapacityMemberCount > 0 ? 'member_overflow' : null,
-      usedStorageQuota > storageQuota ? 'storage_overflow' : null,
-    ].filter((reason): reason is string => !!reason);
+    const limits = this.limits();
+    // kamayuq: lo único que deja un workspace en solo lectura es pasarse del
+    // almacenamiento (límite técnico), no la cantidad de miembros.
+    const readonlyReasons =
+      usedStorageQuota > limits.storageQuota ? ['storage_overflow'] : [];
     const now = new Date();
 
     const update = {
-      plan,
-      ownerUserId: owner.id,
-      usesOwnerQuota,
-      seatLimit,
+      ...limits,
       memberCount,
-      overcapacityMemberCount,
-      ...this.workspaceQuotaData(quota),
       usedStorageQuota,
       readonly: readonlyReasons.length > 0,
       readonlyReasons,
-      flags: resolved.flags,
       known: true,
       stale: false,
       lastReconciledAt: now,
@@ -199,11 +191,9 @@ export class QuotaStateService {
 
   @OnEvent('workspace.owner.changed')
   async onWorkspaceOwnerChanged({
-    workspaceId,
     from,
     to,
   }: Events['workspace.owner.changed']) {
-    await this.reconcileWorkspaceQuotaState(workspaceId);
     await Promise.all([
       this.reconcileUserQuotaState(from),
       this.reconcileUserQuotaState(to),
@@ -214,41 +204,22 @@ export class QuotaStateService {
   async onWorkspaceBlobsUpdated({
     workspaceId,
   }: Events['workspace.blobs.updated']) {
-    const owner = await this.getWorkspaceOwner(workspaceId);
-    await Promise.all([
-      this.reconcileWorkspaceQuotaState(workspaceId),
-      this.reconcileUserQuotaState(owner.id),
-    ]);
+    await this.reconcileWorkspaceQuotaState(workspaceId);
   }
 
-  // kamayuq: todo workspace tiene cuota propia, así que nada cuenta contra
-  // el almacenamiento del usuario.
-  private async getOwnerStorageUsage(_userId: string) {
-    return 0n;
-  }
-
-  private async getWorkspaceOwner(workspaceId: string) {
-    const owner = await this.db.workspaceMember.findFirst({
-      where: {
-        workspaceId,
-        role: 'owner',
-        state: 'active',
-      },
-      select: {
-        user: {
-          select: {
-            id: true,
-          },
-        },
-      },
+  // Uso informativo: suma de lo que ocupan los workspaces que el usuario posee.
+  private async getOwnerStorageUsage(userId: string) {
+    const owned = await this.db.workspaceMember.findMany({
+      where: { userId, role: 'owner', state: 'active' },
+      select: { workspaceId: true },
     });
-    if (!owner) {
-      throw new Error('Workspace owner not found');
-    }
-    return owner.user;
+    const usages = await this.mapMany(owned, ({ workspaceId }) =>
+      this.getWorkspaceStorageUsage(workspaceId)
+    );
+    return usages.reduce((total, usage) => total + usage, 0n);
   }
 
-  private async getChargedMemberCount(workspaceId: string) {
+  private async getMemberCount(workspaceId: string) {
     const [members, invitations] = await Promise.all([
       this.db.workspaceMember.count({
         where: { workspaceId, state: 'active' },
@@ -292,23 +263,6 @@ export class QuotaStateService {
     );
   }
 
-  private quotaData(quota: Quota) {
-    return {
-      blobLimit: BigInt(quota.blobLimit),
-      storageQuota: BigInt(quota.storageQuota),
-      historyPeriodSeconds: quota.historyPeriod,
-      copilotActionLimit: quota.copilotActionLimit ?? null,
-    };
-  }
-
-  private workspaceQuotaData(quota: Quota) {
-    return {
-      blobLimit: BigInt(quota.blobLimit),
-      storageQuota: BigInt(quota.storageQuota),
-      historyPeriodSeconds: quota.historyPeriod,
-    };
-  }
-
   private async reconcileMany(tasks: Array<() => Promise<unknown>>) {
     await this.mapMany(tasks, task => task());
   }
@@ -338,15 +292,12 @@ export class QuotaStateService {
       return true;
     }
     return (
-      previous.plan !== current.plan ||
       previous.blobLimit !== current.blobLimit ||
       previous.storageQuota !== current.storageQuota ||
       previous.usedStorageQuota !== current.usedStorageQuota ||
       previous.historyPeriodSeconds !== current.historyPeriodSeconds ||
-      previous.copilotActionLimit !== current.copilotActionLimit ||
       previous.known !== current.known ||
-      previous.stale !== current.stale ||
-      JSON.stringify(previous.flags) !== JSON.stringify(current.flags)
+      previous.stale !== current.stale
     );
   }
 
@@ -362,12 +313,7 @@ export class QuotaStateService {
       return true;
     }
     return (
-      previous.plan !== current.plan ||
-      previous.ownerUserId !== current.ownerUserId ||
-      previous.usesOwnerQuota !== current.usesOwnerQuota ||
-      previous.seatLimit !== current.seatLimit ||
       previous.memberCount !== current.memberCount ||
-      previous.overcapacityMemberCount !== current.overcapacityMemberCount ||
       previous.blobLimit !== current.blobLimit ||
       previous.storageQuota !== current.storageQuota ||
       previous.usedStorageQuota !== current.usedStorageQuota ||
@@ -376,8 +322,7 @@ export class QuotaStateService {
       previous.known !== current.known ||
       previous.stale !== current.stale ||
       previous.readonlyReasons.join(',') !==
-        current.readonlyReasons.join(',') ||
-      JSON.stringify(previous.flags) !== JSON.stringify(current.flags)
+        current.readonlyReasons.join(',')
     );
   }
 

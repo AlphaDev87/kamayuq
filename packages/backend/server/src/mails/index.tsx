@@ -5,13 +5,6 @@ import { render } from './render';
 import {
   TeamBecomeAdmin,
   TeamBecomeCollaborator,
-  TeamDeleteIn24Hours,
-  TeamDeleteInOneMonth,
-  TeamExpired,
-  TeamExpireSoon,
-  TeamLicense,
-  TeamWorkspaceDeleted,
-  TeamWorkspaceUpgraded,
 } from './teams';
 import TestMail from './test-mail';
 import {
@@ -115,40 +108,11 @@ export const Renderers = {
   CommentMention: make(CommentMention, 'You were mentioned in a comment'),
   //#endregion
 
-  //#region Team
-  TeamWorkspaceUpgraded: make(TeamWorkspaceUpgraded, props =>
-    props.isOwner
-      ? 'Your workspace has been upgraded to team workspace! 🎉'
-      : 'A workspace has been upgraded to team workspace! 🎉'
-  ),
+  //#region Team (roles)
   TeamBecomeAdmin: make(TeamBecomeAdmin, 'You are now a workspace admin'),
   TeamBecomeCollaborator: make(
     TeamBecomeCollaborator,
     'Your workspace role has been changed'
-  ),
-  TeamDeleteIn24Hours: make(
-    TeamDeleteIn24Hours,
-    '[Action Required] Final warning: Your workspace will be deleted in 24 hours'
-  ),
-  TeamDeleteInOneMonth: make(
-    TeamDeleteInOneMonth,
-    '[Action Required] Important: Your workspace will be deleted soon'
-  ),
-  TeamWorkspaceDeleted: make(
-    TeamWorkspaceDeleted,
-    'Your workspace has been deleted'
-  ),
-  TeamWorkspaceExpireSoon: make(
-    TeamExpireSoon,
-    '[Action Required] Your team workspace will expire soon'
-  ),
-  TeamWorkspaceExpired: make(TeamExpired, 'Your team workspace has expired'),
-  //#endregion
-
-  //#region License
-  TeamLicense: make(
-    TeamLicense,
-    'Your AFFiNE Self-Hosted Team Workspace license is ready'
   ),
   //#endregion
 } as const;

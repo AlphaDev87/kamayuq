@@ -22,10 +22,6 @@ pub(super) struct ActorFacts {
 
 #[derive(Clone, Debug)]
 pub(super) struct QuotaFacts {
-  pub(super) plan: String,
-  pub(super) owner_user_id: Option<String>,
-  pub(super) uses_owner_quota: bool,
-  pub(super) seat_limit: i32,
   pub(super) member_count: i32,
   pub(super) known: bool,
   pub(super) stale: bool,
@@ -67,28 +63,13 @@ pub(super) fn source_cohort_subject_key(prefix: &str, domain: &str) -> String {
   )
 }
 
-fn quota_subject(workspace_id: &str, quota: &QuotaFacts) -> (String, i32) {
-  if quota.uses_owner_quota || !quota.plan.to_ascii_lowercase().contains("team") {
-    (
-      format!("owner:{}", quota.owner_user_id.as_deref().unwrap_or(workspace_id)),
-      quota.seat_limit,
-    )
-  } else {
-    (format!("workspace:{workspace_id}"), quota.seat_limit)
-  }
-}
+// kamayuq: sin planes ni asientos. Los topes por workspace son fijos; las
+// reglas de seguridad (antigüedad, verificación, actividad) siguen iguales.
+const WORKSPACE_INVITES_PER_WEEK: i32 = 1000;
+const HIGH_RISK_DOMAIN_INVITES_PER_WEEK: i32 = 20;
 
-fn plan_ceiling_7d(plan: &str, seat_limit: i32) -> i32 {
-  let normalized = plan.to_ascii_lowercase();
-  if normalized.contains("enterprise") || normalized.contains("team") && !normalized.contains("trial") {
-    seat_limit.saturating_mul(2)
-  } else if normalized.contains("trial") {
-    50
-  } else if normalized.contains("pro") {
-    20
-  } else {
-    10
-  }
+fn quota_subject(workspace_id: &str) -> String {
+  format!("workspace:{workspace_id}")
 }
 
 fn base_invite_limits(
@@ -103,47 +84,20 @@ fn base_invite_limits(
   }
   let account_age = now - actor.created_at;
   let workspace_age = now - workspace.created_at;
-  let mut single = 5;
-  let mut per_hour = 5;
-  let mut per_day = 15;
-  let mut per_week = 30;
 
   if account_age < Duration::hours(24) {
     return (0, 0, 0, 0);
   }
-  if !actor.email_verified {
-    single = 1;
-    per_hour = 1;
-    per_day = 3;
-    per_week = 5;
+  // (por pedido, por hora, por día, por semana) según la confianza en la cuenta
+  let (mut single, mut per_hour, mut per_day, mut per_week) = if !actor.email_verified {
+    (1, 1, 3, 5)
   } else if account_age < Duration::days(7) {
-    single = 3;
-    per_hour = 3;
-    per_day = 5;
-    per_week = 10;
+    (3, 3, 5, 10)
   } else if account_age < Duration::days(30) {
-    single = 5;
-    per_hour = 5;
-    per_day = 15;
-    per_week = 30;
+    (5, 5, 15, 30)
   } else {
-    let plan = quota.plan.to_ascii_lowercase();
-    if plan.contains("team") && !plan.contains("trial") {
-      single = quota.seat_limit.min(20);
-      per_hour = 20;
-      per_day = 50;
-    } else if plan.contains("trial") {
-      single = 10;
-      per_hour = 10;
-      per_day = 30;
-      per_week = 80;
-    } else if plan.contains("pro") {
-      single = 8;
-      per_hour = 8;
-      per_day = 20;
-      per_week = 50;
-    }
-  }
+    (20, 20, 50, 30)
+  };
 
   if workspace_age < Duration::hours(24) || quota.member_count <= 1 {
     single = single.min(3);
@@ -154,7 +108,7 @@ fn base_invite_limits(
     per_day = per_day.min((per_day as f32 * 0.5).ceil() as i32).max(1);
   }
 
-  if activity.workspace_pending > quota.seat_limit.saturating_mul(2).max(6) {
+  if activity.workspace_pending > quota.member_count.saturating_mul(2).max(6) {
     single = single.min(2);
     per_day = per_day.min(5);
   }
@@ -171,8 +125,7 @@ fn base_invite_limits(
     per_week = per_week.min(20);
   }
 
-  let seat_7d = plan_ceiling_7d(&quota.plan, quota.seat_limit).min(quota.seat_limit.saturating_mul(2));
-  (single, per_hour, per_day, per_week.min(seat_7d))
+  (single, per_hour, per_day, per_week.min(WORKSPACE_INVITES_PER_WEEK))
 }
 
 pub(super) fn evaluate_projection(quota: &QuotaFacts, now: DateTime<Utc>) -> Option<&'static str> {
@@ -209,8 +162,8 @@ pub(super) fn build_invite_scopes(
   }
 
   let actor_subject = subject_hash(&actor.email, config);
-  let (quota_subject, seat_limit) = quota_subject(&input.workspace_id, quota);
-  let quota_subject_7d = plan_ceiling_7d(&quota.plan, seat_limit).min(seat_limit.saturating_mul(2));
+  let quota_subject = quota_subject(&input.workspace_id);
+  let quota_subject_7d = WORKSPACE_INVITES_PER_WEEK;
   let mut scopes = vec![
     scope(
       format!("invite:user:{}", input.actor_user_id),
@@ -259,7 +212,7 @@ pub(super) fn build_invite_scopes(
   for target in &input.target_domains {
     let domain = normalize_domain(&target.domain);
     let limit_7d = if high_risk_domain(&domain, config) {
-      quota_subject_7d.min((seat_limit / 2).max(2))
+      quota_subject_7d.min(HIGH_RISK_DOMAIN_INVITES_PER_WEEK)
     } else {
       quota_subject_7d
     };
@@ -449,12 +402,8 @@ mod tests {
     WorkspaceFacts { created_at }
   }
 
-  fn quota(plan: &str, seat_limit: i32) -> QuotaFacts {
+  fn quota() -> QuotaFacts {
     QuotaFacts {
-      plan: plan.to_string(),
-      owner_user_id: Some("owner-1".to_string()),
-      uses_owner_quota: false,
-      seat_limit,
       member_count: 10,
       known: true,
       stale: false,
@@ -467,7 +416,7 @@ mod tests {
   }
 
   #[test]
-  fn seat_based_weekly_limit_binds_paid_team_and_high_risk_domain() {
+  fn fixed_weekly_limit_binds_workspace_and_high_risk_domain() {
     let now = Utc.with_ymd_and_hms(2026, 7, 6, 0, 0, 0).single().unwrap();
     let input = RuntimeWorkspaceInviteQuotaInput {
       actor_user_id: "u1".to_string(),
@@ -484,7 +433,7 @@ mod tests {
       &input,
       &user(now - Duration::days(60)),
       &workspace(now - Duration::days(60)),
-      &quota("paid_team", 10),
+      &quota(),
       &InviteActivityFacts::default(),
       &invite_config(),
       now,
@@ -494,23 +443,12 @@ mod tests {
       .iter()
       .find(|scope| scope.scope_key == "invite:quota_subject:workspace:w1" && scope.window_seconds == 604_800)
       .unwrap();
-    assert_eq!(quota_subject.limit, 20);
+    assert_eq!(quota_subject.limit, WORKSPACE_INVITES_PER_WEEK);
     let high_risk = scopes
       .iter()
       .find(|scope| scope.scope_key == "invite:quota_subject_domain:workspace:w1:qq.com")
       .unwrap();
-    assert_eq!(high_risk.limit, 5);
-  }
-
-  #[test]
-  fn owner_quota_subject_does_not_scale_by_workspace_count() {
-    let facts = QuotaFacts {
-      uses_owner_quota: true,
-      owner_user_id: Some("owner-a".to_string()),
-      ..quota("free", 3)
-    };
-    assert_eq!(quota_subject("w1", &facts), ("owner:owner-a".to_string(), 3));
-    assert_eq!(plan_ceiling_7d("free", 3).min(3 * 2), 6);
+    assert_eq!(high_risk.limit, HIGH_RISK_DOMAIN_INVITES_PER_WEEK);
   }
 
   #[test]
@@ -537,7 +475,7 @@ mod tests {
       &input,
       &user(now - Duration::days(60)),
       &workspace(now - Duration::days(60)),
-      &quota("paid_team", 10),
+      &quota(),
       &activity,
       &invite_config(),
       now,

@@ -38,34 +38,21 @@ async function ensureWorkspaceAdminStatsDirtyTriggerGuard(db: PrismaClient) {
 }
 
 async function backfillUnknownQuotaRuntimeStates(db: PrismaClient) {
+  // kamayuq: las cuotas ya no tienen plan; solo se crean filas "stale" que el
+  // server completa con los límites técnicos (ver core/quota/limits.ts).
   await db.$executeRaw`
     INSERT INTO effective_user_quota_states (
       user_id,
-      plan,
       blob_limit,
       storage_quota,
       used_storage_quota,
       history_period_seconds,
-      copilot_action_limit,
-      flags,
       known,
       stale,
       last_reconciled_at,
       stale_after
     )
-    SELECT
-      users.id,
-      'free',
-      0,
-      0,
-      0,
-      0,
-      NULL,
-      '{}'::jsonb,
-      false,
-      true,
-      NULL,
-      NULL
+    SELECT users.id, 0, 0, 0, 0, false, true, NULL, NULL
     FROM users
     ON CONFLICT (user_id)
     DO UPDATE SET
@@ -75,50 +62,27 @@ async function backfillUnknownQuotaRuntimeStates(db: PrismaClient) {
 
   await db.$executeRaw`
     WITH owners AS (
-      SELECT workspace_id, user_id
+      SELECT workspace_id
       FROM workspace_members
       WHERE role = 'owner'
         AND state = 'active'
     )
     INSERT INTO effective_workspace_quota_states (
       workspace_id,
-      plan,
-      owner_user_id,
-      uses_owner_quota,
-      seat_limit,
       member_count,
-      overcapacity_member_count,
       blob_limit,
       storage_quota,
       used_storage_quota,
       history_period_seconds,
       readonly,
       readonly_reasons,
-      flags,
       known,
       stale,
       last_reconciled_at,
       stale_after
     )
     SELECT
-      workspaces.id,
-      'free',
-      owners.user_id,
-      true,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      false,
-      ARRAY[]::text[],
-      '{}'::jsonb,
-      false,
-      true,
-      NULL,
-      NULL
+      workspaces.id, 0, 0, 0, 0, 0, false, ARRAY[]::text[], false, true, NULL, NULL
     FROM workspaces
     JOIN owners ON owners.workspace_id = workspaces.id
     ON CONFLICT (workspace_id)

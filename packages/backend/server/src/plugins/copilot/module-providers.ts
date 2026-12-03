@@ -1,4 +1,4 @@
-import { ByokEntitlementPolicy, WorkspaceByokResolver } from './byok';
+import { ByokAccessPolicy, WorkspaceByokResolver } from './byok';
 import { HistoryAttachmentUrlProjector } from './compat/history-attachment-url-projector';
 import { CompatHistoryProjector } from './compat/history-projector';
 import { HistoryPromptPreloadProjector } from './compat/history-prompt-preload-projector';
@@ -55,7 +55,7 @@ import {
 export const COPILOT_PROVIDER_PROVIDERS: [] = [];
 
 export const COPILOT_RUNTIME_PROVIDERS = [
-  ByokEntitlementPolicy,
+  ByokAccessPolicy,
   ChatSessionService,
   ConversationStore,
   ConversationInboxService,

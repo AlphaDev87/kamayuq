@@ -1,18 +1,13 @@
 import { z } from 'zod';
 
+// kamayuq: sin planes. Solo límites técnicos (ver core/quota/limits.ts).
 export interface UserQuota {
-  name: string;
   blobLimit: number;
-  businessBlobLimit?: number;
   storageQuota: number;
   historyPeriod: number;
-  memberLimit: number;
-  copilotActionLimit?: number;
 }
 
-export interface WorkspaceQuota extends UserQuota {
-  seatQuota: number;
-}
+export type WorkspaceQuota = UserQuota;
 
 export enum FeatureType {
   Feature,

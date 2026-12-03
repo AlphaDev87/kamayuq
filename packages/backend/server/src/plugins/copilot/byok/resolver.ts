@@ -20,7 +20,7 @@ import { WorkspaceType } from '../../../core/workspaces';
 import { Models } from '../../../models';
 import { llmGetByokCatalog } from '../../../native';
 import { CopilotEnabled } from '../feature';
-import { ByokEntitlementPolicy } from './policy';
+import { ByokAccessPolicy } from './policy';
 import {
   ByokAttachmentKind,
   ByokAttachmentSource,
@@ -232,15 +232,6 @@ class WorkspaceByokPolicyType {
 class WorkspaceByokSettingsType {
   @Field(() => String)
   workspaceId!: string;
-
-  @Field(() => Boolean)
-  entitled!: boolean;
-
-  @Field(() => Boolean)
-  serverEntitled!: boolean;
-
-  @Field(() => Boolean)
-  localEntitled!: boolean;
 
   @Field(() => [WorkspaceByokProfileType])
   profiles!: WorkspaceByokProfileType[];
@@ -488,7 +479,7 @@ class CreateWorkspaceByokLocalLeaseInput {
 export class WorkspaceByokResolver {
   constructor(
     private readonly ac: PermissionAccess,
-    private readonly entitlement: ByokEntitlementPolicy,
+    private readonly entitlement: ByokAccessPolicy,
     private readonly runtime: BackendRuntimeProvider,
     private readonly models: Models
   ) {}
@@ -503,19 +494,12 @@ export class WorkspaceByokResolver {
   ) {
     await this.assertRead(user.id, workspace.id);
     await this.entitlement.assertManagementAccess(workspace.id, user.id);
-    const [serverEntitled, localEntitled] =
-      await this.entitlement.hasEntitlement(workspace.id, user.id);
-    const profiles = serverEntitled
-      ? await this.runtime.listByokProfiles(workspace.id)
-      : [];
+    const profiles = await this.runtime.listByokProfiles(workspace.id);
     const policy = await this.runtime.getByokPolicy();
     const allowedProviders = new Set(policy.allowedProviders);
     const catalog = llmGetByokCatalog();
     return {
       workspaceId: workspace.id,
-      entitled: serverEntitled || localEntitled,
-      serverEntitled,
-      localEntitled,
       profiles: profiles.map(profile => projectProfile(profile)),
       policy: {
         ...policy,
@@ -561,7 +545,6 @@ export class WorkspaceByokResolver {
     @Args('input') input: CreateWorkspaceByokProfileInput
   ) {
     await this.assertUpdate(user.id, input.workspaceId);
-    await this.entitlement.assertServerEntitled(input.workspaceId);
     requireExplicitDescription(input);
     return projectProfile(
       await this.runtime.createByokProfile({
@@ -580,7 +563,6 @@ export class WorkspaceByokResolver {
     @Args('input') input: ReplaceWorkspaceByokProfileInput
   ) {
     await this.assertUpdate(user.id, input.workspaceId);
-    await this.entitlement.assertServerEntitled(input.workspaceId);
     requireExplicitDescription(input);
     return projectProfile(
       await this.runtime.replaceByokProfile({
@@ -600,7 +582,6 @@ export class WorkspaceByokResolver {
     @Args('input') input: RotateWorkspaceByokCredentialInput
   ) {
     await this.assertUpdate(user.id, input.workspaceId);
-    await this.entitlement.assertServerEntitled(input.workspaceId);
     return projectProfile(
       await this.runtime.rotateByokCredential({
         ...input,
@@ -616,7 +597,6 @@ export class WorkspaceByokResolver {
     @Args('input') input: ProbeWorkspaceByokProfileInput
   ) {
     await this.assertUpdate(user.id, input.workspaceId);
-    await this.entitlement.assertServerEntitled(input.workspaceId);
     return projectProbeResult(await this.runtime.probeByokProfile(input));
   }
 
@@ -628,9 +608,7 @@ export class WorkspaceByokResolver {
   ) {
     await this.assertUpdate(user.id, input.workspaceId);
     if (input.profileId) {
-      await this.entitlement.assertServerEntitled(input.workspaceId);
     } else {
-      await this.entitlement.assertEntitled(input.workspaceId, user.id);
     }
     return projectProbeResult(
       await this.runtime.probeByokDraft({
@@ -651,7 +629,6 @@ export class WorkspaceByokResolver {
     @Args('workspaceId', { type: () => String }) workspaceId: string
   ) {
     await this.assertUpdate(user.id, workspaceId);
-    await this.entitlement.assertServerEntitled(workspaceId);
     return await this.runtime.deleteByokProfile(workspaceId, profileId);
   }
 
@@ -662,7 +639,6 @@ export class WorkspaceByokResolver {
     @Args('input') input: ReorderWorkspaceByokProfilesInput
   ) {
     await this.assertUpdate(user.id, input.workspaceId);
-    await this.entitlement.assertServerEntitled(input.workspaceId);
     return (
       await this.runtime.reorderByokProfiles({
         ...input,
@@ -683,7 +659,6 @@ export class WorkspaceByokResolver {
       .allowLocal()
       .assert('Workspace.Copilot');
     await this.entitlement.assertManagementAccess(input.workspaceId, user.id);
-    await this.entitlement.assertLocalEntitled(input.workspaceId, user.id);
     input.providers.forEach(requireExplicitDescription);
     const result = await this.runtime.createByokLocalLease({
       ...input,

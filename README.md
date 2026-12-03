@@ -102,31 +102,37 @@ Los crea [`core/auth/dev.ts`](packages/backend/server/src/core/auth/dev.ts) al a
 
 Los tres son administradores. El plan es el mismo para todos (ver abajo).
 
-## Sin licencias ni pagos (plan único)
+## Sin planes, pagos ni licencias
 
-En la rama `sin-licencias` se borraron enteros los módulos que decidían el plan:
+En la rama `sin-licencias` no existe el concepto de plan. Todo workspace se comporta como el antiguo "Team" (rol Admin, aprobación de solicitudes, estadísticas de 90 días, búsqueda filtrada por permisos, solo el dueño exporta y no se puede borrar una cuenta que sea dueña de un workspace), sin límite de miembros, IA sin cuota y BYOK para todos.
 
 | Capa | Qué se borró |
 |---|---|
-| Backend | `plugins/license`, `plugins/payment` (Stripe, RevenueCat), `core/entitlement` y sus tests |
-| Rust (`packages/backend/native`) | `license.rs` (llamadas a app.affine.pro), `entitlement.rs` (catálogo de planes y licencias firmadas), constantes `AFFINE_PRO_*` |
-| API GraphQL | suscripciones, precios, checkout, facturas, licencias, `grant/revokeCommercialEntitlement` |
-| Base de datos | tablas `entitlements`, `provider_subscriptions`, `invoices`, `payment_events`, `subscription_trial_usages`, `user_stripe_customers`, `licenses`, `installed_licenses` y la columna `source_entitlement_id` (migración `20261203000000_kamayuq_remove_payments_licenses`, escrita a mano) |
-| Frontend | pantallas de Planes, Facturación (cuenta y workspace), Licencia, Uso de IA, `/subscribe`, `/upgrade-to-team`, `/upgrade-success`, vista previa de licencias en el admin |
+| Backend | `plugins/license`, `plugins/payment`, `core/entitlement`, todos los `isTeam`, asientos (`AllocatingSeat`/`allocateSeats`), cuota de IA, política de plan de BYOK, mails de facturación de Team |
+| Rust (`packages/backend/native`) | `license.rs`, `entitlement.rs`, claves `AFFINE_PRO_*`; en el anti-abuso de invitaciones, los niveles por plan (las reglas de seguridad siguen) |
+| Base de datos | tablas de pagos/licencias/entitlements y las columnas de plan de las cuotas (migraciones `20261203000000_*` y `20261203010000_*`, escritas a mano) |
+| API GraphQL y realtime | suscripciones, precios, facturas, licencias, `workspace.team`, nombre de plan y límites de miembros/IA en las cuotas, `copilot.quota` |
+| Frontend | pantallas de Planes/Facturación/Licencia, `/subscribe` y similares, servicios de suscripción, insignias de plan, avisos de "mejorá el plan", muro de pago del menú compartir, pago móvil nativo |
 
-En su lugar, el plan es un **valor fijo** que se edita en un solo archivo:
+### Límites técnicos
 
-| | Plan | Límites ([`core/quota/plan.ts`](packages/backend/server/src/core/quota/plan.ts)) |
+Lo único que queda son tres límites del servidor, iguales para todos, en [`core/quota/limits.ts`](packages/backend/server/src/core/quota/limits.ts). Se cambian en `config.json` (`quota.blobLimit`, `quota.storageQuota`, `quota.historyPeriod`) o con variables de entorno:
+
+| Límite | Valor | Variable |
 |---|---|---|
-| Workspace | Team | 1.000.000 miembros, 1 PB, archivos de hasta 10 GB, historial de 365 días |
-| Usuario | Pro | 1 PB, archivos de hasta 10 GB |
-| IA | Ilimitada para todos | igual necesita un proveedor configurado |
+| Tamaño máximo de archivo | 10 GB | `AFFINE_QUOTA_BLOB_LIMIT` |
+| Almacenamiento por workspace | 1 PB | `AFFINE_QUOTA_STORAGE` |
+| Historial de versiones | 365 días | `AFFINE_QUOTA_HISTORY_PERIOD` (segundos) |
 
-En el frontend, `SubscriptionService` y `WorkspaceSubscriptionService` (`core/src/modules/cloud`) quedaron como **cáscaras**: misma interfaz, suscripción fija, sin consultar al server. Así no hubo que tocar los ~40 componentes que los usan.
+Pasarse del almacenamiento deja el workspace en solo lectura (único motivo).
 
-**Ojo con `prisma migrate diff`/`migrate dev`:** AFFiNE tiene tablas que crea el módulo nativo (embeddings, runtime, anti-abuso de invitaciones) y que Prisma no conoce. Una migración generada automáticamente propone borrarlas. Las migraciones de kamayuq se escriben a mano.
+### Avisos
 
-Pendiente: la app iOS (`packages/frontend/apps/ios`) todavía referencia la API de pagos borrada; no se compila en este repo.
+- **Migraciones:** `prisma migrate diff`/`migrate dev` proponen borrar tablas del módulo nativo (embeddings, runtime, anti-abuso) que Prisma no conoce. Las migraciones de kamayuq se escriben a mano.
+- **`tsc` incremental:** si un resultado no cierra, borrar `dist/tsconfig.tsbuildinfo` antes de compilar.
+- **Casts `as unknown as`:** esconden errores de tipos (pasó con los mensajes realtime de cuotas).
+- **Deuda:** en el motor de IA el indicador `quotaBackedRoutesAllowed` sigue existiendo, siempre en `true`.
+- **iOS** (`packages/frontend/apps/ios`) todavía referencia la API borrada en su código Swift; no se compila en este repo.
 
 ## Mapa del código
 

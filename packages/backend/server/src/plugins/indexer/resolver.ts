@@ -3,7 +3,6 @@ import { Prisma, PrismaClient } from '@prisma/client';
 
 import { CurrentUser } from '../../core/auth';
 import { PermissionAccess, PermissionService } from '../../core/permission';
-import { QuotaStateService } from '../../core/quota/state';
 import { UserType } from '../../core/user';
 import { WorkspaceType } from '../../core/workspaces';
 import { IndexerService } from './service';
@@ -25,8 +24,7 @@ export class IndexerResolver {
     private readonly indexer: IndexerService,
     private readonly ac: PermissionAccess,
     private readonly db: PrismaClient,
-    private readonly permission: PermissionService,
-    private readonly quotaState: QuotaStateService
+    private readonly permission: PermissionService
   ) {}
 
   @ResolveField(() => SearchResultObjectType, {
@@ -156,15 +154,7 @@ export class IndexerResolver {
   }
 
   async #readableDocIdsForSearch(workspace: WorkspaceType, user: UserType) {
-    const state = await this.quotaState.reconcileWorkspaceQuotaState(
-      workspace.id
-    );
-    const isTeamWorkspace =
-      state.plan === 'team' || state.plan === 'selfhost_team';
-    if (!isTeamWorkspace) {
-      return null;
-    }
-
+    // kamayuq: todo workspace es Team, la búsqueda siempre filtra por permisos.
     return await this.#listReadableDocIds(workspace, user);
   }
 
