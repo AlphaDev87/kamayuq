@@ -59,6 +59,8 @@ e2e('should search docs by keyword', async t => {
       refresh: true,
     }
   );
+  // kamayuq: la búsqueda filtra por permisos, así que los docs tienen que existir
+  await createDocs(workspace.id, ['doc-0', 'doc-1', 'doc-2']);
 
   const result = await app.gql({
     query: indexerSearchDocsQuery,
@@ -132,6 +134,8 @@ e2e('should search docs by keyword with limit 1', async t => {
       refresh: true,
     }
   );
+  // kamayuq: la búsqueda filtra por permisos, así que los docs tienen que existir
+  await createDocs(workspace.id, ['doc-0', 'doc-1', 'doc-2']);
 
   const result = await app.gql({
     query: indexerSearchDocsQuery,
@@ -180,3 +184,9 @@ e2e(
     );
   }
 );
+
+async function createDocs(workspaceId: string, docIds: string[]) {
+  for (const docId of docIds) {
+    await app.create(Mockers.DocMeta, { workspaceId, docId });
+  }
+}

@@ -80,6 +80,8 @@ e2e('should aggregate by docId', async t => {
       refresh: true,
     }
   );
+  // kamayuq: la búsqueda filtra por permisos, así que los docs tienen que existir
+  await createDocs(workspace.id, ['doc-0', 'doc-1', 'doc-2']);
 
   const result = await app.gql({
     query: indexerAggregateQuery,
@@ -157,3 +159,9 @@ e2e('should aggregate by docId', async t => {
   t.truthy(result.workspace.aggregate.pagination.nextCursor);
   t.snapshot(result.workspace.aggregate.buckets);
 });
+
+async function createDocs(workspaceId: string, docIds: string[]) {
+  for (const docId of docIds) {
+    await app.create(Mockers.DocMeta, { workspaceId, docId });
+  }
+}

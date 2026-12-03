@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import test from 'ava';
 
 import { createTestingModule, TestingModule } from '../../../__tests__/utils';
+import { ConfigFactory } from '../../../base';
 import {
   Models,
   User,
@@ -282,19 +283,20 @@ test('should assert action', async t => {
 });
 
 test('should apply readonly doc restrictions while keeping cleanup actions', async t => {
-  for (let index = 0; index < 10; index++) {
-    const member = await models.user.create({
-      email: `${randomUUID()}@affine.pro`,
-    });
-    await models.workspaceUser.set(
-      ws.id,
-      member.id,
-      WorkspaceRole.Collaborator,
-      {
-        status: WorkspaceMemberStatus.Accepted,
-      }
-    );
-  }
+  // kamayuq: sin límite de asientos, el único modo solo lectura es por
+  // almacenamiento. Se baja el límite y se sube un blob que lo supera.
+  const config = module.get(ConfigFactory);
+  const previousStorageQuota = config.config.quota.storageQuota;
+  config.override({ quota: { storageQuota: 1024 } });
+  t.teardown(() =>
+    config.override({ quota: { storageQuota: previousStorageQuota } })
+  );
+  await models.blob.upsert({
+    workspaceId: ws.id,
+    key: 'overflow-blob',
+    mime: 'application/octet-stream',
+    size: 2048,
+  });
   await policy.reconcileWorkspaceQuotaState(ws.id);
 
   const { permissions } = await doc({

@@ -769,11 +769,13 @@ e2e(
     });
 
     t.falsy(ownerResult.errors);
-    t.is(ownerResult.data!.workspace.doc.analytics.window.effectiveSize, 7);
+    t.is(ownerResult.data!.workspace.doc.analytics.window.effectiveSize, 90);
     t.true(ownerResult.data!.workspace.doc.analytics.series.length > 0);
-    t.is(ownerResult.data!.workspace.doc.lastAccessedMembers.totalCount, 2);
-    t.is(ownerResult.data!.workspace.doc.lastAccessedMembers.edges.length, 2);
-    t.false(
+    // kamayuq: sin planes no hay ventana de 7 días; el acceso de hace 8 días
+    // también se lista.
+    t.is(ownerResult.data!.workspace.doc.lastAccessedMembers.totalCount, 3);
+    t.is(ownerResult.data!.workspace.doc.lastAccessedMembers.edges.length, 3);
+    t.true(
       ownerResult.data!.workspace.doc.lastAccessedMembers.edges.some(
         (edge: { node: { user: { id: string } } }) =>
           edge.node.user.id === staleMember.id
