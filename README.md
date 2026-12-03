@@ -120,11 +120,20 @@ Lo único que queda son tres límites del servidor, iguales para todos, en [`cor
 
 | Límite | Valor | Variable |
 |---|---|---|
-| Tamaño máximo de archivo | 10 GB | `AFFINE_QUOTA_BLOB_LIMIT` |
-| Almacenamiento por workspace | 1 PB | `AFFINE_QUOTA_STORAGE` |
-| Historial de versiones | 365 días | `AFFINE_QUOTA_HISTORY_PERIOD` (segundos) |
+| Tamaño máximo de archivo | 500 MB | `AFFINE_QUOTA_BLOB_LIMIT` |
+| Almacenamiento por workspace | 100 GB | `AFFINE_QUOTA_STORAGE` |
+| Historial de versiones | 30 días | `AFFINE_QUOTA_HISTORY_PERIOD` (segundos) |
 
 Pasarse del almacenamiento deja el workspace en solo lectura (único motivo).
+
+### Anti-abuso de invitaciones
+
+Limita cuántas invitaciones se mandan (cuentas nuevas o sin verificar, ráfagas, muchas sin aceptar). Dos llaves en `config.json` (`auth`):
+
+| Llave | Efecto |
+|---|---|
+| `inviteQuotaEnabled: false` (o `AFFINE_INVITE_QUOTA_ENABLED=false`) | Lo apaga del todo: no evalúa ni registra nada |
+| `inviteQuotaShadowMode: true` | Evalúa y registra lo que habría bloqueado, pero no bloquea (lo que usa producción) |
 
 ### Avisos
 

@@ -88,7 +88,9 @@ export async function run() {
 
   app.use(
     graphqlUploadExpress({
-      maxFileSize: 100 * OneMB,
+      // kamayuq: el tope de subida sigue al límite técnico de archivos
+      // (quota.blobLimit, ver core/quota/limits.ts) en vez de 100 MB fijos.
+      maxFileSize: Math.max(config.quota.blobLimit, OneMB),
       maxFiles: 32,
     })
   );

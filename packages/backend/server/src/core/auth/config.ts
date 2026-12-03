@@ -20,6 +20,7 @@ export interface AuthConfig {
   requireEmailVerification: boolean;
   newAccountShareActionDelay: number;
   trustedCloudflareHeaders: boolean;
+  inviteQuotaEnabled: boolean;
   inviteQuotaShadowMode: boolean;
   inviteQuotaFailOpenOnRuntimeError: boolean;
   passwordRequirements: ConfigItem<{
@@ -60,6 +61,12 @@ defineModuleConfig('auth', {
     desc: 'Whether request abuse source facts should trust Cloudflare headers from the origin edge.',
     default: false,
     shape: z.boolean(),
+  },
+  inviteQuotaEnabled: {
+    desc: 'kamayuq: interruptor general del anti-abuso de invitaciones. En false no se evalúa ni registra nada (para registrar sin bloquear usar inviteQuotaShadowMode).',
+    default: true,
+    shape: z.boolean(),
+    env: ['AFFINE_INVITE_QUOTA_ENABLED', 'boolean'],
   },
   inviteQuotaShadowMode: {
     desc: 'Whether workspace invite quota should record would-block decisions without rejecting requests or executing abuse actions.',

@@ -245,6 +245,10 @@ export class InviteQuotaAssertService {
     targetDomains: RuntimeQuotaTargetDomainInput[];
     source?: RuntimeQuotaSourceInput;
   }): Promise<InviteQuotaAdmission> {
+    // kamayuq: anti-abuso apagado por configuración (auth.inviteQuotaEnabled).
+    if (!this.config.auth.inviteQuotaEnabled) {
+      return { decision: { allowed: true } };
+    }
     const start = Date.now();
     const { memberCount } = await this.quota.getWorkspaceQuotaWithUsage(
       input.workspaceId
