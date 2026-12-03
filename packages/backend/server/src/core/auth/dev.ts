@@ -1,7 +1,7 @@
 import { Models } from '../../models';
 
 // kamayuq: usuarios de prueba. Ya no se les asigna plan: todo es Team
-// (ver core/quota/plan.ts).
+// (límites en core/quota/limits.ts).
 export async function createDevUsers(models: Models) {
   const devUsers = [
     { email: 'dev@affine.pro', name: 'Dev User', password: 'dev' },

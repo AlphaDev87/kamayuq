@@ -251,18 +251,6 @@ export class WorkspaceUserModel extends BaseModel {
     });
   }
 
-  async deleteNonAccepted(workspaceId: string) {
-    return await this.models.workspaceInvitation.deleteNonAccepted(workspaceId);
-  }
-
-  @Transactional()
-  async demoteAcceptedAdmins(workspaceId: string) {
-    return await this.db.workspaceMember.updateMany({
-      where: { workspaceId, role: 'admin', state: 'active' },
-      data: { role: 'member' },
-    });
-  }
-
   async get(workspaceId: string, userId: string) {
     const active = await this.db.workspaceMember.findFirst({
       where: {

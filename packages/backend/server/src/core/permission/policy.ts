@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { Transactional } from '@nestjs-cls/transactional';
 
 import { OnEvent } from '../../base';
 import { Models, WorkspaceRole } from '../../models';
@@ -78,17 +77,6 @@ export class WorkspacePolicyService {
     return this.toWorkspaceState(
       await this.quotaState.reconcileWorkspaceQuotaState(workspaceId)
     );
-  }
-
-  async handleTeamPlanCanceled(workspaceId: string) {
-    await this.cleanupTeamPlanCanceled(workspaceId);
-    return await this.reconcileWorkspaceQuotaState(workspaceId);
-  }
-
-  @Transactional()
-  private async cleanupTeamPlanCanceled(workspaceId: string) {
-    await this.models.workspaceUser.deleteNonAccepted(workspaceId);
-    await this.models.workspaceUser.demoteAcceptedAdmins(workspaceId);
   }
 
   @OnEvent('workspace.members.updated')
