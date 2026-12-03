@@ -65,20 +65,6 @@ type AdminDashboardValueDayPoint {
   value: SafeInt!
 }
 
-type AdminLicensePreview {
-  endAt: DateTime!
-  entity: String!
-  expiresAt: DateTime!
-  id: String!
-  issuedAt: DateTime!
-  issuer: String!
-  plan: SubscriptionPlan!
-  quantity: Int!
-  recurring: SubscriptionRecurring!
-  valid: Boolean!
-  workspaceId: String!
-}
-
 input AdminMailDeliveriesInput {
   hours: Int! = 24
 }
@@ -706,16 +692,6 @@ input CreateChatSessionInput {
   """true by default, compliant for old version"""
   reuseLatestChat: Boolean
   workspaceId: String!
-}
-
-input CreateCheckoutSessionInput {
-  args: JSONObject
-  coupon: String
-  idempotencyKey: String @deprecated(reason: "not required anymore")
-  plan: SubscriptionPlan = Pro
-  recurring: SubscriptionRecurring = Yearly
-  successCallbackLink: String!
-  variant: SubscriptionVariant
 }
 
 input CreateMcpCredentialInput {
@@ -1349,27 +1325,6 @@ type InviteUserType {
   status: WorkspaceMemberStatus!
 }
 
-enum InvoiceStatus {
-  Draft
-  Open
-  Paid
-  Uncollectible
-  Void
-}
-
-type InvoiceType {
-  amount: Int!
-  createdAt: DateTime!
-  currency: String!
-  lastPaymentError: String
-  link: String
-  plan: SubscriptionPlan @deprecated(reason: "removed")
-  reason: String!
-  recurring: SubscriptionRecurring @deprecated(reason: "removed")
-  status: InvoiceStatus!
-  updatedAt: DateTime!
-}
-
 """
 The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf).
 """
@@ -1379,15 +1334,6 @@ scalar JSON @specifiedBy(url: "http://www.ecma-international.org/publications/fi
 The `JSONObject` scalar type represents JSON objects as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf).
 """
 scalar JSONObject @specifiedBy(url: "http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf")
-
-type License {
-  expiredAt: DateTime
-  installedAt: DateTime!
-  quantity: Int!
-  recurring: SubscriptionRecurring!
-  validatedAt: DateTime!
-  variant: SubscriptionVariant
-}
 
 type LimitedUserType {
   """User email"""
@@ -1539,7 +1485,6 @@ type MissingOauthQueryParameterDataType {
 type Mutation {
   abortBlobUpload(key: String!, uploadId: String!, workspaceId: String!): Boolean!
   acceptInviteById(inviteId: String!, sendAcceptMail: Boolean @deprecated(reason: "never used"), workspaceId: String @deprecated(reason: "never used")): Boolean!
-  activateLicense(license: String!, workspaceId: String!): License!
 
   """Add a workspace artifact"""
   addWorkspaceArtifact(blob: Upload!, workspaceId: String!): CopilotWorkspaceArtifact!
@@ -1550,7 +1495,6 @@ type Mutation {
 
   """Ban an user"""
   banUser(id: String!): UserType!
-  cancelSubscription(idempotencyKey: String @deprecated(reason: "use header `Idempotency-Key`"), plan: SubscriptionPlan = Pro, workspaceId: String): SubscriptionType!
   changeEmail(email: String!, token: String!): UserType!
   changePassword(newPassword: String!, token: String!, userId: String): Boolean!
 
@@ -1561,9 +1505,6 @@ type Mutation {
 
   """Create change password url"""
   createChangePasswordUrl(callbackUrl: String!, userId: String!): String!
-
-  """Create a subscription checkout link of stripe"""
-  createCheckoutSession(input: CreateCheckoutSessionInput!): String!
   createComment(input: CommentCreateInput!): CommentObjectType!
 
   """Create a chat message"""
@@ -1574,13 +1515,9 @@ type Mutation {
 
   """Create a chat session and return full session payload"""
   createCopilotSessionWithHistory(options: CreateChatSessionInput!): CopilotHistories!
-
-  """Create a stripe customer portal to manage payment methods"""
-  createCustomerPortal: String!
   createInviteLink(expireTime: WorkspaceInviteLinkExpireTime!, workspaceId: String!): InviteLink!
   createMcpCredential(input: CreateMcpCredentialInput!): RevealedMcpCredentialType!
   createReply(input: ReplyCreateInput!): ReplyObjectType!
-  createSelfhostWorkspaceCustomerPortal(workspaceId: String!): String!
 
   """Create a new user"""
   createUser(input: CreateUserInput!): UserType!
@@ -1589,7 +1526,6 @@ type Mutation {
   createWorkspace(init: Upload): WorkspaceType!
   createWorkspaceByokLocalLease(input: CreateWorkspaceByokLocalLeaseInput!): CreateWorkspaceByokLocalLeaseResultType!
   createWorkspaceByokProfile(input: CreateWorkspaceByokProfileInput!): WorkspaceByokProfileType!
-  deactivateLicense(workspaceId: String!): Boolean!
   deleteAccount: DeleteAccount!
   deleteAuthSigningKey(id: String!): [AuthSigningKeyType!]!
   deleteBlob(hash: String @deprecated(reason: "use parameter [key]"), key: String, permanently: Boolean! = false, workspaceId: String!): Boolean!
@@ -1610,14 +1546,11 @@ type Mutation {
 
   """Create a chat session"""
   forkCopilotSession(options: ForkChatSessionInput!): String!
-  generateLicenseKey(sessionId: String!): String!
-  grantCommercialEntitlement(plan: String!, quantity: Int, targetId: String!, targetType: String!): Boolean!
   grantDocUserRoles(input: GrantDocUserRolesInput!): Boolean!
   grantMember(permission: Permission!, userId: String!, workspaceId: String!): Boolean!
 
   """import users"""
   importUsers(input: ImportUsersInput!): [UserImportResultType!]!
-  installLicense(license: Upload!, workspaceId: String!): License!
   inviteMembers(emails: [String!]!, workspaceId: String!): [InviteResult!]!
   leaveWorkspace(sendLeaveMail: Boolean @deprecated(reason: "no used anymore"), workspaceId: String!, workspaceName: String @deprecated(reason: "no longer used")): Boolean!
   linkCalDAVAccount(input: LinkCalDAVAccountInput!): CalendarAccountObjectType!
@@ -1625,7 +1558,6 @@ type Mutation {
 
   """mention user in a doc"""
   mentionUser(input: MentionInput!): ID!
-  previewLicense(license: Upload!): AdminLicensePreview!
   probeWorkspaceByokDraft(input: ProbeWorkspaceByokDraftInput!): WorkspaceByokProbeResultType!
   probeWorkspaceByokProfile(input: ProbeWorkspaceByokProfileInput!): WorkspaceByokProbeResultType!
   publishDoc(docId: String!, mode: PublicDocMode = Page, workspaceId: String!): DocType!
@@ -1636,9 +1568,6 @@ type Mutation {
   """mark notification as read"""
   readNotification(id: String!): Boolean!
   recoverDoc(guid: String!, timestamp: DateTime!, workspaceId: String!): DateTime!
-
-  """Refresh current user subscriptions and return latest."""
-  refreshUserSubscriptions: [SubscriptionType!]!
   releaseDeletedBlobs(workspaceId: String!): Boolean!
 
   """Remove user avatar"""
@@ -1649,14 +1578,9 @@ type Mutation {
   reorderWorkspaceByokProfiles(input: ReorderWorkspaceByokProfilesInput!): [WorkspaceByokProfileType!]!
   replaceWorkspaceByokProfile(input: ReplaceWorkspaceByokProfileInput!): WorkspaceByokProfileType!
 
-  """Request to apply the subscription in advance"""
-  requestApplySubscription(transactionId: String!): [SubscriptionType!]!
-
   """Resolve a comment or not"""
   resolveComment(input: CommentResolveInput!): Boolean!
-  resumeSubscription(idempotencyKey: String @deprecated(reason: "use header `Idempotency-Key`"), plan: SubscriptionPlan = Pro, workspaceId: String): SubscriptionType!
   retryTranscriptTask(taskId: String!, workspaceId: String!): TranscriptionResultType
-  revokeCommercialEntitlement(targetId: String!, targetType: String!): Boolean!
   revokeDocUserRoles(input: RevokeDocUserRoleInput!): Boolean!
   revokeInviteLink(workspaceId: String!): Boolean!
   revokeMcpCredential(id: ID!, workspaceId: String!): Boolean!
@@ -1694,7 +1618,6 @@ type Mutation {
 
   """Update user settings"""
   updateSettings(input: UpdateUserSettingsInput!): Boolean!
-  updateSubscriptionRecurring(idempotencyKey: String @deprecated(reason: "use header `Idempotency-Key`"), plan: SubscriptionPlan = Pro, recurring: SubscriptionRecurring!, workspaceId: String): SubscriptionType!
 
   """Update an user"""
   updateUser(id: String!, input: ManageUserInput!): UserType!
@@ -1959,7 +1882,6 @@ type Query {
   getInviteInfo(inviteId: String!): InvitationType!
   mcpCredentialReadWriteAvailable: Boolean!
   mcpCredentials(workspaceId: String!): [McpCredentialType!]!
-  prices: [SubscriptionPrice!]!
 
   """Get public user by id"""
   publicUserById(id: String!): PublicUserType
@@ -2301,80 +2223,9 @@ type SubscriptionNotExistsDataType {
   plan: String!
 }
 
-enum SubscriptionPlan {
-  AI
-  Enterprise
-  Free
-  Pro
-  SelfHosted
-  SelfHostedTeam
-  Team
-}
-
 type SubscriptionPlanNotFoundDataType {
   plan: String!
   recurring: String!
-}
-
-type SubscriptionPrice {
-  amount: Int
-  currency: String!
-  lifetimeAmount: Int
-  plan: SubscriptionPlan!
-  type: String!
-  yearlyAmount: Int
-}
-
-enum SubscriptionRecurring {
-  Lifetime
-  Monthly
-  Yearly
-}
-
-enum SubscriptionStatus {
-  Active
-  Canceled
-  Incomplete
-  IncompleteExpired
-  PastDue
-  Paused
-  Trialing
-  Unpaid
-}
-
-type SubscriptionType {
-  canceledAt: DateTime
-  createdAt: DateTime!
-  end: DateTime
-
-  """
-  If provider is revenuecat, indicates underlying store. Read-only. One of: app_store | play_store
-  """
-  iapStore: String
-  id: String @deprecated(reason: "removed")
-  nextBillAt: DateTime
-
-  """
-  The 'Free' plan just exists to be a placeholder and for the type convenience of frontend.
-  There won't actually be a subscription with plan 'Free'
-  """
-  plan: SubscriptionPlan!
-
-  """
-  Payment provider of this subscription. Read-only. One of: stripe | revenuecat
-  """
-  provider: String
-  recurring: SubscriptionRecurring!
-  start: DateTime!
-  status: SubscriptionStatus!
-  trialEnd: DateTime
-  trialStart: DateTime
-  updatedAt: DateTime!
-  variant: SubscriptionVariant
-}
-
-enum SubscriptionVariant {
-  Onetime
 }
 
 enum TimeBucket {
@@ -2602,10 +2453,6 @@ type UserType {
   hasPassword: Boolean
   id: ID!
 
-  """Get user invoice count"""
-  invoiceCount: Int!
-  invoices(skip: Int, take: Int = 8): [InvoiceType!]!
-
   """User name"""
   name: String!
 
@@ -2616,7 +2463,6 @@ type UserType {
 
   """Get user settings"""
   settings: UserSettingsType!
-  subscriptions: [SubscriptionType!]!
   token: tokenType! @deprecated(reason: "use auth session exchange instead")
 }
 
@@ -2927,13 +2773,6 @@ type WorkspaceType {
   """invite link for workspace"""
   inviteLink: InviteLink
 
-  """Get user invoice count"""
-  invoiceCount: Int!
-  invoices(skip: Int, take: Int = 8): [InvoiceType!]!
-
-  """The selfhost license of the workspace"""
-  license: License
-
   """member count of workspace"""
   memberCount: Int!
 
@@ -2969,9 +2808,6 @@ type WorkspaceType {
 
   """Search docs by keyword"""
   searchDocs(input: SearchDocsInput!): [SearchDocObjectType!]!
-
-  """The team subscription of the workspace, if exists."""
-  subscription: SubscriptionType
 
   """if workspace is team workspace"""
   team: Boolean!

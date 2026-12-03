@@ -6,11 +6,7 @@ import {
 } from '@prisma/client';
 
 import { EventBus, OnEvent } from '../../base';
-import { EntitlementService } from '../entitlement';
-
-type Quota = Awaited<
-  ReturnType<EntitlementService['resolveUserEntitlement']>
->['quota'];
+import { type Quota, USER_PLAN, WORKSPACE_PLAN } from './plan';
 
 const STATE_TTL = 1000 * 60 * 10;
 
@@ -38,7 +34,6 @@ export class QuotaStateService {
 
   constructor(
     private readonly db: PrismaClient,
-    private readonly entitlement: EntitlementService,
     private readonly event: EventBus
   ) {}
 
@@ -62,29 +57,20 @@ export class QuotaStateService {
     userId: string,
     options: { emit?: boolean }
   ) {
-    const [previous, entitlement, entitlements, resolved, usedStorageQuota] =
-      await Promise.all([
-        this.db.effectiveUserQuotaState.findUnique({ where: { userId } }),
-        this.entitlement.getBestEntitlement('user', userId),
-        this.entitlement.getActiveEntitlements('user', userId),
-        this.entitlement.resolveUserEntitlement(userId),
-        this.getOwnerStorageUsage(userId),
-      ]);
-    const flags = {
-      ...resolved.flags,
-      // kamayuq: IA ilimitada para todos (ver core/entitlement/kamayuq.ts)
-      unlimitedCopilot:
-        resolved.flags.unlimitedCopilot ||
-        entitlements.some(entitlement => entitlement.plan === 'ai'),
-    };
+    // kamayuq: plan fijo (ver ./plan.ts)
+    const resolved = USER_PLAN;
+    const [previous, usedStorageQuota] = await Promise.all([
+      this.db.effectiveUserQuotaState.findUnique({ where: { userId } }),
+      this.getOwnerStorageUsage(userId),
+    ]);
     const now = new Date();
 
     const update = {
       plan: resolved.plan,
-      sourceEntitlementId: entitlement?.id ?? null,
+      sourceEntitlementId: null,
       ...this.quotaData(resolved.quota),
       usedStorageQuota,
-      flags,
+      flags: resolved.flags,
       known: true,
       stale: false,
       lastReconciledAt: now,
@@ -137,33 +123,18 @@ export class QuotaStateService {
     options: { emit?: boolean }
   ) {
     const owner = await this.getWorkspaceOwner(workspaceId);
-    const [
-      previous,
-      entitlement,
-      resolved,
-      memberCount,
-      workspaceStorageUsage,
-    ] = await Promise.all([
+    // kamayuq: plan fijo (ver ./plan.ts). Todo workspace tiene cuota propia
+    // (Team), nunca usa la del dueño.
+    const resolved = WORKSPACE_PLAN;
+    const [previous, memberCount, usedStorageQuota] = await Promise.all([
       this.db.effectiveWorkspaceQuotaState.findUnique({
         where: { workspaceId },
       }),
-      this.entitlement.getBestEntitlement('workspace', workspaceId),
-      this.entitlement.resolveWorkspaceEntitlement(workspaceId),
       this.getChargedMemberCount(workspaceId),
       this.getWorkspaceStorageUsage(workspaceId),
     ]);
-    const usesOwnerQuota = !this.hasStandaloneWorkspaceQuota(resolved.plan);
-    const [ownerState, ownerEntitlement] = usesOwnerQuota
-      ? await Promise.all([
-          this.reconcileUserQuotaState(owner.id, options),
-          this.entitlement.resolveUserEntitlement(owner.id),
-        ])
-      : [null, null];
-    const quota = ownerEntitlement?.quota ?? resolved.quota;
-    const plan = ownerEntitlement?.plan ?? resolved.plan;
-    const usedStorageQuota = ownerState
-      ? ownerState.usedStorageQuota
-      : workspaceStorageUsage;
+    const usesOwnerQuota = false;
+    const { quota, plan } = resolved;
     const storageQuota = BigInt(quota.storageQuota);
     const seatLimit = quota.seatLimit ?? 0;
     const overcapacityMemberCount = Math.max(memberCount - seatLimit, 0);
@@ -175,7 +146,7 @@ export class QuotaStateService {
 
     const update = {
       plan,
-      sourceEntitlementId: entitlement?.id ?? null,
+      sourceEntitlementId: null,
       ownerUserId: owner.id,
       usesOwnerQuota,
       seatLimit,
@@ -221,19 +192,6 @@ export class QuotaStateService {
     ]);
   }
 
-  @OnEvent('entitlement.changed')
-  async onEntitlementChanged({
-    targetType,
-    targetId,
-  }: Events['entitlement.changed']) {
-    if (targetType === 'user') {
-      await this.reconcileUserQuotaState(targetId);
-      await this.reconcileOwnedWorkspaces(targetId);
-    } else if (targetType === 'workspace') {
-      await this.reconcileWorkspaceQuotaState(targetId);
-    }
-  }
-
   @OnEvent('workspace.members.updated')
   async onWorkspaceMembersUpdated({
     workspaceId,
@@ -265,28 +223,10 @@ export class QuotaStateService {
     ]);
   }
 
-  private async reconcileOwnedWorkspaces(userId: string) {
-    const workspaces = await this.getOwnedWorkspaceIds(userId);
-
-    await this.reconcileMany(
-      workspaces.map(
-        workspaceId => () => this.reconcileWorkspaceQuotaState(workspaceId)
-      )
-    );
-  }
-
-  private async getOwnerStorageUsage(userId: string) {
-    const workspaces = await this.getOwnedWorkspaceIds(userId);
-    const usages = await this.mapMany(workspaces, async workspaceId => {
-      const entitlement =
-        await this.entitlement.resolveWorkspaceEntitlement(workspaceId);
-
-      return this.hasStandaloneWorkspaceQuota(entitlement.plan)
-        ? 0n
-        : this.getWorkspaceStorageUsage(workspaceId);
-    });
-
-    return usages.reduce((total, usage) => total + usage, 0n);
+  // kamayuq: todo workspace tiene cuota propia, así que nada cuenta contra
+  // el almacenamiento del usuario.
+  private async getOwnerStorageUsage(_userId: string) {
+    return 0n;
   }
 
   private async getWorkspaceOwner(workspaceId: string) {
@@ -327,20 +267,6 @@ export class QuotaStateService {
     return members + invitations;
   }
 
-  private async getOwnedWorkspaceIds(userId: string) {
-    const workspaces = await this.db.workspaceMember.findMany({
-      where: {
-        userId,
-        role: 'owner',
-        state: 'active',
-      },
-      select: {
-        workspaceId: true,
-      },
-    });
-    return workspaces.map(workspace => workspace.workspaceId);
-  }
-
   private async getWorkspaceStorageUsage(workspaceId: string) {
     const [blobSum, commentAttachmentSum] = await Promise.all([
       this.db.blob.aggregate({
@@ -366,10 +292,6 @@ export class QuotaStateService {
       BigInt(blobSum._sum.size ?? 0) +
       BigInt(commentAttachmentSum._sum.size ?? 0)
     );
-  }
-
-  private hasStandaloneWorkspaceQuota(plan: string) {
-    return plan === 'team' || plan === 'selfhost_team';
   }
 
   private quotaData(quota: Quota) {
