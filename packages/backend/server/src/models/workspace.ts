@@ -226,24 +226,9 @@ export class WorkspaceModel extends BaseModel {
     return workspace?.enableDocEmbedding ?? false;
   }
 
-  async isTeamWorkspace(workspaceId: string) {
-    const now = new Date();
-    const count = await this.db.entitlement.count({
-      where: {
-        targetType: 'workspace',
-        targetId: workspaceId,
-        plan: { in: ['team', 'selfhost_team'] },
-        OR: [
-          {
-            status: 'active',
-            OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-          },
-          { status: 'grace', graceUntil: { gt: now } },
-        ],
-      },
-    });
-
-    return count > 0;
+  // kamayuq: sin planes ni pagos, todo workspace es Team (ver core/quota/plan.ts)
+  async isTeamWorkspace(_workspaceId: string) {
+    return true;
   }
 
   private withAccessPolicy(

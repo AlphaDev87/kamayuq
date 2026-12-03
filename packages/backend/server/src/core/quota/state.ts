@@ -67,7 +67,6 @@ export class QuotaStateService {
 
     const update = {
       plan: resolved.plan,
-      sourceEntitlementId: null,
       ...this.quotaData(resolved.quota),
       usedStorageQuota,
       flags: resolved.flags,
@@ -146,7 +145,6 @@ export class QuotaStateService {
 
     const update = {
       plan,
-      sourceEntitlementId: null,
       ownerUserId: owner.id,
       usesOwnerQuota,
       seatLimit,
@@ -341,7 +339,6 @@ export class QuotaStateService {
     }
     return (
       previous.plan !== current.plan ||
-      previous.sourceEntitlementId !== current.sourceEntitlementId ||
       previous.blobLimit !== current.blobLimit ||
       previous.storageQuota !== current.storageQuota ||
       previous.usedStorageQuota !== current.usedStorageQuota ||
@@ -366,7 +363,6 @@ export class QuotaStateService {
     }
     return (
       previous.plan !== current.plan ||
-      previous.sourceEntitlementId !== current.sourceEntitlementId ||
       previous.ownerUserId !== current.ownerUserId ||
       previous.usesOwnerQuota !== current.usesOwnerQuota ||
       previous.seatLimit !== current.seatLimit ||

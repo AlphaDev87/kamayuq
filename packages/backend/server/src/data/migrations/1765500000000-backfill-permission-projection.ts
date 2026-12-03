@@ -42,7 +42,6 @@ async function backfillUnknownQuotaRuntimeStates(db: PrismaClient) {
     INSERT INTO effective_user_quota_states (
       user_id,
       plan,
-      source_entitlement_id,
       blob_limit,
       storage_quota,
       used_storage_quota,
@@ -57,7 +56,6 @@ async function backfillUnknownQuotaRuntimeStates(db: PrismaClient) {
     SELECT
       users.id,
       'free',
-      NULL,
       0,
       0,
       0,
@@ -85,7 +83,6 @@ async function backfillUnknownQuotaRuntimeStates(db: PrismaClient) {
     INSERT INTO effective_workspace_quota_states (
       workspace_id,
       plan,
-      source_entitlement_id,
       owner_user_id,
       uses_owner_quota,
       seat_limit,
@@ -106,7 +103,6 @@ async function backfillUnknownQuotaRuntimeStates(db: PrismaClient) {
     SELECT
       workspaces.id,
       'free',
-      NULL,
       owners.user_id,
       true,
       0,

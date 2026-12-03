@@ -111,6 +111,7 @@ En la rama `sin-licencias` se borraron enteros los módulos que decidían el pla
 | Backend | `plugins/license`, `plugins/payment` (Stripe, RevenueCat), `core/entitlement` y sus tests |
 | Rust (`packages/backend/native`) | `license.rs` (llamadas a app.affine.pro), `entitlement.rs` (catálogo de planes y licencias firmadas), constantes `AFFINE_PRO_*` |
 | API GraphQL | suscripciones, precios, checkout, facturas, licencias, `grant/revokeCommercialEntitlement` |
+| Base de datos | tablas `entitlements`, `provider_subscriptions`, `invoices`, `payment_events`, `subscription_trial_usages`, `user_stripe_customers`, `licenses`, `installed_licenses` y la columna `source_entitlement_id` (migración `20261203000000_kamayuq_remove_payments_licenses`, escrita a mano) |
 | Frontend | pantallas de Planes, Facturación (cuenta y workspace), Licencia, Uso de IA, `/subscribe`, `/upgrade-to-team`, `/upgrade-success`, vista previa de licencias en el admin |
 
 En su lugar, el plan es un **valor fijo** que se edita en un solo archivo:
@@ -122,6 +123,8 @@ En su lugar, el plan es un **valor fijo** que se edita en un solo archivo:
 | IA | Ilimitada para todos | igual necesita un proveedor configurado |
 
 En el frontend, `SubscriptionService` y `WorkspaceSubscriptionService` (`core/src/modules/cloud`) quedaron como **cáscaras**: misma interfaz, suscripción fija, sin consultar al server. Así no hubo que tocar los ~40 componentes que los usan.
+
+**Ojo con `prisma migrate diff`/`migrate dev`:** AFFiNE tiene tablas que crea el módulo nativo (embeddings, runtime, anti-abuso de invitaciones) y que Prisma no conoce. Una migración generada automáticamente propone borrarlas. Las migraciones de kamayuq se escriben a mano.
 
 Pendiente: la app iOS (`packages/frontend/apps/ios`) todavía referencia la API de pagos borrada; no se compila en este repo.
 
