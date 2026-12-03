@@ -7,25 +7,15 @@ interface MockTeamWorkspaceInput {
   quantity: number;
 }
 
+/**
+ * kamayuq: sin planes, todo workspace se comporta como Team. Este mock ya no
+ * escribe nada; se mantiene para no tocar los tests que lo usan.
+ */
 export class MockTeamWorkspace extends Mocker<
   MockTeamWorkspaceInput,
   { id: string }
 > {
   override async create(input?: Partial<MockTeamWorkspaceInput>) {
-    const id = input?.id ?? faker.string.uuid();
-    const quantity = input?.quantity ?? 10;
-
-    await this.db.entitlement.create({
-      data: {
-        targetType: 'workspace',
-        targetId: id,
-        source: 'cloud_subscription',
-        plan: 'team',
-        status: 'active',
-        quantity,
-      },
-    });
-
-    return { id };
+    return { id: input?.id ?? faker.string.uuid() };
   }
 }

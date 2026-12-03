@@ -1174,7 +1174,7 @@ test('history prompt preload excludes system messages and precedes durable histo
 });
 
 test('title policy and cron scheduling retain background-job invariants', async t => {
-  const policy = new ConversationPolicy({} as Models, {} as never);
+  const policy = new ConversationPolicy();
   t.true(
     policy.shouldGenerateTitle({
       title: null,

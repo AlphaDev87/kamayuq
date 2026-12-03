@@ -4,7 +4,6 @@ import ava from 'ava';
 
 import { CopilotMessageNotFound, type Mutex } from '../../base';
 import type { CompatSubmissionStore } from '../../plugins/copilot/compat/submission-store';
-import type { ConversationPolicy } from '../../plugins/copilot/conversation/policy';
 import type { Turn } from '../../plugins/copilot/core';
 import { ConversationHost } from '../../plugins/copilot/runtime/hosts/conversation-host';
 import {
@@ -38,7 +37,6 @@ function fixture(
     ],
   ]);
   let appendCount = 0;
-  let quota = true;
   let acceptedWriteCount = 0;
   const chatSession = new ChatSession(
     {
@@ -97,9 +95,6 @@ function fixture(
   const mutex = {
     acquire: async () => ({ async [Symbol.asyncDispose]() {} }),
   } as unknown as Mutex;
-  const policy = {
-    hasQuota: async () => quota,
-  } as unknown as ConversationPolicy;
   const runtime = {
     putWorkspaceArtifact: async () => {
       throw new Error('unexpected attachment');
@@ -131,7 +126,6 @@ function fixture(
       sessions,
       submissionStore,
       mutex,
-      policy,
       runtime as never,
       attachmentAdmission as never
     ),
@@ -141,9 +135,6 @@ function fixture(
     accepted,
     submissions,
     appendCount: () => appendCount,
-    setQuota: (value: boolean) => {
-      quota = value;
-    },
   };
 }
 
@@ -162,7 +153,6 @@ test('compat submission becomes one durable user turn and replays idempotently',
   t.false(state.submissions.has(state.token));
   t.truthy(state.accepted.get(state.token));
 
-  state.setQuota(false);
   const replay = await state.host.prepareTurn('user-1', state.sessionId, {
     messageId: state.token,
   });

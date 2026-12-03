@@ -191,20 +191,6 @@ export async function createRandomAIUser(): Promise<{
       },
     });
 
-    await client.entitlement.create({
-      data: {
-        targetType: 'user',
-        targetId: created.id,
-        source: 'cloud_subscription',
-        plan: 'ai',
-        status: 'active',
-        subjectId: `test-ai:${created.id}`,
-        metadata: {
-          legacySync: false,
-        },
-      },
-    });
-
     return created;
   });
   cloudUserSchema.parse(result);

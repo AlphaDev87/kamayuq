@@ -42,15 +42,7 @@ const readonlyWorkspaceState = (
 ) =>
   ({
     workspaceId,
-    plan: 'free',
-    sourceEntitlementId: null,
-    ownerUserId: owner.id,
-    usesOwnerQuota: true,
-    seatLimit: 3,
     memberCount: 1,
-    overcapacityMemberCount: readonlyReasons.includes('member_overflow')
-      ? 1
-      : 0,
     blobLimit: BigInt(1),
     storageQuota: BigInt(1),
     usedStorageQuota: readonlyReasons.includes('storage_overflow')
@@ -59,7 +51,6 @@ const readonlyWorkspaceState = (
     historyPeriodSeconds: 1,
     readonly: readonlyReasons.length > 0,
     readonlyReasons,
-    flags: {},
     known: true,
     stale: false,
     lastReconciledAt: new Date(),
@@ -158,17 +149,16 @@ test('should keep owned workspace writable when quota is within limit', async t 
   t.is(reconcile.callCount, 1);
 });
 
-test('should report readonly state when fallback owner member quota overflows', async t => {
+test('should keep workspace writable regardless of member count', async t => {
+  // kamayuq: sin planes no hay límite de asientos.
   await addAcceptedMembers(t.context.models, workspace.id, 10);
 
   const state = await t.context.policy.reconcileWorkspaceQuotaState(
     workspace.id
   );
 
-  t.true(state.isReadonly);
-  t.true(state.canRecoverByRemovingMembers);
-  t.false(state.canRecoverByDeletingBlobs);
-  t.deepEqual(state.readonlyReasons, ['member_overflow']);
+  t.false(state.isReadonly);
+  t.deepEqual(state.readonlyReasons, []);
 });
 
 test('should enter readonly mode when fallback owner storage quota overflows', async t => {
@@ -185,7 +175,6 @@ test('should enter readonly mode when fallback owner storage quota overflows', a
   );
 
   t.true(state.isReadonly);
-  t.false(state.canRecoverByRemovingMembers);
   t.true(state.canRecoverByDeletingBlobs);
   t.deepEqual(state.readonlyReasons, ['storage_overflow']);
 });
@@ -215,48 +204,4 @@ test('should report recovered state after workspace usage recovers', async t => 
 
   t.false(recovered.isReadonly);
   t.deepEqual(recovered.readonlyReasons, []);
-});
-
-test('should roll back team cancellation cleanup when cleanup fails', async t => {
-  const pending = await t.context.models.user.create({
-    email: `${randomUUID()}@affine.pro`,
-  });
-  const admin = await t.context.models.user.create({
-    email: `${randomUUID()}@affine.pro`,
-  });
-  await t.context.db.workspaceInvitation.create({
-    data: {
-      workspaceId: workspace.id,
-      inviteeUserId: pending.id,
-      requestedRole: 'member',
-      status: 'pending',
-      kind: 'email',
-    },
-  });
-  await t.context.models.workspaceUser.set(
-    workspace.id,
-    admin.id,
-    WorkspaceRole.Admin,
-    {
-      status: WorkspaceMemberStatus.Accepted,
-    }
-  );
-  const failure = new Error('cleanup failed');
-  Sinon.stub(t.context.models.workspaceUser, 'demoteAcceptedAdmins').rejects(
-    failure
-  );
-
-  const error = await t.throwsAsync(
-    t.context.policy.handleTeamPlanCanceled(workspace.id),
-    {
-      is: failure,
-    }
-  );
-
-  t.is(error, failure);
-  t.truthy(await t.context.models.workspaceUser.get(workspace.id, pending.id));
-  t.is(
-    (await t.context.models.workspaceUser.get(workspace.id, admin.id))?.type,
-    WorkspaceRole.Admin
-  );
 });

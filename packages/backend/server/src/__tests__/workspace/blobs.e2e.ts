@@ -5,7 +5,6 @@ import test from 'ava';
 import Sinon from 'sinon';
 
 import { ConfigFactory } from '../../base';
-import { EntitlementService } from '../../core/entitlement';
 import { QuotaStateService } from '../../core/quota/state';
 import { WorkspaceBlobStorage } from '../../core/storage/wrappers/blob';
 import { StorageRuntimeProvider } from '../../core/storage-runtime';
@@ -27,11 +26,9 @@ import {
 
 const OneMB = 1024 * 1024;
 const RESTRICTED_QUOTA = {
-  seatQuota: 0,
   blobLimit: OneMB,
   storageQuota: 2 * OneMB - 1,
   historyPeriod: 1,
-  memberLimit: 1,
 };
 
 let app: TestingApp;
@@ -169,22 +166,15 @@ test.after.always(async () => {
   await app.close();
 });
 
+// kamayuq: sin planes, los límites salen de config.quota (core/quota/limits.ts).
 async function withRestrictedWorkspaceQuota(workspaceId: string) {
-  const quotaState = app.get(QuotaStateService);
-  const entitlement = app.get(EntitlementService);
-  const resolveUserEntitlement =
-    entitlement.resolveUserEntitlement.bind(entitlement);
-  const stub = Sinon.stub(entitlement, 'resolveUserEntitlement').callsFake(
-    async userId => {
-      const resolved = await resolveUserEntitlement(userId);
-      return {
-        ...resolved,
-        quota: { ...resolved.quota, ...RESTRICTED_QUOTA },
-      };
-    }
-  );
-  await quotaState.reconcileWorkspaceQuotaState(workspaceId);
-  return stub;
+  const config = app.get(ConfigFactory);
+  const previous = { ...config.config.quota };
+  config.override({ quota: RESTRICTED_QUOTA });
+  await app.get(QuotaStateService).reconcileWorkspaceQuotaState(workspaceId);
+  return {
+    restore: () => config.override({ quota: previous }),
+  };
 }
 
 test('should set blobs', async t => {

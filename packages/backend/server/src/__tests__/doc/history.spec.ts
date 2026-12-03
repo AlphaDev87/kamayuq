@@ -62,11 +62,9 @@ test('history max age converts quota seconds to milliseconds', async t => {
   const options = m.get(DocStorageOptions);
   // @ts-expect-error private service boundary is asserted here
   Sinon.stub(options.quota, 'getWorkspaceQuota').resolves({
-    name: 'Pro',
     blobLimit: 1,
     storageQuota: 1,
     historyPeriod: 30,
-    memberLimit: 1,
   });
 
   t.is(await options.historyMaxAge('1'), 30_000);

@@ -402,11 +402,7 @@ test('realtime providers expose runtime injection metadata for registry dependen
 test('front and sync realtime gateway required handlers are registered by lightweight providers', t => {
   const registry = new RealtimeRegistry();
 
-  new WorkspaceAccessRealtimeProvider(
-    {} as never,
-    {} as never,
-    registry
-  ).onModuleInit();
+  new WorkspaceAccessRealtimeProvider({} as never, registry).onModuleInit();
   new WorkspaceConfigRealtimeProvider(
     {} as never,
     {} as never,
@@ -520,12 +516,6 @@ test('workspace realtime providers register access, config, members and invite l
       count: async () => 1,
     },
   };
-  const quotaState = {
-    getWorkspaceQuotaState: async () => ({ known: true, plan: 'team' }),
-    reconcileWorkspaceQuotaState: async () => {
-      throw new Error('workspace.access.get should not reconcile quota state');
-    },
-  };
   const cache = {
     get: async () => ({ inviteId: 'invite-link' }),
     ttl: async () => 10,
@@ -534,11 +524,7 @@ test('workspace realtime providers register access, config, members and invite l
     link: (path: string) => `https://app.affine.pro${path}`,
   };
 
-  new WorkspaceAccessRealtimeProvider(
-    ac,
-    quotaState as never,
-    registry
-  ).onModuleInit();
+  new WorkspaceAccessRealtimeProvider(ac, registry).onModuleInit();
   new WorkspaceConfigRealtimeProvider(
     ac,
     models as never,
@@ -560,7 +546,6 @@ test('workspace realtime providers register access, config, members and invite l
       access: {
         role: 'Admin',
         permissions: { Workspace_Read: true },
-        team: true,
       },
     }
   );
@@ -823,7 +808,6 @@ test('new realtime providers publish changed events from domain events', t => {
 
   const workspaceAccess = new WorkspaceAccessRealtimeProvider(
     {} as never,
-    {} as never,
     undefined,
     publisher
   );
@@ -891,14 +875,10 @@ test('quota realtime provider exposes effective quota state snapshots', async t 
     {
       reconcileUserQuotaState: async () => ({
         userId: 'u1',
-        plan: 'pro',
-        sourceEntitlementId: null,
         blobLimit: 1n,
         storageQuota: 2n,
         usedStorageQuota: 3n,
         historyPeriodSeconds: 4,
-        copilotActionLimit: null,
-        flags: {},
         known: true,
         stale: false,
         lastReconciledAt: null,
@@ -908,20 +888,13 @@ test('quota realtime provider exposes effective quota state snapshots', async t 
       }),
       reconcileWorkspaceQuotaState: async () => ({
         workspaceId: 'space',
-        plan: 'team',
-        sourceEntitlementId: null,
-        ownerUserId: 'u1',
-        usesOwnerQuota: false,
-        seatLimit: 5,
         memberCount: 4,
-        overcapacityMemberCount: 0,
         blobLimit: 6n,
         storageQuota: 7n,
         usedStorageQuota: 8n,
         historyPeriodSeconds: 9,
         readonly: false,
         readonlyReasons: [],
-        flags: {},
         known: true,
         stale: false,
         lastReconciledAt: null,
@@ -940,14 +913,10 @@ test('quota realtime provider exposes effective quota state snapshots', async t 
     {
       state: {
         userId: 'u1',
-        plan: 'pro',
-        sourceEntitlementId: null,
         blobLimit: 1,
         storageQuota: 2,
         usedStorageQuota: 3,
         historyPeriodSeconds: 4,
-        copilotActionLimit: null,
-        flags: {},
         known: true,
         stale: false,
         lastReconciledAt: null,

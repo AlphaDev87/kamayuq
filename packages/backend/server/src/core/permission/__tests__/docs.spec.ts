@@ -77,9 +77,6 @@ async function setWritableRuntime(workspaceId: string) {
     where: { workspaceId },
     create: {
       workspaceId,
-      plan: 'free',
-      usesOwnerQuota: false,
-      seatLimit: 0,
       blobLimit: 0,
       storageQuota: 0,
       historyPeriodSeconds: 0,

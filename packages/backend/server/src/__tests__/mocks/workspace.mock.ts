@@ -68,8 +68,6 @@ export class MockWorkspace extends Mocker<MockWorkspaceInput, MockedWorkspace> {
     await this.db.effectiveWorkspaceQuotaState.create({
       data: {
         workspaceId: workspace.id,
-        plan: 'free',
-        seatLimit: 0,
         blobLimit: 0,
         storageQuota: 0,
         historyPeriodSeconds: 0,

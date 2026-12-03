@@ -17,14 +17,9 @@ import {
   WorkspaceMemberStatus as PrismaWorkspaceMemberStatus,
 } from '@prisma/client';
 
-import { EntitlementService } from '../../../core/entitlement';
+import { ConfigFactory } from '../../../base';
 import { WorkspacePolicyService } from '../../../core/permission';
 import { Models, WorkspaceRole as ModelWorkspaceRole } from '../../../models';
-import {
-  SubscriptionPlan,
-  SubscriptionRecurring,
-  SubscriptionStatus,
-} from '../../../plugins/payment/types';
 import { Mockers } from '../../mocks';
 import { createRealtimeClient, realtimeRequest } from '../realtime';
 import { app, e2e } from '../test';
@@ -41,23 +36,6 @@ async function createWorkspace() {
     owner,
     workspace,
   };
-}
-
-async function grantTeamPlan(workspaceId: string, quantity: number) {
-  await app.get(EntitlementService).upsertFromCloudSubscription({
-    targetId: workspaceId,
-    plan: SubscriptionPlan.Team,
-    recurring: SubscriptionRecurring.Yearly,
-    status: SubscriptionStatus.Active,
-    quantity,
-  });
-}
-
-async function revokeTeamPlan(workspaceId: string) {
-  await app.get(EntitlementService).revokeCloudSubscription({
-    targetId: workspaceId,
-    plan: SubscriptionPlan.Team,
-  });
 }
 
 e2e('should invite a user', async t => {
@@ -113,60 +91,18 @@ e2e('should invite a user', async t => {
   t.is(getInviteInfo2.status, WorkspaceMemberStatus.Accepted);
 });
 
-e2e('should re-check seat when accepting an email invitation', async t => {
-  const { owner, workspace } = await createWorkspace();
-  const member = await app.create(Mockers.User);
-  await grantTeamPlan(workspace.id, 12);
-
-  await Promise.all(
-    Array.from({ length: 10 }).map(async () => {
-      await app.create(Mockers.WorkspaceUser, {
-        workspaceId: workspace.id,
-        userId: (await app.create(Mockers.User)).id,
-      });
-    })
-  );
-
-  await app.login(owner);
-  const invite = await app.gql({
-    query: inviteByEmailsMutation,
-    variables: {
-      emails: [member.email],
-      workspaceId: workspace.id,
-    },
-  });
-
-  await app.eventBus.emitAsync('workspace.members.allocateSeats', {
-    workspaceId: workspace.id,
-    quantity: 12,
-  });
-
-  await revokeTeamPlan(workspace.id);
-
-  await app.login(member);
-  await t.throwsAsync(
-    app.gql({
-      query: acceptInviteByInviteIdMutation,
-      variables: {
-        workspaceId: workspace.id,
-        inviteId: invite.inviteMembers[0].inviteId!,
-      },
-    })
-  );
-
-  const { getInviteInfo } = await app.gql({
-    query: getInviteInfoQuery,
-    variables: {
-      inviteId: invite.inviteMembers[0].inviteId!,
-    },
-  });
-
-  t.is(getInviteInfo.status, WorkspaceMemberStatus.Pending);
-});
-
 e2e.serial(
   'should block accepting pending invitations in readonly mode and recover after blob cleanup',
   async t => {
+    // kamayuq: el límite por defecto es 100 GB; se baja a 10 GB para que
+    // los 12 GB de blobs de abajo dejen el workspace en solo lectura.
+    const config = app.get(ConfigFactory);
+    const previousStorageQuota = config.config.quota.storageQuota;
+    config.override({ quota: { storageQuota: 10 * 1024 ** 3 } });
+    t.teardown(() =>
+      config.override({ quota: { storageQuota: previousStorageQuota } })
+    );
+
     const { owner, workspace } = await createWorkspace();
     const member = await app.create(Mockers.User);
     await app.login(owner);
@@ -542,42 +478,6 @@ e2e(
   'should invite by link and send review request notification below quota limit',
   async t => {
     const { owner, workspace } = await createWorkspace();
-
-    await app.login(owner);
-    const { createInviteLink } = await app.gql({
-      query: createInviteLinkMutation,
-      variables: {
-        workspaceId: workspace.id,
-        expireTime: WorkspaceInviteLinkExpireTime.OneDay,
-      },
-    });
-    t.truthy(createInviteLink, 'failed to create invite link');
-    const link = createInviteLink.link;
-    const inviteId = link.split('/').pop()!;
-
-    // accept invite by link
-    await app.signup();
-    const result = await app.gql({
-      query: acceptInviteByInviteIdMutation,
-      variables: {
-        workspaceId: workspace.id,
-        inviteId,
-      },
-    });
-    t.truthy(result, 'failed to accept invite');
-    const notification = app.queue.last(
-      'notification.sendInvitationReviewRequest'
-    );
-    t.is(notification.payload.reviewerId, owner.id);
-    t.truthy(notification.payload.inviteId);
-  }
-);
-
-e2e(
-  'should invite by link and send review request notification over quota limit',
-  async t => {
-    const { owner, workspace } = await createWorkspace();
-    await grantTeamPlan(workspace.id, 3);
 
     await app.login(owner);
     const { createInviteLink } = await app.gql({

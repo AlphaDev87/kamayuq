@@ -117,8 +117,7 @@ test('invite quota rejection keeps mapped response when disposition fails', asyn
   const service = new InviteQuotaAssertService(
     app.get(Config),
     {
-      getWorkspaceSeatQuota: Sinon.stub().resolves({
-        memberLimit: 10,
+      getWorkspaceQuotaWithUsage: Sinon.stub().resolves({
         memberCount: 1,
       }),
     } as any,

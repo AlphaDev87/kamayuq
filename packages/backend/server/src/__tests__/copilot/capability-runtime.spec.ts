@@ -4,8 +4,6 @@ import { z } from 'zod';
 import { Config, CopilotQuotaExceeded } from '../../base';
 import type { BackendRuntimeProvider } from '../../core/backend-runtime';
 import type { Models } from '../../models';
-import type { ByokEntitlementPolicy } from '../../plugins/copilot/byok';
-import type { ConversationPolicy } from '../../plugins/copilot/conversation/policy';
 import { CapabilityRuntime } from '../../plugins/copilot/runtime/capability-runtime';
 import { CopilotRuntimeEventConsumer } from '../../plugins/copilot/runtime/copilot-runtime-event-consumer';
 import { executeToolCall } from '../../plugins/copilot/runtime/tool/bridge';
@@ -72,14 +70,6 @@ function runtimeFixture(streamError?: string, enabled = true) {
       throw new Error('access_unavailable');
     },
   } as unknown as BackendRuntimeProvider;
-  const entitlement = {
-    hasServerEntitlement: async () => true,
-    hasLocalEntitlement: async () => true,
-    hasAiPlan: async () => false,
-  } as unknown as ByokEntitlementPolicy;
-  const conversation = {
-    hasQuota: async () => true,
-  } as unknown as ConversationPolicy;
   const tools = { getTools: async () => ({}) } as unknown as ToolRuntime;
   const consumer = {
     consume: async () => {},
@@ -87,14 +77,7 @@ function runtimeFixture(streamError?: string, enabled = true) {
   const config = { copilot: { enabled } } as Config;
   return {
     calls,
-    runtime: new CapabilityRuntime(
-      backend,
-      entitlement,
-      conversation,
-      tools,
-      consumer,
-      config
-    ),
+    runtime: new CapabilityRuntime(backend, tools, consumer, config),
   };
 }
 
