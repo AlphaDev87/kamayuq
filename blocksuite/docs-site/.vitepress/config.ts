@@ -119,7 +119,7 @@ export default defineConfig({
     ],
 
     footer: {
-      copyright: 'Copyright © 2022-present Toeverything',
+      copyright: 'Copyright © 2026 kamayuq',
     },
 
     search: {

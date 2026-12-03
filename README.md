@@ -8,18 +8,9 @@ El README original de AFFiNE está en [README.affine.md](README.affine.md).
 
 ## Licencias
 
-| Parte | Licencia |
-|---|---|
-| `packages/backend/` (server y native) y `packages/common/native/` | **AFFiNE Enterprise Edition (EE)**: ver [packages/backend/server/LICENSE](packages/backend/server/LICENSE) |
-| Todo lo demás (blocksuite, frontend, common, tools…) | MIT ([LICENSE-MIT](LICENSE-MIT)), salvo `blocksuite/docs*` (MPL-2.0) |
+Este repositorio se declara bajo la licencia MIT, con titular **kamayuq**. El texto está en [LICENSE](LICENSE). Los crates nativos (`packages/backend/server`, `packages/backend/native`, `packages/common/native`) apuntan a una copia del mismo texto.
 
-La licencia EE permite copiar y modificar el código **solo para desarrollo y pruebas** sin suscripción. Por eso:
-
-- El repo es **privado** y no se publica ni se distribuye.
-- Los cambios en `packages/backend` son **solo para uso local**. La licencia dice que quedan como propiedad de AFFiNE.
-- Cualquier uso en producción del backend requiere una suscripción EE.
-
-Conviene separar en commits distintos los cambios del frontend (MIT) y los del backend (EE).
+La app no consulta una licencia de producto ni una URL de activación. Los avisos de copyright de código de terceros copiado en el árbol (por ejemplo Google, Preet Shihn, Stephen Ruiz) se mantienen, porque esas licencias exigen conservar el aviso original.
 
 ## Ramas y remotos
 
