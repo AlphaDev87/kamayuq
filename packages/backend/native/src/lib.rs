@@ -4,12 +4,10 @@ pub mod auth_session;
 pub mod content_policy;
 pub mod doc;
 pub mod doc_loader;
-pub mod entitlement;
 pub mod file_type;
 pub mod hashcash;
 pub mod html_sanitize;
 pub mod image;
-pub mod license;
 pub mod llm;
 pub mod permission;
 pub mod runtime;
@@ -57,12 +55,6 @@ pub async fn validate_doc_update(update: Buffer) -> Result<bool> {
 pub fn authorize_userdata_doc_subject(user_id: String, workspace_id: String, doc_id: String) -> bool {
   userdata_acl::authorize(&user_id, &workspace_id, &doc_id)
 }
-
-#[napi]
-pub const AFFINE_PRO_PUBLIC_KEY: Option<&'static str> = std::option_env!("AFFINE_PRO_PUBLIC_KEY");
-
-#[napi]
-pub const AFFINE_PRO_LICENSE_AES_KEY: Option<&'static str> = std::option_env!("AFFINE_PRO_LICENSE_AES_KEY");
 
 #[cfg(test)]
 mod tests {

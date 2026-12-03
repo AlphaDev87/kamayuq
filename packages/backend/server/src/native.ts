@@ -9,7 +9,6 @@ import serverNativeModule, {
   type CanonicalStructuredRequestContract,
   type CapabilityAttachmentContract,
   type CapabilityModelCapability,
-  type CommandResponse,
   type CompileScopeInput,
   type ContentPolicyScanInput,
   type ContentPolicyScanResult,
@@ -18,13 +17,6 @@ import serverNativeModule, {
   type EnsureWorkspaceBlobArtifactInput,
   type ImageInspection,
   type ImageInspectionOptions,
-  type LicenseError,
-  type LicenseHealthRequest,
-  type LicenseInfo,
-  type LicenseKeyRequest,
-  type LicenseRecurringRequest,
-  type LicenseResponse,
-  type LicenseSeatsRequest,
   type LlmCoreMessage,
   type LlmEmbeddingRequestContract,
   type LlmImageRequestContract,
@@ -33,7 +25,6 @@ import serverNativeModule, {
   type LlmStructuredRequestContract,
   type MatchEmbeddingCandidatesInput,
   type ModelConditionsContract,
-  type PortalResponse,
   type PromptMessageContract,
   type PromptRenderResult,
   type PromptSessionResult,
@@ -43,8 +34,6 @@ import serverNativeModule, {
   type RemoteAttachmentFetchRequest,
   type RemoteAttachmentFetchResponse,
   type RemoteMimeTypeRequest,
-  type ResolvedEntitlement,
-  type ResolveEntitlementInput,
   type RuntimeBlobCleanupExecuteResult,
   type RuntimeBlobCleanupPlanResult,
   type RuntimeBlobCleanupResult,
@@ -116,7 +105,6 @@ export type {
   BackendRuntimeHealth,
   CapabilityAttachmentContract,
   CapabilityModelCapability,
-  CommandResponse,
   CompileScopeInput,
   ContentPolicyScanInput,
   ContentPolicyScanResult,
@@ -125,16 +113,8 @@ export type {
   EnsureWorkspaceBlobArtifactInput,
   ImageInspection,
   ImageInspectionOptions,
-  LicenseError,
-  LicenseHealthRequest,
-  LicenseInfo,
-  LicenseKeyRequest,
-  LicenseRecurringRequest,
-  LicenseResponse,
-  LicenseSeatsRequest,
   MatchEmbeddingCandidatesInput,
   ModelConditionsContract,
-  PortalResponse,
   PromptMessageContract,
   PromptStructuredResponseContract,
   PutWorkspaceArtifactInput,
@@ -142,8 +122,6 @@ export type {
   RemoteAttachmentFetchRequest,
   RemoteAttachmentFetchResponse,
   RemoteMimeTypeRequest,
-  ResolvedEntitlement,
-  ResolveEntitlementInput,
   RuntimeBlobCleanupExecuteResult,
   RuntimeBlobCleanupPlanResult,
   RuntimeBlobCleanupResult,
@@ -333,13 +311,6 @@ export const inferRemoteMimeType = serverNativeModule.inferRemoteMimeType;
 export const assertSafeUrl = serverNativeModule.assertSafeUrl;
 export const scanContentPolicyV1 = serverNativeModule.scanContentPolicyV1;
 export const safeFetch = serverNativeModule.safeFetch;
-export const activateLicense = serverNativeModule.activateLicense;
-export const checkLicenseHealth = serverNativeModule.checkLicenseHealth;
-export const createCustomerPortal =
-  serverNativeModule.createLicenseCustomerPortal;
-export const deactivateLicense = serverNativeModule.deactivateLicense;
-export const updateLicenseRecurring = serverNativeModule.updateLicenseRecurring;
-export const updateLicenseSeats = serverNativeModule.updateLicenseSeats;
 export const parseDoc = serverNativeModule.parseDoc;
 export const htmlSanitize = serverNativeModule.htmlSanitize;
 export const processImage = serverNativeModule.processImage;
@@ -352,9 +323,6 @@ export const parsePageDocFromBinary = serverNativeModule.parsePageDoc;
 export const parseWorkspaceDocFromBinary = serverNativeModule.parseWorkspaceDoc;
 export const readAllDocIdsFromRootDoc =
   serverNativeModule.readAllDocIdsFromRootDoc;
-export const AFFINE_PRO_PUBLIC_KEY = serverNativeModule.AFFINE_PRO_PUBLIC_KEY;
-export const AFFINE_PRO_LICENSE_AES_KEY =
-  serverNativeModule.AFFINE_PRO_LICENSE_AES_KEY;
 export const BackendRuntime = serverNativeModule.BackendRuntime;
 export const StorageRuntime = serverNativeModule.StorageRuntime;
 
@@ -455,10 +423,6 @@ export const permissionActionRoleMatrixV1 = (): unknown =>
 
 export const permissionActionRoleMatrixV1Json =
   serverNativeModule.permissionActionRoleMatrixV1Json;
-
-export const resolveEntitlementV1 = (
-  input: ResolveEntitlementInput
-): ResolvedEntitlement => serverNativeModule.resolveEntitlementV1(input);
 
 // MCP write tools exports
 export const createDocWithMarkdown = serverNativeModule.createDocWithMarkdown;

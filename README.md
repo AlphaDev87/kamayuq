@@ -94,30 +94,36 @@ Abrir http://localhost:8081.
 
 Los crea [`core/auth/dev.ts`](packages/backend/server/src/core/auth/dev.ts) al arrancar en modo dev:
 
-| Email | Contraseña | Plan |
+| Email | Contraseña |
+|---|---|
+| `dev@affine.pro` | `dev` |
+| `pro@affine.pro` | `pro` |
+| `team@affine.pro` | `team` |
+
+Los tres son administradores. El plan es el mismo para todos (ver abajo).
+
+## Sin licencias ni pagos (plan único)
+
+En la rama `sin-licencias` se borraron enteros los módulos que decidían el plan:
+
+| Capa | Qué se borró |
+|---|---|
+| Backend | `plugins/license`, `plugins/payment` (Stripe, RevenueCat), `core/entitlement` y sus tests |
+| Rust (`packages/backend/native`) | `license.rs` (llamadas a app.affine.pro), `entitlement.rs` (catálogo de planes y licencias firmadas), constantes `AFFINE_PRO_*` |
+| API GraphQL | suscripciones, precios, checkout, facturas, licencias, `grant/revokeCommercialEntitlement` |
+| Frontend | pantallas de Planes, Facturación (cuenta y workspace), Licencia, Uso de IA, `/subscribe`, `/upgrade-to-team`, `/upgrade-success`, vista previa de licencias en el admin |
+
+En su lugar, el plan es un **valor fijo** que se edita en un solo archivo:
+
+| | Plan | Límites ([`core/quota/plan.ts`](packages/backend/server/src/core/quota/plan.ts)) |
 |---|---|---|
-| `dev@affine.pro` | `dev` | AI |
-| `pro@affine.pro` | `pro` | Pro + AI |
-| `team@affine.pro` | `team` | Pro + AI + workspace **Team** (10 asientos) |
+| Workspace | Team | 1.000.000 miembros, 1 PB, archivos de hasta 10 GB, historial de 365 días |
+| Usuario | Pro | 1 PB, archivos de hasta 10 GB |
+| IA | Ilimitada para todos | igual necesita un proveedor configurado |
 
-## Plan Team forzado
+En el frontend, `SubscriptionService` y `WorkspaceSubscriptionService` (`core/src/modules/cloud`) quedaron como **cáscaras**: misma interfaz, suscripción fija, sin consultar al server. Así no hubo que tocar los ~40 componentes que los usan.
 
-En kamayuq **todo workspace es Team** y **todo usuario es Lifetime Pro**, siempre. Se ignoran las suscripciones, las licencias self-host y el plan Free:
-
-| | Plan | Límites |
-|---|---|---|
-| Workspace | Team | 100.000 miembros (el máximo del catálogo), unos 2 PB de almacenamiento, archivos de hasta 500 MB, historial de 30 días |
-| Usuario | Lifetime Pro | 1 TB |
-| IA | Ilimitada para todos | (igual necesita un proveedor configurado) |
-
-Dónde está:
-- [`core/entitlement/kamayuq.ts`](packages/backend/server/src/core/entitlement/kamayuq.ts): el plan forzado y el freno de producción.
-- `core/entitlement/service.ts`: `resolveBestEntitlement` devuelve el plan forzado. El constructor llama al freno.
-- `core/quota/state.ts`: la IA ilimitada del usuario respeta el plan forzado.
-
-Las capas de licencia, pagos y validación siguen en el código para estudiarlas, pero ya no deciden el plan. Algunos tests de `entitlement`, `quota` y `license` esperan el comportamiento original y van a fallar.
-
-**Freno de producción:** con este cambio el server **no arranca** fuera de `NODE_ENV=development` o `test`. La licencia EE solo permite modificar el backend para desarrollo y pruebas.
+Pendiente: la app iOS (`packages/frontend/apps/ios`) todavía referencia la API de pagos borrada; no se compila en este repo.
 
 ## Mapa del código
 
