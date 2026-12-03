@@ -105,21 +105,6 @@ export interface AdminDashboardValueDayPoint {
   value: Scalars['SafeInt']['output'];
 }
 
-export interface AdminLicensePreview {
-  __typename?: 'AdminLicensePreview';
-  endAt: Scalars['DateTime']['output'];
-  entity: Scalars['String']['output'];
-  expiresAt: Scalars['DateTime']['output'];
-  id: Scalars['String']['output'];
-  issuedAt: Scalars['DateTime']['output'];
-  issuer: Scalars['String']['output'];
-  plan: SubscriptionPlan;
-  quantity: Scalars['Int']['output'];
-  recurring: SubscriptionRecurring;
-  valid: Scalars['Boolean']['output'];
-  workspaceId: Scalars['String']['output'];
-}
-
 export interface AdminMailDeliveriesInput {
   hours?: Scalars['Int']['input'];
 }
@@ -824,17 +809,6 @@ export interface CreateChatSessionInput {
   /** true by default, compliant for old version */
   reuseLatestChat?: InputMaybe<Scalars['Boolean']['input']>;
   workspaceId: Scalars['String']['input'];
-}
-
-export interface CreateCheckoutSessionInput {
-  args?: InputMaybe<Scalars['JSONObject']['input']>;
-  coupon?: InputMaybe<Scalars['String']['input']>;
-  /** @deprecated not required anymore */
-  idempotencyKey?: InputMaybe<Scalars['String']['input']>;
-  plan?: InputMaybe<SubscriptionPlan>;
-  recurring?: InputMaybe<SubscriptionRecurring>;
-  successCallbackLink: Scalars['String']['input'];
-  variant?: InputMaybe<SubscriptionVariant>;
 }
 
 export interface CreateMcpCredentialInput {
@@ -1546,40 +1520,6 @@ export interface InviteUserType {
   status: WorkspaceMemberStatus;
 }
 
-export enum InvoiceStatus {
-  Draft = 'Draft',
-  Open = 'Open',
-  Paid = 'Paid',
-  Uncollectible = 'Uncollectible',
-  Void = 'Void',
-}
-
-export interface InvoiceType {
-  __typename?: 'InvoiceType';
-  amount: Scalars['Int']['output'];
-  createdAt: Scalars['DateTime']['output'];
-  currency: Scalars['String']['output'];
-  lastPaymentError: Maybe<Scalars['String']['output']>;
-  link: Maybe<Scalars['String']['output']>;
-  /** @deprecated removed */
-  plan: Maybe<SubscriptionPlan>;
-  reason: Scalars['String']['output'];
-  /** @deprecated removed */
-  recurring: Maybe<SubscriptionRecurring>;
-  status: InvoiceStatus;
-  updatedAt: Scalars['DateTime']['output'];
-}
-
-export interface License {
-  __typename?: 'License';
-  expiredAt: Maybe<Scalars['DateTime']['output']>;
-  installedAt: Scalars['DateTime']['output'];
-  quantity: Scalars['Int']['output'];
-  recurring: SubscriptionRecurring;
-  validatedAt: Scalars['DateTime']['output'];
-  variant: Maybe<SubscriptionVariant>;
-}
-
 export interface LimitedUserType {
   __typename?: 'LimitedUserType';
   /** User email */
@@ -1735,7 +1675,6 @@ export interface Mutation {
   __typename?: 'Mutation';
   abortBlobUpload: Scalars['Boolean']['output'];
   acceptInviteById: Scalars['Boolean']['output'];
-  activateLicense: License;
   /** Add a workspace artifact */
   addWorkspaceArtifact: CopilotWorkspaceArtifact;
   /** Update workspace flags for admin */
@@ -1743,7 +1682,6 @@ export interface Mutation {
   approveMember: Scalars['Boolean']['output'];
   /** Ban an user */
   banUser: UserType;
-  cancelSubscription: SubscriptionType;
   changeEmail: UserType;
   changePassword: Scalars['Boolean']['output'];
   /** Cleanup sessions */
@@ -1752,8 +1690,6 @@ export interface Mutation {
   createBlobUpload: BlobUploadInit;
   /** Create change password url */
   createChangePasswordUrl: Scalars['String']['output'];
-  /** Create a subscription checkout link of stripe */
-  createCheckoutSession: Scalars['String']['output'];
   createComment: CommentObjectType;
   /** Create a chat message */
   createCopilotMessage: Scalars['String']['output'];
@@ -1764,19 +1700,15 @@ export interface Mutation {
   createCopilotSession: Scalars['String']['output'];
   /** Create a chat session and return full session payload */
   createCopilotSessionWithHistory: CopilotHistories;
-  /** Create a stripe customer portal to manage payment methods */
-  createCustomerPortal: Scalars['String']['output'];
   createInviteLink: InviteLink;
   createMcpCredential: RevealedMcpCredentialType;
   createReply: ReplyObjectType;
-  createSelfhostWorkspaceCustomerPortal: Scalars['String']['output'];
   /** Create a new user */
   createUser: UserType;
   /** Create a new workspace */
   createWorkspace: WorkspaceType;
   createWorkspaceByokLocalLease: CreateWorkspaceByokLocalLeaseResultType;
   createWorkspaceByokProfile: WorkspaceByokProfileType;
-  deactivateLicense: Scalars['Boolean']['output'];
   deleteAccount: DeleteAccount;
   deleteAuthSigningKey: Array<AuthSigningKeyType>;
   deleteBlob: Scalars['Boolean']['output'];
@@ -1792,20 +1724,16 @@ export interface Mutation {
   enableUser: UserType;
   /** Create a chat session */
   forkCopilotSession: Scalars['String']['output'];
-  generateLicenseKey: Scalars['String']['output'];
-  grantCommercialEntitlement: Scalars['Boolean']['output'];
   grantDocUserRoles: Scalars['Boolean']['output'];
   grantMember: Scalars['Boolean']['output'];
   /** import users */
   importUsers: Array<UserImportResultType>;
-  installLicense: License;
   inviteMembers: Array<InviteResult>;
   leaveWorkspace: Scalars['Boolean']['output'];
   linkCalDAVAccount: CalendarAccountObjectType;
   linkCalendarAccount: Scalars['String']['output'];
   /** mention user in a doc */
   mentionUser: Scalars['ID']['output'];
-  previewLicense: AdminLicensePreview;
   probeWorkspaceByokDraft: WorkspaceByokProbeResultType;
   probeWorkspaceByokProfile: WorkspaceByokProbeResultType;
   publishDoc: DocType;
@@ -1814,8 +1742,6 @@ export interface Mutation {
   /** mark notification as read */
   readNotification: Scalars['Boolean']['output'];
   recoverDoc: Scalars['DateTime']['output'];
-  /** Refresh current user subscriptions and return latest. */
-  refreshUserSubscriptions: Array<SubscriptionType>;
   releaseDeletedBlobs: Scalars['Boolean']['output'];
   /** Remove user avatar */
   removeAvatar: RemoveAvatar;
@@ -1823,13 +1749,9 @@ export interface Mutation {
   removeWorkspaceArtifact: Scalars['Boolean']['output'];
   reorderWorkspaceByokProfiles: Array<WorkspaceByokProfileType>;
   replaceWorkspaceByokProfile: WorkspaceByokProfileType;
-  /** Request to apply the subscription in advance */
-  requestApplySubscription: Array<SubscriptionType>;
   /** Resolve a comment or not */
   resolveComment: Scalars['Boolean']['output'];
-  resumeSubscription: SubscriptionType;
   retryTranscriptTask: Maybe<TranscriptionResultType>;
-  revokeCommercialEntitlement: Scalars['Boolean']['output'];
   revokeDocUserRoles: Scalars['Boolean']['output'];
   revokeInviteLink: Scalars['Boolean']['output'];
   revokeMcpCredential: Scalars['Boolean']['output'];
@@ -1862,7 +1784,6 @@ export interface Mutation {
   updateReply: Scalars['Boolean']['output'];
   /** Update user settings */
   updateSettings: Scalars['Boolean']['output'];
-  updateSubscriptionRecurring: SubscriptionType;
   /** Update an user */
   updateUser: UserType;
   /** update user enabled feature */
@@ -1891,11 +1812,6 @@ export interface MutationAcceptInviteByIdArgs {
   workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
-export interface MutationActivateLicenseArgs {
-  license: Scalars['String']['input'];
-  workspaceId: Scalars['String']['input'];
-}
-
 export interface MutationAddWorkspaceArtifactArgs {
   blob: Scalars['Upload']['input'];
   workspaceId: Scalars['String']['input'];
@@ -1912,12 +1828,6 @@ export interface MutationApproveMemberArgs {
 
 export interface MutationBanUserArgs {
   id: Scalars['String']['input'];
-}
-
-export interface MutationCancelSubscriptionArgs {
-  idempotencyKey?: InputMaybe<Scalars['String']['input']>;
-  plan?: InputMaybe<SubscriptionPlan>;
-  workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
 export interface MutationChangeEmailArgs {
@@ -1954,10 +1864,6 @@ export interface MutationCreateChangePasswordUrlArgs {
   userId: Scalars['String']['input'];
 }
 
-export interface MutationCreateCheckoutSessionArgs {
-  input: CreateCheckoutSessionInput;
-}
-
 export interface MutationCreateCommentArgs {
   input: CommentCreateInput;
 }
@@ -1987,10 +1893,6 @@ export interface MutationCreateReplyArgs {
   input: ReplyCreateInput;
 }
 
-export interface MutationCreateSelfhostWorkspaceCustomerPortalArgs {
-  workspaceId: Scalars['String']['input'];
-}
-
 export interface MutationCreateUserArgs {
   input: CreateUserInput;
 }
@@ -2005,10 +1907,6 @@ export interface MutationCreateWorkspaceByokLocalLeaseArgs {
 
 export interface MutationCreateWorkspaceByokProfileArgs {
   input: CreateWorkspaceByokProfileInput;
-}
-
-export interface MutationDeactivateLicenseArgs {
-  workspaceId: Scalars['String']['input'];
 }
 
 export interface MutationDeleteAuthSigningKeyArgs {
@@ -2051,17 +1949,6 @@ export interface MutationForkCopilotSessionArgs {
   options: ForkChatSessionInput;
 }
 
-export interface MutationGenerateLicenseKeyArgs {
-  sessionId: Scalars['String']['input'];
-}
-
-export interface MutationGrantCommercialEntitlementArgs {
-  plan: Scalars['String']['input'];
-  quantity?: InputMaybe<Scalars['Int']['input']>;
-  targetId: Scalars['String']['input'];
-  targetType: Scalars['String']['input'];
-}
-
 export interface MutationGrantDocUserRolesArgs {
   input: GrantDocUserRolesInput;
 }
@@ -2074,11 +1961,6 @@ export interface MutationGrantMemberArgs {
 
 export interface MutationImportUsersArgs {
   input: ImportUsersInput;
-}
-
-export interface MutationInstallLicenseArgs {
-  license: Scalars['Upload']['input'];
-  workspaceId: Scalars['String']['input'];
 }
 
 export interface MutationInviteMembersArgs {
@@ -2102,10 +1984,6 @@ export interface MutationLinkCalendarAccountArgs {
 
 export interface MutationMentionUserArgs {
   input: MentionInput;
-}
-
-export interface MutationPreviewLicenseArgs {
-  license: Scalars['Upload']['input'];
 }
 
 export interface MutationProbeWorkspaceByokDraftArgs {
@@ -2149,28 +2027,13 @@ export interface MutationReplaceWorkspaceByokProfileArgs {
   input: ReplaceWorkspaceByokProfileInput;
 }
 
-export interface MutationRequestApplySubscriptionArgs {
-  transactionId: Scalars['String']['input'];
-}
-
 export interface MutationResolveCommentArgs {
   input: CommentResolveInput;
-}
-
-export interface MutationResumeSubscriptionArgs {
-  idempotencyKey?: InputMaybe<Scalars['String']['input']>;
-  plan?: InputMaybe<SubscriptionPlan>;
-  workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
 export interface MutationRetryTranscriptTaskArgs {
   taskId: Scalars['String']['input'];
   workspaceId: Scalars['String']['input'];
-}
-
-export interface MutationRevokeCommercialEntitlementArgs {
-  targetId: Scalars['String']['input'];
-  targetType: Scalars['String']['input'];
 }
 
 export interface MutationRevokeDocUserRolesArgs {
@@ -2295,13 +2158,6 @@ export interface MutationUpdateReplyArgs {
 
 export interface MutationUpdateSettingsArgs {
   input: UpdateUserSettingsInput;
-}
-
-export interface MutationUpdateSubscriptionRecurringArgs {
-  idempotencyKey?: InputMaybe<Scalars['String']['input']>;
-  plan?: InputMaybe<SubscriptionPlan>;
-  recurring: SubscriptionRecurring;
-  workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
 export interface MutationUpdateUserArgs {
@@ -2586,7 +2442,6 @@ export interface Query {
   getInviteInfo: InvitationType;
   mcpCredentialReadWriteAvailable: Scalars['Boolean']['output'];
   mcpCredentials: Array<McpCredentialType>;
-  prices: Array<SubscriptionPrice>;
   /** Get public user by id */
   publicUserById: Maybe<PublicUserType>;
   /** server config */
@@ -2992,77 +2847,10 @@ export interface SubscriptionNotExistsDataType {
   plan: Scalars['String']['output'];
 }
 
-export enum SubscriptionPlan {
-  AI = 'AI',
-  Enterprise = 'Enterprise',
-  Free = 'Free',
-  Pro = 'Pro',
-  SelfHosted = 'SelfHosted',
-  SelfHostedTeam = 'SelfHostedTeam',
-  Team = 'Team',
-}
-
 export interface SubscriptionPlanNotFoundDataType {
   __typename?: 'SubscriptionPlanNotFoundDataType';
   plan: Scalars['String']['output'];
   recurring: Scalars['String']['output'];
-}
-
-export interface SubscriptionPrice {
-  __typename?: 'SubscriptionPrice';
-  amount: Maybe<Scalars['Int']['output']>;
-  currency: Scalars['String']['output'];
-  lifetimeAmount: Maybe<Scalars['Int']['output']>;
-  plan: SubscriptionPlan;
-  type: Scalars['String']['output'];
-  yearlyAmount: Maybe<Scalars['Int']['output']>;
-}
-
-export enum SubscriptionRecurring {
-  Lifetime = 'Lifetime',
-  Monthly = 'Monthly',
-  Yearly = 'Yearly',
-}
-
-export enum SubscriptionStatus {
-  Active = 'Active',
-  Canceled = 'Canceled',
-  Incomplete = 'Incomplete',
-  IncompleteExpired = 'IncompleteExpired',
-  PastDue = 'PastDue',
-  Paused = 'Paused',
-  Trialing = 'Trialing',
-  Unpaid = 'Unpaid',
-}
-
-export interface SubscriptionType {
-  __typename?: 'SubscriptionType';
-  canceledAt: Maybe<Scalars['DateTime']['output']>;
-  createdAt: Scalars['DateTime']['output'];
-  end: Maybe<Scalars['DateTime']['output']>;
-  /** If provider is revenuecat, indicates underlying store. Read-only. One of: app_store | play_store */
-  iapStore: Maybe<Scalars['String']['output']>;
-  /** @deprecated removed */
-  id: Maybe<Scalars['String']['output']>;
-  nextBillAt: Maybe<Scalars['DateTime']['output']>;
-  /**
-   * The 'Free' plan just exists to be a placeholder and for the type convenience of frontend.
-   * There won't actually be a subscription with plan 'Free'
-   */
-  plan: SubscriptionPlan;
-  /** Payment provider of this subscription. Read-only. One of: stripe | revenuecat */
-  provider: Maybe<Scalars['String']['output']>;
-  recurring: SubscriptionRecurring;
-  start: Scalars['DateTime']['output'];
-  status: SubscriptionStatus;
-  trialEnd: Maybe<Scalars['DateTime']['output']>;
-  trialStart: Maybe<Scalars['DateTime']['output']>;
-  updatedAt: Scalars['DateTime']['output'];
-  variant: Maybe<SubscriptionVariant>;
-}
-
-export enum SubscriptionVariant {
-  Onetime = 'Onetime',
 }
 
 export enum TimeBucket {
@@ -3296,9 +3084,6 @@ export interface UserType {
   /** User password has been set */
   hasPassword: Maybe<Scalars['Boolean']['output']>;
   id: Scalars['ID']['output'];
-  /** Get user invoice count */
-  invoiceCount: Scalars['Int']['output'];
-  invoices: Array<InvoiceType>;
   /** User name */
   name: Scalars['String']['output'];
   /** Get current user notifications */
@@ -3307,18 +3092,12 @@ export interface UserType {
   quotaUsage: UserQuotaUsageType;
   /** Get user settings */
   settings: UserSettingsType;
-  subscriptions: Array<SubscriptionType>;
   /** @deprecated use auth session exchange instead */
   token: TokenType;
 }
 
 export interface UserTypeCopilotArgs {
   workspaceId?: InputMaybe<Scalars['String']['input']>;
-}
-
-export interface UserTypeInvoicesArgs {
-  skip?: InputMaybe<Scalars['Int']['input']>;
-  take?: InputMaybe<Scalars['Int']['input']>;
 }
 
 export interface UserTypeNotificationsArgs {
@@ -3650,11 +3429,6 @@ export interface WorkspaceType {
   initialized: Scalars['Boolean']['output'];
   /** invite link for workspace */
   inviteLink: Maybe<InviteLink>;
-  /** Get user invoice count */
-  invoiceCount: Scalars['Int']['output'];
-  invoices: Array<InvoiceType>;
-  /** The selfhost license of the workspace */
-  license: Maybe<License>;
   /** member count of workspace */
   memberCount: Scalars['Int']['output'];
   /** Members of workspace */
@@ -3682,8 +3456,6 @@ export interface WorkspaceType {
   search: SearchResultObjectType;
   /** Search docs by keyword */
   searchDocs: Array<SearchDocObjectType>;
-  /** The team subscription of the workspace, if exists. */
-  subscription: Maybe<SubscriptionType>;
   /** if workspace is team workspace */
   team: Scalars['Boolean']['output'];
 }
@@ -3724,11 +3496,6 @@ export interface WorkspaceTypeDocsArgs {
 export interface WorkspaceTypeHistoriesArgs {
   before?: InputMaybe<Scalars['DateTime']['input']>;
   guid: Scalars['String']['input'];
-  take?: InputMaybe<Scalars['Int']['input']>;
-}
-
-export interface WorkspaceTypeInvoicesArgs {
-  skip?: InputMaybe<Scalars['Int']['input']>;
   take?: InputMaybe<Scalars['Int']['input']>;
 }
 
@@ -4653,22 +4420,6 @@ export type WorkspaceCalendarsQuery = {
         enabled: boolean;
       }>;
     }>;
-  };
-};
-
-export type CancelSubscriptionMutationVariables = Exact<{
-  plan?: InputMaybe<SubscriptionPlan>;
-  workspaceId?: InputMaybe<Scalars['String']['input']>;
-}>;
-
-export type CancelSubscriptionMutation = {
-  __typename?: 'Mutation';
-  cancelSubscription: {
-    __typename?: 'SubscriptionType';
-    id: string | null;
-    status: SubscriptionStatus;
-    nextBillAt: string | null;
-    canceledAt: string | null;
   };
 };
 
@@ -5881,33 +5632,6 @@ export type RemoveWorkspaceEmbeddingIgnoredDocsMutation = {
   updateWorkspaceEmbeddingIgnoredDocs: number;
 };
 
-export type CreateCheckoutSessionMutationVariables = Exact<{
-  input: CreateCheckoutSessionInput;
-}>;
-
-export type CreateCheckoutSessionMutation = {
-  __typename?: 'Mutation';
-  createCheckoutSession: string;
-};
-
-export type CreateCustomerPortalMutationVariables = Exact<{
-  [key: string]: never;
-}>;
-
-export type CreateCustomerPortalMutation = {
-  __typename?: 'Mutation';
-  createCustomerPortal: string;
-};
-
-export type CreateSelfhostCustomerPortalMutationVariables = Exact<{
-  workspaceId: Scalars['String']['input'];
-}>;
-
-export type CreateSelfhostCustomerPortalMutation = {
-  __typename?: 'Mutation';
-  createSelfhostWorkspaceCustomerPortal: string;
-};
-
 export type CreateWorkspaceMutationVariables = Exact<{ [key: string]: never }>;
 
 export type CreateWorkspaceMutation = {
@@ -6062,15 +5786,6 @@ export type PasswordLimitsFragment = {
   __typename?: 'PasswordLimitsType';
   minLength: number;
   maxLength: number;
-};
-
-export type GenerateLicenseKeyMutationVariables = Exact<{
-  sessionId: Scalars['String']['input'];
-}>;
-
-export type GenerateLicenseKeyMutation = {
-  __typename?: 'Mutation';
-  generateLicenseKey: string;
 };
 
 export type GetCurrentUserFeaturesQueryVariables = Exact<{
@@ -6455,29 +6170,6 @@ export type GetWorkspacePublicPagesQuery = {
   };
 };
 
-export type GetWorkspaceSubscriptionQueryVariables = Exact<{
-  workspaceId: Scalars['String']['input'];
-}>;
-
-export type GetWorkspaceSubscriptionQuery = {
-  __typename?: 'Query';
-  workspace: {
-    __typename?: 'WorkspaceType';
-    subscription: {
-      __typename?: 'SubscriptionType';
-      id: string | null;
-      status: SubscriptionStatus;
-      plan: SubscriptionPlan;
-      recurring: SubscriptionRecurring;
-      start: string;
-      end: string | null;
-      nextBillAt: string | null;
-      canceledAt: string | null;
-      variant: SubscriptionVariant | null;
-    } | null;
-  };
-};
-
 export type GetWorkspaceQueryVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
@@ -6626,36 +6318,6 @@ export type IndexerSearchQuery = {
   };
 };
 
-export type GetInvoicesCountQueryVariables = Exact<{ [key: string]: never }>;
-
-export type GetInvoicesCountQuery = {
-  __typename?: 'Query';
-  currentUser: { __typename?: 'UserType'; invoiceCount: number } | null;
-};
-
-export type InvoicesQueryVariables = Exact<{
-  take: Scalars['Int']['input'];
-  skip: Scalars['Int']['input'];
-}>;
-
-export type InvoicesQuery = {
-  __typename?: 'Query';
-  currentUser: {
-    __typename?: 'UserType';
-    invoiceCount: number;
-    invoices: Array<{
-      __typename?: 'InvoiceType';
-      status: InvoiceStatus;
-      currency: string;
-      amount: number;
-      reason: string;
-      lastPaymentError: string | null;
-      link: string | null;
-      createdAt: string;
-    }>;
-  } | null;
-};
-
 export type LeaveWorkspaceMutationVariables = Exact<{
   workspaceId: Scalars['String']['input'];
   sendLeaveMail?: InputMaybe<Scalars['Boolean']['input']>;
@@ -6664,103 +6326,6 @@ export type LeaveWorkspaceMutationVariables = Exact<{
 export type LeaveWorkspaceMutation = {
   __typename?: 'Mutation';
   leaveWorkspace: boolean;
-};
-
-export type ActivateLicenseMutationVariables = Exact<{
-  workspaceId: Scalars['String']['input'];
-  license: Scalars['String']['input'];
-}>;
-
-export type ActivateLicenseMutation = {
-  __typename?: 'Mutation';
-  activateLicense: {
-    __typename?: 'License';
-    expiredAt: string | null;
-    installedAt: string;
-    quantity: number;
-    recurring: SubscriptionRecurring;
-    validatedAt: string;
-    variant: SubscriptionVariant | null;
-  };
-};
-
-export type DeactivateLicenseMutationVariables = Exact<{
-  workspaceId: Scalars['String']['input'];
-}>;
-
-export type DeactivateLicenseMutation = {
-  __typename?: 'Mutation';
-  deactivateLicense: boolean;
-};
-
-export type GetLicenseQueryVariables = Exact<{
-  workspaceId: Scalars['String']['input'];
-}>;
-
-export type GetLicenseQuery = {
-  __typename?: 'Query';
-  workspace: {
-    __typename?: 'WorkspaceType';
-    license: {
-      __typename?: 'License';
-      expiredAt: string | null;
-      installedAt: string;
-      quantity: number;
-      recurring: SubscriptionRecurring;
-      validatedAt: string;
-      variant: SubscriptionVariant | null;
-    } | null;
-  };
-};
-
-export type InstallLicenseMutationVariables = Exact<{
-  workspaceId: Scalars['String']['input'];
-  license: Scalars['Upload']['input'];
-}>;
-
-export type InstallLicenseMutation = {
-  __typename?: 'Mutation';
-  installLicense: {
-    __typename?: 'License';
-    expiredAt: string | null;
-    installedAt: string;
-    quantity: number;
-    recurring: SubscriptionRecurring;
-    validatedAt: string;
-    variant: SubscriptionVariant | null;
-  };
-};
-
-export type LicenseBodyFragment = {
-  __typename?: 'License';
-  expiredAt: string | null;
-  installedAt: string;
-  quantity: number;
-  recurring: SubscriptionRecurring;
-  validatedAt: string;
-  variant: SubscriptionVariant | null;
-};
-
-export type PreviewLicenseMutationVariables = Exact<{
-  license: Scalars['Upload']['input'];
-}>;
-
-export type PreviewLicenseMutation = {
-  __typename?: 'Mutation';
-  previewLicense: {
-    __typename?: 'AdminLicensePreview';
-    id: string;
-    workspaceId: string;
-    plan: SubscriptionPlan;
-    recurring: SubscriptionRecurring;
-    quantity: number;
-    issuedAt: string;
-    expiresAt: string;
-    endAt: string;
-    entity: string;
-    issuer: string;
-    valid: boolean;
-  };
 };
 
 export type ListNotificationsQueryVariables = Exact<{
@@ -6895,21 +6460,6 @@ export type MentionUserMutation = {
   mentionUser: string;
 };
 
-export type PricesQueryVariables = Exact<{ [key: string]: never }>;
-
-export type PricesQuery = {
-  __typename?: 'Query';
-  prices: Array<{
-    __typename?: 'SubscriptionPrice';
-    type: string;
-    plan: SubscriptionPlan;
-    currency: string;
-    amount: number | null;
-    yearlyAmount: number | null;
-    lifetimeAmount: number | null;
-  }>;
-};
-
 export type PublishPageMutationVariables = Exact<{
   workspaceId: Scalars['String']['input'];
   pageId: Scalars['String']['input'];
@@ -6982,23 +6532,6 @@ export type RemoveAvatarMutationVariables = Exact<{ [key: string]: never }>;
 export type RemoveAvatarMutation = {
   __typename?: 'Mutation';
   removeAvatar: { __typename?: 'RemoveAvatar'; success: boolean };
-};
-
-export type ResumeSubscriptionMutationVariables = Exact<{
-  plan?: InputMaybe<SubscriptionPlan>;
-  workspaceId?: InputMaybe<Scalars['String']['input']>;
-}>;
-
-export type ResumeSubscriptionMutation = {
-  __typename?: 'Mutation';
-  resumeSubscription: {
-    __typename?: 'SubscriptionType';
-    id: string | null;
-    status: SubscriptionStatus;
-    nextBillAt: string | null;
-    start: string;
-    end: string | null;
-  };
 };
 
 export type RevokeDocUserRolesMutationVariables = Exact<{
@@ -7116,68 +6649,6 @@ export type SetWorkspacePublicByIdMutation = {
   updateWorkspace: { __typename?: 'WorkspaceType'; id: string };
 };
 
-export type RefreshSubscriptionMutationVariables = Exact<{
-  [key: string]: never;
-}>;
-
-export type RefreshSubscriptionMutation = {
-  __typename?: 'Mutation';
-  refreshUserSubscriptions: Array<{
-    __typename?: 'SubscriptionType';
-    id: string | null;
-    status: SubscriptionStatus;
-    plan: SubscriptionPlan;
-    recurring: SubscriptionRecurring;
-    start: string;
-    end: string | null;
-    nextBillAt: string | null;
-    canceledAt: string | null;
-    variant: SubscriptionVariant | null;
-  }>;
-};
-
-export type RequestApplySubscriptionMutationVariables = Exact<{
-  transactionId: Scalars['String']['input'];
-}>;
-
-export type RequestApplySubscriptionMutation = {
-  __typename?: 'Mutation';
-  requestApplySubscription: Array<{
-    __typename?: 'SubscriptionType';
-    id: string | null;
-    status: SubscriptionStatus;
-    plan: SubscriptionPlan;
-    recurring: SubscriptionRecurring;
-    start: string;
-    end: string | null;
-    nextBillAt: string | null;
-    canceledAt: string | null;
-    variant: SubscriptionVariant | null;
-  }>;
-};
-
-export type SubscriptionQueryVariables = Exact<{ [key: string]: never }>;
-
-export type SubscriptionQuery = {
-  __typename?: 'Query';
-  currentUser: {
-    __typename?: 'UserType';
-    id: string;
-    subscriptions: Array<{
-      __typename?: 'SubscriptionType';
-      id: string | null;
-      status: SubscriptionStatus;
-      plan: SubscriptionPlan;
-      recurring: SubscriptionRecurring;
-      start: string;
-      end: string | null;
-      nextBillAt: string | null;
-      canceledAt: string | null;
-      variant: SubscriptionVariant | null;
-    }>;
-  } | null;
-};
-
 export type UpdateDocDefaultRoleMutationVariables = Exact<{
   input: UpdateDocDefaultRoleInput;
 }>;
@@ -7194,23 +6665,6 @@ export type UpdateDocUserRoleMutationVariables = Exact<{
 export type UpdateDocUserRoleMutation = {
   __typename?: 'Mutation';
   updateDocUserRole: boolean;
-};
-
-export type UpdateSubscriptionMutationVariables = Exact<{
-  plan?: InputMaybe<SubscriptionPlan>;
-  recurring: SubscriptionRecurring;
-  workspaceId?: InputMaybe<Scalars['String']['input']>;
-}>;
-
-export type UpdateSubscriptionMutation = {
-  __typename?: 'Mutation';
-  updateSubscriptionRecurring: {
-    __typename?: 'SubscriptionType';
-    id: string | null;
-    plan: SubscriptionPlan;
-    recurring: SubscriptionRecurring;
-    nextBillAt: string | null;
-  };
 };
 
 export type UpdateUserProfileMutationVariables = Exact<{
@@ -7613,30 +7067,6 @@ export type RevokeInviteLinkMutation = {
   revokeInviteLink: boolean;
 };
 
-export type WorkspaceInvoicesQueryVariables = Exact<{
-  take: Scalars['Int']['input'];
-  skip: Scalars['Int']['input'];
-  workspaceId: Scalars['String']['input'];
-}>;
-
-export type WorkspaceInvoicesQuery = {
-  __typename?: 'Query';
-  workspace: {
-    __typename?: 'WorkspaceType';
-    invoiceCount: number;
-    invoices: Array<{
-      __typename?: 'InvoiceType';
-      status: InvoiceStatus;
-      currency: string;
-      amount: number;
-      reason: string;
-      lastPaymentError: string | null;
-      link: string | null;
-      createdAt: string;
-    }>;
-  };
-};
-
 export type GetWorkspaceRolePermissionsQueryVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
@@ -7964,11 +7394,6 @@ export type Queries =
       response: GetWorkspacePublicPagesQuery;
     }
   | {
-      name: 'getWorkspaceSubscriptionQuery';
-      variables: GetWorkspaceSubscriptionQueryVariables;
-      response: GetWorkspaceSubscriptionQuery;
-    }
-  | {
       name: 'getWorkspaceQuery';
       variables: GetWorkspaceQueryVariables;
       response: GetWorkspaceQuery;
@@ -7999,21 +7424,6 @@ export type Queries =
       response: IndexerSearchQuery;
     }
   | {
-      name: 'getInvoicesCountQuery';
-      variables: GetInvoicesCountQueryVariables;
-      response: GetInvoicesCountQuery;
-    }
-  | {
-      name: 'invoicesQuery';
-      variables: InvoicesQueryVariables;
-      response: InvoicesQuery;
-    }
-  | {
-      name: 'getLicenseQuery';
-      variables: GetLicenseQueryVariables;
-      response: GetLicenseQuery;
-    }
-  | {
       name: 'listNotificationsQuery';
       variables: ListNotificationsQueryVariables;
       response: ListNotificationsQuery;
@@ -8022,11 +7432,6 @@ export type Queries =
       name: 'mcpCredentialsQuery';
       variables: McpCredentialsQueryVariables;
       response: McpCredentialsQuery;
-    }
-  | {
-      name: 'pricesQuery';
-      variables: PricesQueryVariables;
-      response: PricesQuery;
     }
   | {
       name: 'quotaQuery';
@@ -8039,11 +7444,6 @@ export type Queries =
       response: ServerConfigQuery;
     }
   | {
-      name: 'subscriptionQuery';
-      variables: SubscriptionQueryVariables;
-      response: SubscriptionQuery;
-    }
-  | {
       name: 'workspaceBlobQuotaQuery';
       variables: WorkspaceBlobQuotaQueryVariables;
       response: WorkspaceBlobQuotaQuery;
@@ -8052,11 +7452,6 @@ export type Queries =
       name: 'workspaceByokSettingsQuery';
       variables: WorkspaceByokSettingsQueryVariables;
       response: WorkspaceByokSettingsQuery;
-    }
-  | {
-      name: 'workspaceInvoicesQuery';
-      variables: WorkspaceInvoicesQueryVariables;
-      response: WorkspaceInvoicesQuery;
     }
   | {
       name: 'getWorkspaceRolePermissionsQuery';
@@ -8186,11 +7581,6 @@ export type Mutations =
       response: UpdateWorkspaceCalendarsMutation;
     }
   | {
-      name: 'cancelSubscriptionMutation';
-      variables: CancelSubscriptionMutationVariables;
-      response: CancelSubscriptionMutation;
-    }
-  | {
       name: 'changeEmailMutation';
       variables: ChangeEmailMutationVariables;
       response: ChangeEmailMutation;
@@ -8306,21 +7696,6 @@ export type Mutations =
       response: RemoveWorkspaceEmbeddingIgnoredDocsMutation;
     }
   | {
-      name: 'createCheckoutSessionMutation';
-      variables: CreateCheckoutSessionMutationVariables;
-      response: CreateCheckoutSessionMutation;
-    }
-  | {
-      name: 'createCustomerPortalMutation';
-      variables: CreateCustomerPortalMutationVariables;
-      response: CreateCustomerPortalMutation;
-    }
-  | {
-      name: 'createSelfhostCustomerPortalMutation';
-      variables: CreateSelfhostCustomerPortalMutationVariables;
-      response: CreateSelfhostCustomerPortalMutation;
-    }
-  | {
       name: 'createWorkspaceMutation';
       variables: CreateWorkspaceMutationVariables;
       response: CreateWorkspaceMutation;
@@ -8336,11 +7711,6 @@ export type Mutations =
       response: DeleteWorkspaceMutation;
     }
   | {
-      name: 'generateLicenseKeyMutation';
-      variables: GenerateLicenseKeyMutationVariables;
-      response: GenerateLicenseKeyMutation;
-    }
-  | {
       name: 'grantDocUserRolesMutation';
       variables: GrantDocUserRolesMutationVariables;
       response: GrantDocUserRolesMutation;
@@ -8349,26 +7719,6 @@ export type Mutations =
       name: 'leaveWorkspaceMutation';
       variables: LeaveWorkspaceMutationVariables;
       response: LeaveWorkspaceMutation;
-    }
-  | {
-      name: 'activateLicenseMutation';
-      variables: ActivateLicenseMutationVariables;
-      response: ActivateLicenseMutation;
-    }
-  | {
-      name: 'deactivateLicenseMutation';
-      variables: DeactivateLicenseMutationVariables;
-      response: DeactivateLicenseMutation;
-    }
-  | {
-      name: 'installLicenseMutation';
-      variables: InstallLicenseMutationVariables;
-      response: InstallLicenseMutation;
-    }
-  | {
-      name: 'previewLicenseMutation';
-      variables: PreviewLicenseMutationVariables;
-      response: PreviewLicenseMutation;
     }
   | {
       name: 'createMcpCredentialMutation';
@@ -8416,11 +7766,6 @@ export type Mutations =
       response: RemoveAvatarMutation;
     }
   | {
-      name: 'resumeSubscriptionMutation';
-      variables: ResumeSubscriptionMutationVariables;
-      response: ResumeSubscriptionMutation;
-    }
-  | {
       name: 'revokeDocUserRolesMutation';
       variables: RevokeDocUserRolesMutationVariables;
       response: RevokeDocUserRolesMutation;
@@ -8466,16 +7811,6 @@ export type Mutations =
       response: SetWorkspacePublicByIdMutation;
     }
   | {
-      name: 'refreshSubscriptionMutation';
-      variables: RefreshSubscriptionMutationVariables;
-      response: RefreshSubscriptionMutation;
-    }
-  | {
-      name: 'requestApplySubscriptionMutation';
-      variables: RequestApplySubscriptionMutationVariables;
-      response: RequestApplySubscriptionMutation;
-    }
-  | {
       name: 'updateDocDefaultRoleMutation';
       variables: UpdateDocDefaultRoleMutationVariables;
       response: UpdateDocDefaultRoleMutation;
@@ -8484,11 +7819,6 @@ export type Mutations =
       name: 'updateDocUserRoleMutation';
       variables: UpdateDocUserRoleMutationVariables;
       response: UpdateDocUserRoleMutation;
-    }
-  | {
-      name: 'updateSubscriptionMutation';
-      variables: UpdateSubscriptionMutationVariables;
-      response: UpdateSubscriptionMutation;
     }
   | {
       name: 'updateUserProfileMutation';

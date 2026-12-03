@@ -1,154 +1,75 @@
-import {
-  SubscriptionPlan,
-  type SubscriptionQuery,
-  SubscriptionRecurring,
-} from '@affine/graphql';
-import {
-  catchErrorInto,
-  effect,
-  Entity,
-  exhaustMapSwitchUntilChanged,
-  fromPromise,
-  LiveData,
-  onComplete,
-  onStart,
-  smartRetry,
-} from '@toeverything/infra';
-import { map, tap } from 'rxjs';
+import { Entity, LiveData } from '@toeverything/infra';
 
 import type { AuthService } from '../services/auth';
-import type { ServerService } from '../services/server';
-import type { SubscriptionStore } from '../stores/subscription';
 
-export type SubscriptionType = NonNullable<
-  SubscriptionQuery['currentUser']
->['subscriptions'][number];
+/**
+ * kamayuq: sin pagos. Cáscara de la suscripción de usuario: misma interfaz que
+ * la original, pero no consulta al server. Todo usuario con sesión tiene Pro
+ * vitalicio + IA (el server aplica el plan real, ver core/quota/plan.ts).
+ */
+// Reemplaza el enum que antes se generaba del esquema del server.
+export const SubscriptionPlan = {
+  Free: 'Free',
+  Pro: 'Pro',
+  AI: 'AI',
+  Team: 'Team',
+  SelfHostedTeam: 'SelfHostedTeam',
+} as const;
+export type SubscriptionPlan =
+  (typeof SubscriptionPlan)[keyof typeof SubscriptionPlan];
+
+export type SubscriptionPlanName = 'Pro' | 'AI' | 'Team';
+
+export interface SubscriptionType {
+  id: string;
+  plan: SubscriptionPlanName;
+  recurring: 'Lifetime';
+  status: 'Active';
+  start: string;
+  end: null;
+  nextBillAt: null;
+  canceledAt: null;
+  variant: null;
+}
+
+const fixed = (plan: SubscriptionPlanName): SubscriptionType => ({
+  id: `kamayuq-${plan}`,
+  plan,
+  recurring: 'Lifetime',
+  status: 'Active',
+  start: new Date(0).toISOString(),
+  end: null,
+  nextBillAt: null,
+  canceledAt: null,
+  variant: null,
+});
+
+export const FIXED_USER_SUBSCRIPTIONS = [fixed('Pro'), fixed('AI')];
+export const FIXED_TEAM_SUBSCRIPTION = fixed('Team');
 
 export class Subscription extends Entity {
-  // undefined means no user, null means loading
-  subscription$ = new LiveData<SubscriptionType[] | null | undefined>(null);
+  // undefined: sin usuario
+  subscription$ = this.authService.session.account$.map(account =>
+    account ? FIXED_USER_SUBSCRIPTIONS : undefined
+  );
   isRevalidating$ = new LiveData(false);
   error$ = new LiveData<any | null>(null);
 
-  pro$ = this.subscription$.map(subscriptions =>
-    subscriptions
-      ? subscriptions.find(sub => sub.plan === SubscriptionPlan.Pro)
-      : null
+  pro$ = this.subscription$.map(
+    subscriptions => subscriptions?.find(sub => sub.plan === 'Pro') ?? null
   );
-  ai$ = this.subscription$.map(subscriptions =>
-    subscriptions
-      ? subscriptions.find(sub => sub.plan === SubscriptionPlan.AI)
-      : null
+  ai$ = this.subscription$.map(
+    subscriptions => subscriptions?.find(sub => sub.plan === 'AI') ?? null
   );
-  isBeliever$ = this.pro$.map(
-    sub => sub?.recurring === SubscriptionRecurring.Lifetime
-  );
+  isBeliever$ = this.pro$.map(sub => sub?.recurring === 'Lifetime');
 
-  constructor(
-    private readonly authService: AuthService,
-    private readonly serverService: ServerService,
-    private readonly store: SubscriptionStore
-  ) {
+  constructor(private readonly authService: AuthService) {
     super();
   }
 
-  async resumeSubscription(idempotencyKey: string, plan?: SubscriptionPlan) {
-    await this.store.mutateResumeSubscription(idempotencyKey, plan);
-    await this.waitForRevalidation();
-  }
+  async waitForRevalidation(_signal?: AbortSignal) {}
 
-  async cancelSubscription(idempotencyKey: string, plan?: SubscriptionPlan) {
-    await this.store.mutateCancelSubscription(idempotencyKey, plan);
-    await this.waitForRevalidation();
-  }
+  revalidate() {}
 
-  async setSubscriptionRecurring(
-    idempotencyKey: string,
-    recurring: SubscriptionRecurring,
-    plan?: SubscriptionPlan
-  ) {
-    await this.store.setSubscriptionRecurring(idempotencyKey, recurring, plan);
-    await this.waitForRevalidation();
-  }
-
-  async waitForRevalidation(signal?: AbortSignal) {
-    this.revalidate();
-    await this.isRevalidating$.waitFor(
-      isRevalidating => !isRevalidating,
-      signal
-    );
-  }
-
-  revalidate = effect(
-    map(() => ({
-      accountId: this.authService.session.account$.value?.id,
-    })),
-    exhaustMapSwitchUntilChanged(
-      (a, b) => a.accountId === b.accountId,
-      ({ accountId }) => {
-        return fromPromise(async signal => {
-          if (!accountId) {
-            return undefined; // no subscription if no user
-          }
-
-          const serverConfig =
-            await this.serverService.server.features$.waitForNonNull(signal);
-
-          if (!serverConfig.payment) {
-            // No payment feature, no subscription
-            return {
-              userId: accountId,
-              subscriptions: [],
-            };
-          }
-          const { userId, subscriptions } =
-            await this.store.fetchSubscriptions(signal);
-          if (userId !== accountId) {
-            // The user has changed, ignore the result
-            this.authService.session.revalidate();
-            await this.authService.session.waitForRevalidation();
-            return null;
-          }
-          return {
-            userId: userId,
-            subscriptions: subscriptions,
-          };
-        }).pipe(
-          smartRetry(),
-          tap(data => {
-            if (data) {
-              this.store.setCachedSubscriptions(
-                data.userId,
-                data.subscriptions
-              );
-              this.subscription$.next(data.subscriptions);
-            } else {
-              this.subscription$.next(undefined);
-            }
-          }),
-          catchErrorInto(this.error$),
-          onStart(() => this.isRevalidating$.next(true)),
-          onComplete(() => this.isRevalidating$.next(false))
-        );
-      },
-      ({ accountId }) => {
-        this.reset();
-        if (!accountId) {
-          this.subscription$.next(null);
-        } else {
-          this.subscription$.next(this.store.getCachedSubscriptions(accountId));
-        }
-      }
-    )
-  );
-
-  reset() {
-    this.subscription$.next(null);
-    this.isRevalidating$.next(false);
-    this.error$.next(null);
-  }
-
-  override dispose(): void {
-    this.revalidate.unsubscribe();
-  }
+  reset() {}
 }

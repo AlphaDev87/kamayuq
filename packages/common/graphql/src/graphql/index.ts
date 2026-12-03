@@ -57,14 +57,6 @@ export const passwordLimitsFragment = `fragment PasswordLimits on PasswordLimits
   minLength
   maxLength
 }`;
-export const licenseBodyFragment = `fragment licenseBody on License {
-  expiredAt
-  installedAt
-  quantity
-  recurring
-  validatedAt
-  variant
-}`;
 export const adminAllSharedLinksQuery = {
   id: 'adminAllSharedLinksQuery' as const,
   op: 'adminAllSharedLinks',
@@ -856,20 +848,6 @@ export const workspaceCalendarsQuery = {
 }`,
 };
 
-export const cancelSubscriptionMutation = {
-  id: 'cancelSubscriptionMutation' as const,
-  op: 'cancelSubscription',
-  query: `mutation cancelSubscription($plan: SubscriptionPlan = Pro, $workspaceId: String) {
-  cancelSubscription(plan: $plan, workspaceId: $workspaceId) {
-    id
-    status
-    nextBillAt
-    canceledAt
-  }
-}`,
-  deprecations: ["'id' is deprecated: removed"],
-};
-
 export const changeEmailMutation = {
   id: 'changeEmailMutation' as const,
   op: 'changeEmail',
@@ -1585,30 +1563,6 @@ export const removeWorkspaceEmbeddingIgnoredDocsMutation = {
 }`,
 };
 
-export const createCheckoutSessionMutation = {
-  id: 'createCheckoutSessionMutation' as const,
-  op: 'createCheckoutSession',
-  query: `mutation createCheckoutSession($input: CreateCheckoutSessionInput!) {
-  createCheckoutSession(input: $input)
-}`,
-};
-
-export const createCustomerPortalMutation = {
-  id: 'createCustomerPortalMutation' as const,
-  op: 'createCustomerPortal',
-  query: `mutation createCustomerPortal {
-  createCustomerPortal
-}`,
-};
-
-export const createSelfhostCustomerPortalMutation = {
-  id: 'createSelfhostCustomerPortalMutation' as const,
-  op: 'createSelfhostCustomerPortal',
-  query: `mutation createSelfhostCustomerPortal($workspaceId: String!) {
-  createSelfhostWorkspaceCustomerPortal(workspaceId: $workspaceId)
-}`,
-};
-
 export const createWorkspaceMutation = {
   id: 'createWorkspaceMutation' as const,
   op: 'createWorkspace',
@@ -1666,14 +1620,6 @@ export const getDocRolePermissionsQuery = {
       }
     }
   }
-}`,
-};
-
-export const generateLicenseKeyMutation = {
-  id: 'generateLicenseKeyMutation' as const,
-  op: 'generateLicenseKey',
-  query: `mutation generateLicenseKey($sessionId: String!) {
-  generateLicenseKey(sessionId: $sessionId)
 }`,
 };
 
@@ -2005,27 +1951,6 @@ export const getWorkspacePublicPagesQuery = {
 }`,
 };
 
-export const getWorkspaceSubscriptionQuery = {
-  id: 'getWorkspaceSubscriptionQuery' as const,
-  op: 'getWorkspaceSubscription',
-  query: `query getWorkspaceSubscription($workspaceId: String!) {
-  workspace(id: $workspaceId) {
-    subscription {
-      id
-      status
-      plan
-      recurring
-      start
-      end
-      nextBillAt
-      canceledAt
-      variant
-    }
-  }
-}`,
-  deprecations: ["'id' is deprecated: removed"],
-};
-
 export const getWorkspaceQuery = {
   id: 'getWorkspaceQuery' as const,
   op: 'getWorkspace',
@@ -2149,106 +2074,12 @@ export const indexerSearchQuery = {
 }`,
 };
 
-export const getInvoicesCountQuery = {
-  id: 'getInvoicesCountQuery' as const,
-  op: 'getInvoicesCount',
-  query: `query getInvoicesCount {
-  currentUser {
-    invoiceCount
-  }
-}`,
-};
-
-export const invoicesQuery = {
-  id: 'invoicesQuery' as const,
-  op: 'invoices',
-  query: `query invoices($take: Int!, $skip: Int!) {
-  currentUser {
-    invoiceCount
-    invoices(take: $take, skip: $skip) {
-      status
-      currency
-      amount
-      reason
-      lastPaymentError
-      link
-      createdAt
-    }
-  }
-}`,
-};
-
 export const leaveWorkspaceMutation = {
   id: 'leaveWorkspaceMutation' as const,
   op: 'leaveWorkspace',
   query: `mutation leaveWorkspace($workspaceId: String!, $sendLeaveMail: Boolean) {
   leaveWorkspace(workspaceId: $workspaceId, sendLeaveMail: $sendLeaveMail)
 }`,
-};
-
-export const activateLicenseMutation = {
-  id: 'activateLicenseMutation' as const,
-  op: 'activateLicense',
-  query: `mutation activateLicense($workspaceId: String!, $license: String!) {
-  activateLicense(workspaceId: $workspaceId, license: $license) {
-    ...licenseBody
-  }
-}
-${licenseBodyFragment}`,
-};
-
-export const deactivateLicenseMutation = {
-  id: 'deactivateLicenseMutation' as const,
-  op: 'deactivateLicense',
-  query: `mutation deactivateLicense($workspaceId: String!) {
-  deactivateLicense(workspaceId: $workspaceId)
-}`,
-};
-
-export const getLicenseQuery = {
-  id: 'getLicenseQuery' as const,
-  op: 'getLicense',
-  query: `query getLicense($workspaceId: String!) {
-  workspace(id: $workspaceId) {
-    license {
-      ...licenseBody
-    }
-  }
-}
-${licenseBodyFragment}`,
-};
-
-export const installLicenseMutation = {
-  id: 'installLicenseMutation' as const,
-  op: 'installLicense',
-  query: `mutation installLicense($workspaceId: String!, $license: Upload!) {
-  installLicense(workspaceId: $workspaceId, license: $license) {
-    ...licenseBody
-  }
-}
-${licenseBodyFragment}`,
-  file: true,
-};
-
-export const previewLicenseMutation = {
-  id: 'previewLicenseMutation' as const,
-  op: 'previewLicense',
-  query: `mutation previewLicense($license: Upload!) {
-  previewLicense(license: $license) {
-    id
-    workspaceId
-    plan
-    recurring
-    quantity
-    issuedAt
-    expiresAt
-    endAt
-    entity
-    issuer
-    valid
-  }
-}`,
-  file: true,
 };
 
 export const listNotificationsQuery = {
@@ -2368,21 +2199,6 @@ export const mentionUserMutation = {
 }`,
 };
 
-export const pricesQuery = {
-  id: 'pricesQuery' as const,
-  op: 'prices',
-  query: `query prices {
-  prices {
-    type
-    plan
-    currency
-    amount
-    yearlyAmount
-    lifetimeAmount
-  }
-}`,
-};
-
 export const publishPageMutation = {
   id: 'publishPageMutation' as const,
   op: 'publishPage',
@@ -2454,21 +2270,6 @@ export const removeAvatarMutation = {
     success
   }
 }`,
-};
-
-export const resumeSubscriptionMutation = {
-  id: 'resumeSubscriptionMutation' as const,
-  op: 'resumeSubscription',
-  query: `mutation resumeSubscription($plan: SubscriptionPlan = Pro, $workspaceId: String) {
-  resumeSubscription(plan: $plan, workspaceId: $workspaceId) {
-    id
-    status
-    nextBillAt
-    start
-    end
-  }
-}`,
-  deprecations: ["'id' is deprecated: removed"],
 };
 
 export const revokeDocUserRolesMutation = {
@@ -2570,66 +2371,6 @@ export const setWorkspacePublicByIdMutation = {
 }`,
 };
 
-export const refreshSubscriptionMutation = {
-  id: 'refreshSubscriptionMutation' as const,
-  op: 'refreshSubscription',
-  query: `mutation refreshSubscription {
-  refreshUserSubscriptions {
-    id
-    status
-    plan
-    recurring
-    start
-    end
-    nextBillAt
-    canceledAt
-    variant
-  }
-}`,
-  deprecations: ["'id' is deprecated: removed"],
-};
-
-export const requestApplySubscriptionMutation = {
-  id: 'requestApplySubscriptionMutation' as const,
-  op: 'requestApplySubscription',
-  query: `mutation requestApplySubscription($transactionId: String!) {
-  requestApplySubscription(transactionId: $transactionId) {
-    id
-    status
-    plan
-    recurring
-    start
-    end
-    nextBillAt
-    canceledAt
-    variant
-  }
-}`,
-  deprecations: ["'id' is deprecated: removed"],
-};
-
-export const subscriptionQuery = {
-  id: 'subscriptionQuery' as const,
-  op: 'subscription',
-  query: `query subscription {
-  currentUser {
-    id
-    subscriptions {
-      id
-      status
-      plan
-      recurring
-      start
-      end
-      nextBillAt
-      canceledAt
-      variant
-    }
-  }
-}`,
-  deprecations: ["'id' is deprecated: removed"],
-};
-
 export const updateDocDefaultRoleMutation = {
   id: 'updateDocDefaultRoleMutation' as const,
   op: 'updateDocDefaultRole',
@@ -2644,24 +2385,6 @@ export const updateDocUserRoleMutation = {
   query: `mutation updateDocUserRole($input: UpdateDocUserRoleInput!) {
   updateDocUserRole(input: $input)
 }`,
-};
-
-export const updateSubscriptionMutation = {
-  id: 'updateSubscriptionMutation' as const,
-  op: 'updateSubscription',
-  query: `mutation updateSubscription($plan: SubscriptionPlan = Pro, $recurring: SubscriptionRecurring!, $workspaceId: String) {
-  updateSubscriptionRecurring(
-    plan: $plan
-    recurring: $recurring
-    workspaceId: $workspaceId
-  ) {
-    id
-    plan
-    recurring
-    nextBillAt
-  }
-}`,
-  deprecations: ["'id' is deprecated: removed"],
 };
 
 export const updateUserProfileMutation = {
@@ -3002,25 +2725,6 @@ export const revokeInviteLinkMutation = {
   op: 'revokeInviteLink',
   query: `mutation revokeInviteLink($workspaceId: String!) {
   revokeInviteLink(workspaceId: $workspaceId)
-}`,
-};
-
-export const workspaceInvoicesQuery = {
-  id: 'workspaceInvoicesQuery' as const,
-  op: 'workspaceInvoices',
-  query: `query workspaceInvoices($take: Int!, $skip: Int!, $workspaceId: String!) {
-  workspace(id: $workspaceId) {
-    invoiceCount
-    invoices(take: $take, skip: $skip) {
-      status
-      currency
-      amount
-      reason
-      lastPaymentError
-      link
-      createdAt
-    }
-  }
 }`,
 };
 

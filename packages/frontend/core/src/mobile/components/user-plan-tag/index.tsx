@@ -1,5 +1,5 @@
 import { ServerService, SubscriptionService } from '@affine/core/modules/cloud';
-import { SubscriptionPlan } from '@affine/graphql';
+import { SubscriptionPlan } from '@affine/core/modules/cloud';
 import { useLiveData, useServices } from '@toeverything/infra';
 import clsx from 'clsx';
 import { forwardRef, type HTMLProps, useEffect } from 'react';
