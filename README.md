@@ -63,6 +63,33 @@ yarn dev
 
 Guías originales: [docs/BUILDING.md](docs/BUILDING.md) y [docs/developing-server.md](docs/developing-server.md).
 
+### Ajustes de esta máquina
+
+En esta Mac otros proyectos ya usan los puertos 5432 (Postgres de xp360) y 8080 (Adminer de xp360), así que:
+
+| | Puerto | Dónde se cambió |
+|---|---|---|
+| Frontend web | **8081** | `tools/cli/src/bundle-shared.ts` y `AFFINE_SERVER_EXTERNAL_URL` en `packages/backend/server/package.json` (versionado) |
+| Postgres | **5433** | `.docker/dev/compose.yml` y `DATABASE_URL` en `packages/backend/server/.env` (locales, no se versionan) |
+| Backend | 3010 | sin cambios |
+| Mailpit (mails) | http://localhost:8025 | sin cambios |
+
+Comandos que no se quedan esperando una respuesta por teclado:
+
+```bash
+# Migraciones: `yarn affine server init` usa `prisma migrate dev`, que puede quedarse esperando input
+cd packages/backend/server && set -a && . ./.env && set +a
+yarn prisma migrate deploy && yarn data-migration run
+cd -
+
+yarn affine server dev              # backend
+yarn affine dev -p @affine/web      # frontend web (sin -p, pregunta qué app levantar)
+```
+
+Abrir http://localhost:8081.
+
+`@affine/native` (el módulo de la app de escritorio) necesita `cmake`: `brew install cmake`. Para la versión web no hace falta.
+
 ### Usuarios de prueba
 
 Los crea [`core/auth/dev.ts`](packages/backend/server/src/core/auth/dev.ts) al arrancar en modo dev:
