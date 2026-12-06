@@ -6,7 +6,6 @@ WORKDIR /app
 COPY ./packages/backend/server /app
 COPY ./packages/frontend/apps/web/dist /app/static
 COPY ./packages/frontend/admin/dist /app/static/admin
-COPY ./packages/frontend/apps/mobile/dist /app/static/mobile
 
 # Keep server sourcemap for stacktraces, but don't ship frontend/node_modules sourcemaps.
 ARG TARGETARCH
