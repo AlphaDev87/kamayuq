@@ -96,8 +96,17 @@ jobs:
         run: |
           yarn workspace @affine/server-native build --target x86_64-unknown-linux-gnu
           mv ./packages/backend/native/server-native.node ./packages/backend/native/server-native.x64.node
+      # native/index.js referencia los binarios de las tres arquitecturas y el
+      # bundler exige que existan. Solo compilamos x64: los otros dos van vacíos
+      # y docker-clean.mjs los borra de la imagen (deja solo el de TARGETARCH).
       - name: Build server
-        run: yarn workspace @affine/server build
+        run: |
+          set -euo pipefail
+          touch ./packages/backend/native/server-native.arm64.node ./packages/backend/native/server-native.armv7.node
+          yarn workspace @affine/server build
+          # el bundler puede terminar con exit 0 aunque falle: verificar la salida
+          test -f ./packages/backend/server/dist/main.js || { echo "::error::El build del servidor no generó dist/main.js"; exit 1; }
+          test -s ./packages/backend/server/dist/server-native.x64.node || { echo "::error::Falta server-native.x64.node en dist"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: server-native
