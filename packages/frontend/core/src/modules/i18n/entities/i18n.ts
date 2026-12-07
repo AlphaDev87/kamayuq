@@ -20,7 +20,23 @@ export type LanguageInfo = {
 
 const logger = new DebugLogger('i18n');
 
-function mapLanguageInfo(language: Language = 'en'): LanguageInfo {
+/**
+ * kamayuq only ships en and es. A language saved before (es-AR, fr, ...) maps
+ * to its base language when supported (es-AR -> es), otherwise to en.
+ */
+function normalizeLanguage(language: string | undefined): Language {
+  if (!language) {
+    return 'en';
+  }
+  if (language in SUPPORTED_LANGUAGES) {
+    return language as Language;
+  }
+  const base = language.split('-')[0];
+  return base in SUPPORTED_LANGUAGES ? (base as Language) : 'en';
+}
+
+function mapLanguageInfo(saved?: string): LanguageInfo {
+  const language = normalizeLanguage(saved);
   const languageInfo = SUPPORTED_LANGUAGES[language];
 
   return {
@@ -47,9 +63,9 @@ export class I18n extends Entity {
     .distinctUntilChanged()
     .map(mapLanguageInfo);
 
-  readonly languageList: Array<LanguageInfo> =
-    // @ts-expect-error same key indexing
-    Object.keys(SUPPORTED_LANGUAGES).map(mapLanguageInfo);
+  readonly languageList: Array<LanguageInfo> = Object.keys(
+    SUPPORTED_LANGUAGES
+  ).map(language => mapLanguageInfo(language));
 
   constructor(private readonly cache: GlobalCache) {
     super();
@@ -60,7 +76,7 @@ export class I18n extends Entity {
   }
 
   init() {
-    const language = this.currentLanguageKey$.value ?? 'en';
+    const language = normalizeLanguage(this.currentLanguageKey$.value);
     this.applyDocumentLanguage(language);
     this.changeLanguage(language);
   }
