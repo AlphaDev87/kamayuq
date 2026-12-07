@@ -34,8 +34,6 @@ declare interface BUILD_CONFIG_TYPE {
   // see: tools/workers
   imageProxyUrl: string;
   linkPreviewUrl: string;
-
-  SENTRY_DSN: string;
 }
 
 declare var BUILD_CONFIG: BUILD_CONFIG_TYPE;

@@ -1,4 +1,6 @@
 import { DebugLogger } from '@affine/debug';
+// the module augmentation below needs react's types in the program
+import type {} from 'react';
 
 import type { CallableEventsChain, EventsUnion } from './types';
 

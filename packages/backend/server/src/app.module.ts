@@ -47,7 +47,6 @@ import { StaticFileModule } from './core/static-files';
 import { StorageModule } from './core/storage';
 import { StorageRuntimeModule } from './core/storage-runtime';
 import { SyncModule } from './core/sync';
-import { TelemetryModule } from './core/telemetry';
 import { UserModule } from './core/user';
 import { VersionModule } from './core/version';
 import { WorkspaceModule } from './core/workspaces';
@@ -181,11 +180,7 @@ export function buildAppModule(env: Env) {
     // renderer server and front server
     .useIf(() => env.flavors.renderer || env.flavors.front, DocRendererModule)
     // sync server and front server
-    .useIf(
-      () => env.flavors.sync || env.flavors.front,
-      SyncModule,
-      TelemetryModule
-    )
+    .useIf(() => env.flavors.sync || env.flavors.front, SyncModule)
     .useIf(
       () => !env.flavors.graphql && (env.flavors.sync || env.flavors.front),
       ServerRealtimeHandlersModule
@@ -202,7 +197,6 @@ export function buildAppModule(env: Env) {
       CaptchaModule,
       OAuthModule,
       CalendarModule,
-      TelemetryModule,
       CommentModule,
       QueueDashboardModule
     )

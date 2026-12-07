@@ -1,11 +1,6 @@
 import { enableAutoTrack, makeTracker } from './auto';
 import { type EventArgs, type Events } from './events';
-import { sentry } from './sentry';
-import {
-  flushTelemetry,
-  setTelemetryContext,
-  setTelemetryTransport,
-} from './telemetry';
+import { flushTelemetry, setTelemetryContext } from './telemetry';
 import { tracker } from './tracker';
 export const track = makeTracker((event, props) => {
   tracker.track(event, props);
@@ -16,9 +11,7 @@ export {
   type EventArgs,
   type Events,
   flushTelemetry,
-  sentry,
   setTelemetryContext,
-  setTelemetryTransport,
   tracker,
 };
 export default track;

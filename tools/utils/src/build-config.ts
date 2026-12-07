@@ -51,7 +51,6 @@ export function getBuildConfig(
         requestLicenseUrl: '',
         imageProxyUrl: '/api/worker/image-proxy',
         linkPreviewUrl: '/api/worker/link-preview',
-        SENTRY_DSN: process.env.SENTRY_DSN ?? '',
       };
     },
     get beta() {

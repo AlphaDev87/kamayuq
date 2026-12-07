@@ -10,7 +10,6 @@ import {
 } from 'socket.io-client';
 
 import { AutoReconnectConnection } from '../../connection';
-import type { TelemetryAck, TelemetryBatch } from '../../telemetry/types';
 import { throwIfAborted } from '../../utils/throw-if-aborted';
 
 // TODO(@forehalo): use [UserFriendlyError]
@@ -125,8 +124,6 @@ interface ClientEvents {
     { spaceType: string; spaceId: string; docId: string },
     { success?: true },
   ];
-
-  'telemetry:batch': [TelemetryBatch, TelemetryAck];
 
   'realtime:request': [RealtimeRequestEnvelope, unknown];
   'realtime:subscribe': [RealtimeSubscribeEnvelope, { subscriptionId: string }];
