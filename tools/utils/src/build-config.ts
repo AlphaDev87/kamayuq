@@ -46,9 +46,7 @@ export function getBuildConfig(
         githubUrl: 'https://github.com/toeverything/AFFiNE',
         changelogUrl: 'https://affine.pro/what-is-new',
         downloadUrl: 'https://affine.pro/download',
-        pricingUrl: 'https://affine.pro/pricing',
         discordUrl: 'https://affine.pro/redirect/discord',
-        requestLicenseUrl: '',
         imageProxyUrl: '/api/worker/image-proxy',
         linkPreviewUrl: '/api/worker/link-preview',
       };

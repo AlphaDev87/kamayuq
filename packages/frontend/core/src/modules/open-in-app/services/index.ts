@@ -8,6 +8,13 @@ import { getLocalWorkspaceIds } from '../../workspace-engine/impls/local';
 
 const storageKey = 'open-link-mode';
 
+/**
+ * kamayuq: there is no kamayuq desktop app yet, so the web never offers to
+ * open links in one (AFFiNE pointed to its own app). Revisit in the desktop
+ * phase.
+ */
+export const OPEN_IN_DESKTOP_APP_AVAILABLE = false;
+
 export enum OpenLinkMode {
   ALWAYS_ASK = 'always-ask', // default
   OPEN_IN_WEB = 'open-in-web',
@@ -43,6 +50,12 @@ export class OpenInAppService extends Service {
    */
   bootstrap() {
     if (this.initialized || !window) {
+      return;
+    }
+
+    if (!OPEN_IN_DESKTOP_APP_AVAILABLE) {
+      this.initialized = true;
+      this.showOpenInAppPage$.next(false);
       return;
     }
 

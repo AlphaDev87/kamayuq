@@ -8,7 +8,10 @@ import { DocService } from '@affine/core/modules/doc';
 import type { Editor } from '@affine/core/modules/editor';
 import { EditorSettingService } from '@affine/core/modules/editor-setting';
 import { CompatibleFavoriteItemsAdapter } from '@affine/core/modules/favorite';
-import { OpenInAppService } from '@affine/core/modules/open-in-app';
+import {
+  OPEN_IN_DESKTOP_APP_AVAILABLE,
+  OpenInAppService,
+} from '@affine/core/modules/open-in-app';
 import { GuardService } from '@affine/core/modules/permissions';
 import { WorkspaceService } from '@affine/core/modules/workspace';
 import { UserFriendlyError } from '@affine/error';
@@ -357,7 +360,11 @@ export function useRegisterBlocksuiteEditorCommands(
       );
     }
 
-    if (isCloudWorkspace && BUILD_CONFIG.isWeb) {
+    if (
+      OPEN_IN_DESKTOP_APP_AVAILABLE &&
+      isCloudWorkspace &&
+      BUILD_CONFIG.isWeb
+    ) {
       unsubs.push(
         registerAffineCommand({
           id: 'editor:open-in-app',
