@@ -2,12 +2,12 @@ import { $typst, type BeforeBuildFn, loadFonts } from '@myriaddreamin/typst.ts';
 
 import type { TypstRenderOptions } from './types';
 
+// served by our own server (packages/frontend/core/public/fonts)
 export const DEFAULT_TYPST_FONT_URLS = [
-  'https://cdn.affine.pro/fonts/Inter-Regular.woff',
-  'https://cdn.affine.pro/fonts/Inter-SemiBold.woff',
-  'https://cdn.affine.pro/fonts/Inter-Italic.woff',
-  'https://cdn.affine.pro/fonts/Inter-SemiBoldItalic.woff',
-  'https://cdn.affine.pro/fonts/SarasaGothicCL-Regular.ttf',
+  '/fonts/Inter-Regular.woff',
+  '/fonts/Inter-SemiBold.woff',
+  '/fonts/Inter-Italic.woff',
+  '/fonts/Inter-SemiBoldItalic.woff',
 ] as const;
 
 export const DEFAULT_TYPST_RENDER_OPTIONS: TypstRenderOptions = {
@@ -19,7 +19,6 @@ const DEFAULT_FONT_FALLBACKS: Record<string, string> = {
   'Inter-SemiBold.woff': 'Inter-SemiBold.woff2',
   'Inter-Italic.woff': 'Inter-Italic.woff2',
   'Inter-SemiBoldItalic.woff': 'Inter-SemiBoldItalic.woff2',
-  'SarasaGothicCL-Regular.ttf': 'Inter-Regular.woff2',
   'Inter-Regular.woff2': 'Inter-Regular.woff2',
   'Inter-SemiBold.woff2': 'Inter-SemiBold.woff2',
   'Inter-Italic.woff2': 'Inter-Italic.woff2',

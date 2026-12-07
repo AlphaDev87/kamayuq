@@ -37,12 +37,8 @@ export const textTones = [
   'Humorous',
 ] as const;
 
-export const imageFilterStyles = [
-  'Clay style',
-  'Sketch style',
-  'Anime style',
-  'Pixel style',
-] as const;
+// kamayuq: the clay, sketch and pixel styles used LoRAs hosted by AFFiNE
+export const imageFilterStyles = ['Anime style'] as const;
 
 export const imageProcessingTypes = [
   'Clearer',

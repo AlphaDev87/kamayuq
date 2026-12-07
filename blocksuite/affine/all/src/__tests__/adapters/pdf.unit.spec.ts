@@ -438,7 +438,7 @@ describe('snapshot to pdf', () => {
     expect(definition.styles?.code).toBeDefined();
 
     expect(definition.defaultStyle).toBeDefined();
-    expect(definition.defaultStyle?.font).toBe('SarasaGothicCL');
+    expect(definition.defaultStyle?.font).toBe('Inter');
   });
 
   describe('inline text styling', () => {

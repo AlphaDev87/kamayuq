@@ -4,7 +4,6 @@ import { Container } from '@react-email/container';
 import { Head } from '@react-email/head';
 import { Html } from '@react-email/html';
 import { Img } from '@react-email/img';
-import { Link } from '@react-email/link';
 import { Row } from '@react-email/row';
 import { Section } from '@react-email/section';
 import { Text as EmailText } from '@react-email/text';
@@ -12,6 +11,7 @@ import type { PropsWithChildren } from 'react';
 
 import { BasicTextStyle } from './common';
 import { Footer } from './footer';
+import { LOGO_CID } from './logo';
 
 export function Title(props: PropsWithChildren) {
   return (
@@ -212,13 +212,7 @@ export function Template(props: PropsWithChildren) {
           }}
         >
           <Section>
-            <Link href="https://affine.pro">
-              <Img
-                src="https://cdn.affine.pro/mail/2023-8-9/affine-logo.png"
-                alt="AFFiNE logo"
-                height="32px"
-              />
-            </Link>
+            <Img src={`cid:${LOGO_CID}`} alt="logo" height="32px" />
           </Section>
           {content}
         </Container>

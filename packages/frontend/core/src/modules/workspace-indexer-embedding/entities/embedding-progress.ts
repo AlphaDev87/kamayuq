@@ -1,11 +1,13 @@
 import { RealtimeLiveQuery } from '@affine/core/modules/cloud/realtime/live-query';
 import type { WorkspaceService } from '@affine/core/modules/workspace';
+import { DebugLogger } from '@affine/debug';
 import type { RealtimeTopicEventOf } from '@affine/realtime';
-import { logger } from '@sentry/react';
 import { Entity, LiveData } from '@toeverything/infra';
 
 import type { EmbeddingStore } from '../stores/embedding';
 import type { LocalAttachmentFile } from '../types';
+
+const logger = new DebugLogger('workspace-embedding');
 
 interface Progress {
   embedded: number;

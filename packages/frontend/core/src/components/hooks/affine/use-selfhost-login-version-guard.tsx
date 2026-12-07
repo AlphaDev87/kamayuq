@@ -11,6 +11,8 @@ const rules = [
   {
     min: MIN_SUPPORTED_SERVER_VERSION,
     tip: (message: string) => (
+      // kamayuq: server and client ship together, so there is no external
+      // upgrade guide to point to
       <div>
         <p
           style={{
@@ -21,19 +23,6 @@ const rules = [
         >
           {message}
         </p>
-        <a
-          href="https://docs.affine.pro/self-host-affine/install/upgrade"
-          target="_blank"
-          rel="noreferrer"
-          style={{
-            color: cssVarV2.text.primary,
-            wordBreak: 'break-all',
-            fontSize: 12,
-            lineHeight: '16px',
-          }}
-        >
-          https://docs.affine.pro/self-host-affine/install/upgrade
-        </a>
       </div>
     ),
   },

@@ -36,29 +36,10 @@ function createRawSource(compiler: CompilerLike, source: string) {
   return new RawSource(source);
 }
 
-export const getPublicPath = (BUILD_CONFIG: BUILD_CONFIG_TYPE) => {
-  const { BUILD_TYPE } = process.env;
-  if (typeof process.env.PUBLIC_PATH === 'string') {
-    return process.env.PUBLIC_PATH;
-  }
-
-  if (
-    BUILD_CONFIG.debug ||
-    BUILD_CONFIG.distribution === 'desktop' ||
-    BUILD_CONFIG.distribution === 'ios' ||
-    BUILD_CONFIG.distribution === 'android'
-  ) {
-    return '/';
-  }
-
-  switch (BUILD_TYPE) {
-    case 'stable':
-      return 'https://prod.affineassets.com/';
-    case 'beta':
-      return 'https://beta.affineassets.com/';
-    default:
-      return 'https://dev.affineassets.com/';
-  }
+// kamayuq: assets are always served by our own server unless PUBLIC_PATH
+// says otherwise (AFFiNE defaulted to its own CDN, *.affineassets.com).
+export const getPublicPath = () => {
+  return process.env.PUBLIC_PATH ?? '/';
 };
 
 const DESCRIPTION = `There can be more than Notion and Miro. AFFiNE is a next-gen knowledge base that brings planning, sorting and creating all together.`;
@@ -92,7 +73,7 @@ export interface CreateHTMLPluginConfig {
 }
 
 function getHTMLPluginOptions(BUILD_CONFIG: BUILD_CONFIG_TYPE) {
-  const publicPath = getPublicPath(BUILD_CONFIG);
+  const publicPath = getPublicPath();
   const cdnOrigin = publicPath.startsWith('/')
     ? undefined
     : new URL(publicPath).origin;
@@ -210,7 +191,7 @@ export function createHTMLPlugins(
   BUILD_CONFIG: BUILD_CONFIG_TYPE,
   config: CreateHTMLPluginConfig
 ): (HtmlRspackPluginInstance | PluginLike)[] {
-  const publicPath = getPublicPath(BUILD_CONFIG);
+  const publicPath = getPublicPath();
   const htmlPluginOptions = {
     ...getHTMLPluginOptions(BUILD_CONFIG),
     ...(config.template ? { template: config.template } : {}),

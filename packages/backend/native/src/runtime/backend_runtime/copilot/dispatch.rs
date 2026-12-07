@@ -430,10 +430,10 @@ mod tests {
   #[test]
   fn image_dispatch_accepts_napi_request_contract() {
     let (_, request) = request_and_slot(
-      slot("action.image.filter.pixel").unwrap(),
+      slot("action.image.filter.anime").unwrap(),
       json!({
         "model": "gpt-image-1",
-        "prompt": "apply pixel filter",
+        "prompt": "apply anime filter",
         "operation": "edit",
         "images": [{
           "kind": "data",

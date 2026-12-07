@@ -110,7 +110,6 @@ __metadata:
     "@napi-rs/simple-git": "npm:^1.0.0"
     "@rspack/core": "npm:^2.0.8"
     "@rspack/dev-server": "npm:^2.1.0"
-    "@sentry/webpack-plugin": "npm:^5.3.0"
     "@swc/core": "npm:^1.10.1"
     "@tailwindcss/postcss": "npm:^4.3.0"
     "@types/lodash-es": "npm:^4.17.12"
@@ -193,7 +192,6 @@ __metadata:
     "@radix-ui/react-toggle": "npm:^1.1.1"
     "@radix-ui/react-toggle-group": "npm:^1.1.1"
     "@radix-ui/react-tooltip": "npm:^1.1.5"
-    "@sentry/react": "npm:^10.53.1"
     "@tanstack/react-table": "npm:^8.20.5"
     "@testing-library/react": "npm:^16.3.2"
     "@toeverything/theme": "npm:^1.1.23"
@@ -233,7 +231,6 @@ __metadata:
     "@affine/i18n": "workspace:*"
     "@affine/mobile-shared": "workspace:*"
     "@affine/nbstore": "workspace:*"
-    "@affine/track": "workspace:*"
     "@blocksuite/affine": "workspace:*"
     "@capacitor/android": "npm:^8.4.2"
     "@capacitor/app": "npm:^8.0.0"
@@ -412,7 +409,6 @@ __metadata:
     "@radix-ui/react-scroll-area": "npm:^1.2.2"
     "@radix-ui/react-slot": "npm:^1.1.1"
     "@radix-ui/react-toolbar": "npm:^1.1.1"
-    "@sentry/react": "npm:^10.53.1"
     "@testing-library/dom": "npm:^10.4.0"
     "@testing-library/react": "npm:^16.1.0"
     "@toeverything/infra": "workspace:*"
@@ -668,7 +664,6 @@ __metadata:
     "@affine/i18n": "workspace:*"
     "@affine/mobile-shared": "workspace:*"
     "@affine/nbstore": "workspace:*"
-    "@affine/track": "workspace:*"
     "@blocksuite/affine": "workspace:*"
     "@capacitor/app": "npm:^8.0.0"
     "@capacitor/browser": "npm:^8.0.0"
@@ -710,7 +705,6 @@ __metadata:
     "@affine/core": "workspace:*"
     "@affine/env": "workspace:*"
     "@affine/nbstore": "workspace:*"
-    "@affine/track": "workspace:*"
     "@blocksuite/affine": "workspace:*"
     "@toeverything/infra": "workspace:*"
     "@types/react": "npm:^19.0.1"
@@ -1060,11 +1054,9 @@ __metadata:
   resolution: "@affine/track@workspace:packages/frontend/track"
   dependencies:
     "@affine/debug": "workspace:*"
-    "@sentry/react": "npm:^10.53.1"
     "@types/react": "npm:^19.0.1"
     nanoid: "npm:^5.1.6"
     react: "npm:^19.2.1"
-    react-router-dom: "npm:^6.30.4"
     vitest: "npm:^4.1.8"
   languageName: unknown
   linkType: soft
@@ -1077,7 +1069,6 @@ __metadata:
     "@affine/core": "workspace:*"
     "@affine/env": "workspace:*"
     "@affine/nbstore": "workspace:*"
-    "@affine/track": "workspace:*"
     "@emotion/react": "npm:^11.14.0"
     "@toeverything/infra": "workspace:*"
     "@types/react": "npm:^19.0.1"
@@ -14880,30 +14871,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry-internal/browser-utils@npm:10.53.1":
-  version: 10.53.1
-  resolution: "@sentry-internal/browser-utils@npm:10.53.1"
-  dependencies:
-    "@sentry/core": "npm:10.53.1"
-  checksum: 10/8385aff171610e66eb4b6d3aba4593e3da4b4ff80bd1da2062c08e0fb911e28e56fe059c4c6f09d1742a620ca25d1f63a47ce9fd3ed43f4a5a52107b9f9c39cd
-  languageName: node
-  linkType: hard
-
 "@sentry-internal/feedback@npm:10.50.0":
   version: 10.50.0
   resolution: "@sentry-internal/feedback@npm:10.50.0"
   dependencies:
     "@sentry/core": "npm:10.50.0"
   checksum: 10/7c26ac51335d07c7313b32e296231ae644384e693434f79a2259dadefb874b8ee0a4514cacead69fab93d6a62409401763b638d83068ee78829df0ebfddd66f5
-  languageName: node
-  linkType: hard
-
-"@sentry-internal/feedback@npm:10.53.1":
-  version: 10.53.1
-  resolution: "@sentry-internal/feedback@npm:10.53.1"
-  dependencies:
-    "@sentry/core": "npm:10.53.1"
-  checksum: 10/52de7d74246bc775fa17ff1c5b003f7cb9bc65c12a41028255043303aec5ee10515afba296340af52dfdeab35cd6e8c1ad72fb79e4ed6ed04c771152ea86778a
   languageName: node
   linkType: hard
 
@@ -14917,16 +14890,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry-internal/replay-canvas@npm:10.53.1":
-  version: 10.53.1
-  resolution: "@sentry-internal/replay-canvas@npm:10.53.1"
-  dependencies:
-    "@sentry-internal/replay": "npm:10.53.1"
-    "@sentry/core": "npm:10.53.1"
-  checksum: 10/844b73bd27906b4ad7a01b577971902f7cb8c1bed78f9beafc46c6ff61a665c7f544842317a221ecd2f5c663d189497ca6fe8ad3ef1af96bef9ce8ec24c0868d
-  languageName: node
-  linkType: hard
-
 "@sentry-internal/replay@npm:10.50.0":
   version: 10.50.0
   resolution: "@sentry-internal/replay@npm:10.50.0"
@@ -14934,16 +14897,6 @@ __metadata:
     "@sentry-internal/browser-utils": "npm:10.50.0"
     "@sentry/core": "npm:10.50.0"
   checksum: 10/fbd93b0739b2e90e8f18963e99d0a43a8f690f501cc2e32968de09c6b6714b048ff05850e95076b1bf0d518ad6aa57b90048dbbf81331f1354f3ea07eea35c6e
-  languageName: node
-  linkType: hard
-
-"@sentry-internal/replay@npm:10.53.1":
-  version: 10.53.1
-  resolution: "@sentry-internal/replay@npm:10.53.1"
-  dependencies:
-    "@sentry-internal/browser-utils": "npm:10.53.1"
-    "@sentry/core": "npm:10.53.1"
-  checksum: 10/080c2a6926bf9d7042415a1896fb33b1c57f09d66cd9eb6ac490d7c96df7d949748936127d8d7bcbc158d29e876694b14ee46fdf4900fb06478449935aca5aa5
   languageName: node
   linkType: hard
 
@@ -14964,19 +14917,6 @@ __metadata:
     "@sentry-internal/replay-canvas": "npm:10.50.0"
     "@sentry/core": "npm:10.50.0"
   checksum: 10/8782b37578925a0fccbcf4a6bf3fc6505ef39e6c637d9042987a3811131b6d61b4ae1672673258e286e99f99689318a0756d88fe8f11ec8880299f45b49b1476
-  languageName: node
-  linkType: hard
-
-"@sentry/browser@npm:10.53.1":
-  version: 10.53.1
-  resolution: "@sentry/browser@npm:10.53.1"
-  dependencies:
-    "@sentry-internal/browser-utils": "npm:10.53.1"
-    "@sentry-internal/feedback": "npm:10.53.1"
-    "@sentry-internal/replay": "npm:10.53.1"
-    "@sentry-internal/replay-canvas": "npm:10.53.1"
-    "@sentry/core": "npm:10.53.1"
-  checksum: 10/0207b5f198720fb89ff03a047a60269a4350eb9caebe102195d04da97f55cd1e3f66dbbd05c4474946a3eeeb3ef23baa6b94cb00da0bb6536548c969e2dcb359
   languageName: node
   linkType: hard
 
@@ -15098,13 +15038,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/core@npm:10.53.1":
-  version: 10.53.1
-  resolution: "@sentry/core@npm:10.53.1"
-  checksum: 10/e5f826e4331dc9e47d246d2fe3826f9bdb47e99c2dcf05587e7a306acf571a8f8188120579549d46528068794f0fd9eb45ca721e44360f29522f153d8d714b43
-  languageName: node
-  linkType: hard
-
 "@sentry/electron@npm:^7.13.0":
   version: 7.13.0
   resolution: "@sentry/electron@npm:7.13.0"
@@ -15211,29 +15144,6 @@ __metadata:
     "@opentelemetry/sdk-trace-base": ^1.30.1 || ^2.1.0
     "@opentelemetry/semantic-conventions": ^1.39.0
   checksum: 10/759bc8ac4da4f253c42504742f92e313a429e2a0a86fc79998a01cba177069feed110a48ff894ef718c78559335e02d57c33b271aae7ffcbc8e426b5d4f7b794
-  languageName: node
-  linkType: hard
-
-"@sentry/react@npm:^10.53.1":
-  version: 10.53.1
-  resolution: "@sentry/react@npm:10.53.1"
-  dependencies:
-    "@sentry/browser": "npm:10.53.1"
-    "@sentry/core": "npm:10.53.1"
-  peerDependencies:
-    react: ^16.14.0 || 17.x || 18.x || 19.x
-  checksum: 10/02d73e0e4b38e43be02231548b6766ba3ccbb8aee702222e729787a57f739743797a2ffcbc4bf7b4e61bc257e9610dedcb84b15f17362e82bd3112e618e44f86
-  languageName: node
-  linkType: hard
-
-"@sentry/webpack-plugin@npm:^5.3.0":
-  version: 5.3.0
-  resolution: "@sentry/webpack-plugin@npm:5.3.0"
-  dependencies:
-    "@sentry/bundler-plugin-core": "npm:5.3.0"
-  peerDependencies:
-    webpack: ">=5.0.0"
-  checksum: 10/ac1ad847664b568a3dd8efb898fe316792d655c629fa7b10016ff0c4105db756989f9ad881dc14f2dab599beecd43923af310f4a10bbaf63fd69f3901ace2da5
   languageName: node
   linkType: hard
 

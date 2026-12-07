@@ -79,16 +79,3 @@ export const description = style({
   WebkitBoxOrient: 'vertical',
   width: '100%',
 });
-export const feedback = style({
-  width: '100%',
-  display: 'flex',
-  alignItems: 'center',
-  fontSize: cssVar('fontXs'),
-  color: cssVar('textSecondaryColor'),
-  gap: 8,
-});
-
-export const arrowRightIcon = style({
-  marginLeft: 'auto',
-  marginRight: 0,
-});

@@ -33,19 +33,13 @@ export const promptKeys = [
   // image actions
   'Generate image',
   'Convert to Anime style',
-  'Convert to Clay style',
-  'Convert to Pixel style',
-  'Convert to Sketch style',
   'Convert to sticker',
   'Upscale image',
   'Remove background',
   // actions
   'mindmap.generate',
   'slides.outline',
-  'image.filter.sketch',
-  'image.filter.clay',
   'image.filter.anime',
-  'image.filter.pixel',
 ] as const;
 
 export type PromptKey = (typeof promptKeys)[number];

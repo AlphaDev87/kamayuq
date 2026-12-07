@@ -1,6 +1,6 @@
 import { Scrollable, ThemedImg } from '@affine/component';
 import { useAsyncCallback } from '@affine/core/components/hooks/affine-async-hooks';
-import { Trans, useI18n } from '@affine/i18n';
+import { useI18n } from '@affine/i18n';
 import { ArrowDownSmallIcon } from '@blocksuite/icons/rc';
 import type { FC, PropsWithChildren, ReactNode } from 'react';
 import { useCallback, useState } from 'react';
@@ -20,7 +20,7 @@ export enum ErrorStatus {
 export interface ErrorDetailProps extends PropsWithChildren {
   status?: ErrorStatus;
   title: string;
-  description: ReactNode | Array<ReactNode>;
+  description?: ReactNode | Array<ReactNode>;
   buttonText?: string;
   onButtonClick?: () => void | Promise<void>;
   resetError?: () => void;
@@ -55,7 +55,12 @@ export const ErrorDetail: FC<ErrorDetailProps> = props => {
     resetError,
     error,
   } = props;
-  const descriptions = Array.isArray(description) ? description : [description];
+  const descriptions =
+    description === undefined
+      ? []
+      : Array.isArray(description)
+        ? description
+        : [description];
   const [isBtnLoading, setBtnLoading] = useState(false);
   const [showStack, setShowStack] = useState(false);
   const t = useI18n();
@@ -133,20 +138,3 @@ export const ErrorDetail: FC<ErrorDetailProps> = props => {
     </div>
   );
 };
-
-export function ContactUS() {
-  return (
-    <Trans
-      i18nKey="com.affine.error.contact-us"
-      components={{
-        1: (
-          <a
-            style={{ color: 'var(--affine-primary-color)' }}
-            href="https://affine.pro/redirect/discord"
-            target="__blank"
-          />
-        ),
-      }}
-    />
-  );
-}

@@ -1,5 +1,5 @@
 import type { WorkspaceService } from '@affine/core/modules/workspace';
-import { logger } from '@sentry/react';
+import { DebugLogger } from '@affine/debug';
 import {
   catchErrorInto,
   effect,
@@ -14,6 +14,8 @@ import { EMPTY } from 'rxjs';
 import { exhaustMap, mergeMap } from 'rxjs/operators';
 
 import type { EmbeddingStore } from '../stores/embedding';
+
+const logger = new DebugLogger('workspace-embedding');
 
 export class EmbeddingEnabled extends Entity {
   enabled$ = new LiveData<boolean | null>(null);
