@@ -180,8 +180,21 @@ export class JobExecutor implements OnModuleDestroy {
   }
 
   private async stopWorkers() {
+    const workers = Array.from(this.workers.values());
+    // Closing a worker whose blocking connection is still initializing makes
+    // BullMQ emit 'error' after dropping its listeners: an unhandled rejection
+    // when the app stops right after starting (e.g. in tests). Let the
+    // connections settle first, bounded so shutdown never hangs.
+    await Promise.allSettled(
+      workers.map(worker =>
+        Promise.race([
+          worker.waitUntilReady(),
+          new Promise(resolve => setTimeout(resolve, 5000).unref()),
+        ])
+      )
+    );
     await Promise.all(
-      Array.from(this.workers.values()).map(async worker => {
+      workers.map(async worker => {
         await worker.close(true);
       })
     );

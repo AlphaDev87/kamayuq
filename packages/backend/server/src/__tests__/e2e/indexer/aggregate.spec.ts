@@ -157,7 +157,22 @@ e2e('should aggregate by docId', async t => {
   t.is(result.workspace.aggregate.pagination.count, 5);
   t.is(result.workspace.aggregate.pagination.hasMore, true);
   t.truthy(result.workspace.aggregate.pagination.nextCursor);
-  t.snapshot(result.workspace.aggregate.buckets);
+  // kamayuq: the order of buckets and of the hits inside each bucket comes from
+  // the BM25 score, which depends on the stats of the whole Manticore table
+  // (shared by the e2e suite), so it is not stable across runs. Compare buckets
+  // sorted by key and hits sorted by blockId.
+  const buckets = result.workspace.aggregate.buckets
+    .map(bucket => ({
+      ...bucket,
+      hits: {
+        ...bucket.hits,
+        nodes: bucket.hits.nodes.toSorted((a, b) =>
+          String(a.fields.blockId).localeCompare(String(b.fields.blockId))
+        ),
+      },
+    }))
+    .toSorted((a, b) => a.key.localeCompare(b.key));
+  t.snapshot(buckets);
 });
 
 async function createDocs(workspaceId: string, docIds: string[]) {
