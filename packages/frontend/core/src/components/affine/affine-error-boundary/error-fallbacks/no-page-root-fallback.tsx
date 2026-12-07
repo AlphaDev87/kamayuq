@@ -1,7 +1,7 @@
 import { NoPageRootError } from '@affine/core/blocksuite/block-suite-editor/no-page-error';
 import { useI18n } from '@affine/i18n';
 
-import { ContactUS, ErrorDetail } from '../error-basic/error-detail';
+import { ErrorDetail } from '../error-basic/error-detail';
 import { createErrorFallback } from '../error-basic/fallback-creator';
 
 export const NoPageRootFallback = createErrorFallback(
@@ -13,7 +13,6 @@ export const NoPageRootFallback = createErrorFallback(
     return (
       <ErrorDetail
         title={t['com.affine.error.no-page-root.title']()}
-        description={<ContactUS />}
         resetError={resetError}
       />
     );

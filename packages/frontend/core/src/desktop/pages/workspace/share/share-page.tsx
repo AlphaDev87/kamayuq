@@ -402,12 +402,7 @@ const SharePageFooter = () => {
     return null;
   }
   return (
-    <a
-      href="https://affine.pro"
-      target="_blank"
-      className={styles.link}
-      rel="noreferrer"
-    >
+    <a href="/" target="_blank" className={styles.link} rel="noreferrer">
       <span className={styles.linkText}>
         {t['com.affine.share-page.footer.built-with']()}
       </span>

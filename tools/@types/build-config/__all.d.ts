@@ -25,10 +25,7 @@ declare interface BUILD_CONFIG_TYPE {
   editorVersion: string;
   appBuildType: 'stable' | 'beta' | 'internal' | 'canary';
 
-  githubUrl: string;
   changelogUrl: string;
-  downloadUrl: string;
-  discordUrl: string;
   // see: tools/workers
   imageProxyUrl: string;
   linkPreviewUrl: string;
