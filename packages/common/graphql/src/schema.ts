@@ -2560,14 +2560,6 @@ export interface QueryTooLongDataType {
   max: Scalars['Int']['output'];
 }
 
-export interface ReleaseVersionType {
-  __typename?: 'ReleaseVersionType';
-  changelog: Scalars['String']['output'];
-  publishedAt: Scalars['DateTime']['output'];
-  url: Scalars['String']['output'];
-  version: Scalars['String']['output'];
-}
-
 export interface RemoveAvatar {
   __typename?: 'RemoveAvatar';
   success: Scalars['Boolean']['output'];
@@ -2749,8 +2741,6 @@ export enum SearchTable {
 
 export interface ServerConfigType {
   __typename?: 'ServerConfigType';
-  /** fetch latest available upgradable release of server */
-  availableUpgrade: Maybe<ReleaseVersionType>;
   /** Features for user that can be configured */
   availableUserFeatures: Array<FeatureType>;
   /** server base url */
@@ -3729,13 +3719,6 @@ export type AdminServerConfigQuery = {
         maxLength: number;
       };
     };
-    availableUpgrade: {
-      __typename?: 'ReleaseVersionType';
-      changelog: string;
-      version: string;
-      publishedAt: string;
-      url: string;
-    } | null;
   };
 };
 
