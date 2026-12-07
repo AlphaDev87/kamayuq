@@ -36,7 +36,7 @@ function runtimeFixture(streamError?: string, enabled = true) {
         return { events: [], result: { scores: [0.9] } };
       if (
         input.slot === 'image.generate' ||
-        input.slot === 'action.image.filter.sketch'
+        input.slot === 'action.image.filter.anime'
       ) {
         return {
           events: [],
@@ -108,14 +108,14 @@ test('all operation kinds enter the native slot pipeline', async t => {
         [{ role: 'user', content: 'draw' }],
         {},
         undefined,
-        'action.image.filter.sketch'
+        'action.image.filter.anime'
       )
     ),
     [{ url: 'https://example.com/image.png', media_type: 'image/png' }]
   );
   t.deepEqual(
     calls.map(call => call.slot),
-    ['index.embedding', 'search.rerank', 'action.image.filter.sketch']
+    ['index.embedding', 'search.rerank', 'action.image.filter.anime']
   );
 });
 
