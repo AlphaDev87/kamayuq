@@ -1,0 +1,22 @@
+#!/usr/bin/env sh
+# Chequeos antes de subir: lo mismo que los jobs Lint y Typecheck del CI,
+# más los tests de vitest afectados por los cambios de la rama.
+# Los tests del servidor y de Rust quedan en el CI.
+# Saltear en una emergencia: git push --no-verify
+set -e
+
+echo "pre-push: typecheck"
+yarn tsc -b tsconfig.json
+
+echo "pre-push: i18n generado"
+./scripts/check-i18n.sh
+
+base=$(git merge-base HEAD origin/staging 2>/dev/null || true)
+if [ -n "$base" ]; then
+  archivos=$(git diff --name-only --diff-filter=d "$base" HEAD -- '*.ts' '*.tsx' '*.js' '*.mjs' | tr '\n' ' ')
+  if [ -n "$archivos" ]; then
+    echo "pre-push: tests de vitest afectados"
+    # shellcheck disable=SC2086
+    yarn vitest related --run --passWithNoTests $archivos
+  fi
+fi

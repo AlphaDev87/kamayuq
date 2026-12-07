@@ -56,14 +56,7 @@ jobs:
           electron-install: false
           full-cache: true
       - name: Check generated i18n
-        run: |
-          yarn affine @affine/i18n build
-          git checkout packages/frontend/i18n/src/i18n-completenesses.json
-          if git status --porcelain | grep -q .; then
-            echo "Corré 'yarn affine @affine/i18n build' y commiteá los cambios generados"
-            git status --porcelain
-            exit 1
-          fi
+        run: ./scripts/check-i18n.sh
       - name: Run Type Check
         run: yarn typecheck
 
