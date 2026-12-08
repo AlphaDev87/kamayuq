@@ -1,0 +1,524 @@
+/*
+ * Kamayuq: estilo tipo Notion con los colores de la marca.
+ * Guía de marca: docs/kamayuq/marca.md.
+ *
+ * Pisa las variables de tema de AFFiNE (--affine-* y --affine-v2-*, definidas en
+ * @toeverything/theme/style.css) y algunos elementos del editor que no salen de variables.
+ * Viene del custom.css que inyectaba el nginx de producción (probado contra AFFiNE 0.27.4),
+ * con el azul de Notion cambiado por el verde de Kamayuq.
+ *
+ * Por qué los selectores son así:
+ *   - ":root,[data-theme=light]" / "[data-theme=dark]"  → tema global
+ *   - "[data-theme=…]" en contenedores internos         → el editor (ej. .affine-page-viewport) vuelve a
+ *                                                          aplicar el tema completo: ahí pintan tablas y bloques
+ *   - "<elemento>[data-app-theme=light|dark]"           → el editor redefine fondos, bordes y texto
+ *   - "html[data-theme=…] .<clase>"                     → el editor redefine las fuentes
+ *
+ * Verde (acción):
+ *   - Rellenos (botones, interruptores, casillas): #5C7740 en los dos temas, con texto blanco (5,0).
+ *     AFFiNE pone texto blanco sobre el acento en muchos lugares (button/pureWhiteText), y la salvia
+ *     con texto blanco no se lee (1,9).
+ *   - Texto, enlaces, bordes de foco e íconos activos: #5C7740 en claro, salvia #ACC38F en oscuro.
+ * Tierra (identidad de Chasqui): resaltado de los cambios que propone la IA.
+ */
+
+/* ---------- Colores de marca ---------- */
+:root:root {
+  --kmq-verde: #5c7740;
+  --kmq-verde-hover: #4e6536;
+  --kmq-salvia: #acc38f;
+  --kmq-terracota: #9a4232;
+  --kmq-salmon: #db8d79;
+}
+
+/* ---------- Tipografía y tamaños (ambos temas) ---------- */
+html[data-theme] body [class],
+:root:root {
+  /* Fuente del sistema, como Notion */
+  --affine-font-family:
+    ui-sans-serif, -apple-system, BlinkMacSystemFont,
+    'Segoe UI Variable Display', 'Segoe UI', Helvetica, 'Apple Color Emoji',
+    Arial, sans-serif, 'Segoe UI Emoji', 'Segoe UI Symbol';
+  --affine-font-sans-family: var(--affine-font-family);
+  --affine-font-mono-family:
+    'SFMono-Regular', Menlo, Consolas, 'PT Mono', 'Liberation Mono', Courier,
+    monospace;
+  --affine-font-code-family: var(--affine-font-mono-family);
+
+  /* Ancho de lectura: 10 % más que Notion (texto de 720px → 792px).
+     Con 990px el texto de AFFiNE mide ~792px (241px de márgenes internos, re-medido).
+     AFFiNE por defecto: 944px. Va en este bloque porque el editor redefine el ancho igual que la fuente. */
+  --affine-editor-width: 990px;
+}
+
+/* Modo "ancho completo": tiene que seguir ganando sobre el ancho de arriba.
+   - página normal: clase "full-screen" en el editor (components/page-detail-editor.css.ts)
+   - vista previa lateral (peek): atributo data-full-width-layout="true" (modal-container.tsx)
+   Sin incluir a los hijos ([class]), la regla de arriba les vuelve a poner el ancho fijo. */
+html[data-theme] body .editor-wrapper.full-screen,
+html[data-theme] body .full-screen [class],
+html[data-theme] body [data-full-width-layout='true'],
+html[data-theme] body [data-full-width-layout='true'] [class] {
+  --affine-editor-width: 100%;
+}
+
+:root:root {
+  --affine-font-base: 16px;
+  --affine-font-h-1: 30px;
+  --affine-font-h-2: 24px;
+  --affine-font-h-3: 20px;
+  --affine-font-h-4: 18px;
+  --affine-font-h-5: 16px;
+  --affine-font-h-6: 16px;
+  --affine-line-height: 1.5em;
+  /* Solo afecta a las citas (quote), no a los párrafos */
+  --affine-paragraph-space: 4px;
+  /* Espacio entre bloques de texto. AFFiNE: 10px 0; Notion ≈15px.
+     El espacio arriba de los títulos está en blocks/paragraph/src/styles.ts. */
+  --affine-paragraph-margin: 15px 0;
+}
+
+/* ---------- Tema claro ---------- */
+:root:not([data-theme='dark']),
+:root [data-theme='light'],
+:root [data-app-theme='light'] {
+  /* Texto: gris cálido de Notion. Secundario #73726E (Notion usa #787774: 4,48, no llega a 4,5) */
+  --affine-text-primary-color: #37352f;
+  --affine-text-secondary-color: #73726e;
+  --affine-v2-text-primary: #37352f;
+  --affine-v2-text-secondary: #73726e;
+  --affine-v2-text-tertiary: #9b9a97;
+
+  /* Barra lateral */
+  --kmq-sidebar-bg: #f7f7f5;
+  --kmq-sidebar-text: #5f5e5b;
+  --kmq-sidebar-muted: #91918e;
+  --kmq-sidebar-hover: rgba(55, 53, 47, 0.06);
+
+  /* Tableros kanban */
+  --kmq-kanban-column-bg: #f7f7f5;
+  --kmq-kanban-card-bg: #ffffff;
+  --kmq-kanban-card-hover: #f9f9f8;
+  --kmq-kanban-card-shadow:
+    rgba(15, 15, 15, 0.1) 0 0 0 1px, rgba(15, 15, 15, 0.1) 0 2px 4px;
+
+  /* Acento: verde (texto y líneas) */
+  --kmq-acento-texto: var(--kmq-verde);
+  --kmq-acento-rgb: 92, 119, 64;
+
+  /* Fondos */
+  --affine-background-primary-color: #ffffff;
+  --affine-background-secondary-color: #f7f7f5;
+  --affine-background-tertiary-color: #f1f1ef;
+  --affine-background-overlay-panel-color: #ffffff;
+  --affine-v2-layer-background-primary: #ffffff;
+  --affine-v2-layer-background-secondary: #f7f7f5;
+  --affine-v2-layer-background-tertiary: #f1f1ef;
+  --affine-v2-layer-background-overlayPanel: #ffffff;
+  --affine-v2-selfhost-layer-background-sidebarBg-sidebarBg: #f7f7f5;
+  --affine-v2-layer-background-codeBlock: #f7f6f3;
+  --affine-v2-layer-background-hoverOverlay: rgba(55, 53, 47, 0.06);
+  --affine-hover-color: rgba(55, 53, 47, 0.06);
+
+  /* Bordes */
+  --affine-border-color: #e9e9e7;
+  --affine-divider-color: #e9e9e7;
+  --affine-v2-layer-insideBorder-border: #e9e9e7;
+  --affine-v2-layer-insideBorder-blackBorder: rgba(55, 53, 47, 0.09);
+  --affine-v2-block-divider-divider: rgba(55, 53, 47, 0.16);
+  --affine-icon-color: #91918e;
+  --affine-v2-icon-primary: #91918e;
+
+  /* Tablas y bases de datos */
+  --affine-v2-table-border: #e9e9e7;
+  --affine-v2-table-textSecondary: #73726e;
+  --affine-v2-table-headerBackground-default: #ffffff;
+  --affine-v2-table-headerBackground-headerColor: #f7f7f5;
+  --affine-v2-database-border: #e9e9e7;
+  --affine-v2-database-textSecondary: #73726e;
+  --affine-v2-database-cardHover: rgba(55, 53, 47, 0.03);
+
+  /* Etiquetas de select / multi-select: paleta de Notion */
+  --affine-v2-chip-label-text: #32302c;
+  --affine-v2-chip-label-white: #efeeec; /* Default */
+  --affine-v2-chip-label-grey: #e3e2e0;
+  --affine-v2-chip-label-orange: #fadec9;
+  --affine-v2-chip-label-yellow: #fdecc8;
+  --affine-v2-chip-label-green: #dbeddb;
+  --affine-v2-chip-label-teal: #d8ebe7;
+  --affine-v2-chip-label-blue: #d3e5ef;
+  --affine-v2-chip-label-purple: #e8deee;
+  --affine-v2-chip-label-magenta: #f5e0e9; /* Pink */
+  --affine-v2-chip-label-red: #ffe2dd;
+  --affine-tag-white: #efeeec;
+  --affine-tag-gray: #e3e2e0;
+  --affine-tag-orange: #fadec9;
+  --affine-tag-yellow: #fdecc8;
+  --affine-tag-green: #dbeddb;
+  --affine-tag-teal: #d8ebe7;
+  --affine-tag-blue: #d3e5ef;
+  --affine-tag-purple: #e8deee;
+  --affine-tag-magenta: #f5e0e9;
+  --affine-tag-pink: #f5e0e9;
+  --affine-tag-red: #ffe2dd;
+
+  /* Callouts y encabezados de tabla con color */
+  --affine-v2-block-callout-background-grey: #f1f1ef;
+  --affine-v2-block-callout-background-orange: #faebdd;
+  --affine-v2-block-callout-background-yellow: #fbf3db;
+  --affine-v2-block-callout-background-green: #edf3ec;
+  --affine-v2-block-callout-background-blue: #e7f3f8;
+  --affine-v2-block-callout-background-purple: #f4f0f7;
+  --affine-v2-block-callout-background-magenta: #f9eef3;
+  --affine-v2-block-callout-background-red: #fdebec;
+  --affine-v2-block-callout-background-teal: #e7f3f0;
+  --affine-v2-table-headerBackground-grey: #f1f1ef;
+  --affine-v2-table-headerBackground-orange: #faebdd;
+  --affine-v2-table-headerBackground-yellow: #fbf3db;
+  --affine-v2-table-headerBackground-green: #edf3ec;
+  --affine-v2-table-headerBackground-blue: #e7f3f8;
+  --affine-v2-table-headerBackground-purple: #f4f0f7;
+  --affine-v2-table-headerBackground-red: #fdebec;
+  --affine-v2-table-headerBackground-teal: #e7f3f0;
+
+  /* Chasqui: terracota */
+  --kmq-chasqui: var(--kmq-terracota);
+  --kmq-chasqui-rgb: 154, 66, 50;
+}
+
+/* ---------- Tema oscuro (colores de Notion) ---------- */
+:root[data-theme='dark'],
+:root [data-theme='dark'],
+:root [data-app-theme='dark'] {
+  /* Texto: blanco cálido de Notion */
+  --affine-text-primary-color: #f0efed;
+  --affine-text-secondary-color: #9b9a97;
+  --affine-v2-text-primary: #f0efed;
+  --affine-v2-text-secondary: #9b9a97;
+  --affine-v2-text-tertiary: #7d7a76;
+
+  /* Barra lateral */
+  --kmq-sidebar-bg: #202020;
+  --kmq-sidebar-text: #bcbab6;
+  --kmq-sidebar-muted: #7d7a76;
+  --kmq-sidebar-hover: rgba(255, 255, 255, 0.055);
+
+  /* Tableros kanban: columna gris y tarjeta rellena, sin borde */
+  --kmq-kanban-column-bg: #202020;
+  --kmq-kanban-card-bg: #2c2c2b;
+  --kmq-kanban-card-hover: #323231;
+  --kmq-kanban-card-shadow: rgba(255, 255, 255, 0.04) 0 0 0 1px;
+
+  /* Acento: salvia (texto y líneas) */
+  --kmq-acento-texto: var(--kmq-salvia);
+  --kmq-acento-rgb: 172, 195, 143;
+
+  /* Fondos: la tabla usa el mismo fondo que la página */
+  --affine-background-primary-color: #191919;
+  --affine-background-secondary-color: #202020;
+  --affine-background-tertiary-color: #252525;
+  --affine-background-overlay-panel-color: #252525;
+  --affine-v2-layer-background-primary: #191919;
+  --affine-v2-layer-background-secondary: #202020;
+  --affine-v2-layer-background-tertiary: #252525;
+  --affine-v2-layer-background-overlayPanel: #252525;
+  --affine-v2-layer-background-codeBlock: #202020;
+  --affine-hover-color: rgba(255, 255, 255, 0.055);
+  --affine-v2-layer-background-hoverOverlay: rgba(255, 255, 255, 0.055);
+
+  /* Bordes */
+  --affine-border-color: #2c2c2b;
+  --affine-divider-color: #2c2c2b;
+  --affine-v2-layer-insideBorder-border: #2c2c2b;
+  --affine-v2-layer-insideBorder-blackBorder: #2c2c2b;
+  --affine-v2-table-border: #2c2c2b;
+  --affine-v2-database-border: #2c2c2b;
+  --affine-v2-table-headerBackground-default: #191919;
+
+  /* Etiquetas de select / multi-select: paleta de Notion */
+  --affine-v2-chip-label-text: rgba(255, 255, 255, 0.87);
+  --affine-v2-chip-label-white: #373735; /* Default */
+  --affine-v2-chip-label-grey: #5f5e58;
+  --affine-v2-chip-label-orange: #85532e;
+  --affine-v2-chip-label-yellow: #83652a;
+  --affine-v2-chip-label-green: #39674c;
+  --affine-v2-chip-label-teal: #3c6865;
+  --affine-v2-chip-label-blue: #375f8c;
+  --affine-v2-chip-label-purple: #674d7b;
+  --affine-v2-chip-label-magenta: #7b4860; /* Pink */
+  --affine-v2-chip-label-red: #934943;
+  --affine-tag-white: #373735;
+  --affine-tag-gray: #5f5e58;
+  --affine-tag-orange: #85532e;
+  --affine-tag-yellow: #83652a;
+  --affine-tag-green: #39674c;
+  --affine-tag-teal: #3c6865;
+  --affine-tag-blue: #375f8c;
+  --affine-tag-purple: #674d7b;
+  --affine-tag-magenta: #7b4860;
+  --affine-tag-pink: #7b4860;
+  --affine-tag-red: #934943;
+
+  /* Fondos de callouts y encabezados de tabla con color.
+     Azul tomado de Notion; el resto, misma proporción sobre su color de etiqueta. */
+  --affine-v2-block-callout-background-grey: #383835;
+  --affine-v2-block-callout-background-orange: #4a3322;
+  --affine-v2-block-callout-background-yellow: #493b21;
+  --affine-v2-block-callout-background-green: #273c30;
+  --affine-v2-block-callout-background-teal: #293d3b;
+  --affine-v2-block-callout-background-blue: #243750;
+  --affine-v2-block-callout-background-purple: #3c3045;
+  --affine-v2-block-callout-background-magenta: #452e39;
+  --affine-v2-block-callout-background-red: #502f2c;
+  --affine-v2-table-headerBackground-grey: #383835;
+  --affine-v2-table-headerBackground-orange: #4a3322;
+  --affine-v2-table-headerBackground-yellow: #493b21;
+  --affine-v2-table-headerBackground-green: #273c30;
+  --affine-v2-table-headerBackground-teal: #293d3b;
+  --affine-v2-table-headerBackground-blue: #243750;
+  --affine-v2-table-headerBackground-purple: #3c3045;
+  --affine-v2-table-headerBackground-red: #502f2c;
+
+  /* Chasqui: salmón */
+  --kmq-chasqui: var(--kmq-salmon);
+  --kmq-chasqui-rgb: 219, 141, 121;
+}
+
+/* ---------- Acento verde (ambos temas) ----------
+   Reemplaza el azul de AFFiNE (#1e96eb). Las variables de paleta ("azul" de etiquetas,
+   del calendario o de la pizarra) quedan como están. */
+:root:root,
+:root [data-theme],
+:root [data-app-theme] {
+  /* Rellenos con texto blanco encima */
+  --affine-primary-color: var(--kmq-verde);
+  --affine-brand-color: var(--kmq-verde);
+  --affine-v2-button-primary: var(--kmq-verde);
+  --affine-v2-button-checkBox: var(--kmq-verde);
+  --affine-v2-toggle-background: var(--kmq-verde);
+  --affine-v2-radio-active-chekced: var(--kmq-verde);
+  --affine-v2-loading-foreground: var(--kmq-verde);
+  --affine-v2-block-footnote-numberBgHover: var(--kmq-verde);
+
+  /* Texto, enlaces, íconos y bordes */
+  --affine-link-color: var(--kmq-acento-texto);
+  --affine-v2-text-link: var(--kmq-acento-texto);
+  --affine-text-emphasis-color: var(--kmq-acento-texto);
+  --affine-v2-text-emphasis: var(--kmq-acento-texto);
+  --affine-v2-icon-activated: var(--kmq-acento-texto);
+  --affine-v2-input-border-active: var(--kmq-acento-texto);
+  --affine-v2-layer-insideBorder-primaryBorder: var(--kmq-acento-texto);
+  --affine-v2-tab-divider-indicator: var(--kmq-acento-texto);
+  --affine-v2-table-focusBorder: var(--kmq-acento-texto);
+  --affine-v2-table-indicator-activated: var(--kmq-acento-texto);
+  --affine-v2-readwise-quoteDivider: var(--kmq-acento-texto);
+  --affine-v2-edgeless-frame-border-active: var(--kmq-acento-texto);
+  --affine-v2-edgeless-group-border-active: var(--kmq-acento-texto);
+  --affine-v2-edgeless-group-border-hover: var(--kmq-acento-texto);
+  --affine-v2-edgeless-group-fontColor-active: var(--kmq-acento-texto);
+  --affine-v2-edgeless-group-fontColor-hover: var(--kmq-acento-texto);
+  --affine-v2-edgeless-selection-selectionMarqueeBorder: var(
+    --kmq-acento-texto
+  );
+
+  /* Fondos suaves */
+  --affine-primary-color-04: rgba(var(--kmq-acento-rgb), 0.04);
+  --affine-v2-table-focusBackground: rgba(var(--kmq-acento-rgb), 0.08);
+  --affine-v2-database-focusBackground: rgba(var(--kmq-acento-rgb), 0.08);
+  --affine-v2-button-actionActive: rgba(var(--kmq-acento-rgb), 0.08);
+  --affine-v2-button-templateLabelBackground: rgba(var(--kmq-acento-rgb), 0.08);
+  --affine-v2-edgeless-selection-selectionMarqueeBackground: rgba(
+    var(--kmq-acento-rgb),
+    0.08
+  );
+  --affine-v2-block-comment-hanelActive: rgba(var(--kmq-acento-rgb), 0.02);
+  --affine-v2-block-comment-highlightDefault: rgba(var(--kmq-acento-rgb), 0.12);
+  --affine-v2-block-comment-highlightActive: rgba(var(--kmq-acento-rgb), 0.3);
+  --affine-v2-block-comment-highlightUnderline: rgba(
+    var(--kmq-acento-rgb),
+    0.7
+  );
+  --affine-active-shadow: 0px 0px 0px 2px rgba(var(--kmq-acento-rgb), 0.3);
+  --affine-large-button-effect: 0px 12px 21px 4px
+    rgba(var(--kmq-acento-rgb), 0.15);
+
+  /* Chasqui: los cambios que propone la IA se resaltan en tierra */
+  --affine-v2-aI-applyTextHighlight: var(--kmq-chasqui);
+  --affine-v2-aI-applyTextHighlightBackground: rgba(
+    var(--kmq-chasqui-rgb),
+    0.12
+  );
+}
+
+/* ---------- Componentes ----------
+ * Lo que no sale de variables de tema. Se apoya en clases semánticas del editor
+ * (affine-*) y data-testid, que no cambian como las clases con hash. */
+
+/* Barra lateral con fondo y texto propios, como Notion */
+[data-testid='app-sidebar-wrapper'] {
+  background-color: var(--kmq-sidebar-bg) !important;
+  --affine-text-primary-color: var(--kmq-sidebar-text);
+  --affine-v2-text-primary: var(--kmq-sidebar-text);
+  --affine-text-secondary-color: var(--kmq-sidebar-muted);
+  --affine-v2-text-secondary: var(--kmq-sidebar-muted);
+  --affine-v2-text-tertiary: var(--kmq-sidebar-muted);
+  --affine-hover-color: var(--kmq-sidebar-hover);
+  --affine-v2-layer-background-hoverOverlay: var(--kmq-sidebar-hover);
+}
+
+/* Viñetas y números de listas: color del texto, no del acento */
+.affine-list-block__prefix {
+  color: var(--affine-text-primary-color) !important;
+}
+
+/* Tablas (bases de datos): filas de alto fijo, como Notion.
+   AFFiNE agranda la fila hasta que entre todo el texto. Mientras no se edita la celda: alto fijo,
+   contenido centrado y texto cortado en --kmq-db-row-lines líneas con "…". Al editar se ve completa.
+   Alto normal de AFFiNE: 34px (6px + 22px por línea + 6px). Para no cortar una línea por la mitad:
+   alto >= 12px + 22px × líneas.
+   Celdas: dv-table-view-cell-container (tabla normal) y affine-database-virtual-cell-container (virtual). */
+:root:root {
+  --kmq-db-row-height: 51px; /* 1,5 × 34px */
+  --kmq-db-row-lines: 1; /* ENTERO: con decimales el navegador ignora el recorte */
+}
+:is(dv-table-view-cell-container, affine-database-virtual-cell-container):not(
+  [data-editing='true']
+) {
+  min-height: var(--kmq-db-row-height);
+  max-height: var(--kmq-db-row-height);
+  align-items: center;
+  overflow: hidden;
+}
+/* El texto vive en un "v-line > div" con style="display: inline-block" en línea
+   (std/src/inline/components/v-line.ts): solo se pisa con !important. */
+:is(dv-table-view-cell-container, affine-database-virtual-cell-container):not(
+    [data-editing='true']
+  )
+  v-line
+  > div {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--kmq-db-row-lines);
+  line-clamp: var(--kmq-db-row-lines);
+  overflow: hidden;
+}
+
+/* ---------- Tableros kanban, como Notion ----------
+   blocksuite/affine/data-view/src/view-presets/kanban/pc/:
+   affine-data-view-kanban-group (columna) > .group-body > affine-data-view-kanban-card
+   > .card-header (.card-header-title, .card-header-icon) + .card-body > affine-data-view-kanban-cell
+   (.icon + .kanban-cell). Etiquetas: .affine-select-cell-container > .select-selected. */
+
+/* Columnas grises y tarjetas rellenas sin borde */
+html body affine-data-view-kanban-group {
+  background-color: var(--kmq-kanban-column-bg);
+  padding-bottom: 8px;
+}
+html body affine-data-view-kanban-group .group-header {
+  padding: 6px 8px;
+}
+html body affine-data-view-kanban-group .group-body {
+  padding: 0 8px;
+  gap: 8px;
+}
+html body affine-data-view-kanban-card {
+  background-color: var(--kmq-kanban-card-bg);
+  border-color: transparent;
+  box-shadow: var(--kmq-kanban-card-shadow);
+}
+html body affine-data-view-kanban-card:hover {
+  background-color: var(--kmq-kanban-card-hover);
+}
+/* Sin línea entre el título y las propiedades */
+html body affine-data-view-kanban-card .card-header.has-divider {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+/* Sin recuadro de ícono debajo del título */
+html body affine-data-view-kanban-card .card-header-icon {
+  display: none;
+}
+/* "+ New Record" siempre visible */
+html body affine-data-view-kanban-group .add-card {
+  visibility: visible;
+  opacity: 1;
+}
+/* Propiedades sin ícono adelante */
+html
+  body
+  affine-data-view-kanban-card
+  .card-body
+  affine-data-view-kanban-cell
+  > .icon {
+  display: none;
+}
+/* Título en semi-negrita y sin cortar palabras con guion (también en tablas) */
+html body affine-data-view-kanban-card .card-header-title {
+  font-weight: 600;
+}
+:is(
+    affine-data-view-kanban-card,
+    dv-table-view-cell-container,
+    affine-database-virtual-cell-container
+  )
+  * {
+  hyphens: manual;
+}
+/* Etiquetas más chicas y en fila (los demás campos ocupan su renglón completo) */
+html body affine-data-view-kanban-card .card-body {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+html body affine-data-view-kanban-card .card-body affine-data-view-kanban-cell {
+  flex: 1 1 100%;
+}
+html
+  body
+  affine-data-view-kanban-card
+  .card-body
+  affine-data-view-kanban-cell:has(.affine-select-cell-container) {
+  flex: 0 0 auto;
+  padding: 2px;
+}
+html
+  body
+  affine-data-view-kanban-card
+  .card-body
+  affine-data-view-kanban-cell:has(.affine-select-cell-container)
+  .kanban-cell {
+  width: auto;
+}
+html
+  body
+  affine-data-view-kanban-card
+  .affine-select-cell-container
+  .select-selected {
+  height: 20px;
+  font-size: 12px;
+  line-height: 20px;
+  padding: 0 6px;
+}
+/* Ocultar propiedades vacías: se completan abriendo la tarjeta */
+html
+  body
+  affine-data-view-kanban-card
+  .card-body
+  affine-data-view-kanban-cell:has(.affine-select-cell-container):not(
+    :has(.select-selected)
+  ),
+html
+  body
+  affine-data-view-kanban-card
+  .card-body
+  affine-data-view-kanban-cell:has(.kanban-cell > * > div:only-child:empty) {
+  display: none;
+}
+
+/* Ingreso en celular: margen a los costados (AFFiNE deja el formulario pegado al borde) */
+@media (max-width: 640px) {
+  #app > div:has(> div > a[href='/'][rel='noreferrer']) > div:has(form) {
+    padding-inline: 24px;
+    box-sizing: border-box;
+  }
+}

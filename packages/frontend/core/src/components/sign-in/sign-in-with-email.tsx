@@ -191,6 +191,7 @@ export const SignInWithEmailStep = ({
           style={{ width: '100%' }}
           data-testid="continue-code-button"
           size="extraLarge"
+          variant="primary"
           block={true}
           onClick={onContinue}
           disabled={!!otpError || isVerifying}

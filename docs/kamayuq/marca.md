@@ -1,7 +1,7 @@
 # Guía de marca de Kamayuq
 
 > **Versión 1, aprobada el 8/12/2026.**
-> **Vista visual:** la app la publica en `/marca.html` (por ejemplo, `https://staging.kamayuq.com.ar/marca.html`). El archivo es `packages/frontend/core/public/marca.html`, y lo genera `python3 docs/kamayuq/marca/generar.py`; no se edita a mano.
+> **Vista visual:** [marca.html](marca.html), solo local (no se publica). La genera `python3 docs/kamayuq/marca/generar.py`; no se edita a mano.
 > Los colores se definen en `marca/generar.py`. Si cambia un color, se cambia ahí y en esta guía, y se regenera la página.
 
 Esta guía vale para la app, los mails y la futura web pública.
@@ -16,10 +16,10 @@ Lo andino es un **guiño**, no el centro de la marca. Se nota en los nombres pro
 
 ### Dos familias, cada una con versión clara y oscura
 
-| Familia    | Papel                                                                                      | Tema claro                                          | Tema oscuro                                         |
-| ---------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------- | --------------------------------------------------- |
-| **Verde**  | **Acción y marca.** Todo lo que se toca: botones, enlaces, selección, foco. También éxito. | `#5C7740` · hover `#4E6536` · fondo suave `#F0F4EB` | `#ACC38F` · hover `#BDCFA5` · fondo suave `#33382E` |
-| **Tierra** | **Identidad.** Nunca es clickeable.                                                        | `#9A4232` terracota · fondo suave `#F8E8E4`         | `#DB8D79` salmón · fondo suave `#39231F`            |
+| Familia    | Papel                                                                                      | Tema claro                                          | Tema oscuro                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **Verde**  | **Acción y marca.** Todo lo que se toca: botones, enlaces, selección, foco. También éxito. | `#5C7740` · hover `#4E6536` · fondo suave `#F0F4EB` | Texto, enlaces e íconos: `#ACC38F` · rellenos (botones): `#5C7740` · fondo suave `#33382E` |
+| **Tierra** | **Identidad.** Nunca es clickeable.                                                        | `#9A4232` terracota · fondo suave `#F8E8E4`         | `#DB8D79` salmón · fondo suave `#39231F`                                                   |
 
 Usos de la tierra:
 
@@ -75,10 +75,9 @@ El error es un rojo más vivo que el terracota y lleva **siempre ícono y texto*
 
 ### Contraste
 
-Todo texto cumple **WCAG AA**: 4,5 para texto normal y 3 para texto grande e íconos. El generador lo verifica en cada par declarado y falla si alguno no llega. Botones:
+Todo texto cumple **WCAG AA**: 4,5 para texto normal y 3 para texto grande e íconos. El generador lo verifica en cada par declarado y falla si alguno no llega.
 
-- en tema claro, texto blanco sobre `#5C7740` (5,0);
-- en tema oscuro, texto `#191919` sobre `#ACC38F` (9,2).
+**Botones y otros rellenos** (interruptores, casillas): `#5C7740` con texto blanco (5,0) **en los dos temas**. En oscuro, la salvia queda para texto, enlaces, íconos activos y bordes de foco. Motivo: AFFiNE pone texto blanco sobre el acento en muchos lugares, y la salvia con texto blanco no se lee (1,9). Notion hace lo mismo: botones `#2383e2`, enlaces `#529cca`.
 
 ## Logo
 
@@ -134,4 +133,8 @@ En la interfaz se prefieren nombres en español o andinos antes que términos en
 
 - **Logotipo con el nombre:** lo está haciendo el diseñador. Mientras tanto se usa la fuente del sistema.
 - **Tono de los textos:** falta, con ejemplos "así sí / así no".
-- **Código:** pasar los colores a variables CSS (issue #23) y Alegreya a los mails (issue #22).
+- **Código:** Alegreya en los mails (issue #22) y el resto de la identidad de Chasqui en el panel de la IA (issue #24).
+
+## En la app
+
+`packages/frontend/component/src/theme/kamayuq.css` aplica esta guía (issue #23): colores de Notion, acento verde, tierra para los cambios que propone Chasqui, anchos, barra lateral, tablas y kanban. Los colores de marca están como variables `--kmq-*` al principio del archivo.

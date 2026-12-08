@@ -1,8 +1,8 @@
 """Genera la vista visual de la guía de marca.
 
-La página se publica con la app en /marca.html: queda en
-packages/frontend/core/public/, que se copia entero a la web al compilar.
-Las fuentes Alegreya se cargan de public/fonts/alegreya.css.
+La página es solo local (no se publica): docs/kamayuq/marca.html.
+Las fuentes Alegreya se cargan de packages/frontend/core/public/fonts/alegreya.css,
+las mismas que sirve la app.
 
 Los colores se definen solo acá. Al generar, se verifica cada contraste
 declarado en PARES y el script falla si alguno queda por debajo del mínimo.
@@ -16,7 +16,7 @@ import pathlib
 import sys
 
 AQUI = pathlib.Path(__file__).resolve().parent
-SALIDA = AQUI.parents[2] / 'packages' / 'frontend' / 'core' / 'public' / 'marca.html'
+SALIDA = AQUI.parent / 'marca.html'
 
 # --- Colores -----------------------------------------------------------------
 
@@ -39,7 +39,8 @@ TEMAS = {
         'texto-2': '#73726E',  # Notion usa #787774 (4,48: no llega a 4,5)
         'acento': '#5C7740',
         'acento-hover': '#4E6536',
-        'acento-texto': '#FFFFFF',  # texto sobre botón de acento
+        'boton': '#5C7740',  # relleno de botones, interruptores y casillas
+        'boton-texto': '#FFFFFF',
         'acento-suave': '#F0F4EB',
         'tierra': '#9A4232',
         'tierra-suave': '#F8E8E4',
@@ -56,7 +57,11 @@ TEMAS = {
         'texto-2': '#9B9A97',
         'acento': '#ACC38F',
         'acento-hover': '#BDCFA5',
-        'acento-texto': '#191919',
+        # En oscuro los rellenos siguen en verde oscuro con texto blanco: AFFiNE pone texto
+        # blanco sobre el acento en muchos lugares y la salvia con blanco no se lee (1,9).
+        # Es lo mismo que hace Notion (botones #2383e2, enlaces #529cca).
+        'boton': '#5C7740',
+        'boton-texto': '#FFFFFF',
         'acento-suave': '#33382E',
         'tierra': '#DB8D79',
         'tierra-suave': '#39231F',
@@ -72,7 +77,7 @@ PARES = [
     ('texto-2', 'fondo', 4.5, 'Texto secundario'),
     ('acento', 'fondo', 4.5, 'Enlaces y texto de acento'),
     ('acento', 'fondo-2', 4.5, 'Acento en la barra lateral'),
-    ('acento-texto', 'acento', 4.5, 'Texto de botón principal'),
+    ('boton-texto', 'boton', 4.5, 'Texto de botón principal'),
     ('acento', 'acento-suave', 4.5, 'Elemento seleccionado'),
     ('tierra', 'fondo', 4.5, 'Texto de Chasqui y de marca'),
     ('tierra', 'tierra-suave', 4.5, 'Respuesta de Chasqui'),
@@ -230,7 +235,7 @@ def pagina():
     return f'''<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Kamayuq · Guía de marca</title>
-<link rel="stylesheet" href="fonts/alegreya.css">
+<link rel="stylesheet" href="../../packages/frontend/core/public/fonts/alegreya.css">
 <style>
 {variables_css()}
 :root{{--sistema:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI",Helvetica,Arial,sans-serif;}}
@@ -293,8 +298,7 @@ th{{font-size:12px;color:#73726E;font-weight:600}}
 .avatar{{width:20px;height:20px;border-radius:50%;background:var(--tierra);color:var(--fondo);font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}}
 .acciones{{display:flex;gap:8px}}
 button{{font:inherit;font-size:13px;border-radius:6px;padding:5px 12px;cursor:pointer}}
-.primario{{background:var(--acento);color:var(--acento-texto);border:0;font-weight:600}}
-.primario:hover{{background:var(--acento-hover)}}
+.primario{{background:var(--boton);color:var(--boton-texto);border:0;font-weight:600}}
 .secundario{{background:transparent;color:var(--texto);border:1px solid var(--borde)}}
 .error{{color:var(--error);font-size:12px;margin-top:14px}}
 .tipos{{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}}
@@ -319,7 +323,7 @@ button{{font:inherit;font-size:13px;border-radius:6px;padding:5px 12px;cursor:po
   <div class="familia"><h4>Verde · acción</h4><p>Botones, enlaces, selección, foco. También éxito.</p>
     <div class="dos">
       <div class="lado" style="background:#fff;border:1px solid #E9E9E7;color:#5C7740"><b>Claro</b>#5C7740 · hover #4E6536</div>
-      <div class="lado" style="background:#191919;color:#ACC38F"><b>Oscuro</b>#ACC38F · hover #BDCFA5</div>
+      <div class="lado" style="background:#191919;color:#ACC38F"><b>Oscuro</b>#ACC38F texto · botones #5C7740</div>
     </div></div>
   <div class="familia"><h4>Tierra · identidad</h4><p>Chasqui, ingreso, estados vacíos, encabezados de mails, web pública.</p>
     <div class="dos">
