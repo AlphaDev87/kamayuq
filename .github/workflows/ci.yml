@@ -3,9 +3,11 @@
 # referencia para armar los de release más adelante.
 #
 # - lint y typecheck: en cada push a main y en cada PR.
-# - server-test: en PRs y a mano (workflow_dispatch). Es el job más caro
-#   (compila el módulo nativo y corre unos 40 minutos), por eso no corre en
-#   cada push a main.
+# - Tests del servidor: en PRs y a mano (workflow_dispatch); no en cada push
+#   a main porque son los más caros. El módulo nativo se compila una vez
+#   (build-server-native) y lo usan, en paralelo, los unitarios repartidos en
+#   4 máquinas (AVA reparte los archivos con CI_NODE_INDEX/CI_NODE_TOTAL) y
+#   los e2e. "Server Test" resume el resultado en un solo check.
 name: CI
 
 on:
@@ -54,22 +56,57 @@ jobs:
           electron-install: false
           full-cache: true
       - name: Check generated i18n
-        run: |
-          yarn affine @affine/i18n build
-          git checkout packages/frontend/i18n/src/i18n-completenesses.json
-          if git status --porcelain | grep -q .; then
-            echo "Corré 'yarn affine @affine/i18n build' y commiteá los cambios generados"
-            git status --porcelain
-            exit 1
-          fi
+        run: ./scripts/check-i18n.sh
       - name: Run Type Check
         run: yarn typecheck
 
-  server-test:
-    name: Server Test
+  build-server-native:
+    name: Build server native
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: ./.github/actions/setup-node
+        with:
+          extra-flags: workspaces focus @affine/monorepo @affine/server-native
+          electron-install: false
+      - name: Read Rust toolchain
+        id: rust
+        run: echo "version=$(grep 'channel' rust-toolchain.toml | head -1 | awk -F '"' '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ steps.rust.outputs.version }}
+          targets: x86_64-unknown-linux-gnu
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: server-native-x86_64-linux
+          save-if: ${{ github.ref_name == 'main' || github.event_name == 'workflow_dispatch' }}
+      - name: Build server native
+        env:
+          CC: clang -D_BSD_SOURCE
+          TARGET_CC: clang -D_BSD_SOURCE
+        run: yarn workspace @affine/server-native build --target x86_64-unknown-linux-gnu
+      - name: Upload server-native.node
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-native.node
+          path: ./packages/backend/native/server-native.node
+          if-no-files-found: error
+          retention-days: 1
+
+  server-unit-test:
+    name: Server unit tests (${{ matrix.node_index }})
+    needs: build-server-native
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        node_index: [0, 1, 2, 3]
+        total_nodes: [4]
     env:
       NODE_ENV: test
       DATABASE_URL: postgresql://affine:affine@localhost:5432/affine
@@ -108,28 +145,84 @@ jobs:
           extra-flags: workspaces focus @affine/monorepo @affine/server @affine/server-native
           electron-install: false
           full-cache: true
-      - name: Read Rust toolchain
-        id: rust
-        run: echo "version=$(grep 'channel' rust-toolchain.toml | head -1 | awk -F '"' '{print $2}')" >> "$GITHUB_OUTPUT"
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+      - name: Download server-native.node
+        uses: actions/download-artifact@v4
         with:
-          toolchain: ${{ steps.rust.outputs.version }}
-          targets: x86_64-unknown-linux-gnu
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2
-        with:
-          shared-key: server-native-x86_64-linux
-          save-if: ${{ github.ref_name == 'main' || github.event_name == 'workflow_dispatch' }}
-      - name: Build server native
-        env:
-          CC: clang -D_BSD_SOURCE
-          TARGET_CC: clang -D_BSD_SOURCE
-        run: yarn workspace @affine/server-native build --target x86_64-unknown-linux-gnu
+          name: server-native.node
+          path: ./packages/backend/native
       - name: Prepare Server Test Environment
         uses: ./.github/actions/server-test-env
       - name: Run server unit tests
         run: yarn affine @affine/server test --forbid-only
+        env:
+          CI_NODE_INDEX: ${{ matrix.node_index }}
+          CI_NODE_TOTAL: ${{ matrix.total_nodes }}
+
+  server-e2e-test:
+    name: Server e2e tests
+    needs: build-server-native
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://affine:affine@localhost:5432/affine
+      REDIS_SERVER_HOST: localhost
+      AFFINE_INDEXER_ENABLED: true
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: affine
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+      redis:
+        image: redis
+        ports:
+          - 6379:6379
+      mailer:
+        image: axllent/mailpit
+        ports:
+          - 1025:1025
+          - 8025:8025
+      indexer:
+        image: manticoresearch/manticore:10.1.0
+        ports:
+          - 9308:9308
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: ./.github/actions/setup-node
+        with:
+          extra-flags: workspaces focus @affine/monorepo @affine/server @affine/server-native
+          electron-install: false
+          full-cache: true
+      - name: Download server-native.node
+        uses: actions/download-artifact@v4
+        with:
+          name: server-native.node
+          path: ./packages/backend/native
+      - name: Prepare Server Test Environment
+        uses: ./.github/actions/server-test-env
       - name: Run server e2e tests
-        if: ${{ !cancelled() }}
         run: yarn affine @affine/server e2e --forbid-only
+
+  # Un solo check con el resultado de todos los tests del servidor
+  server-test:
+    name: Server Test
+    if: ${{ always() && github.event_name != 'push' }}
+    needs: [build-server-native, server-unit-test, server-e2e-test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Resultados: $RESULTS"
+          for r in $RESULTS; do
+            [ "$r" = "success" ] || { echo "::error::Algún job de tests del servidor no pasó"; exit 1; }
+          done

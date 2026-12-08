@@ -31,18 +31,6 @@ export type TelemetryContext = {
   channel: 'stable' | 'beta' | 'internal' | 'canary';
   userId?: string;
   userProperties?: Record<string, unknown>;
-  officialEndpoint: string;
-};
-
-export type TelemetryAck =
-  | { ok: true; accepted: number; dropped: number }
-  | { ok: false; error: { name: string; message: string } };
-
-export type TelemetryTransport = {
-  setContext: (context: TelemetryContext) => Promise<void> | void;
-  track: (event: TelemetryEvent) => Promise<{ queued: boolean }> | void;
-  pageview?: (event: TelemetryEvent) => Promise<{ queued: boolean }> | void;
-  flush?: () => Promise<TelemetryAck> | void;
 };
 
 type TelemetryContextUpdate = Partial<TelemetryContext> & {
@@ -54,8 +42,6 @@ type TelemetryContextUpdateOptions = {
 };
 
 const logger = new DebugLogger('telemetry');
-const pendingEvents: TelemetryEvent[] = [];
-const PENDING_LIMIT = 500;
 
 const defaultChannel =
   BUILD_CONFIG.appBuildType === 'beta' ||
@@ -69,23 +55,8 @@ let context: TelemetryContext = {
   isAuthed: false,
   isSelfHosted: false,
   channel: defaultChannel,
-  officialEndpoint: '',
   userProperties: {},
 };
-
-let transport: TelemetryTransport | null = null;
-
-export function setTelemetryTransport(next: TelemetryTransport | null) {
-  transport = next;
-  if (!transport) {
-    return;
-  }
-
-  applyTransportContext(context);
-  flushPending().catch(error => {
-    logger.error('failed to flush pending telemetry events', error);
-  });
-}
 
 export function setTelemetryContext(
   update: TelemetryContextUpdate,
@@ -103,53 +74,21 @@ export function setTelemetryContext(
     ...update,
     userProperties: nextUserProps,
   };
-
-  applyTransportContext(context);
 }
 
 export function getTelemetryContext() {
   return context;
 }
 
+// kamayuq: los eventos no salen del navegador. Antes se enviaban a
+// app.affine.pro/api/telemetry/collect (el endpoint oficial de AFFiNE), aun
+// en servidores self-hosted. El tracker sigue existiendo para no tocar las
+// llamadas a track.*, pero no tiene destino.
 export async function sendTelemetryEvent(event: TelemetryEvent) {
-  if (!transport) {
-    enqueuePending(event);
-    return { queued: true };
-  }
-
-  return await transport.track(event);
+  logger.debug('telemetry event (not sent)', event.eventName);
+  return { queued: false };
 }
 
 export async function flushTelemetry() {
-  if (!transport?.flush) {
-    return { ok: true, accepted: 0, dropped: 0 } as const;
-  }
-  return await transport.flush();
-}
-
-async function flushPending() {
-  if (!transport || pendingEvents.length === 0) {
-    return;
-  }
-
-  const events = pendingEvents.splice(0, pendingEvents.length);
-  for (const event of events) {
-    await transport.track(event);
-  }
-}
-
-function enqueuePending(event: TelemetryEvent) {
-  if (pendingEvents.length >= PENDING_LIMIT) {
-    pendingEvents.shift();
-  }
-  pendingEvents.push(event);
-}
-
-function applyTransportContext(next: TelemetryContext) {
-  if (!transport) {
-    return;
-  }
-  void Promise.resolve(transport.setContext(next)).catch(error => {
-    logger.error('failed to set telemetry context', error);
-  });
+  return { ok: true, accepted: 0, dropped: 0 } as const;
 }

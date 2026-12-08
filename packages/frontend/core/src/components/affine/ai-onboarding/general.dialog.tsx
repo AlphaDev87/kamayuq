@@ -1,7 +1,7 @@
 import { Button, IconButton, Modal } from '@affine/component';
 import { useBlurRoot } from '@affine/core/components/hooks/use-blur-root';
 import { AuthService } from '@affine/core/modules/cloud';
-import { Trans, useI18n } from '@affine/i18n';
+import { useI18n } from '@affine/i18n';
 import { ArrowLeftSmallIcon } from '@blocksuite/icons/rc';
 import { useLiveData, useServices } from '@toeverything/infra';
 import type { ReactNode } from 'react';
@@ -40,22 +40,8 @@ const getPlayList = (t: Translate): Array<PlayListItem> => [
   {
     video: '/onboarding/ai-onboarding.general.5.mp4',
     title: t['com.affine.ai-onboarding.general.5.title'](),
-    desc: (
-      <Trans
-        i18nKey="com.affine.ai-onboarding.general.5.description"
-        values={{ link: 'ai.affine.pro' }}
-        components={{
-          a: (
-            <a
-              className={styles.link}
-              href="https://ai.affine.pro"
-              target="_blank"
-              rel="noreferrer"
-            />
-          ),
-        }}
-      />
-    ),
+    // kamayuq: AFFiNE pointed to ai.affine.pro here
+    desc: null,
   },
 ];
 
@@ -195,20 +181,6 @@ export const AIOnboardingGeneral = () => {
             preload={5}
           />
         </main>
-
-        <section className={styles.privacy} aria-hidden={!isLast}>
-          <Trans
-            i18nKey="com.affine.ai-onboarding.general.privacy"
-            components={{
-              a: (
-                <a
-                  className={styles.privacyLink}
-                  href="https://affine.pro/terms#ai"
-                />
-              ),
-            }}
-          />
-        </section>
 
         <footer
           className={styles.footer}

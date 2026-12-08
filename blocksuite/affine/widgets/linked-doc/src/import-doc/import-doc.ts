@@ -192,12 +192,6 @@ export class ImportDoc extends WithDisposable(LitElement) {
           </icon-button>
           <div>Import</div>
         </header>
-        <div>
-          AFFiNE will gradually support more file formats for import.
-          <a href="https://affine.pro/redirect/discord" target="_blank"
-            >Provide feedback.</a
-          >
-        </div>
         <div class="button-container">
           <icon-button
             class="button-item"

@@ -115,17 +115,10 @@ pub(crate) fn slot(id: &str) -> Option<CatalogSlot> {
       vec![],
       vec![],
     ),
-    "image.generate"
-    | "action.image.filter.sketch"
-    | "action.image.filter.clay"
-    | "action.image.filter.anime"
-    | "action.image.filter.pixel" => (
+    "image.generate" | "action.image.filter.anime" => (
       match id {
         "image.generate" => "image.generate",
-        "action.image.filter.sketch" => "action.image.filter.sketch",
-        "action.image.filter.clay" => "action.image.filter.clay",
-        "action.image.filter.anime" => "action.image.filter.anime",
-        _ => "action.image.filter.pixel",
+        _ => "action.image.filter.anime",
       },
       RouteOperation::Image,
       vec![ModelInput::Text],
@@ -224,10 +217,7 @@ mod tests {
       "prompt.structured",
       "action.mindmap.generate",
       "action.slides.outline",
-      "action.image.filter.sketch",
-      "action.image.filter.clay",
       "action.image.filter.anime",
-      "action.image.filter.pixel",
       "image.generate",
       "index.embedding",
       "search.rerank",

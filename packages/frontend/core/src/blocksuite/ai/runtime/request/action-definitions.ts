@@ -21,9 +21,6 @@ export type AIActionDefinition = {
 
 const filterStyleToPromptName = new Map<string, PromptKey>(
   Object.entries({
-    'Clay style': 'image.filter.clay',
-    'Pixel style': 'image.filter.pixel',
-    'Sketch style': 'image.filter.sketch',
     'Anime style': 'image.filter.anime',
   })
 );

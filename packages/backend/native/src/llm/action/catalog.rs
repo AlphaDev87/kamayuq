@@ -27,15 +27,12 @@ pub fn copilot_action_recipe(action_id: String, action_version: Option<String>) 
       "Transcript audio structured",
       super::super::contract_schema::transcript_result_schema(),
     ),
-    "image.filter.sketch" | "image.filter.clay" | "image.filter.anime" | "image.filter.pixel" => ActionRecipe {
+    // kamayuq: the sketch, clay and pixel filters used LoRAs hosted on
+    // models.affine.pro and were removed
+    "image.filter.anime" => ActionRecipe {
       action_id: &action_id,
       action_version: "v1",
-      slot: match action_id.as_str() {
-        "image.filter.sketch" => "action.image.filter.sketch",
-        "image.filter.clay" => "action.image.filter.clay",
-        "image.filter.anime" => "action.image.filter.anime",
-        _ => "action.image.filter.pixel",
-      },
+      slot: "action.image.filter.anime",
       prompt_ref: &action_id,
       response_contract: Value::Null,
       output_projection: "first_image",
@@ -85,7 +82,7 @@ mod tests {
     for (id, slot) in [
       ("mindmap.generate", "action.mindmap.generate"),
       ("slides.outline", "action.slides.outline"),
-      ("image.filter.sketch", "action.image.filter.sketch"),
+      ("image.filter.anime", "action.image.filter.anime"),
       ("transcript.audio", "transcript.audio"),
     ] {
       let recipe = copilot_action_recipe(id.to_string(), None).unwrap();

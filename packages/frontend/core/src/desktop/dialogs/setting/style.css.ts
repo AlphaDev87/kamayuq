@@ -33,22 +33,6 @@ export const suggestionLinkIcon = style({
   display: 'flex',
   margin: '3px 0',
 });
-export const footer = style({
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
-  paddingBottom: '20px',
-  gap: '4px',
-  fontSize: cssVar('fontXs'),
-  flexWrap: 'wrap',
-  maxWidth: '560px',
-});
-
-export const link = style({
-  color: cssVar('linkColor'),
-  cursor: 'pointer',
-});
-
 export const centeredLoading = style({
   display: 'flex',
   justifyContent: 'center',

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { Controller, Get, Logger, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 
-import { Config, getRequestTrackerId, metrics } from '../../base';
+import { Config, getRequestTrackerId, metrics, URLHelper } from '../../base';
 import { Models } from '../../models';
 import { htmlSanitize } from '../../native';
 import { Public } from '../auth';
@@ -60,7 +60,8 @@ export class DocRendererController {
     private readonly doc: DocReader,
     private readonly models: Models,
     private readonly config: Config,
-    private readonly permission: PermissionService
+    private readonly permission: PermissionService,
+    private readonly url: URLHelper
   ) {
     this.webAssets = this.readHtmlAssets(join(env.projectRoot, 'static'));
   }
@@ -198,7 +199,7 @@ export class DocRendererController {
       ? htmlSanitize(`${opts.title} | AFFiNE`)
       : 'AFFiNE';
     const summary = opts ? htmlSanitize(opts.summary) : assets.description;
-    const image = opts?.avatar ?? 'https://affine.pro/og.jpeg';
+    const image = opts?.avatar ?? `${this.url.requestBaseUrl}/imgs/og.jpeg`;
 
     // TODO(@forehalo): parse assets/index.html
     return `<!DOCTYPE html>

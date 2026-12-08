@@ -513,8 +513,11 @@ e2e(
   'should search members by name and email support case insensitive',
   async t => {
     const { owner, workspace } = await createWorkspace();
+    // marca única: los nombres y mails aleatorios de los otros usuarios
+    // a veces contienen "lucy" y el test fallaba de forma intermitente
+    const marker = `lucy${randomUUID().slice(0, 8)}`;
     const user1 = await app.create(Mockers.User, {
-      name: faker.internet.displayName({ firstName: 'Lucy' }),
+      name: `${marker} ${faker.person.lastName()}`,
     });
     const user2 = await app.create(Mockers.User, {
       email: `jeanne_doe.${randomUUID()}@affine.pro`,
@@ -532,7 +535,7 @@ e2e(
     t.teardown(() => socket.disconnect());
     let result = await realtimeRequest(socket, 'workspace.members.get', {
       workspaceId: workspace.id,
-      query: 'lucy',
+      query: marker,
     });
     t.is(result.memberCount, 3);
     t.is(result.members.length, 1);
@@ -540,7 +543,7 @@ e2e(
 
     result = await realtimeRequest(socket, 'workspace.members.get', {
       workspaceId: workspace.id,
-      query: 'LUCY',
+      query: marker.toUpperCase(),
     });
     t.is(result.memberCount, 3);
     t.is(result.members.length, 1);

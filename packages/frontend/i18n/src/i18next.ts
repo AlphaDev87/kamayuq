@@ -45,13 +45,7 @@ export const getOrCreateI18n = (): i18n => {
           const langPart = code.split('-')[0];
 
           // fallback xx-YY to xx, e.g. es-AR to es
-          // fallback zh-Hant to zh-Hans
-          if (langPart === 'cn') {
-            fallbacks.push('zh-Hans');
-          } else if (
-            langPart !== code &&
-            SUPPORTED_LANGUAGES[code as Language]
-          ) {
+          if (langPart !== code && langPart in SUPPORTED_LANGUAGES) {
             fallbacks.unshift(langPart);
           }
 

@@ -136,6 +136,10 @@ export class MailJob {
       to: row.recipientEmail,
       ...rendered.options,
       ...rendered.content,
+      attachments: [
+        ...(rendered.options.attachments ?? []),
+        ...rendered.content.attachments,
+      ],
     });
 
     if (result.status === 'accepted') {

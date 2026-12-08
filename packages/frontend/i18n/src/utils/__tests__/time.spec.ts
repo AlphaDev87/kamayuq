@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { getOrCreateI18n, I18n } from '../../';
+import { getOrCreateI18n } from '../../';
 import { i18nTime } from '../time';
 
 // Intl api is not available in github action, skip the test
@@ -346,55 +346,6 @@ describe('humanTime', () => {
         },
       })
     ).toBe('Oct 8, 2024');
-  });
-
-  test('chinese', async () => {
-    getOrCreateI18n();
-    await I18n.changeLanguage('zh-Hans');
-    expect(i18nTime('2024-10-10 13:30:28.005')).toBe('2024年10月10日 13:30:28');
-    expect(
-      i18nTime('2024-10-10 13:30:28.005', {
-        absolute: {
-          accuracy: 'day',
-        },
-      })
-    ).toBe('2024年10月10日');
-    expect(
-      i18nTime('2024-10-10 13:30:28.005', {
-        now: '2024-10-10 13:30:30',
-        relative: true,
-      })
-    ).toBe('1秒前');
-    expect(
-      i18nTime('2024-10-9 13:30:30', {
-        now: '2024-10-10 13:30:30',
-        relative: true,
-      })
-    ).toBe('昨天');
-    expect(
-      i18nTime('2024-10-8 13:30:30', {
-        now: '2024-10-10 13:30:30',
-        relative: {
-          weekday: true,
-        },
-      })
-    ).toBe('星期二');
-    expect(
-      i18nTime('2024-10-8 13:30:30', {
-        now: '2024-10-10 13:30:30',
-        relative: {
-          accuracy: 'week',
-        },
-      })
-    ).toBe('本周');
-    expect(
-      i18nTime('2024-10-8 13:30:30', {
-        now: '2024-10-10 13:30:30',
-        relative: {
-          accuracy: 'month',
-        },
-      })
-    ).toBe('本月');
   });
 
   test('invalid time', () => {

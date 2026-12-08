@@ -8,6 +8,7 @@ import {
 import { LanguageMenu } from '@affine/core/components/affine/language-menu';
 import { TraySettingService } from '@affine/core/modules/editor-setting/services/tray-settings';
 import { FeatureFlagService } from '@affine/core/modules/feature-flag';
+import { OPEN_IN_DESKTOP_APP_AVAILABLE } from '@affine/core/modules/open-in-app';
 import { useI18n } from '@affine/i18n';
 import { useLiveData, useService } from '@toeverything/infra';
 import { useTheme } from 'next-themes';
@@ -220,7 +221,9 @@ export const AppearanceSettings = () => {
         </SettingRow>
       </SettingWrapper>
 
-      {BUILD_CONFIG.isWeb && !environment.isMobile ? (
+      {OPEN_IN_DESKTOP_APP_AVAILABLE &&
+      BUILD_CONFIG.isWeb &&
+      !environment.isMobile ? (
         <SettingWrapper title={t['com.affine.setting.appearance.links']()}>
           <SettingRow
             name={t['com.affine.setting.appearance.open-in-app']()}

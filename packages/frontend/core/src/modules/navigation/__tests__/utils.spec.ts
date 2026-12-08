@@ -121,13 +121,10 @@ describe('resolveLinkToDoc in self-hosted', () => {
         blockIds: ['xxxx'],
       },
     ],
+    // kamayuq: links to AFFiNE Cloud are external, not docs of this server
     [
       'http://affine.pro/workspace/48__RTCSwASvWZxyAk3Jw/-Uge-K6SYcAbcNYfQ5U-j?blockIds=xxxx',
-      {
-        workspaceId: '48__RTCSwASvWZxyAk3Jw',
-        docId: '-Uge-K6SYcAbcNYfQ5U-j',
-        blockIds: ['xxxx'],
-      },
+      null,
     ],
     [
       'https://local.first/workspace/48__RTCSwASvWZxyAk3Jw/-Uge-K6SYcAbcNYfQ5U-j?blockIds=xxxx',

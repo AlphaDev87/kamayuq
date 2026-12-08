@@ -667,7 +667,7 @@
   "com.affine.import.status.failed.title": "Import failure",
   "com.affine.import.status.importing.message": "Importing your workspace data, please wait patiently.",
   "com.affine.import.status.importing.title": "Importing...",
-  "com.affine.import.status.success.message": "Your document has been imported successfully, thank you for choosing AFFiNE. Any questions please feel free to feedback to us",
+  "com.affine.import.status.success.message": "Your document has been imported successfully.",
   "com.affine.import.status.success.title": "Import completed",
   "com.affine.inviteModal.button.cancel": "Cancel",
   "com.affine.issue-feedback.cancel": "Maybe later",

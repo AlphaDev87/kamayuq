@@ -1,5 +1,6 @@
 import { type ComponentType, createElement } from 'react';
 
+import { LogoAttachment } from './components/logo';
 import { Comment, CommentMention, Mention } from './docs';
 import { render } from './render';
 import { TeamBecomeAdmin, TeamBecomeCollaborator } from './teams';
@@ -29,6 +30,7 @@ import {
 type EmailContent = {
   subject: string;
   html: string;
+  attachments: (typeof LogoAttachment)[];
 };
 
 type Props<T> = T extends ComponentType<infer P> ? P : never;
@@ -46,6 +48,7 @@ function make<T extends ComponentType<any>>(
     return {
       subject: typeof subject === 'function' ? subject(props) : subject,
       html: await render(createElement(Component, props)),
+      attachments: [LogoAttachment],
     };
   };
 }

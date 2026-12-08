@@ -575,7 +575,7 @@
   "com.affine.import.status.failed.title": "Falla de importación",
   "com.affine.import.status.importing.message": "Importando tus datos del espacio de trabajo, por favor espera pacientemente.",
   "com.affine.import.status.importing.title": "Importando...",
-  "com.affine.import.status.success.message": "Tu documento ha sido importado exitosamente, gracias por elegir AFFiNE. Si tienes alguna pregunta, no dudes en enviarnos tus comentarios",
+  "com.affine.import.status.success.message": "Tu documento se importó correctamente.",
   "com.affine.import.status.success.title": "Importación completada",
   "com.affine.inviteModal.button.cancel": "Cancelar",
   "com.affine.issue-feedback.cancel": "Tal vez después",

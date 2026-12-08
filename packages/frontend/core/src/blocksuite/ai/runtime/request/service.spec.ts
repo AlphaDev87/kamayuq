@@ -481,7 +481,7 @@ describe('AIRequestService action definitions', () => {
         workspaceId: 'workspace-1',
         input: 'convert',
         attachments: ['blob-1'],
-        style: 'Sketch style',
+        style: 'Anime style',
       })) as AsyncIterable<unknown>
     );
 
@@ -492,7 +492,7 @@ describe('AIRequestService action definitions', () => {
       expect.objectContaining({ promptName: 'slides.outline' })
     );
     expect(client.createSession).toHaveBeenCalledWith(
-      expect.objectContaining({ promptName: 'image.filter.sketch' })
+      expect.objectContaining({ promptName: 'image.filter.anime' })
     );
     expect(client.chatTextStream).toHaveBeenCalledWith(
       expect.objectContaining({ actionId: 'mindmap.generate' }),
@@ -503,7 +503,7 @@ describe('AIRequestService action definitions', () => {
       Endpoint.Action
     );
     expect(client.chatTextStream).toHaveBeenCalledWith(
-      expect.objectContaining({ actionId: 'image.filter.sketch' }),
+      expect.objectContaining({ actionId: 'image.filter.anime' }),
       Endpoint.Action
     );
     expect(client.imagesStream).not.toHaveBeenCalled();
