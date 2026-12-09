@@ -204,7 +204,9 @@ export const SignInStep = ({
           <>
             <div className={style.skipDivider}>
               <div className={style.skipDividerLine} />
-              <span className={style.skipDividerText}>or</span>
+              <span className={style.skipDividerText}>
+                {t['com.affine.auth.sign.or']()}
+              </span>
               <div className={style.skipDividerLine} />
             </div>
             <div className={style.skipSection}>

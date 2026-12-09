@@ -1230,6 +1230,10 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.sign.auth.code.continue"](): string;
     /**
+      * `or`
+      */
+    ["com.affine.auth.sign.or"](): string;
+    /**
       * `Resend code`
       */
     ["com.affine.auth.sign.auth.code.resend"](): string;

@@ -290,6 +290,7 @@
   "com.affine.auth.sign.auth.code.hint": "Para continuar iniciando sesión, ingrese el código que fue enviado a <a>{{email}}</a>.",
   "com.affine.auth.sign.auth.code.invalid": "Código de verificación inválido",
   "com.affine.auth.sign.auth.code.continue": "Continuar con código",
+  "com.affine.auth.sign.or": "o",
   "com.affine.auth.sign.auth.code.resend": "Reenviar código",
   "com.affine.auth.sign.auth.code.resend.hint": "Reenviar en {{second}}s",
   "com.affine.auth.sent": "Enviado",
