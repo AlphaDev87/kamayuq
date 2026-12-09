@@ -1,4 +1,5 @@
 import { Scrollable } from '@affine/component';
+import { KamayuqLogo } from '@affine/component/kamayuq-logo';
 import { Avatar } from '@affine/component/ui/avatar';
 import { AuthService } from '@affine/core/modules/cloud';
 import { GlobalDialogService } from '@affine/core/modules/dialogs';
@@ -6,7 +7,6 @@ import type { SettingTab } from '@affine/core/modules/dialogs/constant';
 import { type WorkspaceMetadata } from '@affine/core/modules/workspace';
 import { useI18n } from '@affine/i18n';
 import { track } from '@affine/track';
-import { Logo1Icon } from '@blocksuite/icons/rc';
 import { useLiveData, useService } from '@toeverything/infra';
 import clsx from 'clsx';
 import {
@@ -80,7 +80,7 @@ export const SignInButton = () => {
       }, [globalDialogService])}
     >
       <div className="avatar not-sign">
-        <Logo1Icon />
+        <KamayuqLogo />
       </div>
 
       <div className="content">

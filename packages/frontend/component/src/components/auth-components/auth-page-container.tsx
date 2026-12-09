@@ -1,9 +1,7 @@
 import type { FC, PropsWithChildren, ReactNode } from 'react';
 
-import { ThemedImg } from '../../ui/themed-img';
 import { AffineOtherPageLayout } from '../affine-other-page-layout';
-import illustrationDark from '../affine-other-page-layout/assets/other-page.dark.png';
-import illustrationLight from '../affine-other-page-layout/assets/other-page.light.png';
+import { KamayuqLogo } from '../kamayuq-logo';
 import {
   authPageContainer,
   hideInSmallScreen,
@@ -26,12 +24,7 @@ export const AuthPageContainer: FC<
             {children}
           </div>
           <div className={hideInSmallScreen}>
-            <ThemedImg
-              draggable={false}
-              className={illustration}
-              lightSrc={illustrationLight}
-              darkSrc={illustrationDark}
-            />
+            <KamayuqLogo className={illustration} aria-hidden />
           </div>
         </div>
       </div>
