@@ -176,7 +176,8 @@ legend {
 
 body {
   background: transparent;
-  -webkit-font-smoothing: antialiased;
+  /* Kamayuq: suavizado normal, como Notion. Con antialiased el texto se ve más fino en Mac. */
+  -webkit-font-smoothing: auto;
   text-rendering: optimizeLegibility;
 }
 

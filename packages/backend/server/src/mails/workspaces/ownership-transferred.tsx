@@ -16,11 +16,11 @@ export default function OwnershipTransferred(props: OwnershipTransferredProps) {
   const { workspace } = props;
   return (
     <Template>
-      <Title>Ownership transferred</Title>
+      <Title>Transferiste la propiedad</Title>
       <Content>
         <P>
-          You have transferred ownership of <Workspace {...workspace} />. You
-          are now a collaborator in this workspace.
+          Transferiste la propiedad de <Workspace {...workspace} />. Ahora eres
+          colaborador en este espacio de trabajo.
         </P>
       </Content>
     </Template>

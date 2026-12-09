@@ -31,7 +31,9 @@ export const largeButtonEffect = style({
   boxShadow: `${cssVar('largeButtonEffect')} !important`,
 });
 
+// Kamayuq: el ícono de la marca en lugar de la ilustración de AFFiNE.
 export const illustration = style({
   maxWidth: '100%',
   width: '670px',
+  fontSize: '120px',
 });

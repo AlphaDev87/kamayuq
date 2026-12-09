@@ -24,15 +24,16 @@ export default function LinkInvitationReviewRequest(
   return (
     <Template>
       <Title>
-        Request to join <Workspace {...workspace} size={24} />
+        Solicitud para unirse a <Workspace {...workspace} size={24} />
       </Title>
       <Content>
         <P>
-          <User {...user} /> has requested to join <Workspace {...workspace} />.
+          <User {...user} /> pidió unirse a <Workspace {...workspace} />.
           <br />
-          As a workspace owner/admin, you can approve or decline this request.
+          Como propietario o administrador, puedes aprobar o rechazar la
+          solicitud.
         </P>
-        <Button href={url}>Review request</Button>
+        <Button href={url}>Revisar la solicitud</Button>
       </Content>
     </Template>
   );

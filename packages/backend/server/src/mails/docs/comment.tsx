@@ -20,12 +20,12 @@ export function Comment(props: CommentProps) {
   const { user, doc } = props;
   return (
     <Template>
-      <Title>You have a new comment</Title>
+      <Title>Tienes un comentario nuevo</Title>
       <Content>
         <P>
-          <User {...user} /> commented on <Doc {...doc} />.
+          <User {...user} /> comentó en <Doc {...doc} />.
         </P>
-        <Button href={doc.url}>View Comment</Button>
+        <Button href={doc.url}>Ver el comentario</Button>
       </Content>
     </Template>
   );

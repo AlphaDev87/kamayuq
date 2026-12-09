@@ -17,18 +17,15 @@ export type SignUpProps = {
 export default function SignUp(props: SignUpProps) {
   return (
     <Template>
-      <Title>{`Sign up to ${props.serverName ?? 'AFFiNE'}`}</Title>
+      <Title>{`Regístrate en ${props.serverName ?? 'Kamayuq'}`}</Title>
       <Content>
-        <P>You are signing up to AFFiNE. Here is your code:</P>
+        <P>Te estás registrando en Kamayuq. Este es tu código:</P>
         <OnelineCodeBlock>{props.otp}</OnelineCodeBlock>
-        <P>
-          Alternatively, you can sign up directly by clicking the magic link
-          below:
-        </P>
-        <Button href={props.url}>Sign up with Magic Link</Button>
+        <P>También puedes registrarte directamente con este enlace:</P>
+        <Button href={props.url}>Registrarme con el enlace</Button>
         <P>
           <SecondaryText>
-            This code and link will expire in 30 minutes.
+            El código y el enlace vencen en 30 minutos.
           </SecondaryText>
         </P>
       </Content>

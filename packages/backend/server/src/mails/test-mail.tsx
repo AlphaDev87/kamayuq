@@ -3,9 +3,9 @@ import { Content, P, Template, Title } from './components';
 export default function TestMail() {
   return (
     <Template>
-      <Title>Test Email from AFFiNE</Title>
+      <Title>Mail de prueba de Kamayuq</Title>
       <Content>
-        <P>This is a test email from your AFFiNE instance.</P>
+        <P>Este es un mail de prueba de tu servidor de Kamayuq.</P>
       </Content>
     </Template>
   );

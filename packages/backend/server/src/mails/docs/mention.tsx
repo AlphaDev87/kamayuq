@@ -20,12 +20,12 @@ export function Mention(props: MentionProps) {
   const { user, doc } = props;
   return (
     <Template>
-      <Title>You are mentioned!</Title>
+      <Title>¡Te mencionaron!</Title>
       <Content>
         <P>
-          <User {...user} /> mentioned you in <Doc {...doc} />.
+          <User {...user} /> te mencionó en <Doc {...doc} />.
         </P>
-        <Button href={doc.url}>Open Doc</Button>
+        <Button href={doc.url}>Abrir el documento</Button>
       </Content>
     </Template>
   );

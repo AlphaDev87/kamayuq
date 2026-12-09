@@ -3,38 +3,10 @@
  */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const importDocs = vi.fn();
-const docsServiceToken = Symbol('DocsService');
-const organizeServiceToken = Symbol('OrganizeService');
-
-vi.mock('../../blocksuite/block-suite-editor', () => ({}));
-vi.mock('@blocksuite/affine/widgets/linked-doc', () => ({
-  ZipTransformer: {
-    importDocs,
-  },
-}));
-vi.mock('@affine/templates/onboarding.zip', () => ({
-  default: '/onboarding.zip',
-}));
-vi.mock('../../modules/doc', () => ({
-  DocsService: docsServiceToken,
-}));
-vi.mock('../../modules/organize', () => ({
-  OrganizeService: organizeServiceToken,
-}));
-vi.mock('../../modules/workspace', () => ({
-  getAFFiNEWorkspaceSchema: () => 'schema',
-}));
-
 const originalBuildConfig = globalThis.BUILD_CONFIG;
 
 beforeEach(() => {
   localStorage.clear();
-  importDocs.mockReset();
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => new Response(new Blob()))
-  );
   vi.stubGlobal('BUILD_CONFIG', {
     ...originalBuildConfig,
     isMobileEdition: false,
@@ -63,7 +35,7 @@ function createWorkspacesService({
         return meta;
       })
   );
-  const waitForDocReady = vi.fn(async () => {});
+  const setMeta = vi.fn();
   const create = vi.fn(
     async (
       flavour: string,
@@ -77,7 +49,7 @@ function createWorkspacesService({
         meta: { initialize: vi.fn() },
         doc: {
           getMap: () => ({
-            set: vi.fn(),
+            set: setMeta,
           }),
         },
       });
@@ -93,44 +65,27 @@ function createWorkspacesService({
       },
     },
     create,
-    open: ({ metadata }: { metadata: { id: string } }) => ({
-      workspace: {
-        id: metadata.id,
-        engine: {
-          doc: {
-            waitForDocReady,
-          },
-        },
-        scope: {
-          get: (token: symbol) => {
-            if (token === docsServiceToken) {
-              return {
-                list: {
-                  ['docs$']: {
-                    value: [
-                      {
-                        id: 'getting-started',
-                        ['title$']: { value: 'Getting Started' },
-                      },
-                    ],
-                  },
-                },
-              };
-            }
-            throw new Error('Unexpected service token');
-          },
-        },
-      },
-      dispose: vi.fn(),
-    }),
   };
 
   return {
     service,
     createMock,
+    setMeta,
     workspaces,
   };
 }
+
+describe('buildNewWorkspace', () => {
+  test('creates an empty workspace with the given name', async () => {
+    const { buildNewWorkspace } = await import('../first-app-data');
+    const { service, setMeta } = createWorkspacesService();
+
+    await expect(
+      buildNewWorkspace(service as never, 'local', 'Mi workspace')
+    ).resolves.toEqual({ meta: { id: 'workspace-1', flavour: 'local' } });
+    expect(setMeta).toHaveBeenCalledExactlyOnceWith('name', 'Mi workspace');
+  });
+});
 
 describe('createFirstAppData', () => {
   test('does not create on desktop when the first-open marker exists', async () => {
@@ -153,7 +108,7 @@ describe('createFirstAppData', () => {
 
     await expect(createFirstAppData(service as never)).resolves.toMatchObject({
       meta: { id: 'workspace-1', flavour: 'local' },
-      defaultPageId: 'getting-started',
+      defaultPageId: undefined,
     });
     expect(createMock).toHaveBeenCalledOnce();
     expect(localStorage.getItem('is-first-open')).toBe('false');
@@ -200,11 +155,11 @@ describe('createFirstAppData', () => {
     await expect(Promise.all([first, second])).resolves.toEqual([
       {
         meta: { id: 'workspace-1', flavour: 'local' },
-        defaultPageId: 'getting-started',
+        defaultPageId: undefined,
       },
       {
         meta: { id: 'workspace-1', flavour: 'local' },
-        defaultPageId: 'getting-started',
+        defaultPageId: undefined,
       },
     ]);
     expect(createMock).toHaveBeenCalledOnce();

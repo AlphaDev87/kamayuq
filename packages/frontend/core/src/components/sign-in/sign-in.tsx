@@ -22,7 +22,6 @@ import {
   PublishIcon,
 } from '@blocksuite/icons/rc';
 import { useLiveData, useService } from '@toeverything/infra';
-import { cssVar } from '@toeverything/theme';
 import {
   type Dispatch,
   type SetStateAction,
@@ -187,15 +186,15 @@ export const SignInStep = ({
           />
 
           <Button
-            className={style.signInButton}
             style={{ width: '100%' }}
             size="extraLarge"
+            variant="primary"
             data-testid="continue-login-button"
             block
             loading={isMutating}
             disabled={isMutating}
             suffix={<ArrowRightBigIcon />}
-            suffixStyle={{ width: 20, height: 20, color: cssVar('blue') }}
+            suffixStyle={{ width: 20, height: 20 }}
           >
             {t['com.affine.auth.sign.email.continue']()}
           </Button>
@@ -205,7 +204,9 @@ export const SignInStep = ({
           <>
             <div className={style.skipDivider}>
               <div className={style.skipDividerLine} />
-              <span className={style.skipDividerText}>or</span>
+              <span className={style.skipDividerText}>
+                {t['com.affine.auth.sign.or']()}
+              </span>
               <div className={style.skipDividerLine} />
             </div>
             <div className={style.skipSection}>

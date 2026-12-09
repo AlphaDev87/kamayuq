@@ -16,7 +16,11 @@ if [ -n "$base" ]; then
   archivos=$(git diff --name-only --diff-filter=d "$base" HEAD -- '*.ts' '*.tsx' '*.js' '*.mjs' | tr '\n' ' ')
   if [ -n "$archivos" ]; then
     echo "pre-push: tests de vitest afectados"
+    # Sin blocksuite/integration-test: sus tests de navegador comparten una página
+    # (isolate: false) y fallan o pasan según el orden y la carga de la máquina,
+    # aunque el cambio no los toque. El CI tampoco los corre.
     # shellcheck disable=SC2086
-    yarn vitest related --run --passWithNoTests $archivos
+    yarn vitest related --run --passWithNoTests \
+      --project '!@blocksuite/integration-test*' $archivos
   fi
 fi

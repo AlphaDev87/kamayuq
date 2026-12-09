@@ -4,11 +4,9 @@ import type { JSX } from 'react';
 
 import { Avatar } from '../../ui/avatar';
 import { Button, IconButton } from '../../ui/button';
-import { ThemedImg } from '../../ui/themed-img';
 import { AffineOtherPageLayout } from '../affine-other-page-layout';
-import illustrationDark from '../affine-other-page-layout/assets/other-page.dark.png';
-import illustrationLight from '../affine-other-page-layout/assets/other-page.light.png';
 import type { User } from '../auth-components';
+import { KamayuqLogo } from '../kamayuq-logo';
 import {
   illustration,
   info,
@@ -61,12 +59,7 @@ export const NoPermissionOrNotFound = ({
               </div>
             </div>
             <div className={wrapper}>
-              <ThemedImg
-                draggable={false}
-                className={illustration}
-                lightSrc={illustrationLight}
-                darkSrc={illustrationDark}
-              />
+              <KamayuqLogo className={illustration} aria-hidden />
             </div>
           </>
         ) : (
@@ -114,12 +107,7 @@ export const NotFoundPage = ({
           ) : null}
         </div>
         <div className={wrapper}>
-          <ThemedImg
-            draggable={false}
-            className={illustration}
-            lightSrc={illustrationLight}
-            darkSrc={illustrationDark}
-          />
+          <KamayuqLogo className={illustration} aria-hidden />
         </div>
       </div>
     </AffineOtherPageLayout>

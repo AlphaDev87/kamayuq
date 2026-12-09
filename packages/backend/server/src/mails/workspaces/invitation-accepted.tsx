@@ -21,12 +21,12 @@ export default function InvitationAccepted(props: InvitationAcceptedProps) {
   const { user, workspace, url } = props;
   return (
     <Template>
-      <Title>{user.email} accepted your invitation</Title>
+      <Title>{user.email} aceptó tu invitación</Title>
       <Content>
         <P>
-          <User {...user} /> has joined <Workspace {...workspace} />
+          <User {...user} /> se unió a <Workspace {...workspace} />
         </P>
-        <Button href={url}>Open Workspace Members</Button>
+        <Button href={url}>Ver los miembros</Button>
       </Content>
     </Template>
   );

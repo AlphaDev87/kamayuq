@@ -2,7 +2,7 @@ import { DefaultServerService } from '@affine/core/modules/cloud';
 import { DesktopApiService } from '@affine/core/modules/desktop-api';
 import { WorkspacesService } from '@affine/core/modules/workspace';
 import {
-  buildShowcaseWorkspace,
+  buildNewWorkspace,
   createFirstAppData,
 } from '@affine/core/utils/first-app-data';
 import { ServerFeature } from '@affine/graphql';
@@ -79,7 +79,7 @@ export const Component = ({
     if (createOnceRef.current) return;
     createOnceRef.current = true;
     // TODO: support selfhosted
-    buildShowcaseWorkspace(workspacesService, 'affine-cloud', 'AFFiNE Cloud')
+    buildNewWorkspace(workspacesService, 'affine-cloud', 'Kamayuq')
       .then(({ meta, defaultDocId }) => {
         if (defaultDocId) {
           jumpToPage(meta.id, defaultDocId);
