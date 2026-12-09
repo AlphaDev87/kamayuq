@@ -54,15 +54,25 @@ export class ArtifactPreviewPanel extends WithDisposable(ShadowlessElement) {
       left: 0;
       width: 100%;
       height: 100%;
+      min-height: 0;
       padding: 16px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
     }
 
+    /* Kamayuq: el alto queda limitado y el scroll vive en .artifact-panel-content.
+       Antes el contenido crecía más que la pantalla, el panel lo cortaba y la rueda
+       del mouse dejaba de avanzar (borrador de "Save as doc"). */
     .artifact-preview-panel {
       border-radius: 16px;
       background-color: ${unsafeCSSVarV2('layer/background/overlayPanel')};
       box-shadow: ${unsafeCSSVar('overlayPanelShadow')};
       height: 100%;
+      min-height: 0;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
 
     .artifact-panel-header {
@@ -71,6 +81,7 @@ export class ArtifactPreviewPanel extends WithDisposable(ShadowlessElement) {
       justify-content: flex-end;
       padding: 0 12px;
       height: 52px;
+      flex-shrink: 0;
       background: ${unsafeCSSVarV2('layer/background/overlayPanel')};
     }
 
@@ -102,9 +113,17 @@ export class ArtifactPreviewPanel extends WithDisposable(ShadowlessElement) {
     }
 
     .artifact-panel-content {
+      flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
-      height: calc(100% - 52px);
+      overscroll-behavior: contain;
       position: relative;
+    }
+
+    .artifact-panel-content text-renderer,
+    .artifact-panel-content .text-renderer-container {
+      max-height: none;
+      overflow: visible;
     }
 
     .artifact-panel-close:hover {

@@ -1,9 +1,6 @@
 import { Logo1Icon } from '@blocksuite/icons/rc';
-import { useTheme } from 'next-themes';
 import { type ReactNode } from 'react';
 
-import dotBgDark from './assets/dot-bg.dark.png';
-import dotBgLight from './assets/dot-bg.light.png';
 import * as styles from './index.css';
 
 export const AffineOtherPageLayout = ({
@@ -11,15 +8,9 @@ export const AffineOtherPageLayout = ({
 }: {
   children: ReactNode;
 }) => {
-  const { resolvedTheme } = useTheme();
-  const backgroundImage =
-    resolvedTheme === 'dark' && dotBgDark ? dotBgDark : dotBgLight;
-
+  // Kamayuq: fondo liso, sin la grilla de puntos de AFFiNE.
   return (
-    <div
-      className={styles.root}
-      style={{ backgroundImage: `url(${backgroundImage})` }}
-    >
+    <div className={styles.root}>
       {BUILD_CONFIG.isElectron ? (
         <div className={styles.draggableHeader} />
       ) : (

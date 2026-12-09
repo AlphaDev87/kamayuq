@@ -1,0 +1,39 @@
+/*
+ * Alegreya y Alegreya Sans: tipografía alternativa de la marca Kamayuq.
+ * Alegreya Sans para la web pública; Alegreya (con serifa) para los mails.
+ * La interfaz de la app usa la fuente del sistema.
+ * Autor: Juan Pablo del Peral (Huerta Tipográfica). Licencia SIL OFL 1.1: Alegreya-OFL.txt.
+ * Guía de marca: /marca.html y docs/kamayuq/marca.md.
+ */
+@font-face {
+  font-family: 'Alegreya';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('Alegreya-Variable.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Alegreya';
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('Alegreya-Italic-Variable.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-weight: 400;
+  font-display: swap;
+  src: url('AlegreyaSans-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-weight: 500;
+  font-display: swap;
+  src: url('AlegreyaSans-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-weight: 700;
+  font-display: swap;
+  src: url('AlegreyaSans-Bold.woff2') format('woff2');
+}
