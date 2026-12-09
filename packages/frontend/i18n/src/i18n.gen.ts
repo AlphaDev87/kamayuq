@@ -664,15 +664,15 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.ai-onboarding.general.1.description"](): string;
     /**
-      * `Meet Kamayuq AI`
+      * `Meet Chasqui`
       */
     ["com.affine.ai-onboarding.general.1.title"](): string;
     /**
-      * `Answer questions, draft docs, visualize ideas - Kamayuq AI can save you time at every possible step. Powered by GPT's most powerful model.`
+      * `Answer questions, draft docs, visualize ideas - Chasqui can save you time at every possible step. Powered by GPT's most powerful model.`
       */
     ["com.affine.ai-onboarding.general.2.description"](): string;
     /**
-      * `Chat with Kamayuq AI`
+      * `Chat with Chasqui`
       */
     ["com.affine.ai-onboarding.general.2.title"](): string;
     /**
@@ -680,7 +680,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.ai-onboarding.general.3.description"](): string;
     /**
-      * `Edit inline with Kamayuq AI`
+      * `Edit inline with Chasqui`
       */
     ["com.affine.ai-onboarding.general.3.title"](): string;
     /**
@@ -692,7 +692,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.ai-onboarding.general.4.title"](): string;
     /**
-      * `Kamayuq AI is ready`
+      * `Chasqui is ready`
       */
     ["com.affine.ai-onboarding.general.5.title"](): string;
     /**
@@ -720,7 +720,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.ai-onboarding.local.message"](): string;
     /**
-      * `Meet Kamayuq AI`
+      * `Meet Chasqui`
       */
     ["com.affine.ai-onboarding.local.title"](): string;
     /**
@@ -732,7 +732,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.ai.login-required.dialog-confirm"](): string;
     /**
-      * `To use Kamayuq AI, please sign in to your Kamayuq Cloud account.`
+      * `To use Chasqui, please sign in to your Kamayuq account.`
       */
     ["com.affine.ai.login-required.dialog-content"](): string;
     /**
@@ -744,11 +744,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.ai.template-insert.failed"](): string;
     /**
-      * `Kamayuq AI`
+      * `Chasqui`
       */
     ["com.affine.ai.chat-panel.title"](): string;
     /**
-      * `Kamayuq AI is loading history...`
+      * `Chasqui is loading history...`
       */
     ["com.affine.ai.chat-panel.loading-history"](): string;
     /**
@@ -4195,7 +4195,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.editorSettings.general"](): string;
     /**
-      * `Enable the powerful AI assistant, Kamayuq AI.`
+      * `Enable Chasqui, the AI assistant.`
       */
     ["com.affine.settings.editorSettings.general.ai.description"](): string;
     /**
@@ -4223,7 +4223,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.editorSettings.general.ai.enable.title"](): string;
     /**
-      * `Kamayuq AI`
+      * `Chasqui`
       */
     ["com.affine.settings.editorSettings.general.ai.title"](): string;
     /**
@@ -4608,7 +4608,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.byok.subtitle"](): string;
     /**
-      * `Use workspace provider keys before Kamayuq AI plan routes.`
+      * `Use workspace provider keys before Chasqui's plan routes.`
       */
     ["com.affine.settings.workspace.byok.header"](): string;
     /**
@@ -4616,7 +4616,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.byok.locked.title"](): string;
     /**
-      * `Upgrade this workspace to add provider keys and route Kamayuq AI through your own OpenAI, Anthropic, Gemini, or FAL account.`
+      * `Upgrade this workspace to add provider keys and route Chasqui through your own OpenAI, Anthropic, Gemini, or FAL account.`
       */
     ["com.affine.settings.workspace.byok.locked.description"](): string;
     /**
@@ -4750,11 +4750,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.byok.feature.workspace-indexing.fallback"](): string;
     /**
-      * `Transcript and workspace indexing require a server Gemini BYOK key or Kamayuq AI plan fallback.`
+      * `Transcript and workspace indexing require a server Gemini BYOK key or Chasqui's plan fallback.`
       */
     ["com.affine.settings.workspace.byok.warning.transcript"](): string;
     /**
-      * `Workspace indexing requires a server Gemini BYOK key or Kamayuq AI plan fallback.`
+      * `Workspace indexing requires a server Gemini BYOK key or Chasqui's plan fallback.`
       */
     ["com.affine.settings.workspace.byok.warning.workspace-indexing"](): string;
     /**
@@ -5415,15 +5415,15 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.sharing.workspace-sharing.title"](): string;
     /**
-      * `Kamayuq AI`
+      * `Chasqui`
       */
     ["com.affine.settings.workspace.affine-ai.title"](): string;
     /**
-      * `Allow Kamayuq AI Assistant`
+      * `Allow Chasqui`
       */
     ["com.affine.settings.workspace.affine-ai.label"](): string;
     /**
-      * `Allow workspace members to use Kamayuq AI features. This setting doesn't affect billing. Workspace members use Kamayuq AI through their personal accounts.`
+      * `Allow workspace members to use Chasqui features. This setting doesn't affect billing. Workspace members use Chasqui through their personal accounts.`
       */
     ["com.affine.settings.workspace.affine-ai.description"](): string;
     /**
