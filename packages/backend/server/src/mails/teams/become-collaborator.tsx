@@ -21,13 +21,13 @@ export default function TeamBecomeCollaborator(
 
   return (
     <Template>
-      <Title>Role update in workspace</Title>
+      <Title>Cambió tu rol en un espacio de trabajo</Title>
       <Content>
         <P>
-          Your role in <Workspace {...workspace} /> has been changed to{' '}
-          collaborator. You can continue to collaborate in this workspace.
+          Tu rol en <Workspace {...workspace} /> ahora es colaborador. Puedes
+          seguir colaborando en este espacio de trabajo.
         </P>
-        <Button href={url}>Go to Workspace</Button>
+        <Button href={url}>Ir al espacio de trabajo</Button>
       </Content>
     </Template>
   );

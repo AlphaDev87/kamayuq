@@ -20,11 +20,11 @@ export default function MemberLeave(props: MemberLeaveProps) {
   return (
     <Template>
       <Title>
-        Member left <Workspace {...workspace} size={24} />
+        Un miembro dejó <Workspace {...workspace} size={24} />
       </Title>
       <Content>
         <P>
-          <Name>{user.email}</Name> has left workspace{' '}
+          <Name>{user.email}</Name> dejó el espacio de trabajo{' '}
           <Workspace {...workspace} />
         </P>
       </Content>

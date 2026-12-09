@@ -7,14 +7,13 @@ export type VerifyChangeEmailProps = {
 export default function VerifyChangeEmail(props: VerifyChangeEmailProps) {
   return (
     <Template>
-      <Title>Verify your new email address</Title>
+      <Title>Verifica tu nuevo correo</Title>
       <Content>
         <P>
-          You recently requested to change the email address associated with
-          your AFFiNE account. To complete this process, please click on the
-          verification link below. This magic link will expire in 30 minutes.
+          Pediste cambiar el correo de tu cuenta de Kamayuq. Para terminar, haz
+          clic en el enlace de verificación. El enlace vence en 30 minutos.
         </P>
-        <Button href={props.url}>Verify your new email address</Button>
+        <Button href={props.url}>Verificar el nuevo correo</Button>
       </Content>
     </Template>
   );

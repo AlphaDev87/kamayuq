@@ -17,12 +17,11 @@ export default function OwnershipReceived(props: OwnershipReceivedProps) {
 
   return (
     <Template>
-      <Title>Welcome, new workspace owner!</Title>
+      <Title>¡Ahora eres propietario de un espacio de trabajo!</Title>
       <Content>
         <P>
-          You have been assigned as the owner of
-          <Workspace {...workspace} />. As a workspace owner, you have full
-          control over this workspace.
+          Te asignaron como propietario de <Workspace {...workspace} />. Como
+          propietario, tienes control total sobre este espacio de trabajo.
         </P>
       </Content>
     </Template>

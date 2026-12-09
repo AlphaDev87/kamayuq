@@ -18,14 +18,14 @@ export default function TeamBecomeAdmin(props: TeamBecomeAdminProps) {
   const { workspace, url } = props;
   return (
     <Template>
-      <Title>You&apos;ve been promoted to admin.</Title>
+      <Title>Ahora eres administrador</Title>
       <Content>
         <P>
-          You have been promoted to admin of <Workspace {...workspace} />. As an
-          admin, you can help the workspace owner manage members in this
-          workspace.
+          Ahora eres administrador de <Workspace {...workspace} />. Como
+          administrador, puedes ayudar al propietario a gestionar los miembros
+          de este espacio de trabajo.
         </P>
-        <Button href={url}>Go to Workspace</Button>
+        <Button href={url}>Ir al espacio de trabajo</Button>
       </Content>
     </Template>
   );

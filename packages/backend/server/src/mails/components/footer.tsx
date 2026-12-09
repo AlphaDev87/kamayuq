@@ -26,13 +26,7 @@ export const Footer = () => {
     >
       <Section align="center" width="auto">
         <Row style={TextStyles}>
-          <td>One hyper-fused platform for wildly creative minds</td>
-        </Row>
-      </Section>
-      <Section align="center" width="auto">
-        <Row style={TextStyles}>
-          <td>Copyright ©&nbsp;</td>
-          <td>2023-{new Date().getUTCFullYear()} ToEverything</td>
+          <td>Kamayuq · Un espacio donde se concentran los saberes</td>
         </Row>
       </Section>
     </Container>

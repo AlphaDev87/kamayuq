@@ -16,11 +16,11 @@ export default function MemberRemoved(props: MemberRemovedProps) {
   const { workspace } = props;
   return (
     <Template>
-      <Title>Workspace access removed</Title>
+      <Title>Ya no tienes acceso a un espacio de trabajo</Title>
       <Content>
         <P>
-          You have been removed from <Workspace {...workspace} />. You no longer
-          have access to this workspace.
+          Te quitaron de <Workspace {...workspace} />. Ya no tienes acceso a
+          este espacio de trabajo.
         </P>
       </Content>
     </Template>

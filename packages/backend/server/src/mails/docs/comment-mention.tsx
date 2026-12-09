@@ -20,12 +20,12 @@ export function CommentMention(props: CommentMentionProps) {
   const { user, doc } = props;
   return (
     <Template>
-      <Title>You are mentioned in a comment</Title>
+      <Title>Te mencionaron en un comentario</Title>
       <Content>
         <P>
-          <User {...user} /> mentioned you in a comment on <Doc {...doc} />.
+          <User {...user} /> te mencionó en un comentario en <Doc {...doc} />.
         </P>
-        <Button href={doc.url}>View Comment</Button>
+        <Button href={doc.url}>Ver el comentario</Button>
       </Content>
     </Template>
   );

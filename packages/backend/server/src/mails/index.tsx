@@ -55,64 +55,70 @@ function make<T extends ComponentType<any>>(
 
 export const Renderers = {
   //#region Test
-  TestMail: make(TestMail, 'Test Email from AFFiNE'),
+  TestMail: make(TestMail, 'Mail de prueba de Kamayuq'),
   //#endregion
 
   //#region User
-  SignIn: make(SignIn, 'Sign in to AFFiNE'),
-  SignUp: make(SignUp, 'Your AFFiNE account is waiting for you!'),
-  SetPassword: make(SetPassword, 'Set your AFFiNE password'),
-  ChangePassword: make(ChangePassword, 'Modify your AFFiNE password'),
-  VerifyEmail: make(VerifyEmail, 'Verify your email address'),
-  ChangeEmail: make(ChangeEmail, 'Change your email address'),
-  VerifyChangeEmail: make(VerifyChangeEmail, 'Verify your new email address'),
-  EmailChanged: make(ChangeEmailNotification, 'Account email address changed'),
+  SignIn: make(SignIn, 'Inicia sesión en Kamayuq'),
+  SignUp: make(SignUp, 'Tu cuenta de Kamayuq te espera'),
+  SetPassword: make(SetPassword, 'Elige tu contraseña de Kamayuq'),
+  ChangePassword: make(ChangePassword, 'Cambia tu contraseña de Kamayuq'),
+  VerifyEmail: make(VerifyEmail, 'Verifica tu correo'),
+  ChangeEmail: make(ChangeEmail, 'Cambia tu correo'),
+  VerifyChangeEmail: make(VerifyChangeEmail, 'Verifica tu nuevo correo'),
+  EmailChanged: make(
+    ChangeEmailNotification,
+    'Cambiamos el correo de tu cuenta'
+  ),
   //#endregion
 
   //#region Workspace
   MemberInvitation: make(
     Invitation,
-    'You were invited to join a workspace on AFFiNE'
+    'Te invitaron a un espacio de trabajo en Kamayuq'
   ),
   MemberAccepted: make(
     InvitationAccepted,
-    'Your workspace invitation was accepted'
+    'Aceptaron tu invitación al espacio de trabajo'
   ),
-  MemberLeave: make(MemberLeave, 'A workspace member left'),
+  MemberLeave: make(MemberLeave, 'Un miembro dejó el espacio de trabajo'),
   LinkInvitationReviewRequest: make(
     LinkInvitationReviewRequest,
-    'New request to join a workspace'
+    'Nueva solicitud para unirse a un espacio de trabajo'
   ),
   LinkInvitationApprove: make(
     LinkInvitationApproved,
-    'Your request to join a workspace has been approved'
+    'Aprobaron tu solicitud para unirte a un espacio de trabajo'
   ),
   LinkInvitationDecline: make(
     LinkInvitationReviewDeclined,
-    'Your request to join a workspace was declined'
+    'Rechazaron tu solicitud para unirte a un espacio de trabajo'
   ),
-  MemberRemoved: make(MemberRemoved, 'You have been removed from a workspace'),
+  MemberRemoved: make(MemberRemoved, 'Te quitaron de un espacio de trabajo'),
   OwnershipTransferred: make(
     OwnershipTransferred,
-    'Your workspace ownership has been transferred'
+    'Transferiste la propiedad de un espacio de trabajo'
   ),
   OwnershipReceived: make(
     OwnershipReceived,
-    'You are now the owner of a workspace'
+    'Ahora eres propietario de un espacio de trabajo'
   ),
   //#endregion
 
   //#region Doc
-  Mention: make(Mention, 'You were mentioned in AFFiNE'),
-  Comment: make(Comment, 'New comment in AFFiNE'),
-  CommentMention: make(CommentMention, 'You were mentioned in a comment'),
+  Mention: make(Mention, 'Te mencionaron en Kamayuq'),
+  Comment: make(Comment, 'Nuevo comentario en Kamayuq'),
+  CommentMention: make(CommentMention, 'Te mencionaron en un comentario'),
   //#endregion
 
   //#region Team (roles)
-  TeamBecomeAdmin: make(TeamBecomeAdmin, 'You are now a workspace admin'),
+  TeamBecomeAdmin: make(
+    TeamBecomeAdmin,
+    'Ahora eres administrador de un espacio de trabajo'
+  ),
   TeamBecomeCollaborator: make(
     TeamBecomeCollaborator,
-    'Your workspace role has been changed'
+    'Cambió tu rol en un espacio de trabajo'
   ),
   //#endregion
 } as const;

@@ -7,18 +7,17 @@ export type VerifyEmailProps = {
 export default function VerifyEmail(props: VerifyEmailProps) {
   return (
     <Template>
-      <Title>Verify your email address</Title>
+      <Title>Verifica tu correo</Title>
       <Content>
         <P>
-          You recently requested to verify the email address associated with
-          your AFFiNE account.
+          Pediste verificar el correo de tu cuenta de Kamayuq.
           <br />
-          To complete this process, please click on the verification link below.
+          Para terminar, haz clic en el enlace de verificación.
         </P>
         <P>
-          This magic link will expire in <Bold>30 minutes</Bold>.
+          El enlace vence en <Bold>30 minutos</Bold>.
         </P>
-        <Button href={props.url}>Verify your email address</Button>
+        <Button href={props.url}>Verificar mi correo</Button>
       </Content>
     </Template>
   );

@@ -7,13 +7,13 @@ export type ChangePasswordProps = {
 export default function ChangePassword(props: ChangePasswordProps) {
   return (
     <Template>
-      <Title>Modify your AFFiNE password</Title>
+      <Title>Cambia tu contraseña de Kamayuq</Title>
       <Content>
         <P>
-          Click the button below to reset your password. The magic link will
-          expire in <Bold>30 minutes</Bold>.
+          Haz clic en el botón para elegir una contraseña nueva. El enlace vence
+          en <Bold>30 minutos</Bold>.
         </P>
-        <Button href={props.url}>Set new password</Button>
+        <Button href={props.url}>Elegir contraseña nueva</Button>
       </Content>
     </Template>
   );

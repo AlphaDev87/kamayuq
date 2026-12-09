@@ -125,7 +125,7 @@ export function Button(
 ) {
   const style = {
     ...BasicTextStyle,
-    backgroundColor: props.type === 'secondary' ? '#FFFFFF' : '#1E96EB',
+    backgroundColor: props.type === 'secondary' ? '#FFFFFF' : '#5C7740',
     color: props.type === 'secondary' ? '#141414' : '#FFFFFF',
     textDecoration: 'none',
     fontWeight: '600',
