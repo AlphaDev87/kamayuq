@@ -1,6 +1,8 @@
 # @affine/templates
 
-Manages template files for use in AFFiNE. For now we only support onboarding templates.
+Manages template files for use in AFFiNE: edgeless templates and stickers.
+
+> Kamayuq: the onboarding template (`onboarding/onboarding.zip`, a "Welcome to AFFiNE" workspace) was removed; new workspaces start empty (issue #25). The steps below are kept for when Kamayuq has its own welcome docs.
 
 ## How to update
 
