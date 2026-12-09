@@ -255,11 +255,11 @@
   "server": {
     "name": {
       "type": "String",
-      "desc": "A recognizable name for the server. Will be shown when connected with AFFiNE Desktop."
+      "desc": "A recognizable name for the server. Will be shown when connected with Kamayuq Desktop."
     },
     "externalUrl": {
       "type": "String",
-      "desc": "Base url of AFFiNE server, used for generating external urls.\nDefault to be `[server.protocol]://[server.host][:server.port]` if not specified.\n    ",
+      "desc": "Base url of Kamayuq server, used for generating external urls.\nDefault to be `[server.protocol]://[server.host][:server.port]` if not specified.\n    ",
       "env": "AFFINE_SERVER_EXTERNAL_URL"
     },
     "https": {

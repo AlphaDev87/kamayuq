@@ -196,8 +196,8 @@ export class DocRendererController {
     }
 
     const title = opts?.title
-      ? htmlSanitize(`${opts.title} | AFFiNE`)
-      : 'AFFiNE';
+      ? htmlSanitize(`${opts.title} | Kamayuq`)
+      : 'Kamayuq';
     const summary = opts ? htmlSanitize(opts.summary) : assets.description;
     const image = opts?.avatar ?? `${this.url.requestBaseUrl}/imgs/og.jpeg`;
 

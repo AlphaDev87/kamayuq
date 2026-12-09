@@ -62,7 +62,7 @@ export const ImportPage = ({
         title="Notion"
         right={
           <Tooltip
-            content={'Learn how to Import your Notion pages into AFFiNE.'}
+            content={'Learn how to Import your Notion pages into Kamayuq.'}
           >
             <HelpIcon width={20} height={20} />
           </Tooltip>
