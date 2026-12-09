@@ -60,10 +60,6 @@ export function useAFFiNEI18N(): {
       */
     ["App Version"](): string;
     /**
-      * `Available offline`
-      */
-    ["Available Offline"](): string;
-    /**
       * `Bold`
       */
     Bold(): string;
@@ -159,10 +155,6 @@ export function useAFFiNEI18N(): {
       * `Disable public sharing`
       */
     ["Disable Public Sharing"](): string;
-    /**
-      * `Disable snapshot`
-      */
-    ["Disable Snapshot"](): string;
     /**
       * `Divider`
       */
@@ -268,10 +260,6 @@ export function useAFFiNEI18N(): {
       */
     ["Go Forward"](): string;
     /**
-      * `Got it`
-      */
-    ["Got it"](): string;
-    /**
       * `Heading {{number}}`
       */
     Heading(options: {
@@ -313,10 +301,6 @@ export function useAFFiNEI18N(): {
       * `Insufficient team seat`
       */
     ["insufficient-team-seat"](): string;
-    /**
-      * `Joined workspace`
-      */
-    ["Joined Workspace"](): string;
     /**
       * `Leave`
       */
@@ -374,10 +358,6 @@ export function useAFFiNEI18N(): {
       */
     ["Under-Review"](): string;
     /**
-      * `Need More Seats`
-      */
-    ["Need-More-Seats"](): string;
-    /**
       * `Allocating Seat`
       */
     ["Allocating Seat"](): string;
@@ -389,10 +369,6 @@ export function useAFFiNEI18N(): {
       * `Publish`
       */
     Publish(): string;
-    /**
-      * `Published to web`
-      */
-    ["Published to Web"](): string;
     /**
       * `Quick search`
       */
@@ -406,10 +382,6 @@ export function useAFFiNEI18N(): {
       */
     Recent(): string;
     /**
-      * `Remove from workspace`
-      */
-    ["Remove from workspace"](): string;
-    /**
       * `Remove photo`
       */
     ["Remove photo"](): string;
@@ -417,10 +389,6 @@ export function useAFFiNEI18N(): {
       * `Remove special filter`
       */
     ["Remove special filter"](): string;
-    /**
-      * `Removed successfully`
-      */
-    ["Removed successfully"](): string;
     /**
       * `Rename`
       */
@@ -458,10 +426,6 @@ export function useAFFiNEI18N(): {
       */
     Storage(): string;
     /**
-      * `Storage and export`
-      */
-    ["Storage and Export"](): string;
-    /**
       * `Successfully deleted`
       */
     ["Successfully deleted"](): string;
@@ -473,10 +437,6 @@ export function useAFFiNEI18N(): {
       * `Switch`
       */
     Switch(): string;
-    /**
-      * `Switch view`
-      */
-    switchView(): string;
     /**
       * `Sync`
       */
@@ -622,14 +582,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.aboutAFFiNE.autoDownloadUpdate.title"](): string;
     /**
-      * `View the Kamayuq Changelog.`
-      */
-    ["com.affine.aboutAFFiNE.changelog.description"](): string;
-    /**
-      * `Discover what's new`
-      */
-    ["com.affine.aboutAFFiNE.changelog.title"](): string;
-    /**
       * `Check for update`
       */
     ["com.affine.aboutAFFiNE.checkUpdate.button.check"](): string;
@@ -645,10 +597,6 @@ export function useAFFiNEI18N(): {
       * `Retry`
       */
     ["com.affine.aboutAFFiNE.checkUpdate.button.retry"](): string;
-    /**
-      * `New version is ready`
-      */
-    ["com.affine.aboutAFFiNE.checkUpdate.description"](): string;
     /**
       * `Manually check for updates.`
       */
@@ -684,34 +632,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.aboutAFFiNE.checkUpdate.title"](): string;
     /**
-      * `Communities`
-      */
-    ["com.affine.aboutAFFiNE.community.title"](): string;
-    /**
-      * `Kamayuq community`
-      */
-    ["com.affine.aboutAFFiNE.contact.community"](): string;
-    /**
-      * `Contact us`
-      */
-    ["com.affine.aboutAFFiNE.contact.title"](): string;
-    /**
-      * `Official website`
-      */
-    ["com.affine.aboutAFFiNE.contact.website"](): string;
-    /**
-      * `Privacy`
-      */
-    ["com.affine.aboutAFFiNE.legal.privacy"](): string;
-    /**
-      * `Legal Info`
-      */
-    ["com.affine.aboutAFFiNE.legal.title"](): string;
-    /**
-      * `Terms of use`
-      */
-    ["com.affine.aboutAFFiNE.legal.tos"](): string;
-    /**
       * `Information about Kamayuq`
       */
     ["com.affine.aboutAFFiNE.subtitle"](): string;
@@ -719,10 +639,6 @@ export function useAFFiNEI18N(): {
       * `About Kamayuq`
       */
     ["com.affine.aboutAFFiNE.title"](): string;
-    /**
-      * `App version`
-      */
-    ["com.affine.aboutAFFiNE.version.app"](): string;
     /**
       * `Editor version`
       */
@@ -796,17 +712,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.ai-onboarding.general.skip"](): string;
     /**
-      * `Dismiss`
-      */
-    ["com.affine.ai-onboarding.local.action-dismiss"](): string;
-    /**
       * `Get started`
       */
     ["com.affine.ai-onboarding.local.action-get-started"](): string;
-    /**
-      * `Learn more`
-      */
-    ["com.affine.ai-onboarding.local.action-learn-more"](): string;
     /**
       * `Lets you think bigger, create faster, work smarter and save time for every project.`
       */
@@ -815,22 +723,6 @@ export function useAFFiNEI18N(): {
       * `Meet Kamayuq AI`
       */
     ["com.affine.ai-onboarding.local.title"](): string;
-    /**
-      * `New`
-      */
-    ["com.affine.ai-scroll-tip.tag"](): string;
-    /**
-      * `Meet Kamayuq AI`
-      */
-    ["com.affine.ai-scroll-tip.title"](): string;
-    /**
-      * `View`
-      */
-    ["com.affine.ai-scroll-tip.view"](): string;
-    /**
-      * `Please switch to edgeless mode`
-      */
-    ["com.affine.ai.action.edgeless-only.dialog-title"](): string;
     /**
       * `Cancel`
       */
@@ -859,13 +751,6 @@ export function useAFFiNEI18N(): {
       * `Kamayuq AI is loading history...`
       */
     ["com.affine.ai.chat-panel.loading-history"](): string;
-    /**
-      * `Embedding {{done}}/{{total}}`
-      */
-    ["com.affine.ai.chat-panel.embedding-progress"](options: Readonly<{
-        done: string;
-        total: string;
-    }>): string;
     /**
       * `Local workspaces don't support attachments or references.`
       */
@@ -1047,22 +932,6 @@ export function useAFFiNEI18N(): {
       * `History deleted`
       */
     ["com.affine.ai.chat-panel.session.delete.toast.success"](): string;
-    /**
-      * `Failed to delete history`
-      */
-    ["com.affine.ai.chat-panel.session.delete.toast.failed"](): string;
-    /**
-      * `All docs`
-      */
-    ["com.affine.all-pages.header"](): string;
-    /**
-      * `Learn more`
-      */
-    ["com.affine.app-sidebar.learn-more"](): string;
-    /**
-      * `Star us`
-      */
-    ["com.affine.app-sidebar.star-us"](): string;
     /**
       * `Download update`
       */
@@ -1270,10 +1139,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.change.email.page.title"](): string;
     /**
-      * `Forgot password`
-      */
-    ["com.affine.auth.forget"](): string;
-    /**
       * `Later`
       */
     ["com.affine.auth.later"](): string;
@@ -1289,18 +1154,6 @@ export function useAFFiNEI18N(): {
       * `Try again`
       */
     ["com.affine.auth.open.affine.try-again"](): string;
-    /**
-      * `Still have problems?`
-      */
-    ["com.affine.auth.open.affine.still-have-problems"](): string;
-    /**
-      * `Continue with Browser`
-      */
-    ["com.affine.auth.open.affine.continue-with-browser"](): string;
-    /**
-      * `Download Latest Client`
-      */
-    ["com.affine.auth.open.affine.download-latest-client"](): string;
     /**
       * `Open here instead`
       */
@@ -1395,10 +1248,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.sent.change.email.fail"](): string;
     /**
-      * `Verification link has been sent.`
-      */
-    ["com.affine.auth.sent.change.email.hint"](): string;
-    /**
       * `Reset password link has been sent.`
       */
     ["com.affine.auth.sent.change.password.hint"](): string;
@@ -1492,10 +1341,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.sign.auth.code.send-email.sign-in"](): string;
     /**
-      * `Terms of conditions`
-      */
-    ["com.affine.auth.sign.condition"](): string;
-    /**
       * `Continue with email`
       */
     ["com.affine.auth.sign.email.continue"](): string;
@@ -1536,17 +1381,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.sign.add-selfhosted.error"](): string;
     /**
-      * `Privacy policy`
-      */
-    ["com.affine.auth.sign.policy"](): string;
-    /**
       * `Sign up`
       */
     ["com.affine.auth.sign.up"](): string;
-    /**
-      * `Create your account`
-      */
-    ["com.affine.auth.sign.up.sent.email.subtitle"](): string;
     /**
       * `The app will automatically open or redirect to the web version. If you encounter any issues, you can also click the button below to manually open the Kamayuq app.`
       */
@@ -1563,10 +1400,6 @@ export function useAFFiNEI18N(): {
       * `You're almost there!`
       */
     ["com.affine.auth.signed.success.title"](): string;
-    /**
-      * `Server error, please try again later.`
-      */
-    ["com.affine.auth.toast.message.failed"](): string;
     /**
       * `You have signed in to Kamayuq.`
       */
@@ -1594,10 +1427,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.banner.local-warning"](): string;
     /**
-      * `Kamayuq Cloud`
-      */
-    ["com.affine.brand.affineCloud"](): string;
-    /**
       * `Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec`
       */
     ["com.affine.calendar-date-picker.month-names"](): string;
@@ -1609,14 +1438,6 @@ export function useAFFiNEI18N(): {
       * `Su,Mo,Tu,We,Th,Fr,Sa`
       */
     ["com.affine.calendar-date-picker.week-days"](): string;
-    /**
-      * `Host by Kamayuq.Pro, Save, sync, and backup all your data.`
-      */
-    ["com.affine.cloud-scroll-tip.caption"](): string;
-    /**
-      * `Kamayuq Cloud`
-      */
-    ["com.affine.cloud-scroll-tip.title"](): string;
     /**
       * `Collections`
       */
@@ -1690,16 +1511,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.cmdk.affine.color-mode.to"](): string;
     /**
-      * `Contact us`
-      */
-    ["com.affine.cmdk.affine.contact-us"](): string;
-    /**
-      * `Create "{{keyWord}}" doc and insert`
-      */
-    ["com.affine.cmdk.affine.create-new-doc-and-insert"](options: {
-        readonly keyWord: string;
-    }): string;
-    /**
       * `New "{{keyWord}}" edgeless`
       */
     ["com.affine.cmdk.affine.create-new-edgeless-as"](options: {
@@ -1744,10 +1555,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.cmdk.affine.font-style.to"](): string;
     /**
-      * `Change full width layout to`
-      */
-    ["com.affine.cmdk.affine.full-width-layout.to"](): string;
-    /**
       * `Change default width for new pages in to standard`
       */
     ["com.affine.cmdk.affine.default-page-width-layout.standard"](): string;
@@ -1763,10 +1570,6 @@ export function useAFFiNEI18N(): {
       * `Change current page width to full width`
       */
     ["com.affine.cmdk.affine.current-page-width-layout.full-width"](): string;
-    /**
-      * `Getting started`
-      */
-    ["com.affine.cmdk.affine.getting-started"](): string;
     /**
       * `Import workspace`
       */
@@ -1787,14 +1590,6 @@ export function useAFFiNEI18N(): {
       * `Go to all docs`
       */
     ["com.affine.cmdk.affine.navigation.goto-all-pages"](): string;
-    /**
-      * `Go to edgeless list`
-      */
-    ["com.affine.cmdk.affine.navigation.goto-edgeless-list"](): string;
-    /**
-      * `Go to page list`
-      */
-    ["com.affine.cmdk.affine.navigation.goto-page-list"](): string;
     /**
       * `Go to trash`
       */
@@ -1844,10 +1639,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.cmdk.affine.translucent-ui-on-the-sidebar.to"](): string;
     /**
-      * `What's new`
-      */
-    ["com.affine.cmdk.affine.whats-new"](): string;
-    /**
       * `Search docs or paste link...`
       */
     ["com.affine.cmdk.docs.placeholder"](): string;
@@ -1855,18 +1646,6 @@ export function useAFFiNEI18N(): {
       * `Insert links`
       */
     ["com.affine.cmdk.insert-links"](): string;
-    /**
-      * `No results found`
-      */
-    ["com.affine.cmdk.no-results"](): string;
-    /**
-      * `No results found for`
-      */
-    ["com.affine.cmdk.no-results-for"](): string;
-    /**
-      * `Type a command or search anything...`
-      */
-    ["com.affine.cmdk.placeholder"](): string;
     /**
       * `Switch to $t(com.affine.edgelessMode)`
       */
@@ -1884,14 +1663,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.collection-bar.action.tooltip.edit"](): string;
     /**
-      * `Pin to sidebar`
-      */
-    ["com.affine.collection-bar.action.tooltip.pin"](): string;
-    /**
-      * `Unpin`
-      */
-    ["com.affine.collection-bar.action.tooltip.unpin"](): string;
-    /**
       * `Do you want to add a document to the current collection? If it is filtered based on rules, this will add a set of included rules.`
       */
     ["com.affine.collection.add-doc.confirm.description"](): string;
@@ -1904,18 +1675,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.collection.addPage.alreadyExists"](): string;
     /**
-      * `Added successfully`
-      */
-    ["com.affine.collection.addPage.success"](): string;
-    /**
-      * `Add docs`
-      */
-    ["com.affine.collection.addPages"](): string;
-    /**
-      * `Add rules`
-      */
-    ["com.affine.collection.addRules"](): string;
-    /**
       * `All collections`
       */
     ["com.affine.collection.allCollections"](): string;
@@ -1927,10 +1686,6 @@ export function useAFFiNEI18N(): {
       * `Collection is a smart folder where you can manually add docs or automatically add docs through rules.`
       */
     ["com.affine.collection.emptyCollectionDescription"](): string;
-    /**
-      * `HELP INFO`
-      */
-    ["com.affine.collection.helpInfo"](): string;
     /**
       * `Edit collection`
       */
@@ -1964,10 +1719,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.copy.asImage.notAvailable.message"](): string;
     /**
-      * `Download Client`
-      */
-    ["com.affine.copy.asImage.notAvailable.action"](): string;
-    /**
       * `Image copied`
       */
     ["com.affine.copy.asImage.success"](): string;
@@ -1987,14 +1738,6 @@ export function useAFFiNEI18N(): {
       * `Cancel`
       */
     ["com.affine.confirmModal.button.cancel"](): string;
-    /**
-      * `Ok`
-      */
-    ["com.affine.confirmModal.button.ok"](): string;
-    /**
-      * `Current year`
-      */
-    ["com.affine.currentYear"](): string;
     /**
       * `Deleting {{count}} tags cannot be undone, please proceed with caution.`
       */
@@ -2048,10 +1791,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.draw_with_a_blank_whiteboard"](): string;
     /**
-      * `Earlier`
-      */
-    ["com.affine.earlier"](): string;
-    /**
       * `Edgeless mode`
       */
     ["com.affine.edgelessMode"](): string;
@@ -2063,14 +1802,6 @@ export function useAFFiNEI18N(): {
       * `Create`
       */
     ["com.affine.editCollection.button.create"](): string;
-    /**
-      * `Create collection`
-      */
-    ["com.affine.editCollection.createCollection"](): string;
-    /**
-      * `Filters`
-      */
-    ["com.affine.editCollection.filters"](): string;
     /**
       * `Docs`
       */
@@ -2100,10 +1831,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.editCollection.rules.empty.noRules"](): string;
     /**
-      * `Add selected doc`
-      */
-    ["com.affine.editCollection.rules.include.add"](): string;
-    /**
       * `is`
       */
     ["com.affine.editCollection.rules.include.is"](): string;
@@ -2115,14 +1842,6 @@ export function useAFFiNEI18N(): {
       * `Doc`
       */
     ["com.affine.editCollection.rules.include.page"](): string;
-    /**
-      * `“Selected docs” refers to manually adding docs rather than automatically adding them through rule matching. You can manually add docs through the “Add selected docs” option or by dragging and dropping.`
-      */
-    ["com.affine.editCollection.rules.include.tips"](): string;
-    /**
-      * `What is "Selected docs"？`
-      */
-    ["com.affine.editCollection.rules.include.tipsTitle"](): string;
     /**
       * `Selected docs`
       */
@@ -2151,14 +1870,6 @@ export function useAFFiNEI18N(): {
       * `Search doc...`
       */
     ["com.affine.editCollection.search.placeholder"](): string;
-    /**
-      * `Untitled collection`
-      */
-    ["com.affine.editCollection.untitledCollection"](): string;
-    /**
-      * `Update collection`
-      */
-    ["com.affine.editCollection.updateCollection"](): string;
     /**
       * `Collection is a smart folder where you can manually add docs or automatically add docs through rules.`
       */
@@ -2232,10 +1943,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.empty.tags.title"](): string;
     /**
-      * `There's no doc here yet`
-      */
-    ["com.affine.emptyDesc"](): string;
-    /**
       * `Cancel`
       */
     ["com.affine.enableAffineCloudModal.button.cancel"](): string;
@@ -2266,25 +1973,13 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.error.loading-timeout-error"](): string;
     /**
-      * `Refetch`
-      */
-    ["com.affine.error.refetch"](): string;
-    /**
       * `Reload Kamayuq`
       */
     ["com.affine.error.reload"](): string;
     /**
-      * `Refresh`
-      */
-    ["com.affine.error.retry"](): string;
-    /**
       * `Something is wrong...`
       */
     ["com.affine.error.unexpected-error.title"](): string;
-    /**
-      * `Please request a new reset password link.`
-      */
-    ["com.affine.expired.page.subtitle"](): string;
     /**
       * `Please request a new link.`
       */
@@ -2356,15 +2051,7 @@ export function useAFFiNEI18N(): {
     /**
       * `Empty`
       */
-    ["com.affine.filter.empty-tag"](): string;
-    /**
-      * `Empty`
-      */
     ["com.affine.filter.empty"](): string;
-    /**
-      * `false`
-      */
-    ["com.affine.filter.false"](): string;
     /**
       * `is`
       */
@@ -2377,10 +2064,6 @@ export function useAFFiNEI18N(): {
       * `is not empty`
       */
     ["com.affine.filter.is not empty"](): string;
-    /**
-      * `Favourited`
-      */
-    ["com.affine.filter.is-favourited"](): string;
     /**
       * `Shared`
       */
@@ -2426,18 +2109,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.filter.last"](): string;
     /**
-      * `Save view`
-      */
-    ["com.affine.filter.save-view"](): string;
-    /**
-      * `true`
-      */
-    ["com.affine.filter.true"](): string;
-    /**
-      * `Add filter`
-      */
-    ["com.affine.filterList.button.add"](): string;
-    /**
       * `Display`
       */
     ["com.affine.explorer.display-menu.button"](): string;
@@ -2462,10 +2133,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.header.mode-switch.edgeless"](): string;
     /**
-      * `Add tag`
-      */
-    ["com.affine.header.option.add-tag"](): string;
-    /**
       * `Duplicate`
       */
     ["com.affine.header.option.duplicate"](): string;
@@ -2485,14 +2152,6 @@ export function useAFFiNEI18N(): {
       * `Table of contents`
       */
     ["com.affine.header.menu.toc"](): string;
-    /**
-      * `Contact us`
-      */
-    ["com.affine.helpIsland.contactUs"](): string;
-    /**
-      * `Getting started`
-      */
-    ["com.affine.helpIsland.gettingStarted"](): string;
     /**
       * `Help and feedback`
       */
@@ -2600,10 +2259,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.import_file"](): string;
     /**
-      * `Kamayuq workspace data`
-      */
-    ["com.affine.import.affine-workspace-data"](): string;
-    /**
       * `Bear (.bear2bk) (Experimental)`
       */
     ["com.affine.import.bear"](): string;
@@ -2639,10 +2294,6 @@ export function useAFFiNEI18N(): {
       * `Please upload a markdown zip file with attachments, experimental function, there may be data loss.`
       */
     ["com.affine.import.markdown-with-media-files.tooltip"](): string;
-    /**
-      * `If you'd like to request support for additional file types, feel free to let us know on`
-      */
-    ["com.affine.import.modal.tip"](): string;
     /**
       * `Notion (Experimental)`
       */
@@ -2720,22 +2371,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.inviteModal.button.cancel"](): string;
     /**
-      * `Maybe later`
-      */
-    ["com.affine.issue-feedback.cancel"](): string;
-    /**
-      * `Create issue on GitHub`
-      */
-    ["com.affine.issue-feedback.confirm"](): string;
-    /**
-      * `Got feedback? We're all ears! Create an issue on GitHub to let us know your thoughts and suggestions`
-      */
-    ["com.affine.issue-feedback.description"](): string;
-    /**
-      * `Share your feedback on GitHub`
-      */
-    ["com.affine.issue-feedback.title"](): string;
-    /**
       * `Journals`
       */
     ["com.affine.journal.app-sidebar-title"](): string;
@@ -2769,10 +2404,6 @@ export function useAFFiNEI18N(): {
       * `Create Daily Journal`
       */
     ["com.affine.journal.placeholder.create"](): string;
-    /**
-      * `Just now`
-      */
-    ["com.affine.just-now"](): string;
     /**
       * `Align center`
       */
@@ -2972,18 +2603,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.last7Days"](): string;
     /**
-      * `Last month`
-      */
-    ["com.affine.lastMonth"](): string;
-    /**
-      * `Last week`
-      */
-    ["com.affine.lastWeek"](): string;
-    /**
-      * `Last year`
-      */
-    ["com.affine.lastYear"](): string;
-    /**
       * `Loading`
       */
     ["com.affine.loading"](): string;
@@ -3110,18 +2729,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.multi-tab.new-tab"](): string;
     /**
-      * `Kamayuq Sync keeps your workspace backed up, available across devices, and ready for collaboration and publishing.`
-      */
-    ["com.affine.nameWorkspace.affine-cloud.description"](): string;
-    /**
-      * `Sync across devices with Kamayuq Sync`
-      */
-    ["com.affine.nameWorkspace.affine-cloud.title"](): string;
-    /**
-      * `In the web app, workspaces are saved in this browser. If disk space runs low, the browser may remove them automatically. For fully local storage, use the desktop app.`
-      */
-    ["com.affine.nameWorkspace.affine-cloud.web-tips"](): string;
-    /**
       * `Cancel`
       */
     ["com.affine.nameWorkspace.button.cancel"](): string;
@@ -3162,37 +2769,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.new_import"](): string;
     /**
-      * `Next week`
-      */
-    ["com.affine.nextWeek"](): string;
-    /**
-      * `Back home`
-      */
-    ["com.affine.notFoundPage.backButton"](): string;
-    /**
       * `Page not found`
       */
     ["com.affine.notFoundPage.title"](): string;
-    /**
-      * `Kamayuq Community`
-      */
-    ["com.affine.other-page.nav.affine-community"](): string;
-    /**
-      * `Blog`
-      */
-    ["com.affine.other-page.nav.blog"](): string;
-    /**
-      * `Contact us`
-      */
-    ["com.affine.other-page.nav.contact-us"](): string;
-    /**
-      * `Download app`
-      */
-    ["com.affine.other-page.nav.download-app"](): string;
-    /**
-      * `Official website`
-      */
-    ["com.affine.other-page.nav.official-website"](): string;
     /**
       * `Add linked doc`
       */
@@ -3225,14 +2804,6 @@ export function useAFFiNEI18N(): {
       * `Add property`
       */
     ["com.affine.page-properties.add-property"](): string;
-    /**
-      * `Create property`
-      */
-    ["com.affine.page-properties.add-property.menu.create"](): string;
-    /**
-      * `Properties`
-      */
-    ["com.affine.page-properties.add-property.menu.header"](): string;
     /**
       * `Config properties`
       */
@@ -3273,10 +2844,6 @@ export function useAFFiNEI18N(): {
       * `No Record`
       */
     ["com.affine.page-properties.property-user-avatar-no-record"](): string;
-    /**
-      * `Local User`
-      */
-    ["com.affine.page-properties.property-user-local"](): string;
     /**
       * `Empty`
       */
@@ -3478,10 +3045,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.propertySidebar.add-more.section"](): string;
     /**
-      * `customize properties`
-      */
-    ["com.affine.page-properties.settings.title"](): string;
-    /**
       * `Open tag page`
       */
     ["com.affine.page-properties.tags.open-tags-page"](): string;
@@ -3552,10 +3115,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.pageMode"](): string;
     /**
-      * `all`
-      */
-    ["com.affine.pageMode.all"](): string;
-    /**
       * `Edgeless`
       */
     ["com.affine.pageMode.edgeless"](): string;
@@ -3563,88 +3122,6 @@ export function useAFFiNEI18N(): {
       * `Page`
       */
     ["com.affine.pageMode.page"](): string;
-    /**
-      * `Unlimited local workspaces`
-      */
-    ["com.affine.payment.benefit-1"](): string;
-    /**
-      * `Unlimited login devices`
-      */
-    ["com.affine.payment.benefit-2"](): string;
-    /**
-      * `Unlimited blocks`
-      */
-    ["com.affine.payment.benefit-3"](): string;
-    /**
-      * `{{capacity}} of cloud storage`
-      */
-    ["com.affine.payment.benefit-4"](options: {
-        readonly capacity: string;
-    }): string;
-    /**
-      * `{{capacity}} of maximum file size`
-      */
-    ["com.affine.payment.benefit-5"](options: {
-        readonly capacity: string;
-    }): string;
-    /**
-      * `Number of members per workspace ≤ {{capacity}}`
-      */
-    ["com.affine.payment.benefit-6"](options: {
-        readonly capacity: string;
-    }): string;
-    /**
-      * `{{capacity}}-days version history`
-      */
-    ["com.affine.payment.benefit-7"](options: {
-        readonly capacity: string;
-    }): string;
-    /**
-      * `Purchase`
-      */
-    ["com.affine.payment.billing-setting.ai.purchase"](): string;
-    /**
-      * `Renew date`
-      */
-    ["com.affine.payment.billing-setting.renew-date"](): string;
-    /**
-      * `Due date`
-      */
-    ["com.affine.payment.billing-setting.due-date"](): string;
-    /**
-      * `Update`
-      */
-    ["com.affine.payment.billing-setting.update"](): string;
-    /**
-      * `You have reached the limit`
-      */
-    ["com.affine.payment.blob-limit.title"](): string;
-    /**
-      * `Book a demo`
-      */
-    ["com.affine.payment.book-a-demo"](): string;
-    /**
-      * `Included in Pro plan`
-      */
-    ["com.affine.payment.cloud.onetime.included"](): string;
-    /**
-      * `Annually`
-      */
-    ["com.affine.payment.cloud.pricing-plan.toggle-yearly"](): string;
-    /**
-      * `Contact sales`
-      */
-    ["com.affine.payment.contact-sales"](): string;
-    /**
-      * `Start 14-day free trial`
-      */
-    ["com.affine.payment.start-free-trial"](): string;
-    /**
-      * `{{amount}}% off`
-      */
-    ["com.affine.payment.discount-amount"](options: {
-        readonly amount: string;
-    }): string;
     /**
       * `We'd like to hear more about where we fall short, so that we can make Kamayuq better.`
       */
@@ -3666,34 +3143,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.downgraded-notify.title"](): string;
     /**
-      * `Best team workspace for collaboration and knowledge distilling.`
-      */
-    ["com.affine.payment.dynamic-benefit-1"](): string;
-    /**
-      * `Focusing on what really matters with team project management and automation.`
-      */
-    ["com.affine.payment.dynamic-benefit-2"](): string;
-    /**
-      * `Pay for seats, fits all team size.`
-      */
-    ["com.affine.payment.dynamic-benefit-3"](): string;
-    /**
-      * `Solutions & best practices for dedicated needs.`
-      */
-    ["com.affine.payment.dynamic-benefit-4"](): string;
-    /**
-      * `Embedable & interrogations with IT support.`
-      */
-    ["com.affine.payment.dynamic-benefit-5"](): string;
-    /**
-      * `Dedicated Discord support with Kamayuq makers`
-      */
-    ["com.affine.payment.lifetime.benefit-4"](): string;
-    /**
-      * `Upgrade`
-      */
-    ["com.affine.payment.member-limit.free.confirm"](): string;
-    /**
       * `Workspaces created by {{planName}} users are limited to {{quota}} members. To add more collaborators, you can:`
       */
     ["com.affine.payment.member-limit.description"](options: Readonly<{
@@ -3713,10 +3162,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.member-limit.description.tips-2"](): string;
     /**
-      * `Got it`
-      */
-    ["com.affine.payment.member-limit.pro.confirm"](): string;
-    /**
       * `You have reached the limit`
       */
     ["com.affine.payment.member-limit.title"](): string;
@@ -3727,10 +3172,6 @@ export function useAFFiNEI18N(): {
         planName: string;
         memberLimit: string;
     }>): string;
-    /**
-      * `go upgrade`
-      */
-    ["com.affine.payment.member.description.go-upgrade"](): string;
     /**
       * `Looking to collaborate with more people?`
       */
@@ -3755,10 +3196,6 @@ export function useAFFiNEI18N(): {
       * `Invite Link`
       */
     ["com.affine.payment.member.team.invite.invite-link"](): string;
-    /**
-      * `Email addresses`
-      */
-    ["com.affine.payment.member.team.invite.email-addresses"](): string;
     /**
       * `Enter email addresses (separated by commas)`
       */
@@ -3813,10 +3250,6 @@ export function useAFFiNEI18N(): {
     ["com.affine.payment.member.team.invite.notify.title"](options: {
         readonly count: string;
     }): string;
-    /**
-      * `These email addresses have already been invited:`
-      */
-    ["com.affine.payment.member.team.invite.notify.fail-message"](): string;
     /**
       * `Revoke invitation`
       */
@@ -3938,10 +3371,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.member.team.assign.confirm.description-4"](): string;
     /**
-      * `Type workspace name to confirm`
-      */
-    ["com.affine.payment.member.team.assign.confirm.placeholder"](): string;
-    /**
       * `Transfer Ownership`
       */
     ["com.affine.payment.member.team.assign.confirm.button"](): string;
@@ -3962,17 +3391,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.member.team.remove.confirm.cancel"](): string;
     /**
-      * `Resume`
-      */
-    ["com.affine.payment.resume"](): string;
-    /**
       * `Cloud storage is insufficient. Please contact the owner of that workspace.`
       */
     ["com.affine.payment.storage-limit.description.member"](): string;
-    /**
-      * `Cloud storage is insufficient. You can upgrade your account to unlock more cloud storage.`
-      */
-    ["com.affine.payment.storage-limit.description.owner"](): string;
     /**
       * `Unable to sync due to insufficient storage space. You can remove excess content, upgrade your account, or increase your workspace storage to resolve this issue.`
       */
@@ -3982,51 +3403,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.storage-limit.new-title"](): string;
     /**
-      * `View`
-      */
-    ["com.affine.payment.storage-limit.view"](): string;
-    /**
-      * `Tell us your use case`
-      */
-    ["com.affine.payment.tell-us-use-case"](): string;
-    /**
-      * `You have changed your plan to {{plan}} billing.`
-      */
-    ["com.affine.payment.updated-notify-msg"](options: {
-        readonly plan: string;
-    }): string;
-    /**
-      * `Subscription updated`
-      */
-    ["com.affine.payment.updated-notify-title"](): string;
-    /**
       * `Upgrade`
       */
     ["com.affine.payment.upgrade"](): string;
-    /**
-      * `Redeem code`
-      */
-    ["com.affine.payment.redeem-code"](): string;
-    /**
-      * `We'd like to hear more about your use case, so that we can make Kamayuq better.`
-      */
-    ["com.affine.payment.upgrade-success-notify.content"](): string;
-    /**
-      * `Later`
-      */
-    ["com.affine.payment.upgrade-success-notify.later"](): string;
-    /**
-      * `Sure, open in browser`
-      */
-    ["com.affine.payment.upgrade-success-notify.ok-client"](): string;
-    /**
-      * `Sure, open in new tab`
-      */
-    ["com.affine.payment.upgrade-success-notify.ok-web"](): string;
-    /**
-      * `Thanks for subscribing!`
-      */
-    ["com.affine.payment.upgrade-success-notify.title"](): string;
     /**
       * `View analytics`
       */
@@ -4302,10 +3681,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.rootAppSidebar.organize.empty-folder"](): string;
     /**
-      * `Add pages`
-      */
-    ["com.affine.rootAppSidebar.organize.empty-folder.add-pages"](): string;
-    /**
       * `New folder`
       */
     ["com.affine.rootAppSidebar.organize.empty.new-folders-button"](): string;
@@ -4350,10 +3725,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.rootAppSidebar.organize.root-folder-only"](): string;
     /**
-      * `Add More`
-      */
-    ["com.affine.rootAppSidebar.organize.add-more"](): string;
-    /**
       * `Add Folder`
       */
     ["com.affine.rootAppSidebar.organize.add-folder"](): string;
@@ -4380,10 +3751,6 @@ export function useAFFiNEI18N(): {
     /**
       * `New tag`
       */
-    ["com.affine.rootAppSidebar.tags.empty.new-tag-button"](): string;
-    /**
-      * `New tag`
-      */
     ["com.affine.rootAppSidebar.tags.new-tag"](): string;
     /**
       * `No docs`
@@ -4397,10 +3764,6 @@ export function useAFFiNEI18N(): {
       * `Click to collapse`
       */
     ["com.affine.rootAppSidebar.resize-handle.tooltip.click"](): string;
-    /**
-      * `Type here ...`
-      */
-    ["com.affine.search-tags.placeholder"](): string;
     /**
       * `Empty`
       */
@@ -4536,30 +3899,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.appearance"](): string;
     /**
-      * `Customise the appearance of the client.`
-      */
-    ["com.affine.settings.appearance.border-style-description"](): string;
-    /**
-      * `Customise your date style.`
-      */
-    ["com.affine.settings.appearance.date-format-description"](): string;
-    /**
-      * `Maximum display of content within a doc.`
-      */
-    ["com.affine.settings.appearance.full-width-description"](): string;
-    /**
-      * `Select the language for the interface.`
-      */
-    ["com.affine.settings.appearance.language-description"](): string;
-    /**
-      * `By default, the week starts on Sunday.`
-      */
-    ["com.affine.settings.appearance.start-week-description"](): string;
-    /**
-      * `Customise appearance of Windows Client.`
-      */
-    ["com.affine.settings.appearance.window-frame-description"](): string;
-    /**
       * `Links`
       */
     ["com.affine.setting.appearance.links"](): string;
@@ -4603,18 +3942,6 @@ export function useAFFiNEI18N(): {
       * `Remember choice`
       */
     ["com.affine.open-in-app.card.remember"](): string;
-    /**
-      * `Download desktop app`
-      */
-    ["com.affine.open-in-app.card.download"](): string;
-    /**
-      * `If enabled, it will automatically check for new versions at regular intervals.`
-      */
-    ["com.affine.settings.auto-check-description"](): string;
-    /**
-      * `If enabled, new versions will be automatically downloaded to the current device.`
-      */
-    ["com.affine.settings.auto-download-description"](): string;
     /**
       * `Editor`
       */
@@ -4776,10 +4103,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.editorSettings.edgeless.shape.font-size"](): string;
     /**
-      * `Font style`
-      */
-    ["com.affine.settings.editorSettings.edgeless.shape.font-style"](): string;
-    /**
       * `List`
       */
     ["com.affine.settings.editorSettings.edgeless.shape.list"](): string;
@@ -4856,10 +4179,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.editorSettings.edgeless.text.font-family"](): string;
     /**
-      * `Font size`
-      */
-    ["com.affine.settings.editorSettings.edgeless.text.font-size"](): string;
-    /**
       * `Font style`
       */
     ["com.affine.settings.editorSettings.edgeless.text.font-style"](): string;
@@ -4904,14 +4223,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.editorSettings.general.ai.title"](): string;
     /**
-      * `Set a default programming language.`
-      */
-    ["com.affine.settings.editorSettings.general.default-code-block.language.description"](): string;
-    /**
-      * `Code blocks default language`
-      */
-    ["com.affine.settings.editorSettings.general.default-code-block.language.title"](): string;
-    /**
       * `Show line numbers in all code blocks by default.`
       */
     ["com.affine.settings.editorSettings.general.default-code-block.line-numbers.description"](): string;
@@ -4919,14 +4230,6 @@ export function useAFFiNEI18N(): {
       * `Show line numbers in code blocks`
       */
     ["com.affine.settings.editorSettings.general.default-code-block.line-numbers.title"](): string;
-    /**
-      * `Encapsulate code snippets for better readability.`
-      */
-    ["com.affine.settings.editorSettings.general.default-code-block.wrap.description"](): string;
-    /**
-      * `Wrap code in code blocks`
-      */
-    ["com.affine.settings.editorSettings.general.default-code-block.wrap.title"](): string;
     /**
       * `Default mode for new doc.`
       */
@@ -4984,14 +4287,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.editorSettings.general.font-family.custom.title"](): string;
     /**
-      * `Choose your editor's font family.`
-      */
-    ["com.affine.settings.editorSettings.general.font-family.description"](): string;
-    /**
-      * `Font family`
-      */
-    ["com.affine.settings.editorSettings.general.font-family.title"](): string;
-    /**
       * `Adjust the base font size for better readability.`
       */
     ["com.affine.settings.editorSettings.general.font-size.description"](): string;
@@ -5035,14 +4330,6 @@ export function useAFFiNEI18N(): {
       * `Display doc info`
       */
     ["com.affine.settings.editorSettings.page.display-doc-info.title"](): string;
-    /**
-      * `Maximise display of content within a page.`
-      */
-    ["com.affine.settings.editorSettings.page.full-width.description"](): string;
-    /**
-      * `Full width layout`
-      */
-    ["com.affine.settings.editorSettings.page.full-width.title"](): string;
     /**
       * `Default page width`
       */
@@ -5136,14 +4423,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.member.loading"](): string;
     /**
-      * `Noise background on the sidebar`
-      */
-    ["com.affine.settings.noise-style"](): string;
-    /**
-      * `Use background noise effect on the sidebar.`
-      */
-    ["com.affine.settings.noise-style-description"](): string;
-    /**
       * `Password`
       */
     ["com.affine.settings.password"](): string;
@@ -5176,29 +4455,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.profile.placeholder"](): string;
     /**
-      * `Remove workspace`
-      */
-    ["com.affine.settings.remove-workspace"](): string;
-    /**
-      * `Remove workspace from this device and optionally delete all data.`
-      */
-    ["com.affine.settings.remove-workspace-description"](): string;
-    /**
       * `Sign in / Sign up`
       */
     ["com.affine.settings.sign"](): string;
-    /**
-      * `Need more customization options? Tell us in the community.`
-      */
-    ["com.affine.settings.suggestion"](): string;
-    /**
-      * `Translucent UI on the sidebar`
-      */
-    ["com.affine.settings.translucent-style"](): string;
-    /**
-      * `Use transparency effect on the sidebar.`
-      */
-    ["com.affine.settings.translucent-style-description"](): string;
     /**
       * `Meetings`
       */
@@ -5320,10 +4579,6 @@ export function useAFFiNEI18N(): {
       * `Kamayuq will generate meeting notes by recording your meetings. Authorization to "Screen & System Audio Recording" is necessary.`
       */
     ["com.affine.settings.meetings.record.permission-modal.description"](): string;
-    /**
-      * `Save meeting's recording block to`
-      */
-    ["com.affine.settings.meetings.record.save-mode"](): string;
     /**
       * `Open System Settings`
       */
@@ -5924,46 +5179,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.experimental-features.enable-ai-model-switch.description"](): string;
     /**
-      * `Enable AI Playground`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-ai-playground.name"](): string;
-    /**
-      * `Enable or disable AI playground feature.`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-ai-playground.description"](): string;
-    /**
-      * `Database Full Width`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-database-full-width.name"](): string;
-    /**
-      * `The database will be displayed in full-width mode.`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-database-full-width.description"](): string;
-    /**
-      * `Database Attachment Note`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-database-attachment-note.name"](): string;
-    /**
-      * `Allows adding notes to database attachments.`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-database-attachment-note.description"](): string;
-    /**
-      * `Todo Block Query`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-block-query.name"](): string;
-    /**
-      * `Enables querying of todo blocks.`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-block-query.description"](): string;
-    /**
-      * `Synced Doc Block`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-synced-doc-block.name"](): string;
-    /**
-      * `Enables syncing of doc blocks.`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-synced-doc-block.description"](): string;
-    /**
       * `Edgeless Text`
       */
     ["com.affine.settings.workspace.experimental-features.enable-edgeless-text.name"](): string;
@@ -6012,22 +5227,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.experimental-features.enable-block-meta.description"](): string;
     /**
-      * `Callout`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-callout.name"](): string;
-    /**
-      * `Let your words stand out. This also include the callout in the transcription block.`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-callout.description"](): string;
-    /**
-      * `Embed Iframe Block`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-embed-iframe-block.name"](): string;
-    /**
-      * `Enables Embed Iframe Block.`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-embed-iframe-block.description"](): string;
-    /**
       * `Emoji Folder Icon`
       */
     ["com.affine.settings.workspace.experimental-features.enable-emoji-folder-icon.name"](): string;
@@ -6060,14 +5259,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.experimental-features.enable-theme-editor.description"](): string;
     /**
-      * `Allow create local workspace`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-local-workspace.name"](): string;
-    /**
-      * `Allow create local workspace`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-local-workspace.description"](): string;
-    /**
       * `Advanced block visibility control`
       */
     ["com.affine.settings.workspace.experimental-features.enable-advanced-block-visibility.name"](): string;
@@ -6092,14 +5283,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.experimental-features.enable-mobile-linked-doc-menu.description"](): string;
     /**
-      * `Enable Snapshot Import Export`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-snapshot-import-export.name"](): string;
-    /**
-      * `Once enabled, users can import and export blocksuite snapshots.`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-snapshot-import-export.description"](): string;
-    /**
       * `Enable Edgeless Editing`
       */
     ["com.affine.settings.workspace.experimental-features.enable-mobile-edgeless-editing.name"](): string;
@@ -6115,22 +5298,6 @@ export function useAFFiNEI18N(): {
       * `Once enabled, you can preview PDF in embed view.`
       */
     ["com.affine.settings.workspace.experimental-features.enable-pdf-embed-preview.description"](): string;
-    /**
-      * `Audio block`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-audio-block.name"](): string;
-    /**
-      * `Audio block allows you to play audio files globally and add notes to them.`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-audio-block.description"](): string;
-    /**
-      * `Meetings`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-meetings.name"](): string;
-    /**
-      * `Meetings allows you to record and transcribe meetings. Don't forget to enable it in Kamayuq settings.`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-meetings.description"](): string;
     /**
       * `Editor RTL`
       */
@@ -6156,14 +5323,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.experimental-features.enable-table-virtual-scroll.description"](): string;
     /**
-      * `Code block HTML preview`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-code-block-html-preview.name"](): string;
-    /**
-      * `Once enabled, you can preview HTML in code block.`
-      */
-    ["com.affine.settings.workspace.experimental-features.enable-code-block-html-preview.description"](): string;
-    /**
       * `Adapter Panel`
       */
     ["com.affine.settings.workspace.experimental-features.enable-adapter-panel.name"](): string;
@@ -6187,18 +5346,6 @@ export function useAFFiNEI18N(): {
       * `Preference`
       */
     ["com.affine.settings.workspace.preferences"](): string;
-    /**
-      * `Your workspace is in a free trail period.`
-      */
-    ["com.affine.settings.workspace.billing.team-workspace.description.free-trail"](): string;
-    /**
-      * `Selfhosted workspace`
-      */
-    ["com.affine.settings.workspace.license.self-host"](): string;
-    /**
-      * `Buy more seat`
-      */
-    ["com.affine.settings.workspace.license.buy-more-seat"](): string;
     /**
       * `Local`
       */
@@ -6232,53 +5379,17 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.properties.add_property"](): string;
     /**
-      * `All`
-      */
-    ["com.affine.settings.workspace.properties.all"](): string;
-    /**
       * `Delete property`
       */
     ["com.affine.settings.workspace.properties.delete-property"](): string;
-    /**
-      * `Edit property`
-      */
-    ["com.affine.settings.workspace.properties.edit-property"](): string;
-    /**
-      * `General properties`
-      */
-    ["com.affine.settings.workspace.properties.general-properties"](): string;
     /**
       * `Properties`
       */
     ["com.affine.settings.workspace.properties.header.title"](): string;
     /**
-      * `In use`
-      */
-    ["com.affine.settings.workspace.properties.in-use"](): string;
-    /**
-      * `Readonly properties`
-      */
-    ["com.affine.settings.workspace.properties.readonly-properties"](): string;
-    /**
-      * `Required properties`
-      */
-    ["com.affine.settings.workspace.properties.required-properties"](): string;
-    /**
-      * `Set as required property`
-      */
-    ["com.affine.settings.workspace.properties.set-as-required"](): string;
-    /**
-      * `Unused`
-      */
-    ["com.affine.settings.workspace.properties.unused"](): string;
-    /**
       * `You can view current workspace's storage and files here.`
       */
     ["com.affine.settings.workspace.storage.subtitle"](): string;
-    /**
-      * `Enable Kamayuq Sync to publish this workspace`
-      */
-    ["com.affine.settings.workspace.publish-tooltip"](): string;
     /**
       * `Sharing`
       */
@@ -6354,14 +5465,6 @@ export function useAFFiNEI18N(): {
         date: string;
         time: string;
     }>): string;
-    /**
-      * `Indexer & Embedding`
-      */
-    ["com.affine.settings.workspace.indexer-embedding.title"](): string;
-    /**
-      * `Manage Kamayuq indexing and Kamayuq AI Embedding for local content processing`
-      */
-    ["com.affine.settings.workspace.indexer-embedding.description"](): string;
     /**
       * `Embedding`
       */
@@ -6451,14 +5554,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.share-menu.EnableCloudDescription"](): string;
     /**
-      * `Share mode`
-      */
-    ["com.affine.share-menu.ShareMode"](): string;
-    /**
-      * `Share doc`
-      */
-    ["com.affine.share-menu.SharePage"](): string;
-    /**
       * `General access`
       */
     ["com.affine.share-menu.generalAccess"](): string;
@@ -6475,25 +5570,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.share-menu.ShareViaPrintDescription"](): string;
     /**
-      * `Share with link`
-      */
-    ["com.affine.share-menu.ShareWithLink"](): string;
-    /**
-      * `Create a link you can easily share with anyone. The visitors will open your doc in the form od a document`
-      */
-    ["com.affine.share-menu.ShareWithLinkDescription"](): string;
-    /**
-      * `Shared doc`
-      */
-    ["com.affine.share-menu.SharedPage"](): string;
-    /**
       * `Copy Link`
       */
     ["com.affine.share-menu.copy"](): string;
-    /**
-      * `Copy private link`
-      */
-    ["com.affine.share-menu.copy-private-link"](): string;
     /**
       * `Copy Link to Selected Block`
       */
@@ -6502,10 +5581,6 @@ export function useAFFiNEI18N(): {
       * `Copy Link to Edgeless Mode`
       */
     ["com.affine.share-menu.copy.edgeless"](): string;
-    /**
-      * `Copy Link to Selected Frame`
-      */
-    ["com.affine.share-menu.copy.frame"](): string;
     /**
       * `Copy Link to Page Mode`
       */
@@ -6534,10 +5609,6 @@ export function useAFFiNEI18N(): {
       * `Public link disabled`
       */
     ["com.affine.share-menu.disable-publish-link.notification.success.title"](): string;
-    /**
-      * `Manage workspace members`
-      */
-    ["com.affine.share-menu.navigate.workspace"](): string;
     /**
       * `Anyone with the link`
       */
@@ -6587,21 +5658,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.share-menu.option.permission.tips"](): string;
     /**
-      * `Publish to web`
-      */
-    ["com.affine.share-menu.publish-to-web"](): string;
-    /**
-      * `Share privately`
-      */
-    ["com.affine.share-menu.share-privately"](): string;
-    /**
       * `Share`
       */
     ["com.affine.share-menu.shareButton"](): string;
-    /**
-      * `Shared`
-      */
-    ["com.affine.share-menu.sharedButton"](): string;
     /**
       * `{{member1}} and {{member2}} are in this doc`
       */
@@ -6680,17 +5739,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.share-menu.invite-editor.placeholder"](): string;
     /**
-      * `Notify via Email`
-      */
-    ["com.affine.share-menu.invite-editor.sent-email"](): string;
-    /**
       * `Built with`
       */
     ["com.affine.share-page.footer.built-with"](): string;
-    /**
-      * `Create with`
-      */
-    ["com.affine.share-page.footer.create-with"](): string;
     /**
       * `Empower your sharing with Kamayuq Cloud: One-click doc sharing`
       */
@@ -6728,38 +5779,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.shortcutsTitle.page"](): string;
     /**
-      * `Collapse sidebar`
-      */
-    ["com.affine.sidebarSwitch.collapse"](): string;
-    /**
-      * `Expand sidebar`
-      */
-    ["com.affine.sidebarSwitch.expand"](): string;
-    /**
-      * `Snapshot Imp. & Exp.`
-      */
-    ["com.affine.snapshot.import-export.enable"](): string;
-    /**
-      * `Once enabled you can find the Snapshot Export Import option in the document's More menu.`
-      */
-    ["com.affine.snapshot.import-export.enable.desc"](): string;
-    /**
-      * `Maybe later`
-      */
-    ["com.affine.star-affine.cancel"](): string;
-    /**
-      * `Star on GitHub`
-      */
-    ["com.affine.star-affine.confirm"](): string;
-    /**
-      * `Are you finding our app useful and enjoyable? We'd love your support to keep improving! A great way to help us out is by giving us a star on GitHub. This simple action can make a big difference and helps us continue to deliver the best experience for you.`
-      */
-    ["com.affine.star-affine.description"](): string;
-    /**
-      * `Star us on GitHub`
-      */
-    ["com.affine.star-affine.title"](): string;
-    /**
       * `Kamayuq Sync storage`
       */
     ["com.affine.storage.title"](): string;
@@ -6767,10 +5786,6 @@ export function useAFFiNEI18N(): {
       * `Space used`
       */
     ["com.affine.storage.used.hint"](): string;
-    /**
-      * `Syncing`
-      */
-    ["com.affine.syncing"](): string;
     /**
       * `{{count}} doc`
     
@@ -6826,14 +5841,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.tags.empty.new-tag-button"](): string;
     /**
-      * `Enable telemetry`
-      */
-    ["com.affine.telemetry.enable"](): string;
-    /**
-      * `Telemetry is a feature that allows us to collect data on how you use the app. This data helps us improve the app and provide better features.`
-      */
-    ["com.affine.telemetry.enable.desc"](): string;
-    /**
       * `Dark`
       */
     ["com.affine.themeSettings.dark"](): string;
@@ -6849,30 +5856,6 @@ export function useAFFiNEI18N(): {
       * `Auto`
       */
     ["com.affine.themeSettings.auto"](): string;
-    /**
-      * `now`
-      */
-    ["com.affine.time.now"](): string;
-    /**
-      * `this month`
-      */
-    ["com.affine.time.this-mouth"](): string;
-    /**
-      * `this week`
-      */
-    ["com.affine.time.this-week"](): string;
-    /**
-      * `this year`
-      */
-    ["com.affine.time.this-year"](): string;
-    /**
-      * `today`
-      */
-    ["com.affine.time.today"](): string;
-    /**
-      * `Successfully added linked doc`
-      */
-    ["com.affine.toastMessage.addLinkedPage"](): string;
     /**
       * `Added to favorites`
       */
@@ -6924,10 +5907,6 @@ export function useAFFiNEI18N(): {
         readonly title: string;
     }): string;
     /**
-      * `Successfully deleted`
-      */
-    ["com.affine.toastMessage.successfullyDeleted"](): string;
-    /**
       * `Today`
       */
     ["com.affine.today"](): string;
@@ -6976,34 +5955,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.trashOperation.restoreIt"](): string;
     /**
-      * `Refresh current page`
-      */
-    ["com.affine.upgrade.button-text.done"](): string;
-    /**
-      * `Data upgrade error`
-      */
-    ["com.affine.upgrade.button-text.error"](): string;
-    /**
-      * `Upgrade workspace data`
-      */
-    ["com.affine.upgrade.button-text.pending"](): string;
-    /**
-      * `Upgrading`
-      */
-    ["com.affine.upgrade.button-text.upgrading"](): string;
-    /**
-      * `After upgrading the workspace data, please refresh the page to see the changes.`
-      */
-    ["com.affine.upgrade.tips.done"](): string;
-    /**
-      * `We encountered some errors while upgrading the workspace data.`
-      */
-    ["com.affine.upgrade.tips.error"](): string;
-    /**
-      * `To ensure compatibility with the updated Kamayuq client, please upgrade your data by clicking the "Upgrade workspace data" button below.`
-      */
-    ["com.affine.upgrade.tips.normal"](): string;
-    /**
       * `Sync storage`
       */
     ["com.affine.user-info.usage.cloud"](): string;
@@ -7011,10 +5962,6 @@ export function useAFFiNEI18N(): {
       * `Close`
       */
     ["com.affine.workbench.split-view-menu.close"](): string;
-    /**
-      * `Full screen`
-      */
-    ["com.affine.workbench.split-view-menu.full-screen"](): string;
     /**
       * `Solo view`
       */
@@ -7035,10 +5982,6 @@ export function useAFFiNEI18N(): {
       * `Open in new tab`
       */
     ["com.affine.workbench.tab.page-menu-open"](): string;
-    /**
-      * `You cannot delete the last workspace`
-      */
-    ["com.affine.workspace.cannot-delete"](): string;
     /**
       * `Synced workspaces`
       */
@@ -7063,14 +6006,6 @@ export function useAFFiNEI18N(): {
       * `Sync with Kamayuq`
       */
     ["com.affine.workspace.cloud.description"](): string;
-    /**
-      * `Join workspace`
-      */
-    ["com.affine.workspace.cloud.join"](): string;
-    /**
-      * `Kamayuq Sync`
-      */
-    ["com.affine.workspace.cloud.sync"](): string;
     /**
       * `Failed to turn on Kamayuq Sync. Please try again.`
       */
@@ -7108,10 +6043,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.workspaceList.addWorkspace.create-cloud"](): string;
     /**
-      * `Cloud sync`
-      */
-    ["com.affine.workspaceList.workspaceListType.cloud"](): string;
-    /**
       * `Local storage`
       */
     ["com.affine.workspaceList.workspaceListType.local"](): string;
@@ -7131,10 +6062,6 @@ export function useAFFiNEI18N(): {
       * `Trash`
       */
     ["com.affine.workspaceSubPath.trash"](): string;
-    /**
-      * `Deleted docs will appear here.`
-      */
-    ["com.affine.workspaceSubPath.trash.empty-description"](): string;
     /**
       * `Write with a blank page`
       */
@@ -7349,10 +6276,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.m.explorer.collection.rename-menu-title"](): string;
     /**
-      * `Create Collection`
-      */
-    ["com.affine.m.explorer.collection.new-dialog-title"](): string;
-    /**
       * `Rename`
       */
     ["com.affine.m.explorer.doc.rename"](): string;
@@ -7369,17 +6292,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.m.selector.type-collection"](): string;
     /**
-      * `Folder`
-      */
-    ["com.affine.m.selector.where-folder"](): string;
-    /**
       * `Tag`
       */
     ["com.affine.m.selector.where-tag"](): string;
-    /**
-      * `Collection`
-      */
-    ["com.affine.m.selector.where-collection"](): string;
     /**
       * `Apply`
       */
@@ -7430,14 +6345,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.m.selector.remove-warning.cancel"](): string;
     /**
-      * `tag`
-      */
-    ["com.affine.m.selector.remove-warning.where-tag"](): string;
-    /**
-      * `folder`
-      */
-    ["com.affine.m.selector.remove-warning.where-folder"](): string;
-    /**
       * `Today's activity`
       */
     ["com.affine.m.selector.journal-menu.today-activity"](): string;
@@ -7479,10 +6386,6 @@ export function useAFFiNEI18N(): {
       * `Collections`
       */
     ["com.affine.editor.at-menu.collections"](): string;
-    /**
-      * `Loading...`
-      */
-    ["com.affine.editor.at-menu.loading"](): string;
     /**
       * `New`
       */
@@ -7766,10 +6669,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.integration.setting.description"](): string;
     /**
-      * `Learn how to develop a integration for Kamayuq`
-      */
-    ["com.affine.integration.setting.learn"](): string;
-    /**
       * `Readwise`
       */
     ["com.affine.integration.readwise.name"](): string;
@@ -7884,10 +6783,6 @@ export function useAFFiNEI18N(): {
         readonly finished: string;
     }): string;
     /**
-      * `Configuration`
-      */
-    ["com.affine.integration.readwise.setting.caption"](): string;
-    /**
       * `New Readwise highlights will be imported to Kamayuq `
       */
     ["com.affine.integration.readwise.setting.sync-new-name"](): string;
@@ -7971,22 +6866,6 @@ export function useAFFiNEI18N(): {
       * `New events will be scheduled in Kamayuq’s journal`
       */
     ["com.affine.integration.calendar.desc"](): string;
-    /**
-      * `Subscribe`
-      */
-    ["com.affine.integration.calendar.new-subscription"](): string;
-    /**
-      * `Unsubscribe`
-      */
-    ["com.affine.integration.calendar.unsubscribe"](): string;
-    /**
-      * `Add a calendar by URL`
-      */
-    ["com.affine.integration.calendar.new-title"](): string;
-    /**
-      * `Calendar URL`
-      */
-    ["com.affine.integration.calendar.new-url-label"](): string;
     /**
       * `An error occurred while saving the calendar settings`
       */
@@ -8108,24 +6987,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.integration.calendar.new-doc"](): string;
     /**
-      * `Show calendar events`
-      */
-    ["com.affine.integration.calendar.show-events"](): string;
-    /**
-      * `Enabling this setting allows you to connect your calendar events to your Journal in Kamayuq`
-      */
-    ["com.affine.integration.calendar.show-events-desc"](): string;
-    /**
-      * `Show all day event`
-      */
-    ["com.affine.integration.calendar.show-all-day-events"](): string;
-    /**
-      * `Are you sure you want to unsubscribe "{{name}}"? Unsubscribing this account will remove its data from Journal.`
-      */
-    ["com.affine.integration.calendar.unsubscribe-content"](options: {
-        readonly name: string;
-    }): string;
-    /**
       * `No journal page found for {{date}}. Please create a journal page first.`
       */
     ["com.affine.integration.calendar.no-journal"](options: {
@@ -8143,10 +7004,6 @@ export function useAFFiNEI18N(): {
       * `Enable other MCP Client to search and read the doc of Kamayuq.`
       */
     ["com.affine.integration.mcp-server.desc"](): string;
-    /**
-      * `The MCP token is shown only once. Delete and recreate it to copy the JSON configuration.`
-      */
-    ["com.affine.integration.mcp-server.copy-json.disabled-hint"](): string;
     /**
       * `Credentials`
       */
@@ -9299,20 +8156,6 @@ function createComponent(i18nKey: string) {
 }
 export const TypedTrans: {
     /**
-      * `Go to <a>{{link}}</a> for learn more details about Kamayuq AI.`
-      */
-    ["com.affine.ai-onboarding.general.5.description"]: ComponentType<TypedTransProps<{
-        readonly link: string;
-    }, {
-        a: JSX.Element;
-    }>>;
-    /**
-      * `By continuing, you are agreeing to our <a>AI Terms</a>.`
-      */
-    ["com.affine.ai-onboarding.general.privacy"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        a: JSX.Element;
-    }>>;
-    /**
       * `Opening <1>Kamayuq</1> app now`
       */
     ["com.affine.auth.open.affine.prompt"]: ComponentType<TypedTransProps<Readonly<{}>, {
@@ -9336,25 +8179,6 @@ export const TypedTrans: {
       * `Or <1>sign in with password</1> instead.`
       */
     ["com.affine.auth.sign.auth.code.message.password"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `This is an Kamayuq server hosted by you or your team. After signing in, workspace data is saved to the Kamayuq server you enter, not to Kamayuq Cloud. <1>Learn more about self-hosting.</1>`
-      */
-    ["com.affine.auth.sign.add-selfhosted.description"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `By clicking “Continue with Google/Email” above, you acknowledge that you agree to Kamayuq's <1>Terms of Conditions</1> and <3>Privacy Policy</3>.`
-      */
-    ["com.affine.auth.sign.message"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
-        ["3"]: JSX.Element;
-    }>>;
-    /**
-      * `This demo is limited. <1>Download the Kamayuq Client</1> for the latest features and Performance.`
-      */
-    ["com.affine.banner.content"]: ComponentType<TypedTransProps<Readonly<{}>, {
         ["1"]: JSX.Element;
     }>>;
     /**
@@ -9386,14 +8210,6 @@ export const TypedTrans: {
         ["0"]: JSX.Element;
     }>>;
     /**
-      * `<0>{{count}}</0> collection(s) selected`
-      */
-    ["com.affine.collection.toolbar.selected_others"]: ComponentType<TypedTransProps<{
-        readonly count: string;
-    }, {
-        ["0"]: JSX.Element;
-    }>>;
-    /**
       * `Deleting <1>{{tag}}</1> cannot be undone, please proceed with caution.`
       */
     ["com.affine.delete-tags.confirm.description"]: ComponentType<TypedTransProps<{
@@ -9412,30 +8228,6 @@ export const TypedTrans: {
         ["3"]: JSX.Element;
     }>>;
     /**
-      * `Showing <1>{{count}}</1> docs.`
-      */
-    ["com.affine.editCollection.rules.countTips.more"]: ComponentType<TypedTransProps<{
-        readonly count: string;
-    }, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `Showing <1>{{count}}</1> doc.`
-      */
-    ["com.affine.editCollection.rules.countTips.one"]: ComponentType<TypedTransProps<{
-        readonly count: string;
-    }, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `Showing <1>{{count}}</1> docs.`
-      */
-    ["com.affine.editCollection.rules.countTips.zero"]: ComponentType<TypedTransProps<{
-        readonly count: string;
-    }, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
       * `Please <1>add rules</1> to save this collection or switch to <3>Docs</3>, use manual selection mode`
       */
     ["com.affine.editCollection.rules.empty.noRules.tips"]: ComponentType<TypedTransProps<Readonly<{}>, {
@@ -9449,12 +8241,6 @@ export const TypedTrans: {
         readonly highlight: string;
     }, {
         ["2"]: JSX.Element;
-    }>>;
-    /**
-      * `If you are still experiencing this issue, please <1>contact us through the community</1>.`
-      */
-    ["com.affine.error.contact-us"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
     }>>;
     /**
       * `<0>{{count}}</0> selected`
@@ -9481,14 +8267,6 @@ export const TypedTrans: {
       */
     ["com.affine.page.toolbar.selected_other"]: ComponentType<TypedTransProps<{
         readonly count: string | number | bigint;
-    }, {
-        ["0"]: JSX.Element;
-    }>>;
-    /**
-      * `<0>{{count}}</0> doc(s) selected`
-      */
-    ["com.affine.page.toolbar.selected_others"]: ComponentType<TypedTransProps<{
-        readonly count: string;
     }, {
         ["0"]: JSX.Element;
     }>>;
@@ -9539,13 +8317,6 @@ export const TypedTrans: {
         ["1"]: JSX.Element;
     }>>;
     /**
-      * `Love our app? <1>Star us on GitHub</1> and <2>create issues</2> for your valuable feedback!`
-      */
-    ["com.affine.settings.suggestion-2"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
-        ["2"]: JSX.Element;
-    }>>;
-    /**
       * `Meeting Features Available <strong>Free</strong> in Beta Phase`
       */
     ["com.affine.settings.meetings.setting.prompt.2"]: ComponentType<TypedTransProps<Readonly<{}>, {
@@ -9573,22 +8344,6 @@ export const TypedTrans: {
         readonly name: string;
     }, {
         ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `<0>{{count}}</0> doc`
-      */
-    ["com.affine.settings.workspace.properties.doc"]: ComponentType<TypedTransProps<{
-        readonly count: string;
-    }, {
-        ["0"]: JSX.Element;
-    }>>;
-    /**
-      * `<0>{{count}}</0> docs`
-      */
-    ["com.affine.settings.workspace.properties.doc_others"]: ComponentType<TypedTransProps<{
-        readonly count: string;
-    }, {
-        ["0"]: JSX.Element;
     }>>;
     /**
       * `Manage workspace <1>{{name}}</1> properties`
@@ -9623,14 +8378,6 @@ export const TypedTrans: {
       */
     ["com.affine.tag.toolbar.selected_other"]: ComponentType<TypedTransProps<{
         readonly count: string | number | bigint;
-    }, {
-        ["0"]: JSX.Element;
-    }>>;
-    /**
-      * `<0>{{count}}</0> tag(s) selected`
-      */
-    ["com.affine.tag.toolbar.selected_others"]: ComponentType<TypedTransProps<{
-        readonly count: string;
     }, {
         ["0"]: JSX.Element;
     }>>;

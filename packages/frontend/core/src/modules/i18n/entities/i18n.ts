@@ -24,7 +24,7 @@ const logger = new DebugLogger('i18n');
  * kamayuq only ships en and es. A language saved before (es-AR, fr, ...) maps
  * to its base language when supported (es-AR -> es), otherwise to en.
  */
-function normalizeLanguage(language: string | undefined): Language {
+export function normalizeLanguage(language: string | undefined): Language {
   if (!language) {
     return 'en';
   }
@@ -33,6 +33,20 @@ function normalizeLanguage(language: string | undefined): Language {
   }
   const base = language.split('-')[0];
   return base in SUPPORTED_LANGUAGES ? (base as Language) : 'en';
+}
+
+/**
+ * Kamayuq: sin idioma guardado, el primero del navegador que la app tenga
+ * (es-AR -> es). Si ninguno está, normalizeLanguage cae en en.
+ */
+export function browserLanguage(
+  languages: readonly string[] | undefined = globalThis.navigator?.languages
+): string | undefined {
+  return languages?.find(
+    language =>
+      language in SUPPORTED_LANGUAGES ||
+      language.split('-')[0] in SUPPORTED_LANGUAGES
+  );
 }
 
 function mapLanguageInfo(saved?: string): LanguageInfo {
@@ -76,7 +90,9 @@ export class I18n extends Entity {
   }
 
   init() {
-    const language = normalizeLanguage(this.currentLanguageKey$.value);
+    const language = normalizeLanguage(
+      this.currentLanguageKey$.value ?? browserLanguage()
+    );
     this.applyDocumentLanguage(language);
     this.changeLanguage(language);
   }
