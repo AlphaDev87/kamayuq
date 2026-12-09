@@ -161,7 +161,9 @@ export const hideInSmallScreen = style({
   },
 });
 
+// Kamayuq: el ícono de la marca en lugar de la ilustración de AFFiNE.
 export const illustration = style({
   flexShrink: 0,
   width: '670px',
+  fontSize: '240px',
 });

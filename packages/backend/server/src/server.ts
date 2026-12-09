@@ -97,8 +97,8 @@ export async function run() {
     const { SwaggerModule, DocumentBuilder } = await import('@nestjs/swagger');
     // Swagger API Docs
     const docConfig = new DocumentBuilder()
-      .setTitle('AFFiNE API')
-      .setDescription(`AFFiNE Server ${env.version} API documentation`)
+      .setTitle('Kamayuq API')
+      .setDescription(`Kamayuq Server ${env.version} API documentation`)
       .setVersion(`${env.version}`)
       .build();
     const documentFactory = () => SwaggerModule.createDocument(app, docConfig);
@@ -114,7 +114,7 @@ export async function run() {
     ? `[${config.server.listenAddr}]`
     : config.server.listenAddr;
 
-  logger.log(`AFFiNE Server is running in [${env.DEPLOYMENT_TYPE}] mode`);
+  logger.log(`Kamayuq Server is running in [${env.DEPLOYMENT_TYPE}] mode`);
   logger.log(`Listening on http://${formattedAddr}:${config.server.port}`);
   logger.log(`And the public server should be recognized as ${url.baseUrl}`);
 }

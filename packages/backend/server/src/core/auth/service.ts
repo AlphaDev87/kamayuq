@@ -55,10 +55,7 @@ export class AuthService implements OnApplicationBootstrap {
   }
 
   private getServerName() {
-    return (
-      this.config.server.name ??
-      (env.selfhosted ? 'AFFiNE Self-hosted' : 'AFFiNE Cloud')
-    );
+    return this.config.server.name ?? 'Kamayuq';
   }
 
   async onApplicationBootstrap() {

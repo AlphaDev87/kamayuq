@@ -1,6 +1,6 @@
-import { Logo1Icon } from '@blocksuite/icons/rc';
 import { type ReactNode } from 'react';
 
+import { KamayuqLogo } from '../kamayuq-logo';
 import * as styles from './index.css';
 
 export const AffineOtherPageLayout = ({
@@ -16,7 +16,7 @@ export const AffineOtherPageLayout = ({
       ) : (
         <div className={styles.topNav}>
           <a href="/" rel="noreferrer" className={styles.affineLogo}>
-            <Logo1Icon width={24} height={24} />
+            <KamayuqLogo width={24} height={24} />
           </a>
         </div>
       )}
