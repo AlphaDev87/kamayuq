@@ -146,7 +146,7 @@ export class AIPanelError extends WithDisposable(LitElement) {
           AIErrorType.Unauthorized,
           () =>
             html` <div class="error-info">
-                You need to sign in to Kamayuq to continue using Kamayuq AI.
+                You need to sign in to Kamayuq to continue using Chasqui.
               </div>
               <div class="action-button-group">
                 <div @click=${this.config.cancel} class="action-button">

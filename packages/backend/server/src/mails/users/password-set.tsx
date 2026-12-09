@@ -7,13 +7,13 @@ export type SetPasswordProps = {
 export default function SetPassword(props: SetPasswordProps) {
   return (
     <Template>
-      <Title>Set your AFFiNE password</Title>
+      <Title>Elige tu contraseña de Kamayuq</Title>
       <Content>
         <P>
-          Click the button below to set your password. The magic link will
-          expire in <Bold>30 minutes</Bold>.
+          Haz clic en el botón para elegir tu contraseña. El enlace vence en{' '}
+          <Bold>30 minutos</Bold>.
         </P>
-        <Button href={props.url}>Sign in to AFFiNE</Button>
+        <Button href={props.url}>Iniciar sesión en Kamayuq</Button>
       </Content>
     </Template>
   );

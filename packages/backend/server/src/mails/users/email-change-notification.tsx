@@ -9,11 +9,11 @@ export default function ChangeEmailNotification(
 ) {
   return (
     <Template>
-      <Title>Verify your current email for AFFiNE</Title>
+      <Title>Cambiamos tu correo de Kamayuq</Title>
       <Content>
         <P>
-          As per your request, we have changed your email. Please make sure
-          you&apos;re using <Name>{props.to}</Name> to log in the next time.
+          Como lo pediste, cambiamos tu correo. La próxima vez, inicia sesión
+          con <Name>{props.to}</Name>.
         </P>
       </Content>
     </Template>

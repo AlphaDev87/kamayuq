@@ -22,13 +22,13 @@ export default function Invitation(props: InvitationProps) {
 
   return (
     <Template>
-      <Title>You are invited!</Title>
+      <Title>¡Te invitaron!</Title>
       <Content>
         <P>
-          <User {...user} /> invited you to join <Workspace {...workspace} />
+          <User {...user} /> te invitó a <Workspace {...workspace} />
         </P>
-        <P>Click button to join this workspace</P>
-        <Button href={url}>Accept & Join</Button>
+        <P>Haz clic en el botón para unirte a este espacio de trabajo.</P>
+        <Button href={url}>Aceptar y unirme</Button>
       </Content>
     </Template>
   );

@@ -17,18 +17,15 @@ export type SignInProps = {
 export default function SignIn(props: SignInProps) {
   return (
     <Template>
-      <Title>{`Sign in to ${props.serverName ?? 'AFFiNE'}`}</Title>
+      <Title>{`Inicia sesión en ${props.serverName ?? 'Kamayuq'}`}</Title>
       <Content>
-        <P>You are signing in to AFFiNE. Here is your code:</P>
+        <P>Estás iniciando sesión en Kamayuq. Este es tu código:</P>
         <OnelineCodeBlock>{props.otp}</OnelineCodeBlock>
-        <P>
-          Alternatively, you can sign in directly by clicking the magic link
-          below:
-        </P>
-        <Button href={props.url}>Sign in with Magic Link</Button>
+        <P>También puedes entrar directamente con este enlace:</P>
+        <Button href={props.url}>Iniciar sesión con el enlace</Button>
         <P>
           <SecondaryText>
-            This code and link will expire in 30 minutes.
+            El código y el enlace vencen en 30 minutos.
           </SecondaryText>
         </P>
       </Content>

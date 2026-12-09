@@ -11,7 +11,7 @@ import {
   GlobalDialogService,
 } from '@affine/core/modules/dialogs';
 import { WorkspacesService } from '@affine/core/modules/workspace';
-import { buildShowcaseWorkspace } from '@affine/core/utils/first-app-data';
+import { buildNewWorkspace } from '@affine/core/utils/first-app-data';
 import { useI18n } from '@affine/i18n';
 import track from '@affine/track';
 import { FrameworkScope, useLiveData, useService } from '@toeverything/infra';
@@ -122,7 +122,7 @@ const CustomConfirmButton = ({
 }: {
   workspaceName: string;
   server?: Server | null;
-  onCreated: (res: Awaited<ReturnType<typeof buildShowcaseWorkspace>>) => void;
+  onCreated: (res: Awaited<ReturnType<typeof buildNewWorkspace>>) => void;
 }) => {
   const t = useI18n();
   const [loading, setLoading] = useState(false);
@@ -146,7 +146,7 @@ const CustomConfirmButton = ({
     // this will be the last step for web for now
     // fix me later
     try {
-      const res = await buildShowcaseWorkspace(
+      const res = await buildNewWorkspace(
         workspacesService,
         server?.id ?? 'local',
         workspaceName

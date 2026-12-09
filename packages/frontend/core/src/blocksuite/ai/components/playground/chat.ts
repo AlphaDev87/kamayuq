@@ -327,7 +327,7 @@ export class PlaygroundChat extends SignalWatcher(
               ? html`<span data-testid="chat-panel-embedding-progress"
                   >Synchronizing sources</span
                 >`
-              : 'Kamayuq AI'
+              : 'Chasqui'
           }
         </div>
         <div class="chat-panel-add" @click=${this.addChat}>

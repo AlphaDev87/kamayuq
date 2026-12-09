@@ -42,7 +42,7 @@ export const getPublicPath = () => {
   return process.env.PUBLIC_PATH ?? '/';
 };
 
-const DESCRIPTION = `There can be more than Notion and Miro. AFFiNE is a next-gen knowledge base that brings planning, sorting and creating all together.`;
+const DESCRIPTION = `Espacio de trabajo de Kamayuq: documentos, pizarras y bases de datos.`;
 
 const gitShortHash = once(() => {
   const { GITHUB_SHA } = process.env;

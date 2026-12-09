@@ -18,11 +18,11 @@ export default function LinkInvitationReviewDeclined(
   const { workspace } = props;
   return (
     <Template>
-      <Title>Request declined</Title>
+      <Title>Solicitud rechazada</Title>
       <Content>
         <P>
-          Your request to join <Workspace {...workspace} /> has been declined by
-          the workspace admin.
+          El administrador rechazó tu solicitud para unirte a{' '}
+          <Workspace {...workspace} />.
         </P>
       </Content>
     </Template>

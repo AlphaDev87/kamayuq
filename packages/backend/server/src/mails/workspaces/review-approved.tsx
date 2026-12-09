@@ -20,15 +20,14 @@ export default function LinkInvitationApproved(
   const { workspace, url } = props;
   return (
     <Template>
-      <Title>Welcome to the workspace!</Title>
+      <Title>¡Bienvenido al espacio de trabajo!</Title>
       <Content>
         <P>
-          Your request to join <Workspace {...workspace} /> has been accepted.
-          You can now access the team workspace and collaborate with other
-          members.
+          Aceptaron tu solicitud para unirte a <Workspace {...workspace} />. Ya
+          puedes entrar y colaborar con los demás miembros.
         </P>
       </Content>
-      <Button href={url}>Open Workspace</Button>
+      <Button href={url}>Abrir el espacio de trabajo</Button>
     </Template>
   );
 }
