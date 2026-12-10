@@ -13,6 +13,7 @@ import { DocReader } from '../doc/reader';
 import { WorkspaceBlobStorage } from '../storage';
 import { MailSender, SendOptions } from './sender';
 import { SendMailPayload } from './types';
+import { detectImageType } from './utils';
 
 type DynamicProp = Record<string, unknown> & {
   $$workspaceId?: string;
@@ -222,15 +223,26 @@ export class MailJob {
           }
 
           if (workspaceProps.avatar) {
-            options.attachments = [
-              {
-                cid: 'workspaceAvatar',
-                filename: 'workspaceAvatar',
-                content: workspaceProps.avatar,
-                encoding: 'base64',
-              },
-            ];
-            workspaceProps.avatar = 'cid:workspaceAvatar';
+            // Solo se adjunta si es una imagen que los clientes de correo
+            // muestran; si no, el mail sale sin avatar en vez de con uno roto.
+            const image = detectImageType(
+              Buffer.from(workspaceProps.avatar, 'base64')
+            );
+            if (image) {
+              options.attachments = [
+                {
+                  cid: 'workspaceAvatar',
+                  filename: `workspaceAvatar.${image.ext}`,
+                  contentType: image.type,
+                  contentDisposition: 'inline',
+                  content: workspaceProps.avatar,
+                  encoding: 'base64',
+                },
+              ];
+              workspaceProps.avatar = 'cid:workspaceAvatar';
+            } else {
+              delete workspaceProps.avatar;
+            }
           }
           Object.assign(val, workspaceProps);
           delete val.$$workspaceId;

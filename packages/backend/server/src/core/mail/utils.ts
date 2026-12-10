@@ -53,3 +53,43 @@ export function resolveSMTPHeloHostname(configuredName: string) {
   if (normalizedConfiguredName) return normalizedConfiguredName;
   return normalizeSMTPHeloHostname(readSystemHostname());
 }
+
+const IMAGE_SIGNATURES: Array<{
+  type: string;
+  ext: string;
+  match: (b: Buffer) => boolean;
+}> = [
+  {
+    type: 'image/png',
+    ext: 'png',
+    match: b =>
+      b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])),
+  },
+  {
+    type: 'image/jpeg',
+    ext: 'jpg',
+    match: b => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  },
+  {
+    type: 'image/gif',
+    ext: 'gif',
+    match: b => b.subarray(0, 4).toString('latin1') === 'GIF8',
+  },
+  {
+    type: 'image/webp',
+    ext: 'webp',
+    match: b =>
+      b.subarray(0, 4).toString('latin1') === 'RIFF' &&
+      b.subarray(8, 12).toString('latin1') === 'WEBP',
+  },
+];
+
+/**
+ * Formato de una imagen por sus primeros bytes. Los clientes de correo solo
+ * muestran una imagen adjunta (cid:) si viene con su tipo; sin él, la muestran
+ * rota y como archivo adjunto aparte.
+ */
+export function detectImageType(buffer: Buffer) {
+  const found = IMAGE_SIGNATURES.find(signature => signature.match(buffer));
+  return found ? { type: found.type, ext: found.ext } : null;
+}
