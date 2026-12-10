@@ -48,7 +48,11 @@ export default defineConfig({
   test: {
     projects: [
       '.',
-      './packages/frontend/apps/electron',
+      // Kamayuq: el pre-push los omite (KMQ_SIN_ELECTRON=1) porque necesitan el
+      // módulo nativo de escritorio compilado. Ver .husky/pre-push.
+      ...(process.env.KMQ_SIN_ELECTRON
+        ? []
+        : ['./packages/frontend/apps/electron']),
       './blocksuite/**/*/vitest.config.ts',
     ],
     setupFiles: [
