@@ -49,6 +49,16 @@ Es la arquitectura más usada hoy: una capa de abstracción de proveedores **den
 
 Los administradores y las personas que pertenecen a la organización. Primera versión: los administradores del servidor siempre, y el resto con una marca por usuario en el admin. Después se reemplaza por roles o por un sistema de permisos en el admin.
 
+Cómo está hecho (#33, etapas 1 y 2):
+
+- Hay un solo modo de funcionamiento: no se distingue nube de self-hosted. Los perfiles de la organización se rutean siempre, después de la clave propia si existe (`route/policy.rs`).
+- La marca es la feature de usuario `organization_ai`. En el panel de admin aparece como "Uses organization AI", en el formulario de cada cuenta. `FeatureService.canUseOrganizationAi` la consulta y siempre acepta a los administradores.
+- `CapabilityRuntime.access()` manda `organization: true/false` al runtime nativo. Si es `false`, no se cargan los perfiles de la organización. Si la persona tampoco tiene clave propia, el ruteo responde `organization_ai_not_allowed`, que llega al front como `COPILOT_ORGANIZATION_AI_NOT_ALLOWED`.
+- **Tareas de fondo:** embeddings, rerank y títulos de conversaciones siempre usan la organización, sin importar quién las dispare.
+- **Selector de modelos:** muestra solo los modelos que algún perfil activo de la organización tiene configurados (`copilotRouteOptions`). No aparece para quien no tiene permiso.
+- **Registro de uso:** el uso de la organización también queda en `ai_usage_events`, con `provider_source = 'organization'`.
+- Se sacaron los niveles Standard/Premium, la cuota de mensajes y el error de cuota de AFFiNE.
+
 ## Reglas e instrucciones
 
 - **Instrucciones base:** fijas en el prompt del chat. Dicen lo que la IA puede hacer técnicamente y no se pueden pisar.
