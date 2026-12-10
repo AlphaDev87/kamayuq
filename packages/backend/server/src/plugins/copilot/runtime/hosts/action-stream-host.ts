@@ -110,7 +110,6 @@ export class ActionStreamHost {
           session: sessionId,
           byokLeaseId: parsedQuery.byokLeaseId,
           managedTargetId: parsedQuery.routeTargetId,
-          quotaBackedRoutesAllowed: prepared.quotaBackedRoutesAllowed,
           featureKind: producesImage ? 'image' : 'action',
         },
       },

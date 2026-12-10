@@ -104,7 +104,6 @@ async fn runtime_from_database_url() -> AnyResult<Option<BackendRuntime>> {
       database_url,
       invite_quota: Default::default(),
       private_key: Arc::new(zeroize::Zeroizing::new("test-private-key".to_string())),
-      deployment: crate::llm::Deployment::Cloud,
       copilot: Default::default(),
     }))),
     config_reload: Mutex::new(()),

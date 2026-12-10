@@ -533,7 +533,6 @@ export class ChatSessionService {
               user: conversation.userId,
               workspace: conversation.workspaceId,
               featureKind: 'chat',
-              quotaBackedRoutesAllowed: true,
             },
           }
         )

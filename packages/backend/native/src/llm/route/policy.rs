@@ -7,12 +7,6 @@ use super::CatalogSlot;
 use crate::llm::byok::ByokModelDeclaration;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Deployment {
-  Cloud,
-  SelfHosted,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum ProfileSource {
   Server,
   Local,
@@ -45,7 +39,6 @@ pub(crate) struct TargetOverride {
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum RouteDecisionReason {
   ByokDisabled,
-  AccessUnavailable,
   ExplicitTargetUnavailable,
   NoCompatibleTarget,
   ManagedPresetUnavailable,
@@ -64,29 +57,19 @@ pub(crate) struct AuthorizedTargetRef {
 
 pub(crate) struct RoutePolicyInput<'a> {
   pub(crate) slot: &'a CatalogSlot,
-  pub(crate) deployment: Deployment,
   pub(crate) byok_enabled: bool,
-  pub(crate) access_available: bool,
   pub(crate) profiles: &'a [AuthorizedProviderProfile],
   pub(crate) target_override: Option<&'a TargetOverride>,
   pub(crate) target_override_managed: bool,
 }
 
+/// Elige los modelos para una tarea. Las claves propias (BYOK) van primero;
+/// si ninguna sirve, se usa el perfil de la organización (Managed).
 pub(crate) fn decide(input: RoutePolicyInput<'_>) -> RouteDecision {
-  if input.deployment == Deployment::SelfHosted && !input.byok_enabled {
-    return RouteDecision::NoRoute(RouteDecisionReason::ByokDisabled);
-  }
-
-  if input.target_override_managed {
-    if input.deployment != Deployment::Cloud {
-      return RouteDecision::Denied(RouteDecisionReason::ExplicitTargetUnavailable);
-    }
-    if !input.access_available {
-      return RouteDecision::Denied(RouteDecisionReason::AccessUnavailable);
-    }
-  }
-
   if let Some(target) = input.target_override {
+    if !input.target_override_managed && !input.byok_enabled {
+      return RouteDecision::Denied(RouteDecisionReason::ByokDisabled);
+    }
     let mut selected = compatible_targets(&input, input.target_override_managed);
     selected.retain(|candidate| {
       let profile = &input.profiles[candidate.profile_index];
@@ -99,22 +82,29 @@ pub(crate) fn decide(input: RoutePolicyInput<'_>) -> RouteDecision {
       RouteDecision::Ready(selected)
     };
   }
-  let byok = compatible_targets(&input, false);
-  if !byok.is_empty() {
-    return RouteDecision::Ready(byok);
+  if input.target_override_managed {
+    return RouteDecision::Denied(RouteDecisionReason::ExplicitTargetUnavailable);
   }
-  if !input.access_available {
-    return RouteDecision::Denied(RouteDecisionReason::AccessUnavailable);
-  }
-  if input.deployment == Deployment::Cloud {
-    let managed = compatible_targets(&input, true);
-    if managed.is_empty() {
-      RouteDecision::NoRoute(RouteDecisionReason::ManagedPresetUnavailable)
-    } else {
-      RouteDecision::Ready(managed)
+  if input.byok_enabled {
+    let byok = compatible_targets(&input, false);
+    if !byok.is_empty() {
+      return RouteDecision::Ready(byok);
     }
-  } else {
+  }
+  let managed = compatible_targets(&input, true);
+  if !managed.is_empty() {
+    return RouteDecision::Ready(managed);
+  }
+  // Hay perfiles cargados pero ninguno sirve para la tarea, o directamente
+  // la organización no tiene un modelo configurado para ella.
+  let has_usable_profiles = input
+    .profiles
+    .iter()
+    .any(|profile| profile.source == ProfileSource::Managed || input.byok_enabled);
+  if has_usable_profiles {
     RouteDecision::NoRoute(RouteDecisionReason::NoCompatibleTarget)
+  } else {
+    RouteDecision::NoRoute(RouteDecisionReason::ManagedPresetUnavailable)
   }
 }
 
@@ -175,74 +165,54 @@ mod tests {
     }
   }
 
-  #[test]
-  fn deployment_matrix_and_unsupported_only_fallback() {
+  fn route(byok_enabled: bool, profiles: &[AuthorizedProviderProfile]) -> RouteDecision {
     let slot = catalog::slot("chat.default").unwrap();
-    let cases = [
-      (
-        Deployment::Cloud,
-        true,
-        vec![profile("managed", ProfileSource::Managed, "A", ModelOutput::Text)],
-        true,
-      ),
-      (
-        Deployment::SelfHosted,
-        false,
-        vec![profile("managed", ProfileSource::Managed, "A", ModelOutput::Text)],
-        false,
-      ),
-      (Deployment::SelfHosted, true, vec![], false),
-      (
-        Deployment::Cloud,
-        true,
-        vec![
-          profile("byok", ProfileSource::Server, "B", ModelOutput::Image),
-          profile("managed", ProfileSource::Managed, "A", ModelOutput::Text),
-        ],
-        true,
-      ),
-    ];
-    for (deployment, byok_enabled, profiles, ready) in cases {
-      let decision = decide(RoutePolicyInput {
-        slot: &slot,
-        deployment,
-        byok_enabled,
-        access_available: true,
-        profiles: &profiles,
-        target_override: None,
-        target_override_managed: false,
-      });
-      assert_eq!(matches!(decision, RouteDecision::Ready(_)), ready);
-    }
+    decide(RoutePolicyInput {
+      slot: &slot,
+      byok_enabled,
+      profiles,
+      target_override: None,
+      target_override_managed: false,
+    })
+  }
 
+  fn chosen(decision: RouteDecision, profiles: &[AuthorizedProviderProfile]) -> Vec<String> {
+    let RouteDecision::Ready(candidates) = decision else {
+      panic!("route should resolve");
+    };
+    candidates
+      .iter()
+      .map(|candidate| profiles[candidate.profile_index].profile_id.clone())
+      .collect()
+  }
+
+  #[test]
+  fn organization_profile_routes_without_byok() {
+    let managed = vec![profile("org", ProfileSource::Managed, "A", ModelOutput::Text)];
+    assert_eq!(chosen(route(false, &managed), &managed), vec!["org"]);
+    assert_eq!(chosen(route(true, &managed), &managed), vec!["org"]);
+    assert!(matches!(
+      route(true, &[]),
+      RouteDecision::NoRoute(RouteDecisionReason::ManagedPresetUnavailable)
+    ));
+  }
+
+  #[test]
+  fn byok_goes_first_and_falls_back_to_organization() {
     let profiles = vec![
       profile("byok", ProfileSource::Server, "B", ModelOutput::Text),
-      profile("managed", ProfileSource::Managed, "A", ModelOutput::Text),
+      profile("org", ProfileSource::Managed, "A", ModelOutput::Text),
     ];
-    assert!(matches!(
-      decide(RoutePolicyInput {
-        slot: &slot,
-        deployment: Deployment::Cloud,
-        byok_enabled: true,
-        access_available: false,
-        profiles: &profiles,
-        target_override: None,
-        target_override_managed: false,
-      }),
-      RouteDecision::Ready(_)
-    ));
-    assert!(matches!(
-      decide(RoutePolicyInput {
-        slot: &slot,
-        deployment: Deployment::Cloud,
-        byok_enabled: true,
-        access_available: false,
-        profiles: &profiles[1..],
-        target_override: None,
-        target_override_managed: false,
-      }),
-      RouteDecision::Denied(RouteDecisionReason::AccessUnavailable)
-    ));
+    assert_eq!(chosen(route(true, &profiles), &profiles), vec!["byok"]);
+    // BYOK apagado en el servidor: las claves propias se ignoran.
+    assert_eq!(chosen(route(false, &profiles), &profiles), vec!["org"]);
+
+    // Una clave propia que no sirve para la tarea no tapa a la organización.
+    let profiles = vec![
+      profile("byok", ProfileSource::Server, "B", ModelOutput::Image),
+      profile("org", ProfileSource::Managed, "A", ModelOutput::Text),
+    ];
+    assert_eq!(chosen(route(true, &profiles), &profiles), vec!["org"]);
   }
 
   #[test]
@@ -258,9 +228,7 @@ mod tests {
     };
     let RouteDecision::Ready(candidates) = decide(RoutePolicyInput {
       slot: &slot,
-      deployment: Deployment::Cloud,
       byok_enabled: true,
-      access_available: true,
       profiles: &profiles,
       target_override: Some(&target),
       target_override_managed: false,
@@ -271,6 +239,16 @@ mod tests {
       profiles[candidates[0].profile_index].models[candidates[0].model_index].model_id,
       "vendor/model:B"
     );
+    assert!(matches!(
+      decide(RoutePolicyInput {
+        slot: &slot,
+        byok_enabled: false,
+        profiles: &profiles,
+        target_override: Some(&target),
+        target_override_managed: false,
+      }),
+      RouteDecision::Denied(RouteDecisionReason::ByokDisabled)
+    ));
 
     let managed_target = TargetOverride {
       profile_id: "managed".to_string(),
@@ -278,9 +256,7 @@ mod tests {
     };
     let RouteDecision::Ready(candidates) = decide(RoutePolicyInput {
       slot: &slot,
-      deployment: Deployment::Cloud,
-      byok_enabled: true,
-      access_available: true,
+      byok_enabled: false,
       profiles: &profiles,
       target_override: Some(&managed_target),
       target_override_managed: true,
@@ -295,15 +271,7 @@ mod tests {
     let mut disabled = profile("disabled", ProfileSource::Server, "model:C", ModelOutput::Text);
     disabled.models[0].enabled = false;
     assert!(matches!(
-      decide(RoutePolicyInput {
-        slot: &slot,
-        deployment: Deployment::SelfHosted,
-        byok_enabled: true,
-        access_available: true,
-        profiles: &[disabled],
-        target_override: None,
-        target_override_managed: false,
-      }),
+      route(true, &[disabled]),
       RouteDecision::NoRoute(RouteDecisionReason::NoCompatibleTarget)
     ));
   }

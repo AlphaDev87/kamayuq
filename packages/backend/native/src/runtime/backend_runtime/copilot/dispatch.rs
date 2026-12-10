@@ -187,7 +187,7 @@ pub(super) fn compile_execution(
         source: match profile.source {
           crate::llm::route::ProfileSource::Server => "server",
           crate::llm::route::ProfileSource::Local => "local",
-          crate::llm::route::ProfileSource::Managed => "affine_cloud",
+          crate::llm::route::ProfileSource::Managed => "organization",
         },
         provider: profile.provider.clone(),
         model: target.model.clone(),

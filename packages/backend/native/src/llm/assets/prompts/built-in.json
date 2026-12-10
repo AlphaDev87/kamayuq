@@ -3,8 +3,7 @@
     "name": "Transcript audio",
     "action": "Transcript audio",
     "managedRoute": {
-      "targets": ["gemini-3.7-flash"],
-      "premiumTargets": ["gemini-3.7-flash"]
+      "targets": ["gemini-3.7-flash"]
     },
     "config": {
       "requireContent": false,
@@ -17,8 +16,7 @@
     "name": "Transcript audio structured",
     "action": "Transcript audio structured",
     "managedRoute": {
-      "targets": ["gemini-3.7-flash"],
-      "premiumTargets": ["gemini-3.7-flash"]
+      "targets": ["gemini-3.7-flash"]
     },
     "config": {
       "requireContent": false,
@@ -695,31 +693,26 @@
     "name": "Chat With AFFiNE AI",
     "managedRoute": {
       "targets": ["gpt-5.6-luna"],
-      "premiumTargets": ["gpt-5.6-luna"],
       "selectableTargets": [
         {
           "id": "luna",
           "modelId": "gpt-5.6-luna",
-          "displayName": "GPT 5.6 Luna",
-          "minimumTier": "standard"
+          "displayName": "GPT 5.6 Luna"
         },
         {
           "id": "terra",
           "modelId": "gpt-5.6-terra",
-          "displayName": "GPT 5.6 Terra",
-          "minimumTier": "premium"
+          "displayName": "GPT 5.6 Terra"
         },
         {
           "id": "gemini",
           "modelId": "gemini-3.7-flash",
-          "displayName": "Gemini 3.7 Flash",
-          "minimumTier": "premium"
+          "displayName": "Gemini 3.7 Flash"
         },
         {
           "id": "claude",
           "modelId": "claude-sonnet-4-6",
-          "displayName": "Claude Sonnet 4.6",
-          "minimumTier": "premium"
+          "displayName": "Claude Sonnet 4.6"
         }
       ]
     },

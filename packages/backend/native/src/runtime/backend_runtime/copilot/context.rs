@@ -55,7 +55,6 @@ pub(super) async fn load_profiles(
     &config.copilot,
     input.slot,
     input.built_in_route_id,
-    input.access.managed_tier,
     input.managed_target_id,
   )?);
   Ok(profiles)
@@ -177,15 +176,14 @@ fn load_managed_profiles(
   config: &CopilotRuntimeConfig,
   slot: &CatalogSlot,
   built_in_route_id: Option<&str>,
-  managed_tier: route::CopilotManagedTier,
   managed_target_id: Option<&str>,
 ) -> RuntimeResult<Vec<AuthorizedProviderProfile>> {
   let targets = if let Some(target_id) = managed_target_id {
     vec![
-      route::managed_selected_target(built_in_route_id, target_id, managed_tier)
+      route::managed_selected_target(built_in_route_id, target_id)
         .ok_or_else(|| RuntimeError::invalid_input("managed_target_unavailable"))?,
     ]
-  } else if let Some(targets) = route::managed_targets(slot, built_in_route_id, managed_tier) {
+  } else if let Some(targets) = route::managed_targets(slot, built_in_route_id) {
     targets
   } else {
     return Ok(Vec::new());

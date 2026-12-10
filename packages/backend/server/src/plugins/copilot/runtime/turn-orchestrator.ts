@@ -80,7 +80,6 @@ export class TurnOrchestrator {
           billingUnitId: prepared.latestTurn?.id,
           builtInRouteId: prepared.session.config.promptName,
           managedTargetId: routeTargetId,
-          quotaBackedRoutesAllowed: prepared.quotaBackedRoutesAllowed,
           retrievalScope: prepared.latestTurn?.scopeSnapshot?.retrieval,
           featureKind:
             selection.responseMode === 'image'

@@ -12,7 +12,6 @@ export interface AIModel {
   name: string;
   category: string;
   version: string;
-  available: boolean;
 }
 
 export class AIModelService extends Service {
@@ -45,10 +44,7 @@ export class AIModelService extends Service {
 
   setModel(modelId: string | undefined) {
     if (!this.workspaceId || !this.routeId) return;
-    if (
-      modelId &&
-      !this.models.value.find(model => model.id === modelId)?.available
-    ) {
+    if (modelId && !this.models.value.some(model => model.id === modelId)) {
       return;
     }
     this.modelId.value = modelId;
@@ -78,14 +74,13 @@ export class AIModelService extends Service {
         name: choice.displayName,
         category,
         version: choice.displayName.slice(category.length + 1),
-        available: choice.available,
       };
     });
     const selected = this.globalStateService.globalState.get<string>(
       this.storageKey(workspaceId, routeId)
     );
     const selectedAvailable = this.models.value.some(
-      model => model.id === selected && model.available
+      model => model.id === selected
     );
     this.modelId.value = selectedAvailable ? selected : undefined;
     if (selected && !selectedAvailable) {

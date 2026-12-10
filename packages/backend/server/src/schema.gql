@@ -611,10 +611,8 @@ type CopilotRouteOptions {
 }
 
 type CopilotRouteTarget {
-  available: Boolean!
   displayName: String!
   id: String!
-  minimumTier: String!
 }
 
 type CopilotSessionType {

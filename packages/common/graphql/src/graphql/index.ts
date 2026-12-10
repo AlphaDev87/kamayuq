@@ -1152,8 +1152,6 @@ export const getCopilotRouteOptionsQuery = {
         choices {
           id
           displayName
-          minimumTier
-          available
         }
       }
     }

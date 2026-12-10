@@ -715,10 +715,8 @@ export interface CopilotRouteOptions {
 
 export interface CopilotRouteTarget {
   __typename?: 'CopilotRouteTarget';
-  available: Scalars['Boolean']['output'];
   displayName: Scalars['String']['output'];
   id: Scalars['String']['output'];
-  minimumTier: Scalars['String']['output'];
 }
 
 export interface CopilotSessionType {
@@ -4923,8 +4921,6 @@ export type GetCopilotRouteOptionsQuery = {
           __typename?: 'CopilotRouteTarget';
           id: string;
           displayName: string;
-          minimumTier: string;
-          available: boolean;
         }>;
       } | null;
     };

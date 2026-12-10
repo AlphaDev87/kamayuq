@@ -267,10 +267,4 @@ export class CopilotTranscriptTaskModel extends BaseModel {
       data: { status: 'settled', settledAt: task.settledAt ?? new Date() },
     });
   }
-
-  async countSettledByUser(userId: string) {
-    return await this.db.aiTranscriptTask.count({
-      where: { userId, status: 'settled' },
-    });
-  }
 }

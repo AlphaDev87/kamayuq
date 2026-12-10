@@ -1,7 +1,7 @@
 import ava from 'ava';
 import { z } from 'zod';
 
-import { Config, CopilotQuotaExceeded } from '../../base';
+import { Config, NetworkError } from '../../base';
 import type { BackendRuntimeProvider } from '../../core/backend-runtime';
 import type { Models } from '../../models';
 import { CapabilityRuntime } from '../../plugins/copilot/runtime/capability-runtime';
@@ -67,7 +67,7 @@ function runtimeFixture(streamError?: string, enabled = true) {
       return events();
     },
     assertCopilotRoute: async () => {
-      throw new Error('access_unavailable');
+      throw new Error('llm_timeout: route check timed out');
     },
   } as unknown as BackendRuntimeProvider;
   const tools = { getTools: async () => ({}) } as unknown as ToolRuntime;
@@ -167,15 +167,14 @@ test('text streaming consumes native generic events', async t => {
     modelId: 'vendor/model:B',
   });
   await t.throwsAsync(runtime.assertRoute('chat.default', {}, {}), {
-    instanceOf: CopilotQuotaExceeded,
+    instanceOf: NetworkError,
+    message: 'route check timed out',
   });
-  const denied = runtimeFixture('access_unavailable').runtime;
+  const slow = runtimeFixture('llm_timeout: stream timed out').runtime;
   await t.throwsAsync(
     async () =>
-      await collect(
-        denied.streamText({}, [{ role: 'user', content: 'denied' }])
-      ),
-    { instanceOf: CopilotQuotaExceeded }
+      await collect(slow.streamText({}, [{ role: 'user', content: 'slow' }])),
+    { instanceOf: NetworkError, message: 'stream timed out' }
   );
 });
 
@@ -249,7 +248,12 @@ test('product event consumer records route activity and real usage', async t => 
       },
       {
         type: 'route_selected',
-        route: { ...route, source: 'affine_cloud', profileId: 'managed-1' },
+        route: { ...route, source: 'organization', profileId: 'managed-1' },
+      },
+      {
+        type: 'usage',
+        route: { ...route, source: 'organization', profileId: 'managed-1' },
+        usage: { input_tokens: 4, output_tokens: 3, total_tokens: 7 },
       },
       { type: 'route_failed', route, errorKind: 'upstream_error' },
     ],
@@ -261,6 +265,13 @@ test('product event consumer records route activity and real usage', async t => 
     completionTokens: 0,
     totalTokens: 0,
     cachedTokens: 0,
+  });
+  // El uso del perfil de la organización también queda registrado.
+  t.like(records[2], {
+    providerSource: 'organization',
+    promptTokens: 4,
+    completionTokens: 3,
+    totalTokens: 7,
   });
   t.deepEqual(activity, ['profile-1', 'profile-2']);
   t.deepEqual(failures, ['upstream_error']);

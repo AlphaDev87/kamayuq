@@ -82,16 +82,10 @@ test('target override is all-or-nothing and preserves opaque model ids', t => {
   );
 
   const route = llmGetBuiltInRouteOptions('Chat With AFFiNE AI');
-  t.is(route?.standardDefaultTargetId, 'luna');
-  t.is(route?.premiumDefaultTargetId, 'luna');
+  t.is(route?.defaultTargetId, 'luna');
   t.deepEqual(
-    route?.choices.map(choice => [choice.id, choice.minimumTier]),
-    [
-      ['luna', 'Standard'],
-      ['terra', 'Premium'],
-      ['gemini', 'Premium'],
-      ['claude', 'Premium'],
-    ]
+    route?.choices.map(choice => choice.id),
+    ['luna', 'terra', 'gemini', 'claude']
   );
 });
 

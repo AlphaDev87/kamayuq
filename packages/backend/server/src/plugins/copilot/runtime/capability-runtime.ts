@@ -82,14 +82,10 @@ export class CapabilityRuntime {
     const featureKind = (options.featureKind ?? 'chat') as ByokFeatureKind;
     const coverage = getByokSourceCoverage(featureKind);
     // kamayuq: sin planes ni cuota de IA. BYOK según lo que soporte cada
-    // función; todos los modelos (Premium) y sin límite de uso.
-    const serverByok = !!workspaceId && coverage.server;
-    const localByok = !!workspaceId && coverage.local;
+    // función; si no hay clave propia, se usa el perfil de la organización.
     return {
-      routeAllowed: true,
-      managedTier: 'Premium' as const,
-      serverByok,
-      localByok,
+      serverByok: !!workspaceId && coverage.server,
+      localByok: !!workspaceId && coverage.local,
     };
   }
 

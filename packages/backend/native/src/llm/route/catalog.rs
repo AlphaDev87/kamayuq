@@ -2,10 +2,7 @@ use llm_adapter::capability::{
   AttachmentKind, AttachmentSource, ModelFeature, ModelInput, ModelOutput, ModelRequirements,
 };
 
-use crate::llm::{
-  prompt_catalog::{built_in_managed_target, built_in_managed_targets},
-  route::CopilotManagedTier,
-};
+use crate::llm::prompt_catalog::{built_in_managed_target, built_in_managed_targets};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum RouteOperation {
@@ -24,30 +21,9 @@ pub(crate) struct CatalogSlot {
   pub(crate) requirements: ModelRequirements,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(crate) enum QuotaPolicy {
-  Metered,
-  Internal,
-  System,
-}
-
-pub(crate) fn quota_policy(slot: &CatalogSlot, built_in_route_id: Option<&str>) -> QuotaPolicy {
-  if matches!(slot.id, "index.embedding" | "search.rerank") {
-    QuotaPolicy::System
-  } else if built_in_route_id == Some("Summary as title") {
-    QuotaPolicy::Internal
-  } else {
-    QuotaPolicy::Metered
-  }
-}
-
-pub(crate) fn managed_targets(
-  slot: &CatalogSlot,
-  built_in_route_id: Option<&str>,
-  managed_tier: CopilotManagedTier,
-) -> Option<Vec<String>> {
+pub(crate) fn managed_targets(slot: &CatalogSlot, built_in_route_id: Option<&str>) -> Option<Vec<String>> {
   if let Some(route_id) = built_in_route_id {
-    return built_in_managed_targets(route_id, managed_tier == CopilotManagedTier::Premium).map(<[String]>::to_vec);
+    return built_in_managed_targets(route_id).map(<[String]>::to_vec);
   }
   match slot.id {
     "index.embedding" => Some(vec!["gemini-embedding-001".to_string()]),
@@ -56,17 +32,8 @@ pub(crate) fn managed_targets(
   }
 }
 
-pub(crate) fn managed_selected_target(
-  built_in_route_id: Option<&str>,
-  target_id: &str,
-  managed_tier: CopilotManagedTier,
-) -> Option<String> {
-  built_in_managed_target(
-    built_in_route_id?,
-    target_id,
-    managed_tier == CopilotManagedTier::Premium,
-  )
-  .map(|target| target.model_id.clone())
+pub(crate) fn managed_selected_target(built_in_route_id: Option<&str>, target_id: &str) -> Option<String> {
+  built_in_managed_target(built_in_route_id?, target_id).map(|target| target.model_id.clone())
 }
 
 pub(crate) fn slot(id: &str) -> Option<CatalogSlot> {
@@ -234,45 +201,21 @@ mod tests {
   fn managed_routes_are_built_in_by_prompt_or_system_slot() {
     let prompt_slot = slot("prompt.text").unwrap();
     assert_eq!(
-      managed_targets(&prompt_slot, Some("Summary as title"), CopilotManagedTier::Standard).unwrap(),
+      managed_targets(&prompt_slot, Some("Summary as title")).unwrap(),
       ["gpt-5.6-luna"]
     );
-    assert!(
-      managed_targets(
-        &prompt_slot,
-        Some("workflow:presentation"),
-        CopilotManagedTier::Standard
-      )
-      .is_none()
-    );
+    assert!(managed_targets(&prompt_slot, Some("workflow:presentation")).is_none());
     assert_eq!(
-      managed_targets(
-        &prompt_slot,
-        Some("Transcript audio structured"),
-        CopilotManagedTier::Premium
-      )
-      .unwrap(),
+      managed_targets(&prompt_slot, Some("Transcript audio structured")).unwrap(),
       ["gemini-3.7-flash"]
     );
     assert_eq!(
-      managed_targets(&slot("index.embedding").unwrap(), None, CopilotManagedTier::Standard).unwrap(),
+      managed_targets(&slot("index.embedding").unwrap(), None).unwrap(),
       ["gemini-embedding-001"]
     );
     assert_eq!(
-      managed_targets(&slot("search.rerank").unwrap(), None, CopilotManagedTier::Standard).unwrap(),
+      managed_targets(&slot("search.rerank").unwrap(), None).unwrap(),
       ["gpt-4o-mini"]
     );
-    assert!(matches!(
-      quota_policy(&prompt_slot, Some("Summary as title")),
-      QuotaPolicy::Internal
-    ));
-    assert!(matches!(
-      quota_policy(&prompt_slot, Some("Chat With AFFiNE AI")),
-      QuotaPolicy::Metered
-    ));
-    assert!(matches!(
-      quota_policy(&slot("index.embedding").unwrap(), None),
-      QuotaPolicy::System
-    ));
   }
 }

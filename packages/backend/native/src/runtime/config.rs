@@ -12,13 +12,12 @@ use sqlx::{PgPool, Row};
 use zeroize::Zeroizing;
 
 use super::{RuntimeError, RuntimeResult};
-use crate::llm::{Deployment, byok::ByokPolicy};
+use crate::llm::byok::ByokPolicy;
 
 pub(crate) struct BackendRuntimeConfig {
   pub(crate) database_url: String,
   pub(crate) invite_quota: InviteQuotaConfig,
   pub(crate) private_key: Arc<Zeroizing<String>>,
-  pub(crate) deployment: Deployment,
   pub(crate) copilot: CopilotRuntimeConfig,
 }
 
@@ -323,7 +322,7 @@ impl Default for InviteQuotaConfig {
 
 impl BackendRuntimeConfig {
   pub(crate) fn byok_policy(&self) -> ByokPolicy {
-    ByokPolicy::from(self.deployment, &self.copilot.byok)
+    ByokPolicy::from(&self.copilot.byok)
   }
 
   pub(crate) fn from_config_source(private_key: Option<String>, source: &ConfigSource) -> RuntimeResult<Self> {
@@ -341,7 +340,6 @@ impl BackendRuntimeConfig {
           .or_else(|| app_config.crypto.as_ref().and_then(|crypto| crypto.private_key.clone()))
           .unwrap_or_default(),
       )),
-      deployment: deployment_from_env(),
       copilot: app_config
         .copilot
         .take()
@@ -378,7 +376,6 @@ impl BackendRuntimeConfig {
       private_key: db_private_key
         .map(|key| Arc::new(Zeroizing::new(key)))
         .unwrap_or_else(|| Arc::clone(&self.private_key)),
-      deployment: self.deployment,
       copilot: app_config
         .copilot
         .take()
@@ -438,14 +435,6 @@ pub(super) fn validate_copilot_config(config: &CopilotRuntimeConfig) -> RuntimeR
     }
   }
   Ok(())
-}
-
-fn deployment_from_env() -> Deployment {
-  if env::var("DEPLOYMENT_TYPE").as_deref() == Ok("selfhosted") {
-    Deployment::SelfHosted
-  } else {
-    Deployment::Cloud
-  }
 }
 
 #[derive(Default, Deserialize)]
@@ -872,7 +861,6 @@ mod tests {
       database_url: "postgresql://active".to_string(),
       invite_quota: InviteQuotaConfig::default(),
       private_key: Arc::new(Zeroizing::new("active-private-key".to_string())),
-      deployment: Deployment::Cloud,
       copilot: CopilotRuntimeConfig::default(),
     };
     let empty = serde_json::Value::Object(Map::new());
