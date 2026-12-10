@@ -1,0 +1,78 @@
+# Arquitectura de la IA en Kamayuq
+
+Decisiones del 2026-12-09, fase 2b. Issues: #33 (proveedores, permisos y BYOK), #34 (escritura), #38 (reglas).
+
+## Punto de partida
+
+Hasta el corte, la IA de producción pasa por **Chasqui**, un servicio aparte que AFFiNE ve como proveedor OpenAI mediante un perfil BYOK. Chasqui corrige errores de Gemini, agrega reglas y escribe en el espacio de trabajo con `affine-mcp-server` y una cuenta dedicada. Casi toda su complejidad venía de estar afuera: no sabía quién escribía y tenía que adivinarlo.
+
+En kamayuq, la IA se integra en el servidor. Siempre se mejora lo que ya existe, sin piezas paralelas.
+
+## Capas que ya tiene kamayuq
+
+```
+Frontend (chat, acciones sobre texto)
+   │ GraphQL / streaming
+   ▼
+Servidor Node (packages/backend/server/src/plugins/copilot)
+   · sesiones, historial, permisos, contexto del espacio de trabajo
+   · herramientas: leer y buscar documentos, crear y editar, borradores
+   · embeddings y búsqueda semántica (pgvector)
+   ▼
+Capa nativa en Rust (packages/backend/native/src/llm)
+   · catálogo de prompts (assets/prompts/built-in.json)
+   · ruteo: qué perfil y qué modelo atiende cada pedido (route/policy.rs)
+   · adaptadores por proveedor (Gemini, Vertex, OpenAI, Anthropic, Cloudflare, FAL)
+   · ciclo de herramientas modelo → herramienta → modelo (host/tool_loop)
+   ▼
+Proveedor (Gemini, OpenAI, Anthropic…)
+```
+
+Es la arquitectura más usada hoy: una capa de abstracción de proveedores **dentro de la app**, con un adaptador por proveedor y herramientas que se ejecutan con el usuario y sus permisos.
+
+## Fuentes de clave
+
+| Fuente                                                                             | Quién pone la clave                   | Estado heredado de AFFiNE   | Kamayuq                                                |
+| ---------------------------------------------------------------------------------- | ------------------------------------- | --------------------------- | ------------------------------------------------------ |
+| Perfil de la organización (`ProfileSource::Managed`, `copilot.providers.profiles`) | Admin del servidor                    | Solo en la nube de AFFiNE   | **Camino principal**, configurado en el panel de admin |
+| BYOK personal                                                                      | Cada persona                          | No existe                   | **Siempre disponible** para cualquiera                 |
+| BYOK por espacio de trabajo                                                        | Dueño o admin del espacio de trabajo  | Única opción en self-hosted | Opcional, apagado por defecto                          |
+| BYOK local                                                                         | Cada persona, en la app de escritorio | Solo escritorio             | Sin cambios                                            |
+
+### Qué clave usa cada pedido
+
+1. La clave personal de la persona, si cargó una.
+2. La de la organización, si tiene permiso para usarla.
+3. Si no hay ninguna: aviso claro de cómo cargar su propia clave.
+
+### Quién puede usar la clave de la organización
+
+Los administradores y las personas que pertenecen a la organización. Primera versión: los administradores del servidor siempre, y el resto con una marca por usuario en el admin. Después se reemplaza por roles o por un sistema de permisos en el admin.
+
+## Reglas e instrucciones
+
+- **Instrucciones base:** fijas en el prompt del chat. Dicen lo que la IA puede hacer técnicamente y no se pueden pisar.
+- **Reglas de la organización:** texto libre que se edita en el **panel de admin**, no en una página del espacio de trabajo. Se agrega después de las instrucciones base y se aplica al chat, a las acciones sobre selección y a los borradores.
+
+## Acciones de la IA
+
+- Las herramientas internas corren en el ciclo de herramientas del servidor (`runtime/tool-runtime.ts`), sobre `DocWriter` y los servicios de documentos y bases de datos. No usan MCP.
+- La IA aplica los cambios **directo**, sin confirmación ni "Aplicar cambio": esos pasos solo existían para que Chasqui identificara a la persona.
+- Lo único que limita lo que puede hacer son **los permisos de la persona** (`PermissionAccess`), que se van a extender más adelante.
+- Queda un registro de cada pedido y de cada cambio: quién, qué, resultado, tokens y tiempos, sin el texto.
+
+## Proveedores
+
+- Gemini primero, después OpenAI y Anthropic. Agregar un proveedor = agregar o arreglar su adaptador en Rust.
+- Errores que tapaba Chasqui (vistos en el modo compatible con OpenAI); hay que comprobar cuáles siguen con el adaptador Gemini propio:
+  - esquemas de herramientas con `const`;
+  - `thought_signature` perdida entre pasos con herramientas;
+  - prueba _structured_ con 16 tokens;
+  - lotes de embeddings de más de 100 textos;
+  - `doc_compose` que pierde el pedido de la persona.
+- Tests con los pedidos reales grabados por Chasqui (`chasqui-agent/test/fixtures/affine-0.27.4/`).
+
+## Lo que no hacemos, y por qué
+
+- **Gateway aparte** (LiteLLM Proxy, Portkey, Cloudflare AI Gateway): con una sola app sería volver a tener un Chasqui. Si hacen falta muchos modelos sin escribir adaptadores, OpenRouter habla el formato de OpenAI y se carga como un perfil más.
+- **MCP para las herramientas internas:** MCP es para que IAs _externas_ usen la app. Kamayuq ya expone un servidor MCP por espacio de trabajo (`/api/workspaces/<id>/mcp`, solo lectura). Sumarle escritura queda para la fase de IA.
