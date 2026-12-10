@@ -15,6 +15,7 @@ import { IsFavoriteIcon } from '@affine/core/components/pure/icons';
 import { useDetailPageHeaderResponsive } from '@affine/core/desktop/pages/workspace/detail-page/use-header-responsive';
 import { WorkspaceDialogService } from '@affine/core/modules/dialogs';
 import { EditorService } from '@affine/core/modules/editor';
+import { HomeDocService } from '@affine/core/modules/home-doc';
 import {
   OPEN_IN_DESKTOP_APP_AVAILABLE,
   OpenInAppService,
@@ -33,6 +34,7 @@ import {
   EditIcon,
   FrameIcon,
   HistoryIcon,
+  HomeIcon,
   ImportIcon,
   InformationIcon,
   LocalWorkspaceIcon,
@@ -156,6 +158,21 @@ const PageHeaderMenuItem = ({
   const openInAppService = useServiceOptional(OpenInAppService);
 
   const { favorite, toggleFavorite } = useFavorite(pageId);
+
+  // Kamayuq (#32): página de inicio del espacio de trabajo (la eligen dueños y admins)
+  const homeDocService = useService(HomeDocService);
+  const homeDocId = useLiveData(homeDocService.homeDocId$);
+  const isHomeDoc = !!pageId && homeDocId === pageId;
+  const canSetHomeDoc = useGuard('Workspace_Settings_Update');
+  const handleToggleHomeDoc = useCallback(() => {
+    if (!pageId) return;
+    if (isHomeDoc) {
+      homeDocService.setHomeDoc(null);
+    } else {
+      homeDocService.setHomeDoc(pageId);
+      toast(t['com.affine.home-doc.set.success']());
+    }
+  }, [homeDocService, isHomeDoc, pageId, t]);
 
   const { duplicate } = useBlockSuiteMetaHelper();
 
@@ -376,6 +393,17 @@ const PageHeaderMenuItem = ({
           ? t['com.affine.favoritePageOperation.remove']()
           : t['com.affine.favoritePageOperation.add']()}
       </MenuItem>
+      {canSetHomeDoc && !isJournal && (
+        <MenuItem
+          data-testid="editor-option-menu-home-doc"
+          onSelect={handleToggleHomeDoc}
+          prefixIcon={<HomeIcon />}
+        >
+          {isHomeDoc
+            ? t['com.affine.home-doc.unset']()
+            : t['com.affine.home-doc.set']()}
+        </MenuItem>
+      )}
       <MenuSeparator />
       <MenuItem
         prefixIcon={<OpenInNewIcon />}

@@ -36,7 +36,8 @@ import { AppContainer } from '../../components/app-container';
  * - initCloud: boolean, if true, when user is logged in, create a cloud workspace
  */
 export const Component = ({
-  defaultIndexRoute = 'all',
+  // Kamayuq (#32): /home abre la página de inicio del espacio de trabajo, o /all si no tiene
+  defaultIndexRoute = 'home',
   children,
   fallback,
   createErrorFallback,

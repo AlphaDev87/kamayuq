@@ -6,6 +6,11 @@ export const workbenchRoutes = [
     lazy: () => import('./pages/workspace/chat/index'),
   },
   {
+    // Kamayuq (#32): entrada al espacio de trabajo → su página de inicio o /all
+    path: '/home',
+    lazy: () => import('./pages/workspace/home/index'),
+  },
+  {
     path: '/all',
     lazy: () => import('./pages/workspace/all-page/all-page'),
   },

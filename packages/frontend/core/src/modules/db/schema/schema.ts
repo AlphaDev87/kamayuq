@@ -54,6 +54,12 @@ export const AFFiNE_WORKSPACE_DB_SCHEMA = {
     id: f.string().primaryKey(),
     icon: f.json<IconData>(),
   },
+  // Kamayuq: configuración compartida por todo el espacio de trabajo (la de cada
+  // persona va en AFFiNE_WORKSPACE_USERDATA_DB_SCHEMA.settings). Ej.: la página de inicio.
+  settings: {
+    key: f.string().primaryKey(),
+    value: f.json(),
+  },
 } as const satisfies DBSchemaBuilder;
 export type AFFiNEWorkspaceDbSchema = typeof AFFiNE_WORKSPACE_DB_SCHEMA;
 
