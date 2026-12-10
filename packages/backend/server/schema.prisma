@@ -51,6 +51,7 @@ model User {
   workspaceCalendars          WorkspaceCalendar[]
   workspaceMemberLastAccesses WorkspaceMemberLastAccess[]
   quotaState                  EffectiveUserQuotaState?
+  byokConfigs                 AiWorkspaceByokConfig[]
 
   @@index([email])
   @@map("users")
@@ -837,9 +838,12 @@ model AiWorkspaceIgnoredDocs {
   @@map("ai_workspace_ignored_docs")
 }
 
+// Claves de IA propias (BYOK). Cada fila tiene un solo dueño: un espacio de
+// trabajo o una persona (clave personal).
 model AiWorkspaceByokConfig {
   id                   String    @id @default(uuid()) @db.VarChar
-  workspaceId          String    @map("workspace_id") @db.VarChar
+  workspaceId          String?   @map("workspace_id") @db.VarChar
+  userId               String?   @map("user_id") @db.VarChar
   provider             String    @db.VarChar
   name                 String    @db.VarChar
   description          String?   @db.VarChar
@@ -858,11 +862,14 @@ model AiWorkspaceByokConfig {
   createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspace Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([workspaceId, provider, name])
+  @@unique([userId, provider, name])
   @@index([workspaceId])
   @@index([workspaceId, provider, enabled, sortOrder])
+  @@index([userId, provider, enabled, sortOrder])
   @@map("ai_workspace_byok_configs")
 }
 
@@ -889,7 +896,7 @@ model AiUsageEvent {
   @@index([workspaceId, createdAt])
   @@index([workspaceId, providerSource, createdAt])
   @@index([featureKind, createdAt])
-  @@index([userId, providerSource, featureKind, billingUnitId], map: "ai_usage_events_quota_exempt_idx")
+  @@index([userId, providerSource, createdAt])
   @@map("ai_usage_events")
 }
 

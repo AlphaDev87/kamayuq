@@ -45,7 +45,8 @@ export const AddKeyModal = ({
   canAddLocalKey,
   gql,
 }: {
-  workspaceId: string;
+  /** Sin espacio de trabajo: clave personal. */
+  workspaceId?: string;
   settings: ByokSettings;
   editingKey: ByokKey | null;
   open: boolean;
@@ -188,6 +189,8 @@ export const AddKeyModal = ({
   const persist = useCallback(async () => {
     if (!gql) return;
     if (storage === ByokStorage.local) {
+      // Las claves locales del escritorio son siempre de un espacio de trabajo.
+      if (!workspaceId) return;
       const saved = await upsertLocalKey(workspaceId, {
         id:
           editingKey?.storage === ByokStorage.local

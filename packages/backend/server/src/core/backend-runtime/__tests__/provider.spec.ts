@@ -54,6 +54,7 @@ test('backend-runtime provider measures explicit typed methods', async t => {
     slot: 'transcript.audio',
     access: {
       organization: true,
+      userByok: false,
       serverByok: true,
       localByok: false,
     },

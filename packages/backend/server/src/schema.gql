@@ -723,7 +723,9 @@ input CreateWorkspaceByokProfileInput {
   enabled: Boolean!
   name: String!
   provider: ByokProvider!
-  workspaceId: String!
+
+  """Sin espacio de trabajo: clave personal de quien hace el pedido"""
+  workspaceId: String
 }
 
 type CredentialsRequirementType {
@@ -1530,7 +1532,12 @@ type Mutation {
   """Delete a user account"""
   deleteUser(id: String!): DeleteAccount!
   deleteWorkspace(id: String!): Boolean!
-  deleteWorkspaceByokProfile(profileId: ID!, workspaceId: String!): Boolean!
+  deleteWorkspaceByokProfile(
+    profileId: ID!
+
+    """Sin espacio de trabajo: clave personal de quien hace el pedido"""
+    workspaceId: String
+  ): Boolean!
 
   """Reenable an banned user"""
   enableUser(id: String!): UserType!
@@ -1821,13 +1828,17 @@ input ProbeWorkspaceByokDraftInput {
   expectedRevision: SafeInt
   profileId: ID
   provider: ByokProvider!
-  workspaceId: String!
+
+  """Sin espacio de trabajo: clave personal de quien hace el pedido"""
+  workspaceId: String
 }
 
 input ProbeWorkspaceByokProfileInput {
   checks: [WorkspaceByokProbeCheckInput!]!
   profileId: ID!
-  workspaceId: String!
+
+  """Sin espacio de trabajo: clave personal de quien hace el pedido"""
+  workspaceId: String
 }
 
 """The mode which the public doc default in"""
@@ -1939,7 +1950,9 @@ type RemoveAvatar {
 
 input ReorderWorkspaceByokProfilesInput {
   profiles: [WorkspaceByokProfileOrderInput!]!
-  workspaceId: String!
+
+  """Sin espacio de trabajo: clave personal de quien hace el pedido"""
+  workspaceId: String
 }
 
 input ReplaceWorkspaceByokProfileInput {
@@ -1950,7 +1963,9 @@ input ReplaceWorkspaceByokProfileInput {
   expectedRevision: SafeInt!
   name: String!
   profileId: ID!
-  workspaceId: String!
+
+  """Sin espacio de trabajo: clave personal de quien hace el pedido"""
+  workspaceId: String
 }
 
 input ReplyCreateInput {
@@ -2007,7 +2022,9 @@ input RotateWorkspaceByokCredentialInput {
   credential: String!
   expectedRevision: SafeInt!
   profileId: ID!
-  workspaceId: String!
+
+  """Sin espacio de trabajo: clave personal de quien hace el pedido"""
+  workspaceId: String
 }
 
 type RuntimeConfigNotFoundDataType {
@@ -2406,6 +2423,12 @@ type UserSettingsType {
 type UserType {
   """User avatar url"""
   avatarUrl: String
+
+  """Claves de IA personales"""
+  byokSettings: WorkspaceByokSettingsType!
+
+  """Uso de las claves de IA personales"""
+  byokUsage(from: DateTime!, to: DateTime!): [WorkspaceByokUsagePointType!]!
   calendarAccounts: [CalendarAccountObjectType!]!
   copilot(workspaceId: String): Copilot!
 
@@ -2566,15 +2589,20 @@ type WorkspaceByokProfileType {
   provider: ByokProvider!
   revision: SafeInt!
   sortOrder: SafeInt!
+
+  """Persona dueña de la clave, si es personal"""
+  userId: String
   validation: WorkspaceByokValidationType
-  workspaceId: String!
+
+  """Espacio de trabajo dueño de la clave; vacío si es personal"""
+  workspaceId: String
 }
 
 type WorkspaceByokSettingsType {
   catalog: WorkspaceByokCatalogType!
   policy: WorkspaceByokPolicyType!
   profiles: [WorkspaceByokProfileType!]!
-  workspaceId: String!
+  workspaceId: String
 }
 
 type WorkspaceByokUsagePointType {

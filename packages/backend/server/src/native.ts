@@ -78,6 +78,7 @@ export type {
   ByokModelDeclarationInput,
   ByokModelProbeCheckOutput,
   ByokModelProbeOutput,
+  ByokOwnerInput,
   ByokPolicyOutput,
   ByokProbeCheckInput,
   ByokProbeResultOutput,

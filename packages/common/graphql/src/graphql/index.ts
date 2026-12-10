@@ -6,6 +6,80 @@ export interface GraphQLQuery {
   file?: boolean;
   deprecations?: string[];
 }
+export const byokSettingsFragment = `fragment ByokSettings on WorkspaceByokSettingsType {
+  workspaceId
+  policy {
+    enabled
+    allowedProviders
+    customEndpointMode
+    privateEndpointSupported
+  }
+  catalog {
+    version
+    providers {
+      provider
+      models {
+        modelId
+        displayName
+        recommended
+        capabilities {
+          input
+          output
+          features
+          attachmentKinds
+          attachmentSources
+        }
+      }
+    }
+  }
+  profiles {
+    profileId
+    provider
+    name
+    description
+    enabled
+    sortOrder
+    revision
+    definition {
+      endpoint {
+        kind
+        url
+        dialect
+      }
+      models {
+        modelId
+        enabled
+        capabilities {
+          input
+          output
+          features
+          attachmentKinds
+          attachmentSources
+        }
+      }
+    }
+    validation {
+      definitionFingerprint
+      credentialGeneration
+      connection {
+        kind
+        testedAt
+        errorKind
+      }
+      models {
+        modelId
+        checks {
+          operation
+          status {
+            kind
+            testedAt
+            errorKind
+          }
+        }
+      }
+    }
+  }
+}`;
 export const copilotChatHistoryFragment = `fragment CopilotChatHistory on CopilotHistories {
   sessionId
   workspaceId
@@ -2392,6 +2466,25 @@ export const uploadAvatarMutation = {
   file: true,
 };
 
+export const userByokSettingsQuery = {
+  id: 'userByokSettingsQuery' as const,
+  op: 'userByokSettings',
+  query: `query userByokSettings($from: DateTime!, $to: DateTime!) {
+  currentUser {
+    id
+    byokSettings {
+      ...ByokSettings
+    }
+    byokUsage(from: $from, to: $to) {
+      date
+      featureKind
+      totalTokens
+    }
+  }
+}
+${byokSettingsFragment}`,
+};
+
 export const verifyEmailMutation = {
   id: 'verifyEmailMutation' as const,
   op: 'verifyEmail',
@@ -2418,7 +2511,7 @@ export const workspaceBlobQuotaQuery = {
 export const deleteWorkspaceByokProfileMutation = {
   id: 'deleteWorkspaceByokProfileMutation' as const,
   op: 'deleteWorkspaceByokProfile',
-  query: `mutation deleteWorkspaceByokProfile($workspaceId: String!, $profileId: ID!) {
+  query: `mutation deleteWorkspaceByokProfile($workspaceId: String, $profileId: ID!) {
   deleteWorkspaceByokProfile(workspaceId: $workspaceId, profileId: $profileId)
 }`,
 };
@@ -2537,78 +2630,7 @@ export const workspaceByokSettingsQuery = {
   workspace(id: $id) {
     id
     byokSettings {
-      workspaceId
-      policy {
-        enabled
-        allowedProviders
-        customEndpointMode
-        privateEndpointSupported
-      }
-      catalog {
-        version
-        providers {
-          provider
-          models {
-            modelId
-            displayName
-            recommended
-            capabilities {
-              input
-              output
-              features
-              attachmentKinds
-              attachmentSources
-            }
-          }
-        }
-      }
-      profiles {
-        profileId
-        provider
-        name
-        description
-        enabled
-        sortOrder
-        revision
-        definition {
-          endpoint {
-            kind
-            url
-            dialect
-          }
-          models {
-            modelId
-            enabled
-            capabilities {
-              input
-              output
-              features
-              attachmentKinds
-              attachmentSources
-            }
-          }
-        }
-        validation {
-          definitionFingerprint
-          credentialGeneration
-          connection {
-            kind
-            testedAt
-            errorKind
-          }
-          models {
-            modelId
-            checks {
-              operation
-              status {
-                kind
-                testedAt
-                errorKind
-              }
-            }
-          }
-        }
-      }
+      ...ByokSettings
     }
     byokUsage(from: $from, to: $to) {
       date
@@ -2616,7 +2638,8 @@ export const workspaceByokSettingsQuery = {
       totalTokens
     }
   }
-}`,
+}
+${byokSettingsFragment}`,
 };
 
 export const setEnableAiMutation = {

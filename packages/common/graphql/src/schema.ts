@@ -841,7 +841,8 @@ export interface CreateWorkspaceByokProfileInput {
   enabled: Scalars['Boolean']['input'];
   name: Scalars['String']['input'];
   provider: ByokProvider;
-  workspaceId: Scalars['String']['input'];
+  /** Sin espacio de trabajo: clave personal de quien hace el pedido */
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
 export interface CredentialsRequirementType {
@@ -1929,7 +1930,7 @@ export interface MutationDeleteWorkspaceArgs {
 
 export interface MutationDeleteWorkspaceByokProfileArgs {
   profileId: Scalars['ID']['input'];
-  workspaceId: Scalars['String']['input'];
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
 export interface MutationEnableUserArgs {
@@ -2387,13 +2388,15 @@ export interface ProbeWorkspaceByokDraftInput {
   expectedRevision?: InputMaybe<Scalars['SafeInt']['input']>;
   profileId?: InputMaybe<Scalars['ID']['input']>;
   provider: ByokProvider;
-  workspaceId: Scalars['String']['input'];
+  /** Sin espacio de trabajo: clave personal de quien hace el pedido */
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
 export interface ProbeWorkspaceByokProfileInput {
   checks: Array<WorkspaceByokProbeCheckInput>;
   profileId: Scalars['ID']['input'];
-  workspaceId: Scalars['String']['input'];
+  /** Sin espacio de trabajo: clave personal de quien hace el pedido */
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
 /** The mode which the public doc default in */
@@ -2566,7 +2569,8 @@ export interface RemoveAvatar {
 
 export interface ReorderWorkspaceByokProfilesInput {
   profiles: Array<WorkspaceByokProfileOrderInput>;
-  workspaceId: Scalars['String']['input'];
+  /** Sin espacio de trabajo: clave personal de quien hace el pedido */
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
 export interface ReplaceWorkspaceByokProfileInput {
@@ -2577,7 +2581,8 @@ export interface ReplaceWorkspaceByokProfileInput {
   expectedRevision: Scalars['SafeInt']['input'];
   name: Scalars['String']['input'];
   profileId: Scalars['ID']['input'];
-  workspaceId: Scalars['String']['input'];
+  /** Sin espacio de trabajo: clave personal de quien hace el pedido */
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
 export interface ReplyCreateInput {
@@ -2630,7 +2635,8 @@ export interface RotateWorkspaceByokCredentialInput {
   credential: Scalars['String']['input'];
   expectedRevision: Scalars['SafeInt']['input'];
   profileId: Scalars['ID']['input'];
-  workspaceId: Scalars['String']['input'];
+  /** Sin espacio de trabajo: clave personal de quien hace el pedido */
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
 export interface RuntimeConfigNotFoundDataType {
@@ -3041,6 +3047,10 @@ export interface UserType {
   __typename?: 'UserType';
   /** User avatar url */
   avatarUrl: Maybe<Scalars['String']['output']>;
+  /** Claves de IA personales */
+  byokSettings: WorkspaceByokSettingsType;
+  /** Uso de las claves de IA personales */
+  byokUsage: Array<WorkspaceByokUsagePointType>;
   calendarAccounts: Array<CalendarAccountObjectType>;
   copilot: Copilot;
   /**
@@ -3069,6 +3079,11 @@ export interface UserType {
   settings: UserSettingsType;
   /** @deprecated use auth session exchange instead */
   token: TokenType;
+}
+
+export interface UserTypeByokUsageArgs {
+  from: Scalars['DateTime']['input'];
+  to: Scalars['DateTime']['input'];
 }
 
 export interface UserTypeCopilotArgs {
@@ -3219,8 +3234,11 @@ export interface WorkspaceByokProfileType {
   provider: ByokProvider;
   revision: Scalars['SafeInt']['output'];
   sortOrder: Scalars['SafeInt']['output'];
+  /** Persona dueña de la clave, si es personal */
+  userId: Maybe<Scalars['String']['output']>;
   validation: Maybe<WorkspaceByokValidationType>;
-  workspaceId: Scalars['String']['output'];
+  /** Espacio de trabajo dueño de la clave; vacío si es personal */
+  workspaceId: Maybe<Scalars['String']['output']>;
 }
 
 export interface WorkspaceByokSettingsType {
@@ -3228,7 +3246,7 @@ export interface WorkspaceByokSettingsType {
   catalog: WorkspaceByokCatalogType;
   policy: WorkspaceByokPolicyType;
   profiles: Array<WorkspaceByokProfileType>;
-  workspaceId: Scalars['String']['output'];
+  workspaceId: Maybe<Scalars['String']['output']>;
 }
 
 export interface WorkspaceByokUsagePointType {
@@ -5633,6 +5651,97 @@ export type GetDocRolePermissionsQuery = {
   };
 };
 
+export type ByokSettingsFragment = {
+  __typename?: 'WorkspaceByokSettingsType';
+  workspaceId: string | null;
+  policy: {
+    __typename?: 'WorkspaceByokPolicyType';
+    enabled: boolean;
+    allowedProviders: Array<ByokProvider>;
+    customEndpointMode: ByokCustomEndpointMode;
+    privateEndpointSupported: boolean;
+  };
+  catalog: {
+    __typename?: 'WorkspaceByokCatalogType';
+    version: string;
+    providers: Array<{
+      __typename?: 'WorkspaceByokCatalogProviderType';
+      provider: ByokProvider;
+      models: Array<{
+        __typename?: 'WorkspaceByokCatalogModelType';
+        modelId: string;
+        displayName: string;
+        recommended: boolean;
+        capabilities: Array<{
+          __typename?: 'WorkspaceByokCapabilityType';
+          input: Array<ByokModelInput>;
+          output: Array<ByokModelOutput>;
+          features: Array<ByokModelFeature>;
+          attachmentKinds: Array<ByokAttachmentKind>;
+          attachmentSources: Array<ByokAttachmentSource>;
+        }>;
+      }>;
+    }>;
+  };
+  profiles: Array<{
+    __typename?: 'WorkspaceByokProfileType';
+    profileId: string;
+    provider: ByokProvider;
+    name: string;
+    description: string | null;
+    enabled: boolean;
+    sortOrder: number;
+    revision: number;
+    definition: {
+      __typename?: 'WorkspaceByokProfileDefinitionType';
+      endpoint: {
+        __typename?: 'WorkspaceByokEndpointType';
+        kind: ByokEndpointKind;
+        url: string | null;
+        dialect: ByokOpenAiDialect | null;
+      };
+      models: Array<{
+        __typename?: 'WorkspaceByokModelDeclarationType';
+        modelId: string;
+        enabled: boolean;
+        capabilities: Array<{
+          __typename?: 'WorkspaceByokCapabilityType';
+          input: Array<ByokModelInput>;
+          output: Array<ByokModelOutput>;
+          features: Array<ByokModelFeature>;
+          attachmentKinds: Array<ByokAttachmentKind>;
+          attachmentSources: Array<ByokAttachmentSource>;
+        }>;
+      }>;
+    };
+    validation: {
+      __typename?: 'WorkspaceByokValidationType';
+      definitionFingerprint: string;
+      credentialGeneration: number;
+      connection: {
+        __typename?: 'WorkspaceByokProbeStatusType';
+        kind: ByokProbeStatusKind;
+        testedAt: string | null;
+        errorKind: string | null;
+      };
+      models: Array<{
+        __typename?: 'WorkspaceByokModelProbeType';
+        modelId: string;
+        checks: Array<{
+          __typename?: 'WorkspaceByokModelProbeCheckType';
+          operation: ByokProbeOperation;
+          status: {
+            __typename?: 'WorkspaceByokProbeStatusType';
+            kind: ByokProbeStatusKind;
+            testedAt: string | null;
+            errorKind: string | null;
+          };
+        }>;
+      }>;
+    } | null;
+  }>;
+};
+
 export type CopilotChatHistoryFragment = {
   __typename?: 'CopilotHistories';
   sessionId: string;
@@ -6633,6 +6742,115 @@ export type UploadAvatarMutation = {
   };
 };
 
+export type UserByokSettingsQueryVariables = Exact<{
+  from: Scalars['DateTime']['input'];
+  to: Scalars['DateTime']['input'];
+}>;
+
+export type UserByokSettingsQuery = {
+  __typename?: 'Query';
+  currentUser: {
+    __typename?: 'UserType';
+    id: string;
+    byokSettings: {
+      __typename?: 'WorkspaceByokSettingsType';
+      workspaceId: string | null;
+      policy: {
+        __typename?: 'WorkspaceByokPolicyType';
+        enabled: boolean;
+        allowedProviders: Array<ByokProvider>;
+        customEndpointMode: ByokCustomEndpointMode;
+        privateEndpointSupported: boolean;
+      };
+      catalog: {
+        __typename?: 'WorkspaceByokCatalogType';
+        version: string;
+        providers: Array<{
+          __typename?: 'WorkspaceByokCatalogProviderType';
+          provider: ByokProvider;
+          models: Array<{
+            __typename?: 'WorkspaceByokCatalogModelType';
+            modelId: string;
+            displayName: string;
+            recommended: boolean;
+            capabilities: Array<{
+              __typename?: 'WorkspaceByokCapabilityType';
+              input: Array<ByokModelInput>;
+              output: Array<ByokModelOutput>;
+              features: Array<ByokModelFeature>;
+              attachmentKinds: Array<ByokAttachmentKind>;
+              attachmentSources: Array<ByokAttachmentSource>;
+            }>;
+          }>;
+        }>;
+      };
+      profiles: Array<{
+        __typename?: 'WorkspaceByokProfileType';
+        profileId: string;
+        provider: ByokProvider;
+        name: string;
+        description: string | null;
+        enabled: boolean;
+        sortOrder: number;
+        revision: number;
+        definition: {
+          __typename?: 'WorkspaceByokProfileDefinitionType';
+          endpoint: {
+            __typename?: 'WorkspaceByokEndpointType';
+            kind: ByokEndpointKind;
+            url: string | null;
+            dialect: ByokOpenAiDialect | null;
+          };
+          models: Array<{
+            __typename?: 'WorkspaceByokModelDeclarationType';
+            modelId: string;
+            enabled: boolean;
+            capabilities: Array<{
+              __typename?: 'WorkspaceByokCapabilityType';
+              input: Array<ByokModelInput>;
+              output: Array<ByokModelOutput>;
+              features: Array<ByokModelFeature>;
+              attachmentKinds: Array<ByokAttachmentKind>;
+              attachmentSources: Array<ByokAttachmentSource>;
+            }>;
+          }>;
+        };
+        validation: {
+          __typename?: 'WorkspaceByokValidationType';
+          definitionFingerprint: string;
+          credentialGeneration: number;
+          connection: {
+            __typename?: 'WorkspaceByokProbeStatusType';
+            kind: ByokProbeStatusKind;
+            testedAt: string | null;
+            errorKind: string | null;
+          };
+          models: Array<{
+            __typename?: 'WorkspaceByokModelProbeType';
+            modelId: string;
+            checks: Array<{
+              __typename?: 'WorkspaceByokModelProbeCheckType';
+              operation: ByokProbeOperation;
+              status: {
+                __typename?: 'WorkspaceByokProbeStatusType';
+                kind: ByokProbeStatusKind;
+                testedAt: string | null;
+                errorKind: string | null;
+              };
+            }>;
+          }>;
+        } | null;
+      }>;
+    };
+    byokUsage: Array<{
+      __typename?: 'WorkspaceByokUsagePointType';
+      date: string;
+      featureKind: string;
+      totalTokens: number;
+    }>;
+  } | null;
+};
+
 export type VerifyEmailMutationVariables = Exact<{
   token: Scalars['String']['input'];
 }>;
@@ -6662,7 +6880,7 @@ export type WorkspaceBlobQuotaQuery = {
 };
 
 export type DeleteWorkspaceByokProfileMutationVariables = Exact<{
-  workspaceId: Scalars['String']['input'];
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
   profileId: Scalars['ID']['input'];
 }>;
 
@@ -6813,7 +7031,7 @@ export type WorkspaceByokSettingsQuery = {
     id: string;
     byokSettings: {
       __typename?: 'WorkspaceByokSettingsType';
-      workspaceId: string;
+      workspaceId: string | null;
       policy: {
         __typename?: 'WorkspaceByokPolicyType';
         enabled: boolean;
@@ -7367,6 +7585,11 @@ export type Queries =
       name: 'serverConfigQuery';
       variables: ServerConfigQueryVariables;
       response: ServerConfigQuery;
+    }
+  | {
+      name: 'userByokSettingsQuery';
+      variables: UserByokSettingsQueryVariables;
+      response: UserByokSettingsQuery;
     }
   | {
       name: 'workspaceBlobQuotaQuery';

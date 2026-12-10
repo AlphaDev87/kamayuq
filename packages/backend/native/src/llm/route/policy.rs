@@ -8,9 +8,25 @@ use crate::llm::byok::ByokModelDeclaration;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum ProfileSource {
+  /// Clave personal de quien hace el pedido.
+  Personal,
+  /// Clave del espacio de trabajo.
   Server,
+  /// Clave local de la app de escritorio.
   Local,
+  /// Perfil de la organización.
   Managed,
+}
+
+impl ProfileSource {
+  /// Prioridad entre las claves propias: la personal primero.
+  fn rank(self) -> u8 {
+    match self {
+      Self::Personal => 0,
+      Self::Server | Self::Local => 1,
+      Self::Managed => 2,
+    }
+  }
 }
 
 pub(crate) struct AuthorizedProviderProfile {
@@ -123,7 +139,7 @@ fn compatible_targets(input: &RoutePolicyInput<'_>, managed: bool) -> Vec<Author
     .enumerate()
     .filter(|(_, profile)| (profile.source == ProfileSource::Managed) == managed)
     .collect::<Vec<_>>();
-  profiles.sort_by_key(|(_, profile)| profile.sort_order);
+  profiles.sort_by_key(|(_, profile)| (profile.source.rank(), profile.sort_order));
   profiles
     .into_iter()
     .flat_map(|(profile_index, profile)| {
@@ -318,5 +334,17 @@ mod tests {
       decide_for(&profiles, Some(&org_target), true),
       RouteDecision::Denied(RouteDecisionReason::OrganizationNotAllowed)
     ));
+  }
+
+  #[test]
+  fn personal_keys_go_before_workspace_keys() {
+    let mut workspace = profile("workspace", ProfileSource::Server, "B", ModelOutput::Text);
+    workspace.sort_order = -1;
+    let profiles = vec![
+      workspace,
+      profile("org", ProfileSource::Managed, "A", ModelOutput::Text),
+      profile("mine", ProfileSource::Personal, "C", ModelOutput::Text),
+    ];
+    assert_eq!(chosen(route(true, &profiles), &profiles), vec!["mine", "workspace"]);
   }
 }

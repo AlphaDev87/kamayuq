@@ -4,11 +4,11 @@ use llm_adapter::{
 };
 use sqlx::{FromRow, PgPool, Row};
 
-use super::super::{LocalLeasePayload, RuntimeError, RuntimeResult, token_hash};
+use super::super::{LocalLeasePayload, RuntimeError, RuntimeResult, byok::ByokOwner, token_hash};
 use crate::{
   llm::{
     CopilotAccessProjection,
-    byok::{ByokEndpoint, ByokPolicy, ByokProfileDefinition, local_aad, server_aad},
+    byok::{ByokEndpoint, ByokPolicy, ByokProfileDefinition, local_aad},
     route::{self, AuthorizedProviderProfile, CatalogSlot, CredentialRef, ProfileSource},
   },
   runtime::{BackendRuntimeConfig, CopilotManagedProfileConfig, CopilotRuntimeConfig},
@@ -17,7 +17,6 @@ use crate::{
 #[derive(FromRow)]
 struct ServerProfileRow {
   id: String,
-  workspace_id: String,
   provider: String,
   encrypted_api_key: String,
   definition: serde_json::Value,
@@ -41,10 +40,17 @@ pub(super) async fn load_profiles(
 ) -> RuntimeResult<Vec<AuthorizedProviderProfile>> {
   let mut profiles = Vec::new();
   let policy = config.byok_policy();
+  // Orden: clave personal, clave del espacio de trabajo, clave local del
+  // escritorio y, al final, la organización (route::decide respeta la fuente).
+  if let Some(user_id) = input.user_id
+    && input.access.user_byok
+  {
+    profiles.extend(load_stored_profiles(pool, &ByokOwner::User(user_id.to_string()), &policy).await?);
+  }
   if let Some(workspace_id) = input.workspace_id
     && input.access.server_byok
   {
-    profiles.extend(load_server_profiles(pool, workspace_id, &policy).await?);
+    profiles.extend(load_stored_profiles(pool, &ByokOwner::Workspace(workspace_id.to_string()), &policy).await?);
   }
   if let (Some(workspace_id), Some(user_id), Some(lease_id)) = (input.workspace_id, input.user_id, input.local_lease_id)
     && input.access.local_byok
@@ -62,20 +68,26 @@ pub(super) async fn load_profiles(
   Ok(profiles)
 }
 
-async fn load_server_profiles(
+/// Claves guardadas en el servidor: las de un espacio de trabajo o las de una
+/// persona.
+async fn load_stored_profiles(
   pool: &PgPool,
-  workspace_id: &str,
+  owner: &ByokOwner,
   policy: &ByokPolicy,
 ) -> RuntimeResult<Vec<AuthorizedProviderProfile>> {
-  let rows = sqlx::query_as::<_, ServerProfileRow>(
+  let source = match owner {
+    ByokOwner::Workspace(_) => ProfileSource::Server,
+    ByokOwner::User(_) => ProfileSource::Personal,
+  };
+  let rows = sqlx::query_as::<_, ServerProfileRow>(&owner.sql(
     r#"
-    SELECT id, workspace_id, provider, encrypted_api_key, definition, sort_order
+    SELECT id, provider, encrypted_api_key, definition, sort_order
     FROM ai_workspace_byok_configs
-    WHERE workspace_id = $1 AND enabled = TRUE
+    WHERE OWNER = $1 AND enabled = TRUE
     ORDER BY sort_order ASC, created_at ASC
     "#,
-  )
-  .bind(workspace_id)
+  ))
+  .bind(owner.id())
   .fetch_all(pool)
   .await
   .map_err(|error| RuntimeError::database("load authorized BYOK profiles failed", error))?;
@@ -92,15 +104,10 @@ async fn load_server_profiles(
       if !policy.allows(&row.provider, &definition.endpoint) {
         return None;
       }
-      let aad = server_aad(
-        &row.workspace_id,
-        &row.id,
-        &row.provider,
-        definition.endpoint_identity(),
-      );
+      let aad = owner.aad(&row.id, &row.provider, definition.endpoint_identity());
       Some(Ok(authorized_byok_profile(
         row.id,
-        ProfileSource::Server,
+        source,
         row.provider,
         definition,
         policy,

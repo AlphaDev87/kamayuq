@@ -1,5 +1,6 @@
 import {
   type ByokProvider,
+  type ByokSettingsFragment,
   type GraphQLQuery,
   type QueryOptions,
   type QueryResponse,
@@ -13,7 +14,7 @@ export const ByokStorage = {
 export type ByokStorage = (typeof ByokStorage)[keyof typeof ByokStorage];
 
 export type ByokDefinition =
-  WorkspaceByokSettingsQuery['workspace']['byokSettings']['profiles'][number]['definition'];
+  ByokSettingsFragment['profiles'][number]['definition'];
 
 type ByokKeyBase = {
   id: string;
@@ -25,7 +26,7 @@ type ByokKeyBase = {
   sortOrder: number;
   definition: ByokDefinition;
   capabilities: string[];
-  validation?: WorkspaceByokSettingsQuery['workspace']['byokSettings']['profiles'][number]['validation'];
+  validation?: ByokSettingsFragment['profiles'][number]['validation'];
 };
 
 export type ByokKey = ByokKeyBase &
@@ -45,10 +46,7 @@ export type LocalByokKeyInput = Pick<
   | 'definition'
 > & { credential: string };
 
-export type ByokSettings = Omit<
-  WorkspaceByokSettingsQuery['workspace']['byokSettings'],
-  'profiles'
-> & {
+export type ByokSettings = Omit<ByokSettingsFragment, 'profiles'> & {
   keys: ByokKey[];
   localStorageSupported: boolean;
 };

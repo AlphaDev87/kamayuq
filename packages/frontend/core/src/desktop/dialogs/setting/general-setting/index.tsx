@@ -4,6 +4,7 @@ import { FeatureFlagService } from '@affine/core/modules/feature-flag';
 import { MeetingSettingsService } from '@affine/core/modules/media/services/meeting-settings';
 import { useI18n } from '@affine/i18n';
 import {
+  AiIcon,
   AppearanceIcon,
   ExperimentIcon,
   FolderIcon,
@@ -18,6 +19,7 @@ import { useEffect, useMemo } from 'react';
 
 import { AuthService } from '../../../../modules/cloud';
 import type { SettingSidebarItem, SettingState } from '../types';
+import { PersonalByokSetting } from '../workspace-setting/byok';
 import { AboutAffine } from './about';
 import { AppearanceSettings } from './appearance';
 import { BackupSettingPanel } from './backup';
@@ -75,6 +77,12 @@ export const useGeneralSettingList = (): GeneralSettingList => {
         title: t['com.affine.setting.notifications'](),
         icon: <NotificationIcon />,
         testId: 'notifications-panel-trigger',
+      });
+      settings.push({
+        key: 'ai-keys',
+        title: t['com.affine.settings.workspace.byok.personal.tab'](),
+        icon: <AiIcon />,
+        testId: 'ai-keys-panel-trigger',
       });
     }
     if (enableEditorSettings) {
@@ -150,6 +158,8 @@ export const GeneralSetting = ({ activeTab }: GeneralSettingProps) => {
       return <ExperimentalFeatures />;
     case 'backup':
       return <BackupSettingPanel />;
+    case 'ai-keys':
+      return <PersonalByokSetting />;
     default:
       return null;
   }

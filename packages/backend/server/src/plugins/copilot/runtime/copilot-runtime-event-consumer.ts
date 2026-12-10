@@ -2,11 +2,12 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { metrics } from '../../../base';
 import { Models } from '../../../models';
+import type { ByokOwner } from '../../../models/copilot-byok';
 import { type ByokFeatureKind, ByokProviderSource } from '../byok/types';
 
 export type CopilotRuntimeRouteIdentity = {
   profileId: string;
-  source: 'server' | 'local' | 'organization';
+  source: 'personal' | 'server' | 'local' | 'organization';
   provider: string;
   model: string;
 };
@@ -15,6 +16,7 @@ const PROVIDER_SOURCES: Record<
   CopilotRuntimeRouteIdentity['source'],
   ByokProviderSource
 > = {
+  personal: ByokProviderSource.Personal,
   server: ByokProviderSource.Server,
   local: ByokProviderSource.Local,
   organization: ByokProviderSource.Organization,
@@ -83,9 +85,10 @@ export class CopilotRuntimeEventConsumer {
     event: Extract<CopilotRuntimeEvent, { type: 'route_selected' }>,
     context: CopilotRuntimeEventContext
   ) {
-    if (context.workspaceId && event.route.source === 'server') {
+    const owner = this.storedKeyOwner(event.route, context);
+    if (owner) {
       await this.models.copilotWorkspaceByokConfig.touchUsed(
-        context.workspaceId,
+        owner,
         event.route.profileId
       );
     }
@@ -132,12 +135,27 @@ export class CopilotRuntimeEventConsumer {
       feature: context.featureKind,
       reason: event.errorKind,
     });
-    if (context.workspaceId && event.route.source === 'server') {
+    const owner = this.storedKeyOwner(event.route, context);
+    if (owner) {
       await this.models.copilotWorkspaceByokConfig.markFailure(
-        context.workspaceId,
+        owner,
         event.route.profileId,
         event.errorKind
       );
     }
+  }
+
+  /** Dueño de la clave guardada en el servidor que atendió el pedido. */
+  private storedKeyOwner(
+    route: CopilotRuntimeRouteIdentity,
+    context: CopilotRuntimeEventContext
+  ): ByokOwner | null {
+    if (route.source === 'server' && context.workspaceId) {
+      return { workspaceId: context.workspaceId };
+    }
+    if (route.source === 'personal' && context.userId) {
+      return { userId: context.userId };
+    }
+    return null;
   }
 }

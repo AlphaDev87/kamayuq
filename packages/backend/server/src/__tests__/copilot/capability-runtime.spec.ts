@@ -26,7 +26,7 @@ function runtimeFixture(
   const calls: Array<{
     slot: string;
     request?: unknown;
-    access?: { organization: boolean };
+    access?: { organization: boolean; userByok: boolean };
     targetOverride?: { profileId: string; modelId: string };
   }> = [];
   const backend = {
@@ -104,6 +104,7 @@ test('disabled copilot rejects native execution before route access', async t =>
 test('organization AI is limited to allowed people, background tasks always use it', async t => {
   const { runtime, calls } = runtimeFixture(undefined, true, ['member-ok']);
   const organization = () => calls.at(-1)?.access?.organization;
+  const personalKeys = () => calls.at(-1)?.access?.userByok;
 
   await collect(
     runtime.streamText({}, [{ role: 'user', content: 'hi' }], {
@@ -111,6 +112,7 @@ test('organization AI is limited to allowed people, background tasks always use 
     })
   );
   t.true(organization());
+  t.true(personalKeys());
 
   await collect(
     runtime.streamText({}, [{ role: 'user', content: 'hi' }], {
@@ -128,8 +130,11 @@ test('organization AI is limited to allowed people, background tasks always use 
   );
   t.true(organization());
 
-  await runtime.embed('ignored', ['text']);
+  t.false(personalKeys());
+
+  await runtime.embed('ignored', ['text'], { user: 'member-ok' });
   t.true(organization());
+  t.false(personalKeys());
   await runtime.rerank('ignored', {
     query: 'query',
     candidates: [{ id: 'one', text: 'text' }],

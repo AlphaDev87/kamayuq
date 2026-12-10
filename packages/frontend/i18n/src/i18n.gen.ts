@@ -4616,7 +4616,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.byok.subtitle"](): string;
     /**
-      * `Use workspace provider keys before Chasqui's plan routes.`
+      * `Workspace keys are used before the organization's AI. Your personal keys go first.`
       */
     ["com.affine.settings.workspace.byok.header"](): string;
     /**
@@ -4643,6 +4643,26 @@ export function useAFFiNEI18N(): {
       * `Add a key to create the first route for this workspace. Provider rows are not shown until a key exists.`
       */
     ["com.affine.settings.workspace.byok.empty.description"](): string;
+    /**
+      * `My AI keys`
+      */
+    ["com.affine.settings.workspace.byok.personal.title"](): string;
+    /**
+      * `Your own provider keys. They are used before the workspace and organization keys, only for your requests.`
+      */
+    ["com.affine.settings.workspace.byok.personal.header"](): string;
+    /**
+      * `List order controls fallback.`
+      */
+    ["com.affine.settings.workspace.byok.personal.keys.description"](): string;
+    /**
+      * `Add a key to use AI with your own provider account. Only you can see or use it.`
+      */
+    ["com.affine.settings.workspace.byok.personal.empty.description"](): string;
+    /**
+      * `My AI keys`
+      */
+    ["com.affine.settings.workspace.byok.personal.tab"](): string;
     /**
       * `Local`
       */

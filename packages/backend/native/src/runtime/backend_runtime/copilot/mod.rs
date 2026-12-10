@@ -79,6 +79,7 @@ impl BackgroundEmbeddingProvider {
     // Las tareas de fondo siempre usan la clave de la organización.
     let access = crate::llm::CopilotAccessProjection {
       organization: true,
+      user_byok: false,
       server_byok: true,
       local_byok: false,
     };
@@ -176,7 +177,9 @@ fn target_from_route(authorized: &AuthorizedCopilotRoute) -> RuntimeResult<Embed
   let route_source = match profile.source {
     route::ProfileSource::Server => "byok",
     route::ProfileSource::Managed => "managed",
-    route::ProfileSource::Local => return Err(RuntimeError::invalid_state("embedding_route_unavailable")),
+    route::ProfileSource::Local | route::ProfileSource::Personal => {
+      return Err(RuntimeError::invalid_state("embedding_route_unavailable"));
+    }
   };
   let endpoint_fingerprint = hex::encode(Sha256::digest(format!("{:?}", profile.endpoint).as_bytes()));
   let identity = format!(

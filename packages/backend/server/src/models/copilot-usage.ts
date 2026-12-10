@@ -51,13 +51,23 @@ export class CopilotUsageModel extends BaseModel {
     });
   }
 
+  /** Uso por día: de un espacio de trabajo, o de una persona (claves personales). */
   async aggregateByDay(input: {
-    workspaceId: string;
+    workspaceId?: string;
+    userId?: string;
     from: Date;
     to: Date;
     providerSources: string[];
   }) {
     if (!input.providerSources.length) return [];
+    if (!input.workspaceId === !input.userId) {
+      throw new Error(
+        'aggregateByDay requires exactly one of workspaceId or userId'
+      );
+    }
+    const owner = input.workspaceId
+      ? Prisma.sql`"workspace_id" = ${input.workspaceId}`
+      : Prisma.sql`"user_id" = ${input.userId}`;
 
     const rows = await this.db.$queryRaw<UsageAggregateRow[]>(Prisma.sql`
       SELECT
@@ -65,7 +75,7 @@ export class CopilotUsageModel extends BaseModel {
         "feature_kind" AS "featureKind",
         COALESCE(SUM("total_tokens"), 0)::bigint AS "totalTokens"
       FROM "ai_usage_events"
-      WHERE "workspace_id" = ${input.workspaceId}
+      WHERE ${owner}
         AND "provider_source" IN (${Prisma.join(input.providerSources)})
         AND "created_at" >= ${input.from}
         AND "created_at" < ${input.to}

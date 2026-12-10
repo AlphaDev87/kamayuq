@@ -13,6 +13,7 @@ import {
   BackendRuntime,
   type BackendRuntimeHealth,
   type ByokLocalLeaseOutput,
+  type ByokOwnerInput,
   type ByokPolicyOutput,
   type ByokProbeResultOutput,
   type ByokProfileOutput,
@@ -496,9 +497,9 @@ export class BackendRuntimeProvider
     );
   }
 
-  async listByokProfiles(workspaceId: string): Promise<ByokProfileOutput[]> {
+  async listByokProfiles(owner: ByokOwnerInput): Promise<ByokProfileOutput[]> {
     return await this.measured('listByokProfiles', runtime =>
-      runtime.listByokProfiles(workspaceId)
+      runtime.listByokProfiles(owner)
     );
   }
 
@@ -548,9 +549,9 @@ export class BackendRuntimeProvider
     );
   }
 
-  async deleteByokProfile(workspaceId: string, profileId: string) {
+  async deleteByokProfile(owner: ByokOwnerInput, profileId: string) {
     return await this.measured('deleteByokProfile', runtime =>
-      runtime.deleteByokProfile(workspaceId, profileId)
+      runtime.deleteByokProfile(owner, profileId)
     );
   }
 
@@ -579,7 +580,7 @@ export class BackendRuntimeProvider
         type: 'route_selected' | 'route_failed' | 'usage';
         route: {
           profileId: string;
-          source: 'server' | 'local' | 'organization';
+          source: 'personal' | 'server' | 'local' | 'organization';
           provider: string;
           model: string;
         };
