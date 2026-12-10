@@ -1,3 +1,5 @@
+import { Readable } from 'node:stream';
+
 import { Prisma, PrismaClient } from '@prisma/client';
 import test from 'ava';
 import Sinon from 'sinon';
@@ -5,6 +7,7 @@ import Sinon from 'sinon';
 import { Mockers } from '../../../__tests__/mocks';
 import { createTestingModule } from '../../../__tests__/utils';
 import { Models } from '../../../models';
+import { WorkspaceBlobStorage } from '../../storage';
 import { MailJob } from '../job';
 import { MailSender } from '../sender';
 
@@ -319,3 +322,61 @@ test('should delete retained anonymized terminal rows on worker tick', async t =
 
   t.is(await db.mailDelivery.count({ where: { id: row.id } }), 0);
 });
+
+// Kamayuq (#36): el avatar del espacio de trabajo va adjunto con su tipo de imagen;
+// sin tipo, Gmail y Apple Mail lo muestran roto y como archivo adjunto aparte.
+for (const [label, bytes, expected] of [
+  [
+    'png',
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0]),
+    { contentType: 'image/png', filename: 'workspaceAvatar.png' },
+  ],
+  ['not an image', Buffer.from('<svg></svg>'), null],
+] as const) {
+  test(`should attach workspace avatar with its image type (${label})`, async t => {
+    const owner = await module.create(Mockers.User);
+    const member = await module.create(Mockers.User);
+    const workspace = await module.create(Mockers.Workspace, {
+      owner: { id: owner.id },
+      name: 'Red',
+    });
+    await db.workspace.update({
+      where: { id: workspace.id },
+      data: { avatarKey: 'avatar-key' },
+    });
+    Sinon.stub(module.get(WorkspaceBlobStorage), 'get').resolves({
+      body: Readable.from([bytes]),
+    } as never);
+    const send = Sinon.stub(sender, 'send').resolves({
+      status: 'accepted',
+      retryable: false,
+    });
+    await createDelivery(
+      {
+        name: 'MemberInvitation',
+        to: member.email,
+        props: {
+          user: { $$userId: owner.id },
+          workspace: { $$workspaceId: workspace.id },
+          url: 'https://kamayuq.com.ar/invite/test',
+        },
+      },
+      { actorUserId: owner.id, workspaceId: workspace.id }
+    );
+
+    await mailJob.processReadyDeliveries();
+
+    t.true(send.calledOnce);
+    const options = send.firstCall.args[1];
+    const avatar = options.attachments?.find(
+      attachment => attachment.cid === 'workspaceAvatar'
+    );
+    if (expected) {
+      t.like(avatar, { ...expected, contentDisposition: 'inline' });
+      t.true(options.html?.toString().includes('cid:workspaceAvatar'));
+    } else {
+      t.is(avatar, undefined);
+      t.false(options.html?.toString().includes('cid:workspaceAvatar'));
+    }
+  });
+}
