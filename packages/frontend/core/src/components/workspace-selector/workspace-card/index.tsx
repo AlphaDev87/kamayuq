@@ -12,9 +12,8 @@ import {
   type WorkspaceProfileInfo,
   WorkspacesService,
 } from '@affine/core/modules/workspace';
-import { UNTITLED_WORKSPACE_NAME } from '@affine/env/constant';
 import { ServerDeploymentType } from '@affine/graphql';
-import { useI18n } from '@affine/i18n';
+import { I18n, useI18n } from '@affine/i18n';
 import {
   ArrowDownSmallIcon,
   CloudWorkspaceIcon,
@@ -324,7 +323,7 @@ export const WorkspaceCard = forwardRef<
     const workspacesService = useService(WorkspacesService);
     const navigate = useNavigateHelper();
 
-    const name = information?.name ?? UNTITLED_WORKSPACE_NAME;
+    const name = information?.name ?? I18n['Untitled']();
 
     const onEnableCloud = useCatchEventCallback(() => {
       onClickEnableCloud?.(workspaceMetadata);

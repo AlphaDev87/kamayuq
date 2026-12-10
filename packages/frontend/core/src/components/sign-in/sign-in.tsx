@@ -2,17 +2,12 @@ import { Button, notify } from '@affine/component';
 import {
   AuthContainer,
   AuthContent,
-  AuthFooter,
   AuthHeader,
   AuthInput,
 } from '@affine/component/auth-components';
 import { OAuth } from '@affine/core/components/affine/auth/oauth';
 import { useAsyncCallback } from '@affine/core/components/hooks/affine-async-hooks';
-import {
-  AuthService,
-  getSelfHostedServerName,
-  ServerService,
-} from '@affine/core/modules/cloud';
+import { AuthService, ServerService } from '@affine/core/modules/cloud';
 import type { AuthSessionStatus } from '@affine/core/modules/cloud/entities/session';
 import { ServerDeploymentType } from '@affine/graphql';
 import { useI18n } from '@affine/i18n';
@@ -32,7 +27,6 @@ import {
 
 import { useSelfhostLoginVersionGuard } from '../hooks/affine/use-selfhost-login-version-guard';
 import type { SignInState } from '.';
-import { Back } from './back';
 import * as style from './style.css';
 
 const emailRegex =
@@ -64,9 +58,9 @@ export const SignInStep = ({
       c => c.type === ServerDeploymentType.Selfhosted
     )
   );
-  const signInServerName = isSelfhosted
-    ? getSelfHostedServerName(serverName)
-    : serverName;
+  // Kamayuq: con un solo servidor propio, el nombre del servidor debajo del título
+  // solo repite la marca ("Kamayuq (Kamayuq)"). Se muestra solo si no es self-hosted.
+  const signInServerName = isSelfhosted ? undefined : serverName;
   const authService = useService(AuthService);
   const [isMutating, setIsMutating] = useState(false);
 
@@ -238,11 +232,6 @@ export const SignInStep = ({
           </>
         )}
       </AuthContent>
-      {isSelfhosted && (
-        <AuthFooter>
-          <Back changeState={changeState} />
-        </AuthFooter>
-      )}
     </AuthContainer>
   );
 };

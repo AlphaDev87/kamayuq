@@ -3,8 +3,7 @@ import type { ConfirmModalProps } from '@affine/component/ui/modal';
 import { ConfirmModal } from '@affine/component/ui/modal';
 import { useWorkspaceInfo } from '@affine/core/components/hooks/use-workspace-info';
 import type { WorkspaceMetadata } from '@affine/core/modules/workspace';
-import { UNTITLED_WORKSPACE_NAME } from '@affine/env/constant';
-import { Trans, useI18n } from '@affine/i18n';
+import { I18n, Trans, useI18n } from '@affine/i18n';
 import { useCallback, useState } from 'react';
 
 import * as styles from './style.css';
@@ -21,7 +20,7 @@ export const WorkspaceDeleteModal = ({
   const { onConfirm } = props;
   const [deleteStr, setDeleteStr] = useState<string>('');
   const info = useWorkspaceInfo(workspaceMetadata);
-  const workspaceName = info?.name ?? UNTITLED_WORKSPACE_NAME;
+  const workspaceName = info?.name ?? I18n['Untitled']();
   const allowDelete = deleteStr === workspaceName;
   const t = useI18n();
 

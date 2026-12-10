@@ -19,8 +19,12 @@ if [ -n "$base" ]; then
     # Sin blocksuite/integration-test: sus tests de navegador comparten una página
     # (isolate: false) y fallan o pasan según el orden y la carga de la máquina,
     # aunque el cambio no los toque. El CI tampoco los corre.
+    # Sin @affine/electron (KMQ_SIN_ELECTRON, ver vitest.config.ts): sus tests necesitan el
+    # módulo nativo de escritorio compilado ("Cannot find native binding"). Escritorio es la
+    # fase 3; el CI tampoco los corre. Va por variable porque vitest combina varios
+    # --project negados con "o" y no excluiría ninguno.
     # shellcheck disable=SC2086
-    yarn vitest related --run --passWithNoTests \
+    KMQ_SIN_ELECTRON=1 yarn vitest related --run --passWithNoTests \
       --project '!@blocksuite/integration-test*' $archivos
   fi
 fi

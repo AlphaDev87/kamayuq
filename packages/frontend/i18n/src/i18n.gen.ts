@@ -208,6 +208,10 @@ export function useAFFiNEI18N(): {
       */
     ["Quick Export Description"](): string;
     /**
+      * `Export`
+      */
+    Export(): string;
+    /**
       * `Export failed`
       */
     ["Export failed"](): string;
@@ -2884,6 +2888,10 @@ export function useAFFiNEI18N(): {
       * `Hide when empty`
       */
     ["com.affine.page-properties.property.hide-when-empty"](): string;
+    /**
+      * `Multi-select`
+      */
+    ["com.affine.page-properties.property.multi-select"](): string;
     /**
       * `Number`
       */
@@ -5861,6 +5869,26 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.themeSettings.auto"](): string;
     /**
+      * `now`
+      */
+    ["com.affine.time.now"](): string;
+    /**
+      * `this month`
+      */
+    ["com.affine.time.this-mouth"](): string;
+    /**
+      * `this week`
+      */
+    ["com.affine.time.this-week"](): string;
+    /**
+      * `this year`
+      */
+    ["com.affine.time.this-year"](): string;
+    /**
+      * `today`
+      */
+    ["com.affine.time.today"](): string;
+    /**
       * `Added to favorites`
       */
     ["com.affine.toastMessage.addedFavorites"](): string;
@@ -6018,6 +6046,22 @@ export function useAFFiNEI18N(): {
       * `Local workspaces`
       */
     ["com.affine.workspace.local"](): string;
+    /**
+      * `My workspace`
+      */
+    ["com.affine.workspace.local.default-name"](): string;
+    /**
+      * `Set as home page`
+      */
+    ["com.affine.home-doc.set"](): string;
+    /**
+      * `Remove as home page`
+      */
+    ["com.affine.home-doc.unset"](): string;
+    /**
+      * `This page opens when anyone enters the workspace`
+      */
+    ["com.affine.home-doc.set.success"](): string;
     /**
       * `Import workspace`
       */
@@ -6456,6 +6500,10 @@ export function useAFFiNEI18N(): {
     ["com.affine.editor.at-menu.access-needed-message"](options: {
         readonly username: string;
     }): string;
+    /**
+      * `Bi-directional links`
+      */
+    ["com.affine.editor.bi-directional-link-panel.title"](): string;
     /**
       * `Show`
       */

@@ -1,7 +1,7 @@
 import { Skeleton } from '@affine/component';
 import { useWorkspaceInfo } from '@affine/core/components/hooks/use-workspace-info';
 import type { WorkspaceMetadata } from '@affine/core/modules/workspace';
-import { UNTITLED_WORKSPACE_NAME } from '@affine/env/constant';
+import { I18n } from '@affine/i18n';
 import { DoneIcon } from '@blocksuite/icons/rc';
 import clsx from 'clsx';
 import type { HTMLAttributes } from 'react';
@@ -32,7 +32,7 @@ export const PureWorkspaceCard = forwardRef<
   ) => {
     const information = useWorkspaceInfo(workspaceMetadata);
 
-    const name = information?.name ?? UNTITLED_WORKSPACE_NAME;
+    const name = information?.name ?? I18n['Untitled']();
 
     return (
       <div
