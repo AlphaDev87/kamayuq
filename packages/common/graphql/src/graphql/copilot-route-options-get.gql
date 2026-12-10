@@ -7,8 +7,6 @@ query getCopilotRouteOptions($promptName: String!) {
         choices {
           id
           displayName
-          minimumTier
-          available
         }
       }
     }

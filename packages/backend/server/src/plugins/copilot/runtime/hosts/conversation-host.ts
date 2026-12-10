@@ -31,12 +31,6 @@ export type PreparedConversationTurn = {
   params: Record<string, string>;
   session: ChatSession;
   latestTurn?: Turn;
-  quotaBackedRoutesAllowed?: boolean;
-};
-
-type AppendedSessionMessage = {
-  turn?: Turn;
-  quotaBackedRoutesAllowed?: boolean;
 };
 
 @Injectable()
@@ -224,23 +218,11 @@ export class ConversationHost {
     sessionId: string,
     messageId?: string,
     retry = false
-  ): Promise<AppendedSessionMessage> {
-    // kamayuq: sin cuota de IA, las rutas siempre están permitidas.
-    const quotaBackedRoutesAllowed = async () => true;
-
+  ): Promise<Turn | undefined> {
     if (!messageId) {
       await this.sessions.revertLatestMessage(sessionId, false);
       session.revertLatestMessage(false);
-      if (!session.latestUserTurn) {
-        return {
-          turn: session.latestUserTurn,
-          quotaBackedRoutesAllowed: await quotaBackedRoutesAllowed(),
-        };
-      }
-      return {
-        turn: session.latestUserTurn,
-        quotaBackedRoutesAllowed: await quotaBackedRoutesAllowed(),
-      };
+      return session.latestUserTurn;
     }
 
     const acceptedTurn = await this.loadAcceptedTurn(
@@ -250,7 +232,7 @@ export class ConversationHost {
       retry
     );
     if (acceptedTurn) {
-      return { turn: acceptedTurn, quotaBackedRoutesAllowed: true };
+      return acceptedTurn;
     }
 
     await using lock = await this.mutex.acquire(
@@ -267,7 +249,7 @@ export class ConversationHost {
       retry
     );
     if (acceptedAfterLock) {
-      return { turn: acceptedAfterLock, quotaBackedRoutesAllowed: true };
+      return acceptedAfterLock;
     }
 
     const durableTurn = await this.loadDurableTurn(
@@ -277,13 +259,8 @@ export class ConversationHost {
       retry
     );
     if (durableTurn) {
-      return {
-        turn: durableTurn,
-        quotaBackedRoutesAllowed: true,
-      };
+      return durableTurn;
     }
-
-    const quotaAllowed = await quotaBackedRoutesAllowed();
 
     const submission = await this.submissions.get(messageId);
     if (!submission || submission.sessionId !== sessionId) {
@@ -325,10 +302,7 @@ export class ConversationHost {
       turnId: turn.id ?? '',
     });
     session.pushPersistedTurn(turn);
-    return {
-      turn,
-      quotaBackedRoutesAllowed: quotaAllowed,
-    };
+    return turn;
   }
 
   async prepareTurn(
@@ -349,15 +323,13 @@ export class ConversationHost {
       retry
     );
     const currentUserMessage =
-      session.stashTurns.findLast(turn => turn.role === 'user') ??
-      appended.turn;
+      session.stashTurns.findLast(turn => turn.role === 'user') ?? appended;
 
     return {
       messageId,
       params,
       session,
       latestTurn: currentUserMessage,
-      quotaBackedRoutesAllowed: appended.quotaBackedRoutesAllowed,
     };
   }
 

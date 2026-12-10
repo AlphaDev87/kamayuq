@@ -10,6 +10,7 @@ export enum AIErrorType {
   SelectedSourcesFailed = 'SelectedSourcesFailed',
   SelectedSourcesUnavailable = 'SelectedSourcesUnavailable',
   SelectedSourcesLimitExceeded = 'SelectedSourcesLimitExceeded',
+  OrganizationAiNotAllowed = 'OrganizationAiNotAllowed',
 }
 
 export class UnauthorizedError extends BaseAIError {
@@ -70,6 +71,15 @@ export class SelectedSourcesLimitExceededError extends BaseAIError {
   }
 }
 
+// La persona no puede usar la clave de la organización y no tiene una propia.
+export class OrganizationAiNotAllowedError extends BaseAIError {
+  readonly type = AIErrorType.OrganizationAiNotAllowed;
+
+  constructor(message: string) {
+    super(message);
+  }
+}
+
 export type AIError =
   | UnauthorizedError
   | GeneralNetworkError
@@ -77,4 +87,5 @@ export type AIError =
   | SelectedSourcesProcessingError
   | SelectedSourcesFailedError
   | SelectedSourcesUnavailableError
-  | SelectedSourcesLimitExceededError;
+  | SelectedSourcesLimitExceededError
+  | OrganizationAiNotAllowedError;

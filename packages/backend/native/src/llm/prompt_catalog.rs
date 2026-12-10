@@ -83,8 +83,6 @@ struct PromptCatalogSpec {
 struct BuiltInManagedRouteSpec {
   targets: Vec<String>,
   #[serde(default)]
-  premium_targets: Option<Vec<String>>,
-  #[serde(default)]
   selectable_targets: Vec<BuiltInManagedTargetSpec>,
 }
 
@@ -94,15 +92,6 @@ struct BuiltInManagedTargetSpec {
   id: String,
   model_id: String,
   display_name: String,
-  minimum_tier: BuiltInManagedTargetTier,
-}
-
-#[napi(string_enum)]
-#[derive(Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum BuiltInManagedTargetTier {
-  Standard,
-  Premium,
 }
 
 #[napi(object)]
@@ -111,7 +100,6 @@ pub enum BuiltInManagedTargetTier {
 pub struct BuiltInManagedTarget {
   pub id: String,
   pub display_name: String,
-  pub minimum_tier: BuiltInManagedTargetTier,
 }
 
 #[napi(object)]
@@ -119,8 +107,7 @@ pub struct BuiltInManagedTarget {
 #[serde(rename_all = "camelCase")]
 pub struct BuiltInRouteOptions {
   pub route_id: String,
-  pub standard_default_target_id: Option<String>,
-  pub premium_default_target_id: Option<String>,
+  pub default_target_id: Option<String>,
   pub choices: Vec<BuiltInManagedTarget>,
 }
 
@@ -140,7 +127,6 @@ pub(crate) struct BuiltInPrompt {
   #[serde(skip_serializing_if = "Option::is_none")]
   pub(crate) action: Option<String>,
   pub(crate) managed_targets: Vec<String>,
-  pub(crate) managed_premium_targets: Option<Vec<String>>,
   #[serde(skip)]
   pub(crate) managed_selectable_targets: Vec<BuiltInManagedTargetDefinition>,
   #[serde(skip_serializing_if = "Option::is_none")]
@@ -153,7 +139,6 @@ pub(crate) struct BuiltInManagedTargetDefinition {
   pub(crate) id: String,
   pub(crate) model_id: String,
   pub(crate) display_name: String,
-  pub(crate) minimum_tier: BuiltInManagedTargetTier,
 }
 
 struct PromptCatalog {
@@ -181,29 +166,17 @@ pub(crate) fn built_in_prompt(name: &str) -> Option<&'static BuiltInPrompt> {
     .and_then(|index| BUILTIN_PROMPT_CATALOG.prompts.get(*index))
 }
 
-pub(crate) fn built_in_managed_targets(name: &str, premium: bool) -> Option<&'static [String]> {
-  built_in_prompt(name).and_then(|prompt| {
-    let targets = if premium {
-      prompt
-        .managed_premium_targets
-        .as_deref()
-        .unwrap_or(prompt.managed_targets.as_slice())
-    } else {
-      prompt.managed_targets.as_slice()
-    };
-    (!targets.is_empty()).then_some(targets)
-  })
+pub(crate) fn built_in_managed_targets(name: &str) -> Option<&'static [String]> {
+  built_in_prompt(name)
+    .map(|prompt| prompt.managed_targets.as_slice())
+    .filter(|targets| !targets.is_empty())
 }
 
-pub(crate) fn built_in_managed_target(
-  name: &str,
-  target_id: &str,
-  premium: bool,
-) -> Option<&'static BuiltInManagedTargetDefinition> {
+pub(crate) fn built_in_managed_target(name: &str, target_id: &str) -> Option<&'static BuiltInManagedTargetDefinition> {
   built_in_prompt(name)?
     .managed_selectable_targets
     .iter()
-    .find(|target| target.id == target_id && (premium || target.minimum_tier == BuiltInManagedTargetTier::Standard))
+    .find(|target| target.id == target_id)
 }
 
 #[napi(catch_unwind)]
@@ -212,32 +185,22 @@ pub fn llm_get_built_in_route_options(name: String) -> Option<BuiltInRouteOption
   if prompt.managed_selectable_targets.is_empty() {
     return None;
   }
-  let target_id_for_model = |model: Option<&String>| {
-    model.and_then(|model| {
-      prompt
-        .managed_selectable_targets
-        .iter()
-        .find(|target| &target.model_id == model)
-        .map(|target| target.id.clone())
-    })
-  };
+  let default_target_id = prompt.managed_targets.first().and_then(|model| {
+    prompt
+      .managed_selectable_targets
+      .iter()
+      .find(|target| &target.model_id == model)
+      .map(|target| target.id.clone())
+  });
   Some(BuiltInRouteOptions {
     route_id: prompt.name.clone(),
-    standard_default_target_id: target_id_for_model(prompt.managed_targets.first()),
-    premium_default_target_id: target_id_for_model(
-      prompt
-        .managed_premium_targets
-        .as_ref()
-        .and_then(|targets| targets.first())
-        .or_else(|| prompt.managed_targets.first()),
-    ),
+    default_target_id,
     choices: prompt
       .managed_selectable_targets
       .iter()
       .map(|target| BuiltInManagedTarget {
         id: target.id.clone(),
         display_name: target.display_name.clone(),
-        minimum_tier: target.minimum_tier,
       })
       .collect(),
   })
@@ -343,10 +306,6 @@ fn compile_prompt_spec(spec: &PromptCatalogSpec, partials: &BTreeMap<String, Str
       .as_ref()
       .map(|route| route.targets.clone())
       .unwrap_or_default(),
-    managed_premium_targets: spec
-      .managed_route
-      .as_ref()
-      .and_then(|route| route.premium_targets.clone()),
     managed_selectable_targets: spec
       .managed_route
       .as_ref()
@@ -358,7 +317,6 @@ fn compile_prompt_spec(spec: &PromptCatalogSpec, partials: &BTreeMap<String, Str
             id: target.id.clone(),
             model_id: target.model_id.clone(),
             display_name: target.display_name.clone(),
-            minimum_tier: target.minimum_tier,
           })
           .collect()
       })
@@ -369,13 +327,7 @@ fn compile_prompt_spec(spec: &PromptCatalogSpec, partials: &BTreeMap<String, Str
 }
 
 fn valid_managed_route(route: &BuiltInManagedRouteSpec) -> bool {
-  if route.targets.is_empty()
-    || route.targets.iter().any(|target| target.trim().is_empty())
-    || route
-      .premium_targets
-      .as_ref()
-      .is_some_and(|targets| targets.is_empty() || targets.iter().any(|target| target.trim().is_empty()))
-  {
+  if route.targets.is_empty() || route.targets.iter().any(|target| target.trim().is_empty()) {
     return false;
   }
   let ids = route
@@ -395,12 +347,7 @@ fn valid_managed_route(route: &BuiltInManagedRouteSpec) -> bool {
   {
     return false;
   }
-  route.selectable_targets.is_empty()
-    || route
-      .targets
-      .iter()
-      .chain(route.premium_targets.iter().flatten())
-      .all(|model| models.contains(model.as_str()))
+  route.selectable_targets.is_empty() || route.targets.iter().all(|model| models.contains(model.as_str()))
 }
 
 fn normalize_prompt_param(spec: &PromptParamSpec) -> Value {
@@ -576,34 +523,15 @@ mod tests {
     assert!(!chat_tools.iter().any(|tool| tool == "contextSearch"));
     assert!(!chat_tools.iter().any(|tool| tool == "blobRead"));
     assert_eq!(chat.managed_targets, ["gpt-5.6-luna"]);
-    assert_eq!(
-      chat
-        .managed_premium_targets
-        .as_deref()
-        .map(|targets| targets.iter().map(String::as_str).collect::<Vec<_>>()),
-      Some(vec!["gpt-5.6-luna"])
-    );
     let options = llm_get_built_in_route_options(chat.name.clone()).expect("chat route options");
-    assert_eq!(options.standard_default_target_id.as_deref(), Some("luna"));
-    assert_eq!(options.premium_default_target_id.as_deref(), Some("luna"));
+    assert_eq!(options.default_target_id.as_deref(), Some("luna"));
     assert_eq!(options.choices.len(), 4);
     assert_eq!(
-      built_in_managed_target(&chat.name, "terra", false).map(|target| target.model_id.as_str()),
-      None
-    );
-    assert_eq!(
-      built_in_managed_target(&chat.name, "terra", true).map(|target| target.model_id.as_str()),
+      built_in_managed_target(&chat.name, "terra").map(|target| target.model_id.as_str()),
       Some("gpt-5.6-terra")
     );
 
     let transcript = built_in_prompt("Transcript audio structured").expect("transcript prompt");
     assert_eq!(transcript.managed_targets, ["gemini-3.7-flash"]);
-    assert_eq!(
-      transcript
-        .managed_premium_targets
-        .as_deref()
-        .map(|targets| targets.iter().map(String::as_str).collect::<Vec<_>>()),
-      Some(vec!["gemini-3.7-flash"])
-    );
   }
 }

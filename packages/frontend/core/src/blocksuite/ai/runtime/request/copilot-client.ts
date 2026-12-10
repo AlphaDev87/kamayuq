@@ -20,10 +20,12 @@ import {
   type RequestOptions,
   updateCopilotSessionMutation,
 } from '@affine/graphql';
+import { I18n } from '@affine/i18n';
 import { getCurrentStore } from '@toeverything/infra';
 
 import {
   GeneralNetworkError,
+  OrganizationAiNotAllowedError,
   SelectedSourcesFailedError,
   SelectedSourcesLimitExceededError,
   SelectedSourcesProcessingError,
@@ -66,6 +68,11 @@ function codeToError(error: UserFriendlyError) {
   }
   if (error.name === 'COPILOT_SELECTED_SOURCES_LIMIT_EXCEEDED') {
     return new SelectedSourcesLimitExceededError(error.message);
+  }
+  if (error.name === 'COPILOT_ORGANIZATION_AI_NOT_ALLOWED') {
+    return new OrganizationAiNotAllowedError(
+      I18n['error.COPILOT_ORGANIZATION_AI_NOT_ALLOWED']()
+    );
   }
   switch (error.status) {
     case 401:

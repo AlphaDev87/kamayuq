@@ -2,10 +2,18 @@ import { Checkbox } from '@affine/admin/components/ui/checkbox';
 import { Label } from '@affine/admin/components/ui/label';
 import { Separator } from '@affine/admin/components/ui/separator';
 import { Switch } from '@affine/admin/components/ui/switch';
-import type { FeatureType } from '@affine/graphql';
+import { FeatureType } from '@affine/graphql';
 import { useCallback } from 'react';
 
 import { cn } from '../../utils';
+
+const FEATURE_LABELS: Partial<Record<FeatureType, string>> = {
+  [FeatureType.Admin]: 'Administrator',
+  [FeatureType.OrganizationAi]: 'Uses organization AI',
+};
+
+const featureLabel = (feature: FeatureType) =>
+  FEATURE_LABELS[feature] ?? feature;
 
 type FeatureToggleListProps = {
   features: FeatureType[];
@@ -65,12 +73,15 @@ export const FeatureToggleList = ({
                   checked={selected.includes(feature)}
                   onCheckedChange={checked => handleToggle(feature, !!checked)}
                 />
-                <span className="truncate">{feature}</span>
+                <span className="truncate">{featureLabel(feature)}</span>
               </>
             ) : (
               <>
-                <span className="overflow-hidden text-ellipsis" title={feature}>
-                  {feature}
+                <span
+                  className="overflow-hidden text-ellipsis"
+                  title={featureLabel(feature)}
+                >
+                  {featureLabel(feature)}
                 </span>
                 <Control
                   checked={selected.includes(feature)}

@@ -68,7 +68,6 @@ import serverNativeModule, {
 
 export type {
   BuiltInManagedTarget,
-  BuiltInManagedTargetTier,
   BuiltInRouteOptions,
   ByokCapabilityInput,
   ByokCatalogModelOutput,

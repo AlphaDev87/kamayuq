@@ -1,15 +1,8 @@
-#[napi_derive::napi(string_enum)]
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum CopilotManagedTier {
-  Standard,
-  Premium,
-}
-
 #[derive(Clone)]
 #[napi_derive::napi(object)]
 pub struct CopilotAccessProjection {
-  pub route_allowed: bool,
-  pub managed_tier: CopilotManagedTier,
+  /// Puede usar los perfiles de la organización (clave del servidor).
+  pub organization: bool,
   pub server_byok: bool,
   pub local_byok: bool,
 }

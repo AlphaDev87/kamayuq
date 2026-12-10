@@ -10,6 +10,11 @@ export declare class BackendRuntime {
   renewCoordinationLease(key: string, owner: string, fencingToken: bigint | number, ttlMs: number): Promise<boolean>
   executeCopilotStream(input: CopilotExecuteInput, maxSteps: number, callback: ((err: Error | null, arg: string) => void), toolCallback: ((err: Error | null, arg: string) => Promise<string>)): Promise<CopilotStreamHandle>
   executeCopilot(input: CopilotExecuteInput): Promise<string>
+  /**
+   * Modelos que se pueden elegir para una ruta integrada: solo los que
+   * algún perfil de la organización tiene configurados y activos.
+   */
+  copilotRouteOptions(routeId: string): BuiltInRouteOptions | null
   assertCopilotRoute(input: CopilotRouteCheckInput): Promise<void>
   /**
    * Merge pending doc updates with y-octo and persist the merged snapshot.
@@ -189,11 +194,7 @@ export declare function buildPublicRootDoc(rootDocBin: Buffer, docMetas: Array<P
 export interface BuiltInManagedTarget {
   id: string
   displayName: string
-  minimumTier: BuiltInManagedTargetTier
 }
-
-export type BuiltInManagedTargetTier =  'Standard'|
-'Premium';
 
 export interface BuiltInPromptRenderContract {
   name: string
@@ -217,8 +218,7 @@ export interface BuiltInPromptSpec {
 
 export interface BuiltInRouteOptions {
   routeId: string
-  standardDefaultTargetId?: string
-  premiumDefaultTargetId?: string
+  defaultTargetId?: string
   choices: Array<BuiltInManagedTarget>
 }
 
@@ -429,8 +429,8 @@ export interface CoordinationLeaseGrant {
 }
 
 export interface CopilotAccessProjection {
-  routeAllowed: boolean
-  managedTier: CopilotManagedTier
+  /** Puede usar los perfiles de la organización (clave del servidor). */
+  organization: boolean
   serverByok: boolean
   localByok: boolean
 }
@@ -448,9 +448,6 @@ export interface CopilotExecuteInput {
   targetOverride?: CopilotTargetOverrideInput
   request: unknown
 }
-
-export type CopilotManagedTier =  'Standard'|
-'Premium';
 
 export interface CopilotRouteCheckInput {
   slot: string

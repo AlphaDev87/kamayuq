@@ -7,16 +7,12 @@ use std::{
 use llm_adapter::target::EgressPolicy;
 
 use super::ByokEndpoint;
-use crate::{
-  llm::Deployment,
-  runtime::{RuntimeError, RuntimeResult, config::CopilotByokRuntimeConfig},
-};
+use crate::runtime::{RuntimeError, RuntimeResult, config::CopilotByokRuntimeConfig};
 
 const DNS_RESOLUTION_TIMEOUT: Duration = Duration::from_secs(5);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ByokCustomEndpointMode {
-  Unavailable,
   Disabled,
   Enabled,
 }
@@ -24,7 +20,6 @@ pub(crate) enum ByokCustomEndpointMode {
 impl ByokCustomEndpointMode {
   fn name(self) -> &'static str {
     match self {
-      Self::Unavailable => "unavailable",
       Self::Disabled => "disabled",
       Self::Enabled => "enabled",
     }
@@ -49,11 +44,11 @@ pub struct ByokPolicyOutput {
 }
 
 impl ByokPolicy {
-  pub(crate) fn from(deployment: Deployment, config: &CopilotByokRuntimeConfig) -> Self {
-    let custom_endpoint_mode = match deployment {
-      Deployment::Cloud => ByokCustomEndpointMode::Unavailable,
-      Deployment::SelfHosted if config.allow_custom_endpoint => ByokCustomEndpointMode::Enabled,
-      Deployment::SelfHosted => ByokCustomEndpointMode::Disabled,
+  pub(crate) fn from(config: &CopilotByokRuntimeConfig) -> Self {
+    let custom_endpoint_mode = if config.allow_custom_endpoint {
+      ByokCustomEndpointMode::Enabled
+    } else {
+      ByokCustomEndpointMode::Disabled
     };
     Self {
       enabled: config.enabled,
@@ -200,19 +195,18 @@ mod tests {
   }
 
   #[test]
-  fn projects_deployment_policy_matrix() {
+  fn projects_endpoint_policy_matrix() {
     let custom = ByokEndpoint::OpenAiCompatible {
       url: "https://example.com/v1".to_string(),
       dialect: OpenAiDialect::Responses,
     };
     let cases = [
-      (Deployment::Cloud, false, false, "unavailable", false),
-      (Deployment::Cloud, true, true, "unavailable", false),
-      (Deployment::SelfHosted, false, true, "disabled", false),
-      (Deployment::SelfHosted, true, false, "enabled", true),
+      (false, true, "disabled", false),
+      (true, false, "enabled", true),
+      (true, true, "enabled", true),
     ];
-    for (deployment, allow_custom, allow_private, mode, allows_custom) in cases {
-      let policy = ByokPolicy::from(deployment, &config(allow_custom, allow_private));
+    for (allow_custom, allow_private, mode, allows_custom) in cases {
+      let policy = ByokPolicy::from(&config(allow_custom, allow_private));
       assert_eq!(policy.project().custom_endpoint_mode, mode);
       assert_eq!(policy.allows("openai", &custom), allows_custom);
       assert!(policy.allows("openai", &ByokEndpoint::ProviderDefault));
@@ -224,11 +218,11 @@ mod tests {
 
     let mut restricted = config(true, false);
     restricted.allowed_providers = vec!["anthropic".to_string()];
-    let policy = ByokPolicy::from(Deployment::SelfHosted, &restricted);
+    let policy = ByokPolicy::from(&restricted);
     assert!(!policy.allows("openai", &ByokEndpoint::ProviderDefault));
     assert!(policy.allows("anthropic", &ByokEndpoint::ProviderDefault));
     restricted.enabled = false;
-    let policy = ByokPolicy::from(Deployment::SelfHosted, &restricted);
+    let policy = ByokPolicy::from(&restricted);
     assert!(!policy.allows("anthropic", &ByokEndpoint::ProviderDefault));
   }
 

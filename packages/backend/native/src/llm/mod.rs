@@ -3,7 +3,7 @@ pub(crate) mod byok;
 mod contract_schema;
 mod core;
 mod ffi;
-mod prompt_catalog;
+pub(crate) mod prompt_catalog;
 pub(crate) mod route;
 
 pub use action::copilot_action_recipe;
@@ -40,10 +40,7 @@ pub(crate) use ffi::{
   LlmDispatchPayload, LlmMiddlewarePayload, LlmRerankDispatchPayload, LlmStructuredDispatchPayload,
 };
 pub use prompt_catalog::llm_get_built_in_route_options;
-pub(crate) use route::Deployment;
-pub use route::{
-  CopilotAccessProjection, CopilotExecuteInput, CopilotManagedTier, CopilotRouteCheckInput, CopilotTargetOverrideInput,
-};
+pub use route::{CopilotAccessProjection, CopilotExecuteInput, CopilotRouteCheckInput, CopilotTargetOverrideInput};
 
 pub(crate) use self::core::contracts::LlmImageRequestContract;
 

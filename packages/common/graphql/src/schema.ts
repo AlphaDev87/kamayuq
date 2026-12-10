@@ -715,10 +715,8 @@ export interface CopilotRouteOptions {
 
 export interface CopilotRouteTarget {
   __typename?: 'CopilotRouteTarget';
-  available: Scalars['Boolean']['output'];
   displayName: Scalars['String']['output'];
   id: Scalars['String']['output'];
-  minimumTier: Scalars['String']['output'];
 }
 
 export interface CopilotSessionType {
@@ -1127,11 +1125,11 @@ export enum ErrorNames {
   COPILOT_FAILED_TO_GENERATE_EMBEDDING = 'COPILOT_FAILED_TO_GENERATE_EMBEDDING',
   COPILOT_FAILED_TO_GENERATE_TEXT = 'COPILOT_FAILED_TO_GENERATE_TEXT',
   COPILOT_MESSAGE_NOT_FOUND = 'COPILOT_MESSAGE_NOT_FOUND',
+  COPILOT_ORGANIZATION_AI_NOT_ALLOWED = 'COPILOT_ORGANIZATION_AI_NOT_ALLOWED',
   COPILOT_PROMPT_INVALID = 'COPILOT_PROMPT_INVALID',
   COPILOT_PROMPT_NOT_FOUND = 'COPILOT_PROMPT_NOT_FOUND',
   COPILOT_PROVIDER_NOT_SUPPORTED = 'COPILOT_PROVIDER_NOT_SUPPORTED',
   COPILOT_PROVIDER_SIDE_ERROR = 'COPILOT_PROVIDER_SIDE_ERROR',
-  COPILOT_QUOTA_EXCEEDED = 'COPILOT_QUOTA_EXCEEDED',
   COPILOT_SELECTED_SOURCES_FAILED = 'COPILOT_SELECTED_SOURCES_FAILED',
   COPILOT_SELECTED_SOURCES_LIMIT_EXCEEDED = 'COPILOT_SELECTED_SOURCES_LIMIT_EXCEEDED',
   COPILOT_SELECTED_SOURCES_PROCESSING = 'COPILOT_SELECTED_SOURCES_PROCESSING',
@@ -1266,6 +1264,7 @@ export interface ExpectToUpdateDocUserRoleDataType {
 
 export enum FeatureType {
   Admin = 'Admin',
+  OrganizationAi = 'OrganizationAi',
 }
 
 export interface ForkChatSessionInput {
@@ -4923,8 +4922,6 @@ export type GetCopilotRouteOptionsQuery = {
           __typename?: 'CopilotRouteTarget';
           id: string;
           displayName: string;
-          minimumTier: string;
-          available: boolean;
         }>;
       } | null;
     };

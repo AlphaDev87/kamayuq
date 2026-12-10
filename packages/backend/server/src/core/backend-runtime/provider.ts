@@ -579,7 +579,7 @@ export class BackendRuntimeProvider
         type: 'route_selected' | 'route_failed' | 'usage';
         route: {
           profileId: string;
-          source: 'server' | 'local' | 'affine_cloud';
+          source: 'server' | 'local' | 'organization';
           provider: string;
           model: string;
         };
@@ -588,6 +588,11 @@ export class BackendRuntimeProvider
       }>;
       result: unknown;
     };
+  }
+
+  /** Modelos elegibles para una ruta integrada, según los perfiles de la organización. */
+  copilotRouteOptions(routeId: string) {
+    return this.runtime.copilotRouteOptions(routeId);
   }
 
   async assertCopilotRoute(input: CopilotRouteCheckInput) {

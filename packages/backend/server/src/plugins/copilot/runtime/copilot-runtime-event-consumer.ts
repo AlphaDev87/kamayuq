@@ -6,9 +6,18 @@ import { type ByokFeatureKind, ByokProviderSource } from '../byok/types';
 
 export type CopilotRuntimeRouteIdentity = {
   profileId: string;
-  source: 'server' | 'local' | 'affine_cloud';
+  source: 'server' | 'local' | 'organization';
   provider: string;
   model: string;
+};
+
+const PROVIDER_SOURCES: Record<
+  CopilotRuntimeRouteIdentity['source'],
+  ByokProviderSource
+> = {
+  server: ByokProviderSource.Server,
+  local: ByokProviderSource.Local,
+  organization: ByokProviderSource.Organization,
 };
 
 export type CopilotRuntimeEvent =
@@ -86,7 +95,7 @@ export class CopilotRuntimeEventConsumer {
     event: Extract<CopilotRuntimeEvent, { type: 'usage' }>,
     context: CopilotRuntimeEventContext
   ) {
-    if (!context.workspaceId || event.route.source === 'affine_cloud') {
+    if (!context.workspaceId) {
       return;
     }
     const usage = event.usage;
@@ -99,10 +108,7 @@ export class CopilotRuntimeEventConsumer {
       workspaceId: context.workspaceId,
       userId: context.userId,
       provider: event.route.provider,
-      providerSource:
-        event.route.source === 'server'
-          ? ByokProviderSource.Server
-          : ByokProviderSource.Local,
+      providerSource: PROVIDER_SOURCES[event.route.source],
       featureKind: context.featureKind,
       model: event.route.model,
       sessionId: context.sessionId,

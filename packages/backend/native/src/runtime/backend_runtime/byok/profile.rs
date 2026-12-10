@@ -598,7 +598,7 @@ mod tests {
   use crate::{
     llm::{
       ByokCapabilityInput, ByokEndpointInput, ByokModelDeclarationInput, ByokProfileDefinitionInput,
-      CreateByokProfileInput, Deployment,
+      CreateByokProfileInput,
     },
     runtime::config::CopilotByokRuntimeConfig,
   };
@@ -669,7 +669,7 @@ mod tests {
       enabled: true,
       actor_user_id: "user-1".to_string(),
     };
-    let policy = ByokPolicy::from(Deployment::Cloud, &CopilotByokRuntimeConfig::default());
+    let policy = ByokPolicy::from(&CopilotByokRuntimeConfig::default());
     create(&pool, &[7; 32], &policy, input()).await.unwrap();
     let profiles = list(&pool, &workspace_id).await.unwrap();
     assert_eq!(profiles.len(), 2);

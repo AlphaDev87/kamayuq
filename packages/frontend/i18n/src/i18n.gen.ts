@@ -8060,9 +8060,9 @@ export function useAFFiNEI18N(): {
       */
     ["error.MEMBER_QUOTA_EXCEEDED"](): string;
     /**
-      * `You have reached the limit of actions in this workspace, please upgrade your plan.`
+      * `You are not allowed to use the organization AI. Ask an administrator for access or add your own API key.`
       */
-    ["error.COPILOT_QUOTA_EXCEEDED"](): string;
+    ["error.COPILOT_ORGANIZATION_AI_NOT_ALLOWED"](): string;
     /**
       * `Runtime config {{key}} not found.`
       */

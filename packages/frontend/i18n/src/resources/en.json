@@ -1960,7 +1960,7 @@
   "error.BLOB_QUOTA_EXCEEDED": "You have exceeded your blob size quota.",
   "error.STORAGE_QUOTA_EXCEEDED": "You have exceeded your storage quota.",
   "error.MEMBER_QUOTA_EXCEEDED": "You have exceeded your workspace member quota.",
-  "error.COPILOT_QUOTA_EXCEEDED": "You have reached the limit of actions in this workspace, please upgrade your plan.",
+  "error.COPILOT_ORGANIZATION_AI_NOT_ALLOWED": "You are not allowed to use the organization AI. Ask an administrator for access or add your own API key.",
   "error.RUNTIME_CONFIG_NOT_FOUND": "Runtime config {{key}} not found.",
   "error.INVALID_RUNTIME_CONFIG_TYPE": "Invalid runtime config type  for '{{key}}', want '{{want}}', but get {{get}}.",
   "error.MAILER_SERVICE_IS_NOT_CONFIGURED": "Mailer service is not configured.",

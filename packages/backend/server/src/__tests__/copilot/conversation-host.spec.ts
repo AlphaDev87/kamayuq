@@ -157,7 +157,6 @@ test('compat submission becomes one durable user turn and replays idempotently',
     messageId: state.token,
   });
   t.is(replay.latestTurn?.id, first.latestTurn?.id);
-  t.true(replay.quotaBackedRoutesAllowed);
   t.is(state.appendCount(), 1);
 });
 

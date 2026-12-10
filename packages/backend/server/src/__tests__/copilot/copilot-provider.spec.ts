@@ -57,7 +57,6 @@ async function assertManagedRoute(
     {},
     {
       builtInRouteId,
-      quotaBackedRoutesAllowed: true,
     }
   );
 }
