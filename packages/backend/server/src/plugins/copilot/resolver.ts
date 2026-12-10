@@ -29,6 +29,7 @@ import {
 } from '../../base';
 import { CurrentUser } from '../../core/auth';
 import { BackendRuntimeProvider } from '../../core/backend-runtime';
+import { FeatureService } from '../../core/features';
 import { DocAction, PermissionAccess } from '../../core/permission';
 import { UserType } from '../../core/user';
 import type { ListSessionOptions, UpdateChatSession } from '../../models';
@@ -346,7 +347,8 @@ export class CopilotResolver {
     private readonly chatSession: ChatSessionService,
     private readonly historyProjector: CompatHistoryProjector,
     private readonly inbox: ConversationInboxService,
-    private readonly backend: BackendRuntimeProvider
+    private readonly backend: BackendRuntimeProvider,
+    private readonly features: FeatureService
   ) {}
 
   @ResolveField(() => CopilotRouteOptionsType, {
@@ -355,10 +357,12 @@ export class CopilotResolver {
     complexity: 2,
   })
   async routeOptions(
-    @CurrentUser() _user: CurrentUser,
+    @CurrentUser() user: CurrentUser,
     @Args('promptName') promptName: string
   ): Promise<CopilotRouteOptionsType | null> {
-    // Solo los modelos que la organización configuró en sus perfiles.
+    // Solo los modelos que la organización configuró en sus perfiles, y
+    // solo para quien puede usar la IA de la organización.
+    if (!(await this.features.canUseOrganizationAi(user.id))) return null;
     const options = this.backend.copilotRouteOptions(promptName);
     if (!options) return null;
     return {

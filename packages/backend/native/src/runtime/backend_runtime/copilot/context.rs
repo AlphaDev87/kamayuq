@@ -51,12 +51,14 @@ pub(super) async fn load_profiles(
   {
     profiles.extend(load_local_profiles(pool, workspace_id, user_id, lease_id, &policy).await?);
   }
-  profiles.extend(load_managed_profiles(
-    &config.copilot,
-    input.slot,
-    input.built_in_route_id,
-    input.managed_target_id,
-  )?);
+  if input.access.organization {
+    profiles.extend(load_managed_profiles(
+      &config.copilot,
+      input.slot,
+      input.built_in_route_id,
+      input.managed_target_id,
+    )?);
+  }
   Ok(profiles)
 }
 

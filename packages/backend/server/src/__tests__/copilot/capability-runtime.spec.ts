@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { Config, NetworkError } from '../../base';
 import type { BackendRuntimeProvider } from '../../core/backend-runtime';
+import type { FeatureService } from '../../core/features';
 import type { Models } from '../../models';
 import { CapabilityRuntime } from '../../plugins/copilot/runtime/capability-runtime';
 import { CopilotRuntimeEventConsumer } from '../../plugins/copilot/runtime/copilot-runtime-event-consumer';
@@ -17,10 +18,15 @@ async function collect<T>(source: AsyncIterable<T>) {
   return values;
 }
 
-function runtimeFixture(streamError?: string, enabled = true) {
+function runtimeFixture(
+  streamError?: string,
+  enabled = true,
+  organizationUsers: string[] = []
+) {
   const calls: Array<{
     slot: string;
     request?: unknown;
+    access?: { organization: boolean };
     targetOverride?: { profileId: string; modelId: string };
   }> = [];
   const backend = {
@@ -75,9 +81,13 @@ function runtimeFixture(streamError?: string, enabled = true) {
     consume: async () => {},
   } as unknown as CopilotRuntimeEventConsumer;
   const config = { copilot: { enabled } } as Config;
+  const features = {
+    canUseOrganizationAi: async (userId: string) =>
+      organizationUsers.includes(userId),
+  } as unknown as FeatureService;
   return {
     calls,
-    runtime: new CapabilityRuntime(backend, tools, consumer, config),
+    runtime: new CapabilityRuntime(backend, tools, consumer, config, features),
   };
 }
 
@@ -89,6 +99,42 @@ test('disabled copilot rejects native execution before route access', async t =>
     message: 'Copilot is disabled.',
   });
   t.deepEqual(calls, []);
+});
+
+test('organization AI is limited to allowed people, background tasks always use it', async t => {
+  const { runtime, calls } = runtimeFixture(undefined, true, ['member-ok']);
+  const organization = () => calls.at(-1)?.access?.organization;
+
+  await collect(
+    runtime.streamText({}, [{ role: 'user', content: 'hi' }], {
+      user: 'member-ok',
+    })
+  );
+  t.true(organization());
+
+  await collect(
+    runtime.streamText({}, [{ role: 'user', content: 'hi' }], {
+      user: 'member-without-flag',
+    })
+  );
+  t.false(organization());
+
+  // Los títulos de las conversaciones son una tarea de fondo.
+  await collect(
+    runtime.streamText({}, [{ role: 'user', content: 'hi' }], {
+      user: 'member-without-flag',
+      builtInRouteId: 'Summary as title',
+    })
+  );
+  t.true(organization());
+
+  await runtime.embed('ignored', ['text']);
+  t.true(organization());
+  await runtime.rerank('ignored', {
+    query: 'query',
+    candidates: [{ id: 'one', text: 'text' }],
+  });
+  t.true(organization());
 });
 
 test('all operation kinds enter the native slot pipeline', async t => {

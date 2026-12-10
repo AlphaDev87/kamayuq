@@ -429,6 +429,8 @@ export interface CoordinationLeaseGrant {
 }
 
 export interface CopilotAccessProjection {
+  /** Puede usar los perfiles de la organización (clave del servidor). */
+  organization: boolean
   serverByok: boolean
   localByok: boolean
 }

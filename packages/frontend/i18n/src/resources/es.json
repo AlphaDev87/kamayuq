@@ -1960,7 +1960,7 @@
   "error.BLOB_QUOTA_EXCEEDED": "Has excedido tu cuota de tamaño de blob.",
   "error.STORAGE_QUOTA_EXCEEDED": "Has excedido tu cuota de almacenamiento.",
   "error.MEMBER_QUOTA_EXCEEDED": "Has excedido tu cuota de miembros del espacio de trabajo.",
-  "error.COPILOT_QUOTA_EXCEEDED": "Has alcanzado el límite de acciones en este espacio de trabajo, por favor actualiza tu plan.",
+  "error.COPILOT_ORGANIZATION_AI_NOT_ALLOWED": "No tienes acceso a la IA de la organización. Pídele acceso a un administrador o agrega tu propia clave.",
   "error.RUNTIME_CONFIG_NOT_FOUND": "Configuración en tiempo de ejecución {{key}} no encontrada.",
   "error.INVALID_RUNTIME_CONFIG_TYPE": "Tipo de configuración en tiempo de ejecución no válido para '{{key}}', se desea '{{want}}', pero se obtiene {{get}}.",
   "error.MAILER_SERVICE_IS_NOT_CONFIGURED": "El servicio de correo no está configurado.",

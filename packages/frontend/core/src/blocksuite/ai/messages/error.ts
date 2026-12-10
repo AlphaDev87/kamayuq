@@ -12,6 +12,7 @@ import { property } from 'lit/decorators.js';
 import {
   AIAppEvents,
   type AIError,
+  OrganizationAiNotAllowedError,
   SelectedSourcesFailedError,
   SelectedSourcesLimitExceededError,
   SelectedSourcesProcessingError,
@@ -271,6 +272,11 @@ export function AIChatErrorRenderer(
       actionTooltip: '',
       onClick: retry,
       showAction: !!retry,
+    });
+  } else if (error instanceof OrganizationAiNotAllowedError) {
+    return GeneralErrorRenderer({
+      text: error.message,
+      showAction: false,
     });
   } else if (error instanceof SelectedSourcesLimitExceededError) {
     return GeneralErrorRenderer({

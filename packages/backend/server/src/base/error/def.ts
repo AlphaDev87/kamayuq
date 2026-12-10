@@ -844,10 +844,10 @@ export const USER_FRIENDLY_ERRORS = {
     type: 'quota_exceeded',
     message: 'You have exceeded your workspace member quota.',
   },
-  copilot_quota_exceeded: {
-    type: 'quota_exceeded',
+  copilot_organization_ai_not_allowed: {
+    type: 'action_forbidden',
     message:
-      'You have reached the limit of actions in this workspace, please upgrade your plan.',
+      'You are not allowed to use the organization AI. Ask an administrator for access or add your own API key.',
   },
 
   // Config errors

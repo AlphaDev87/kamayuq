@@ -39,6 +39,7 @@ pub(crate) struct TargetOverride {
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum RouteDecisionReason {
   ByokDisabled,
+  OrganizationNotAllowed,
   ExplicitTargetUnavailable,
   NoCompatibleTarget,
   ManagedPresetUnavailable,
@@ -58,6 +59,7 @@ pub(crate) struct AuthorizedTargetRef {
 pub(crate) struct RoutePolicyInput<'a> {
   pub(crate) slot: &'a CatalogSlot,
   pub(crate) byok_enabled: bool,
+  pub(crate) organization_allowed: bool,
   pub(crate) profiles: &'a [AuthorizedProviderProfile],
   pub(crate) target_override: Option<&'a TargetOverride>,
   pub(crate) target_override_managed: bool,
@@ -69,6 +71,9 @@ pub(crate) fn decide(input: RoutePolicyInput<'_>) -> RouteDecision {
   if let Some(target) = input.target_override {
     if !input.target_override_managed && !input.byok_enabled {
       return RouteDecision::Denied(RouteDecisionReason::ByokDisabled);
+    }
+    if input.target_override_managed && !input.organization_allowed {
+      return RouteDecision::Denied(RouteDecisionReason::OrganizationNotAllowed);
     }
     let mut selected = compatible_targets(&input, input.target_override_managed);
     selected.retain(|candidate| {
@@ -90,6 +95,9 @@ pub(crate) fn decide(input: RoutePolicyInput<'_>) -> RouteDecision {
     if !byok.is_empty() {
       return RouteDecision::Ready(byok);
     }
+  }
+  if !input.organization_allowed {
+    return RouteDecision::Denied(RouteDecisionReason::OrganizationNotAllowed);
   }
   let managed = compatible_targets(&input, true);
   if !managed.is_empty() {
@@ -170,6 +178,7 @@ mod tests {
     decide(RoutePolicyInput {
       slot: &slot,
       byok_enabled,
+      organization_allowed: true,
       profiles,
       target_override: None,
       target_override_managed: false,
@@ -229,6 +238,7 @@ mod tests {
     let RouteDecision::Ready(candidates) = decide(RoutePolicyInput {
       slot: &slot,
       byok_enabled: true,
+      organization_allowed: true,
       profiles: &profiles,
       target_override: Some(&target),
       target_override_managed: false,
@@ -243,6 +253,7 @@ mod tests {
       decide(RoutePolicyInput {
         slot: &slot,
         byok_enabled: false,
+        organization_allowed: true,
         profiles: &profiles,
         target_override: Some(&target),
         target_override_managed: false,
@@ -257,6 +268,7 @@ mod tests {
     let RouteDecision::Ready(candidates) = decide(RoutePolicyInput {
       slot: &slot,
       byok_enabled: false,
+      organization_allowed: true,
       profiles: &profiles,
       target_override: Some(&managed_target),
       target_override_managed: true,
@@ -273,6 +285,38 @@ mod tests {
     assert!(matches!(
       route(true, &[disabled]),
       RouteDecision::NoRoute(RouteDecisionReason::NoCompatibleTarget)
+    ));
+  }
+
+  #[test]
+  fn people_without_organization_access_only_use_their_own_keys() {
+    let slot = catalog::slot("chat.default").unwrap();
+    let decide_for = |profiles: &[AuthorizedProviderProfile], target: Option<&TargetOverride>, managed: bool| {
+      decide(RoutePolicyInput {
+        slot: &slot,
+        byok_enabled: true,
+        organization_allowed: false,
+        profiles,
+        target_override: target,
+        target_override_managed: managed,
+      })
+    };
+    let profiles = vec![
+      profile("byok", ProfileSource::Server, "B", ModelOutput::Text),
+      profile("org", ProfileSource::Managed, "A", ModelOutput::Text),
+    ];
+    assert_eq!(chosen(decide_for(&profiles, None, false), &profiles), vec!["byok"]);
+    assert!(matches!(
+      decide_for(&profiles[1..], None, false),
+      RouteDecision::Denied(RouteDecisionReason::OrganizationNotAllowed)
+    ));
+    let org_target = TargetOverride {
+      profile_id: "org".to_string(),
+      model_id: "A".to_string(),
+    };
+    assert!(matches!(
+      decide_for(&profiles, Some(&org_target), true),
+      RouteDecision::Denied(RouteDecisionReason::OrganizationNotAllowed)
     ));
   }
 }

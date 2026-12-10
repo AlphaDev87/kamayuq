@@ -27,4 +27,14 @@ export class FeatureService {
   addAdmin(userId: string) {
     return this.models.userFeature.add(userId, 'administrator', 'Admin user');
   }
+
+  // ======== IA de la organización ========
+  /** Los admins y quienes tienen la marca `organization_ai`. */
+  async canUseOrganizationAi(userId: string) {
+    const features = await this.models.userFeature.list(userId, undefined, [
+      'administrator',
+      'organization_ai',
+    ]);
+    return features.length > 0;
+  }
 }

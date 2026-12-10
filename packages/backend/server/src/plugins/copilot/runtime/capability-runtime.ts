@@ -6,6 +6,7 @@ import { Injectable } from '@nestjs/common';
 import { Config } from '../../../base/config';
 import { CopilotPromptInvalid } from '../../../base/error/errors.gen';
 import { BackendRuntimeProvider } from '../../../core/backend-runtime';
+import { FeatureService } from '../../../core/features';
 import {
   buildLlmEmbeddingRequest,
   buildLlmImageRequestFromMessages,
@@ -61,6 +62,11 @@ type RuntimeOptions = NonNullable<CopilotChatOptions> & {
 
 export type NativeImageArtifact = LlmImageResponse['images'][number];
 
+// Tareas de fondo: siempre usan la clave de la organización, sin importar
+// quién las dispare.
+const BACKGROUND_SLOTS = new Set(['index.embedding', 'search.rerank']);
+const BACKGROUND_ROUTES = new Set(['Summary as title']);
+
 const attachmentCapability = {
   kinds: ['image', 'audio', 'file'],
   sourceKinds: ['url', 'data', 'bytes', 'file_handle'],
@@ -73,20 +79,34 @@ export class CapabilityRuntime {
     private readonly backend: BackendRuntimeProvider,
     private readonly tools: ToolRuntime,
     private readonly events: CopilotRuntimeEventConsumer,
-    private readonly config: Config
+    private readonly config: Config,
+    private readonly features: FeatureService
   ) {}
 
-  private async access(options: RuntimeOptions) {
+  private async access(slot: string, options: RuntimeOptions) {
     assertCopilotEnabled(this.config);
     const workspaceId = options.workspace;
     const featureKind = (options.featureKind ?? 'chat') as ByokFeatureKind;
     const coverage = getByokSourceCoverage(featureKind);
     // kamayuq: sin planes ni cuota de IA. BYOK según lo que soporte cada
-    // función; si no hay clave propia, se usa el perfil de la organización.
+    // función; si no hay clave propia, se usa el perfil de la organización
+    // (solo admins y quienes tienen la marca `organization_ai`).
     return {
+      organization: await this.organizationAllowed(slot, options),
       serverByok: !!workspaceId && coverage.server,
       localByok: !!workspaceId && coverage.local,
     };
+  }
+
+  private async organizationAllowed(slot: string, options: RuntimeOptions) {
+    if (
+      BACKGROUND_SLOTS.has(slot) ||
+      (options.builtInRouteId && BACKGROUND_ROUTES.has(options.builtInRouteId))
+    ) {
+      return true;
+    }
+    if (!options.user) return false;
+    return await this.features.canUseOrganizationAi(options.user);
   }
 
   private eventContext(options: RuntimeOptions) {
@@ -119,7 +139,7 @@ export class CapabilityRuntime {
         workspaceId: options.workspace,
         userId: options.user,
         localLeaseId: options.byokLeaseId,
-        access: await this.access(options),
+        access: await this.access(slot, options),
         managedTargetId: options.managedTargetId,
         targetOverride: this.targetOverride(cond),
       });
@@ -141,7 +161,7 @@ export class CapabilityRuntime {
         workspaceId: options.workspace,
         userId: options.user,
         localLeaseId: options.byokLeaseId,
-        access: await this.access(options),
+        access: await this.access(slot, options),
         managedTargetId: options.managedTargetId,
         targetOverride: this.targetOverride(cond),
         request,
@@ -190,7 +210,7 @@ export class CapabilityRuntime {
         workspaceId: options.workspace,
         userId: options.user,
         localLeaseId: options.byokLeaseId,
-        access: await this.access(options),
+        access: await this.access(slot, options),
         managedTargetId: options.managedTargetId,
         targetOverride: this.targetOverride(cond),
         request,

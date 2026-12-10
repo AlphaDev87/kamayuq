@@ -76,7 +76,9 @@ impl BackgroundEmbeddingProvider {
       return Err(RuntimeError::invalid_state("copilot_disabled"));
     }
     let slot = route::slot("index.embedding").expect("embedding route slot must exist");
+    // Las tareas de fondo siempre usan la clave de la organización.
     let access = crate::llm::CopilotAccessProjection {
+      organization: true,
       server_byok: true,
       local_byok: false,
     };
@@ -97,6 +99,7 @@ impl BackgroundEmbeddingProvider {
     let candidates = match route::decide(route::RoutePolicyInput {
       slot: &slot,
       byok_enabled: config.copilot.byok.enabled,
+      organization_allowed: true,
       profiles: &profiles,
       target_override: None,
       target_override_managed: false,
@@ -319,6 +322,11 @@ impl BackendRuntime {
     if input.managed_target_id.is_some() && input.target_override.is_some() {
       return Err(RuntimeError::invalid_input("multiple_target_selections"));
     }
+    if input.managed_target_id.is_some() && !input.access.organization {
+      return Err(RuntimeError::invalid_input(reason_name(
+        route::RouteDecisionReason::OrganizationNotAllowed,
+      )));
+    }
     let target_override = if let Some(target_id) = input.managed_target_id.as_deref() {
       let model_id = route::managed_selected_target(input.built_in_route_id.as_deref(), target_id)
         .ok_or_else(|| RuntimeError::invalid_input("managed_target_unavailable"))?;
@@ -342,6 +350,7 @@ impl BackendRuntime {
     let candidates = match route::decide(route::RoutePolicyInput {
       slot: &slot,
       byok_enabled: config.copilot.byok.enabled,
+      organization_allowed: input.access.organization,
       profiles: &profiles,
       target_override: target_override.as_ref(),
       target_override_managed: input.managed_target_id.is_some(),
@@ -442,6 +451,7 @@ async fn managed_token_provider(
 fn reason_name(reason: route::RouteDecisionReason) -> &'static str {
   match reason {
     route::RouteDecisionReason::ByokDisabled => "byok_disabled",
+    route::RouteDecisionReason::OrganizationNotAllowed => "organization_ai_not_allowed",
     route::RouteDecisionReason::ExplicitTargetUnavailable => "target_unavailable",
     route::RouteDecisionReason::NoCompatibleTarget => "no_compatible_target",
     route::RouteDecisionReason::ManagedPresetUnavailable => "managed_preset_unavailable",
