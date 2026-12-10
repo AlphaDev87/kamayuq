@@ -6,8 +6,7 @@ import { WorkspaceAvatar } from '@affine/core/components/workspace-avatar';
 import { WorkspacePermissionService } from '@affine/core/modules/permissions';
 import { WorkspaceService } from '@affine/core/modules/workspace';
 import { validateAndReduceImage } from '@affine/core/utils/reduce-image';
-import { UNTITLED_WORKSPACE_NAME } from '@affine/env/constant';
-import { useI18n } from '@affine/i18n';
+import { I18n, useI18n } from '@affine/i18n';
 import { CameraIcon } from '@blocksuite/icons/rc';
 import { LiveData, useLiveData, useService } from '@toeverything/infra';
 import type { KeyboardEvent } from 'react';
@@ -41,7 +40,7 @@ export const ProfilePanel = () => {
   const currentName = useLiveData(workspace.name$);
 
   useEffect(() => {
-    setName(currentName ?? UNTITLED_WORKSPACE_NAME);
+    setName(currentName ?? I18n['Untitled']());
   }, [currentName]);
 
   const setWorkspaceAvatar = useCallback(

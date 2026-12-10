@@ -2,7 +2,7 @@ import { Avatar } from '@affine/component';
 import { useWorkspaceInfo } from '@affine/core/components/hooks/use-workspace-info';
 import { WorkspaceAvatar } from '@affine/core/components/workspace-avatar';
 import { WorkspaceService } from '@affine/core/modules/workspace';
-import { UNTITLED_WORKSPACE_NAME } from '@affine/env/constant';
+import { I18n } from '@affine/i18n';
 import { ArrowDownSmallIcon } from '@blocksuite/icons/rc';
 import { useServiceOptional } from '@toeverything/infra';
 import clsx from 'clsx';
@@ -18,7 +18,7 @@ export const CurrentWorkspaceCard = forwardRef<
 >(function CurrentWorkspaceCard({ onClick, className, ...attrs }, ref) {
   const currentWorkspace = useServiceOptional(WorkspaceService)?.workspace;
   const info = useWorkspaceInfo(currentWorkspace?.meta);
-  const name = info?.name ?? UNTITLED_WORKSPACE_NAME;
+  const name = info?.name ?? I18n['Untitled']();
 
   return (
     <div
