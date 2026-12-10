@@ -4,6 +4,7 @@ import test from 'ava';
 import { normalizeSMTPHeloHostname } from '../core/mail/utils';
 import { Renderers } from '../mails';
 import { TEST_DOC, TEST_USER } from '../mails/common';
+import { withBrandFonts } from '../mails/components/font';
 
 test('should render emails', async t => {
   for (const render of Object.values(Renderers)) {
@@ -42,4 +43,17 @@ test('should reject invalid SMTP HELO hostnames', t => {
   t.is(normalizeSMTPHeloHostname('[bad host]'), undefined);
   t.is(normalizeSMTPHeloHostname('[foo]'), undefined);
   t.is(normalizeSMTPHeloHostname('[IPv6:foo]'), undefined);
+});
+
+test('should add brand fonts with an absolute url', t => {
+  const html = withBrandFonts(
+    '<html><head><title>x</title></head><body></body></html>',
+    'https://kamayuq.example/'
+  );
+  t.regex(
+    html,
+    /<style>@font-face\{font-family:'Alegreya';font-style:normal;[^<]*url\('https:\/\/kamayuq\.example\/fonts\/Alegreya-Variable\.woff2'\)/
+  );
+  t.true(html.indexOf('<style>') < html.indexOf('</head>'));
+  t.is(withBrandFonts('<p>sin head</p>', 'https://x'), '<p>sin head</p>');
 });

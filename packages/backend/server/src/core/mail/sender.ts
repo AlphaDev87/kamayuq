@@ -8,7 +8,8 @@ import {
 } from 'nodemailer';
 import SMTPTransport from 'nodemailer/lib/smtp-transport';
 
-import { Config, metrics, OnEvent } from '../../base';
+import { Config, metrics, OnEvent, URLHelper } from '../../base';
+import { withBrandFonts } from '../../mails/components/font';
 import { resolveSMTPHeloHostname } from './utils';
 
 export type SendOptions = Omit<SendMailOptions, 'to' | 'subject' | 'html'> & {
@@ -62,7 +63,10 @@ export class MailSender {
   private fallbackSMTP: Transporter<SMTPTransport.SentMessageInfo> | null =
     null;
   private usingTestAccount = false;
-  constructor(private readonly config: Config) {}
+  constructor(
+    private readonly config: Config,
+    private readonly url: URLHelper
+  ) {}
 
   static create(config: Config['mailer']['SMTP']) {
     return createTransport(configToSMTPOptions(config));
@@ -155,7 +159,11 @@ export class MailSender {
 
     metrics.mail.counter('send_total').add(1, { name });
     try {
-      const result = await smtpClient.sendMail({ from, ...options });
+      const result = await smtpClient.sendMail({
+        from,
+        ...options,
+        html: withBrandFonts(options.html, this.url.baseUrl),
+      });
 
       if (result.rejected.length > 0) {
         metrics.mail.counter('rejected_total').add(1, { name });
