@@ -5,16 +5,86 @@ use uuid::Uuid;
 
 use super::{RuntimeError, RuntimeResult};
 use crate::llm::{
-  ByokProfileDefinition, ByokProfileOutput, ByokValidationOutput, CreateByokProfileInput, ProbeByokDraftInput,
-  ProbeByokProfileInput, ReorderByokProfilesInput, ReplaceByokProfileInput, RotateByokCredentialInput,
-  byok::{ByokPolicy, CredentialEnvelopeKey, SensitiveCredential, reconcile_validation, server_aad},
+  ByokOwnerInput, ByokProfileDefinition, ByokProfileOutput, ByokValidationOutput, CreateByokProfileInput,
+  ProbeByokDraftInput, ProbeByokProfileInput, ReorderByokProfilesInput, ReplaceByokProfileInput,
+  RotateByokCredentialInput,
+  byok::{ByokPolicy, CredentialEnvelopeKey, SensitiveCredential, reconcile_validation, server_aad, user_aad},
   validate_definition,
 };
+
+/// Dueño de una clave: un espacio de trabajo o una persona (clave personal).
+/// Las dos viven en la misma tabla; cada fila tiene exactamente un dueño.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum ByokOwner {
+  Workspace(String),
+  User(String),
+}
+
+impl ByokOwner {
+  pub(crate) fn from_input(input: &ByokOwnerInput) -> RuntimeResult<Self> {
+    let present = |value: &Option<String>| value.as_ref().filter(|value| !value.trim().is_empty()).cloned();
+    match (present(&input.workspace_id), present(&input.user_id)) {
+      (Some(workspace_id), None) => Ok(Self::Workspace(workspace_id)),
+      (None, Some(user_id)) => Ok(Self::User(user_id)),
+      _ => Err(RuntimeError::invalid_input(
+        "BYOK owner requires exactly one of workspaceId or userId",
+      )),
+    }
+  }
+
+  fn column(&self) -> &'static str {
+    match self {
+      Self::Workspace(_) => "workspace_id",
+      Self::User(_) => "user_id",
+    }
+  }
+
+  pub(crate) fn id(&self) -> &str {
+    match self {
+      Self::Workspace(id) | Self::User(id) => id,
+    }
+  }
+
+  pub(crate) fn workspace_id(&self) -> Option<&str> {
+    match self {
+      Self::Workspace(id) => Some(id),
+      Self::User(_) => None,
+    }
+  }
+
+  fn user_id(&self) -> Option<&str> {
+    match self {
+      Self::User(id) => Some(id),
+      Self::Workspace(_) => None,
+    }
+  }
+
+  fn lock_key(&self) -> String {
+    match self {
+      // La clave de los espacios de trabajo se mantiene como estaba.
+      Self::Workspace(id) => id.clone(),
+      Self::User(id) => format!("byok:user:{id}"),
+    }
+  }
+
+  pub(crate) fn aad(&self, profile_id: &str, provider: &str, endpoint_identity: &str) -> Vec<u8> {
+    match self {
+      Self::Workspace(id) => server_aad(id, profile_id, provider, endpoint_identity),
+      Self::User(id) => user_aad(id, profile_id, provider, endpoint_identity),
+    }
+  }
+
+  /// Reemplaza `OWNER` en la consulta por la columna del dueño.
+  pub(crate) fn sql(&self, query: &str) -> String {
+    query.replace("OWNER", self.column())
+  }
+}
 
 #[derive(FromRow)]
 struct ProfileRow {
   id: String,
-  workspace_id: String,
+  workspace_id: Option<String>,
+  user_id: Option<String>,
   provider: String,
   name: String,
   description: Option<String>,
@@ -27,23 +97,36 @@ struct ProfileRow {
   validation: Option<serde_json::Value>,
 }
 
+impl ProfileRow {
+  fn owner(&self) -> RuntimeResult<ByokOwner> {
+    ByokOwner::from_input(&ByokOwnerInput {
+      workspace_id: self.workspace_id.clone(),
+      user_id: self.user_id.clone(),
+    })
+  }
+
+  fn aad(&self, endpoint_identity: &str) -> RuntimeResult<Vec<u8>> {
+    Ok(self.owner()?.aad(&self.id, &self.provider, endpoint_identity))
+  }
+}
+
 #[derive(FromRow)]
 struct ProfileAdmissionRow {
   provider: String,
   revision: i32,
 }
 
-pub(in super::super) async fn list(pool: &PgPool, workspace_id: &str) -> RuntimeResult<Vec<ByokProfileOutput>> {
-  let rows = sqlx::query_as::<_, ProfileRow>(
+pub(in super::super) async fn list(pool: &PgPool, owner: &ByokOwner) -> RuntimeResult<Vec<ByokProfileOutput>> {
+  let rows = sqlx::query_as::<_, ProfileRow>(&owner.sql(
     r#"
-    SELECT id, workspace_id, provider, name, description, encrypted_api_key,
+    SELECT id, workspace_id, user_id, provider, name, description, encrypted_api_key,
            definition, sort_order, enabled, revision, credential_generation, validation
     FROM ai_workspace_byok_configs
-    WHERE workspace_id = $1
+    WHERE OWNER = $1
     ORDER BY sort_order ASC, created_at ASC
     "#,
-  )
-  .bind(workspace_id)
+  ))
+  .bind(owner.id())
   .fetch_all(pool)
   .await
   .map_err(|error| RuntimeError::database("list BYOK profiles failed", error))?;
@@ -59,7 +142,7 @@ pub(in super::super) async fn create(
   policy: &ByokPolicy,
   input: CreateByokProfileInput,
 ) -> RuntimeResult<ByokProfileOutput> {
-  require_text(&input.workspace_id, "workspaceId")?;
+  let owner = ByokOwner::from_input(&input.owner)?;
   require_text(&input.name, "name")?;
   require_text(&input.credential, "credential")?;
   require_text(&input.actor_user_id, "actorUserId")?;
@@ -68,12 +151,7 @@ pub(in super::super) async fn create(
   policy.admit(&input.provider, &definition.endpoint).await?;
   let key = envelope_key(root_secret)?;
   let profile_id = Uuid::new_v4().to_string();
-  let aad = server_aad(
-    &input.workspace_id,
-    &profile_id,
-    &input.provider,
-    definition.endpoint_identity(),
-  );
+  let aad = owner.aad(&profile_id, &input.provider, definition.endpoint_identity());
   let encrypted = key
     .encrypt(&SensitiveCredential::new(input.credential.into_bytes()), &aad)
     .map_err(|_| RuntimeError::invalid_state("credential_unavailable"))?;
@@ -85,25 +163,25 @@ pub(in super::super) async fn create(
     .await
     .map_err(|error| RuntimeError::database("create BYOK profile transaction failed", error))?;
   sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
-    .bind(&input.workspace_id)
+    .bind(owner.lock_key())
     .execute(&mut *tx)
     .await
     .map_err(|error| RuntimeError::database("lock BYOK profile order failed", error))?;
   let sort_order = sqlx::query_scalar::<_, i32>(
-    "SELECT COALESCE(MAX(sort_order) + 1, 0)::int FROM ai_workspace_byok_configs WHERE workspace_id = $1",
+    &owner.sql("SELECT COALESCE(MAX(sort_order) + 1, 0)::int FROM ai_workspace_byok_configs WHERE OWNER = $1"),
   )
-  .bind(&input.workspace_id)
+  .bind(owner.id())
   .fetch_one(&mut *tx)
   .await
   .map_err(|error| RuntimeError::database("resolve BYOK profile order failed", error))?;
-  let row = sqlx::query_as::<_, ProfileRow>(
+  let row = sqlx::query_as::<_, ProfileRow>(&owner.sql(
     r#"
     INSERT INTO ai_workspace_byok_configs (
-      id, workspace_id, provider, name, description, encrypted_api_key,
+      id, workspace_id, user_id, provider, name, description, encrypted_api_key,
       definition, sort_order, enabled, created_by, updated_by, created_at, updated_at
     )
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-    ON CONFLICT (workspace_id, provider, name) DO UPDATE
+    VALUES ($1, $2, $11, $3, $4, $5, $6, $7, $8, $9, $10, $10, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    ON CONFLICT (OWNER, provider, name) DO UPDATE
     SET id = EXCLUDED.id,
         description = EXCLUDED.description,
         encrypted_api_key = EXCLUDED.encrypted_api_key,
@@ -118,12 +196,12 @@ pub(in super::super) async fn create(
         created_at = EXCLUDED.created_at,
         updated_at = EXCLUDED.updated_at
     WHERE ai_workspace_byok_configs.definition = '{}'::jsonb
-    RETURNING id, workspace_id, provider, name, description, encrypted_api_key,
+    RETURNING id, workspace_id, user_id, provider, name, description, encrypted_api_key,
               definition, sort_order, enabled, revision, credential_generation, validation
     "#,
-  )
+  ))
   .bind(&profile_id)
-  .bind(&input.workspace_id)
+  .bind(owner.workspace_id())
   .bind(&input.provider)
   .bind(&input.name)
   .bind(&input.description)
@@ -132,6 +210,7 @@ pub(in super::super) async fn create(
   .bind(sort_order)
   .bind(input.enabled)
   .bind(&input.actor_user_id)
+  .bind(owner.user_id())
   .fetch_optional(&mut *tx)
   .await
   .map_err(|error| RuntimeError::database("create BYOK profile failed", error))?
@@ -148,7 +227,7 @@ pub(in super::super) async fn replace(
   policy: &ByokPolicy,
   input: ReplaceByokProfileInput,
 ) -> RuntimeResult<ByokProfileOutput> {
-  require_text(&input.workspace_id, "workspaceId")?;
+  let owner = ByokOwner::from_input(&input.owner)?;
   require_text(&input.name, "name")?;
   require_text(&input.actor_user_id, "actorUserId")?;
   if let Some(credential) = input.credential.as_deref() {
@@ -157,7 +236,7 @@ pub(in super::super) async fn replace(
   if input.expected_revision < 1 {
     return Err(RuntimeError::invalid_input("expectedRevision is required"));
   }
-  let admission = select_profile_for_admission(pool, &input.workspace_id, &input.profile_id).await?;
+  let admission = select_profile_for_admission(pool, &owner, &input.profile_id).await?;
   if admission.revision != input.expected_revision {
     return Err(RuntimeError::invalid_input("byok_revision_conflict"));
   }
@@ -169,7 +248,7 @@ pub(in super::super) async fn replace(
     .begin()
     .await
     .map_err(|error| RuntimeError::database("replace BYOK profile transaction failed", error))?;
-  let old = select_profile_for_update(&mut tx, &input.workspace_id, &input.profile_id).await?;
+  let old = select_profile_for_update(&mut tx, &owner, &input.profile_id).await?;
   if old.revision != input.expected_revision {
     return Err(RuntimeError::invalid_input("byok_revision_conflict"));
   }
@@ -180,27 +259,11 @@ pub(in super::super) async fn replace(
     SensitiveCredential::new(credential.into_bytes())
   } else {
     key
-      .decrypt(
-        &old.encrypted_api_key,
-        &server_aad(
-          &old.workspace_id,
-          &old.id,
-          &old.provider,
-          old_definition.endpoint_identity(),
-        ),
-      )
+      .decrypt(&old.encrypted_api_key, &old.aad(old_definition.endpoint_identity())?)
       .map_err(|_| RuntimeError::invalid_state("credential_unavailable"))?
   };
   let encrypted = key
-    .encrypt(
-      &credential,
-      &server_aad(
-        &old.workspace_id,
-        &old.id,
-        &old.provider,
-        definition.endpoint_identity(),
-      ),
-    )
+    .encrypt(&credential, &old.aad(definition.endpoint_identity())?)
     .map_err(|_| RuntimeError::invalid_state("credential_unavailable"))?;
   let definition_json =
     serde_json::to_value(&definition).map_err(|error| RuntimeError::json("serialize BYOK definition failed", error))?;
@@ -215,18 +278,18 @@ pub(in super::super) async fn replace(
   .map(serde_json::to_value)
   .transpose()
   .map_err(|error| RuntimeError::json("serialize BYOK validation failed", error))?;
-  let row = sqlx::query_as::<_, ProfileRow>(
+  let row = sqlx::query_as::<_, ProfileRow>(&owner.sql(
     r#"
     UPDATE ai_workspace_byok_configs
     SET name = $3, description = $4, definition = $5, encrypted_api_key = $6,
         enabled = $7, credential_generation = $8, validation = $9,
         revision = revision + 1, updated_by = $10, updated_at = CURRENT_TIMESTAMP
-    WHERE workspace_id = $1 AND id = $2 AND revision = $11
-    RETURNING id, workspace_id, provider, name, description, encrypted_api_key,
+    WHERE OWNER = $1 AND id = $2 AND revision = $11
+    RETURNING id, workspace_id, user_id, provider, name, description, encrypted_api_key,
               definition, sort_order, enabled, revision, credential_generation, validation
     "#,
-  )
-  .bind(&input.workspace_id)
+  ))
+  .bind(owner.id())
   .bind(&input.profile_id)
   .bind(&input.name)
   .bind(&input.description)
@@ -249,13 +312,13 @@ pub(in super::super) async fn replace(
 
 async fn select_profile_for_admission(
   pool: &PgPool,
-  workspace_id: &str,
+  owner: &ByokOwner,
   profile_id: &str,
 ) -> RuntimeResult<ProfileAdmissionRow> {
   sqlx::query_as::<_, ProfileAdmissionRow>(
-    "SELECT provider, revision FROM ai_workspace_byok_configs WHERE workspace_id = $1 AND id = $2",
+    &owner.sql("SELECT provider, revision FROM ai_workspace_byok_configs WHERE OWNER = $1 AND id = $2"),
   )
-  .bind(workspace_id)
+  .bind(owner.id())
   .bind(profile_id)
   .fetch_optional(pool)
   .await
@@ -268,6 +331,7 @@ pub(in super::super) async fn rotate(
   root_secret: &[u8],
   input: RotateByokCredentialInput,
 ) -> RuntimeResult<ByokProfileOutput> {
+  let owner = ByokOwner::from_input(&input.owner)?;
   require_text(&input.credential, "credential")?;
   require_text(&input.actor_user_id, "actorUserId")?;
   if input.expected_revision < 1 {
@@ -277,7 +341,7 @@ pub(in super::super) async fn rotate(
     .begin()
     .await
     .map_err(|error| RuntimeError::database("rotate BYOK credential transaction failed", error))?;
-  let profile = select_profile_for_update(&mut tx, &input.workspace_id, &input.profile_id).await?;
+  let profile = select_profile_for_update(&mut tx, &owner, &input.profile_id).await?;
   if profile.revision != input.expected_revision {
     return Err(RuntimeError::invalid_input("byok_revision_conflict"));
   }
@@ -285,26 +349,21 @@ pub(in super::super) async fn rotate(
   let encrypted = envelope_key(root_secret)?
     .encrypt(
       &SensitiveCredential::new(input.credential.into_bytes()),
-      &server_aad(
-        &profile.workspace_id,
-        &profile.id,
-        &profile.provider,
-        definition.endpoint_identity(),
-      ),
+      &profile.aad(definition.endpoint_identity())?,
     )
     .map_err(|_| RuntimeError::invalid_state("credential_unavailable"))?;
-  let row = sqlx::query_as::<_, ProfileRow>(
+  let row = sqlx::query_as::<_, ProfileRow>(&owner.sql(
     r#"
     UPDATE ai_workspace_byok_configs
     SET encrypted_api_key = $3, credential_generation = credential_generation + 1,
         validation = NULL, revision = revision + 1, updated_by = $4,
         updated_at = CURRENT_TIMESTAMP
-    WHERE workspace_id = $1 AND id = $2 AND revision = $5
-    RETURNING id, workspace_id, provider, name, description, encrypted_api_key,
+    WHERE OWNER = $1 AND id = $2 AND revision = $5
+    RETURNING id, workspace_id, user_id, provider, name, description, encrypted_api_key,
               definition, sort_order, enabled, revision, credential_generation, validation
     "#,
-  )
-  .bind(&input.workspace_id)
+  ))
+  .bind(owner.id())
   .bind(&input.profile_id)
   .bind(encrypted)
   .bind(&input.actor_user_id)
@@ -319,9 +378,9 @@ pub(in super::super) async fn rotate(
   profile_output(row)
 }
 
-pub(in super::super) async fn delete(pool: &PgPool, workspace_id: &str, profile_id: &str) -> RuntimeResult<bool> {
-  let affected = sqlx::query("DELETE FROM ai_workspace_byok_configs WHERE workspace_id = $1 AND id = $2")
-    .bind(workspace_id)
+pub(in super::super) async fn delete(pool: &PgPool, owner: &ByokOwner, profile_id: &str) -> RuntimeResult<bool> {
+  let affected = sqlx::query(&owner.sql("DELETE FROM ai_workspace_byok_configs WHERE OWNER = $1 AND id = $2"))
+    .bind(owner.id())
     .bind(profile_id)
     .execute(pool)
     .await
@@ -334,7 +393,7 @@ pub(in super::super) async fn reorder(
   pool: &PgPool,
   input: ReorderByokProfilesInput,
 ) -> RuntimeResult<Vec<ByokProfileOutput>> {
-  require_text(&input.workspace_id, "workspaceId")?;
+  let owner = ByokOwner::from_input(&input.owner)?;
   require_text(&input.actor_user_id, "actorUserId")?;
   let unique = input
     .profiles
@@ -349,14 +408,14 @@ pub(in super::super) async fn reorder(
     .await
     .map_err(|error| RuntimeError::database("reorder BYOK profiles transaction failed", error))?;
   sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
-    .bind(&input.workspace_id)
+    .bind(owner.lock_key())
     .execute(&mut *tx)
     .await
     .map_err(|error| RuntimeError::database("lock BYOK profile order failed", error))?;
   let current = sqlx::query_as::<_, (String, i32)>(
-    "SELECT id, revision FROM ai_workspace_byok_configs WHERE workspace_id = $1 ORDER BY sort_order, created_at",
+    &owner.sql("SELECT id, revision FROM ai_workspace_byok_configs WHERE OWNER = $1 ORDER BY sort_order, created_at"),
   )
-  .bind(&input.workspace_id)
+  .bind(owner.id())
   .fetch_all(&mut *tx)
   .await
   .map_err(|error| RuntimeError::database("read BYOK profile order failed", error))?;
@@ -378,11 +437,11 @@ pub(in super::super) async fn reorder(
     return Err(RuntimeError::invalid_input("byok_revision_conflict"));
   }
   for (sort_order, profile) in input.profiles.iter().enumerate() {
-    let updated = sqlx::query(
+    let updated = sqlx::query(&owner.sql(
       "UPDATE ai_workspace_byok_configs SET sort_order = $3, revision = revision + 1, updated_by = $4, updated_at = \
-       CURRENT_TIMESTAMP WHERE workspace_id = $1 AND id = $2 AND revision = $5",
-    )
-    .bind(&input.workspace_id)
+       CURRENT_TIMESTAMP WHERE OWNER = $1 AND id = $2 AND revision = $5",
+    ))
+    .bind(owner.id())
     .bind(&profile.profile_id)
     .bind(sort_order as i32)
     .bind(&input.actor_user_id)
@@ -395,16 +454,16 @@ pub(in super::super) async fn reorder(
       return Err(RuntimeError::invalid_input("byok_revision_conflict"));
     }
   }
-  let rows = sqlx::query_as::<_, ProfileRow>(
+  let rows = sqlx::query_as::<_, ProfileRow>(&owner.sql(
     r#"
-    SELECT id, workspace_id, provider, name, description, encrypted_api_key,
+    SELECT id, workspace_id, user_id, provider, name, description, encrypted_api_key,
            definition, sort_order, enabled, revision, credential_generation, validation
     FROM ai_workspace_byok_configs
-    WHERE workspace_id = $1
+    WHERE OWNER = $1
     ORDER BY sort_order, created_at
     "#,
-  )
-  .bind(&input.workspace_id)
+  ))
+  .bind(owner.id())
   .fetch_all(&mut *tx)
   .await
   .map_err(|error| RuntimeError::database("read reordered BYOK profiles failed", error))?;
@@ -420,15 +479,16 @@ pub(in super::super) async fn probe_profile(
   policy: &ByokPolicy,
   input: ProbeByokProfileInput,
 ) -> RuntimeResult<crate::llm::ByokProbeResultOutput> {
-  let profile = sqlx::query_as::<_, ProfileRow>(
+  let owner = ByokOwner::from_input(&input.owner)?;
+  let profile = sqlx::query_as::<_, ProfileRow>(&owner.sql(
     r#"
-    SELECT id, workspace_id, provider, name, description, encrypted_api_key,
+    SELECT id, workspace_id, user_id, provider, name, description, encrypted_api_key,
            definition, sort_order, enabled, revision, credential_generation, validation
     FROM ai_workspace_byok_configs
-    WHERE workspace_id = $1 AND id = $2
+    WHERE OWNER = $1 AND id = $2
     "#,
-  )
-  .bind(&input.workspace_id)
+  ))
+  .bind(owner.id())
   .bind(&input.profile_id)
   .fetch_optional(pool)
   .await
@@ -439,12 +499,7 @@ pub(in super::super) async fn probe_profile(
   let credential = envelope_key(root_secret)?
     .decrypt(
       &profile.encrypted_api_key,
-      &server_aad(
-        &profile.workspace_id,
-        &profile.id,
-        &profile.provider,
-        definition.endpoint_identity(),
-      ),
+      &profile.aad(definition.endpoint_identity())?,
     )
     .map_err(|_| RuntimeError::invalid_state("credential_unavailable"))?;
   let mut result =
@@ -457,11 +512,11 @@ pub(in super::super) async fn probe_profile(
   };
   let validation =
     serde_json::to_value(validation).map_err(|error| RuntimeError::json("serialize BYOK validation failed", error))?;
-  let updated = sqlx::query(
-    "UPDATE ai_workspace_byok_configs SET validation = $3 WHERE workspace_id = $1 AND id = $2 AND revision = $4 AND \
+  let updated = sqlx::query(&owner.sql(
+    "UPDATE ai_workspace_byok_configs SET validation = $3 WHERE OWNER = $1 AND id = $2 AND revision = $4 AND \
      credential_generation = $5",
-  )
-  .bind(&input.workspace_id)
+  ))
+  .bind(owner.id())
   .bind(&input.profile_id)
   .bind(validation)
   .bind(profile.revision)
@@ -480,6 +535,7 @@ pub(in super::super) async fn probe_draft(
   policy: &ByokPolicy,
   input: ProbeByokDraftInput,
 ) -> RuntimeResult<crate::llm::ByokProbeResultOutput> {
+  let owner = ByokOwner::from_input(&input.owner)?;
   let definition = validate_definition(&input.provider, input.definition)
     .map_err(|error| RuntimeError::invalid_input(error.to_string()))?;
   policy.admit(&input.provider, &definition.endpoint).await?;
@@ -489,15 +545,15 @@ pub(in super::super) async fn probe_draft(
       SensitiveCredential::new(credential.into_bytes())
     }
     (None, Some(profile_id), Some(expected_revision)) => {
-      let profile = sqlx::query_as::<_, ProfileRow>(
+      let profile = sqlx::query_as::<_, ProfileRow>(&owner.sql(
         r#"
-        SELECT id, workspace_id, provider, name, description, encrypted_api_key,
+        SELECT id, workspace_id, user_id, provider, name, description, encrypted_api_key,
                definition, sort_order, enabled, revision, credential_generation, validation
         FROM ai_workspace_byok_configs
-        WHERE workspace_id = $1 AND id = $2
+        WHERE OWNER = $1 AND id = $2
         "#,
-      )
-      .bind(&input.workspace_id)
+      ))
+      .bind(owner.id())
       .bind(&profile_id)
       .fetch_optional(pool)
       .await
@@ -506,16 +562,11 @@ pub(in super::super) async fn probe_draft(
       if profile.provider != input.provider || profile.revision != expected_revision {
         return Err(RuntimeError::invalid_input("byok_revision_conflict"));
       }
-      let stored_definition = parse_definition(profile.definition)?;
+      let stored_definition = parse_definition(profile.definition.clone())?;
       envelope_key(root_secret)?
         .decrypt(
           &profile.encrypted_api_key,
-          &server_aad(
-            &profile.workspace_id,
-            &profile.id,
-            &profile.provider,
-            stored_definition.endpoint_identity(),
-          ),
+          &profile.aad(stored_definition.endpoint_identity())?,
         )
         .map_err(|_| RuntimeError::invalid_state("credential_unavailable"))?
     }
@@ -530,19 +581,19 @@ pub(in super::super) async fn probe_draft(
 
 async fn select_profile_for_update(
   tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
-  workspace_id: &str,
+  owner: &ByokOwner,
   profile_id: &str,
 ) -> RuntimeResult<ProfileRow> {
-  sqlx::query_as::<_, ProfileRow>(
+  sqlx::query_as::<_, ProfileRow>(&owner.sql(
     r#"
-    SELECT id, workspace_id, provider, name, description, encrypted_api_key,
+    SELECT id, workspace_id, user_id, provider, name, description, encrypted_api_key,
            definition, sort_order, enabled, revision, credential_generation, validation
     FROM ai_workspace_byok_configs
-    WHERE workspace_id = $1 AND id = $2
+    WHERE OWNER = $1 AND id = $2
     FOR UPDATE
     "#,
-  )
-  .bind(workspace_id)
+  ))
+  .bind(owner.id())
   .bind(profile_id)
   .fetch_optional(&mut **tx)
   .await
@@ -565,6 +616,7 @@ fn profile_output(row: ProfileRow) -> RuntimeResult<ByokProfileOutput> {
   Ok(ByokProfileOutput {
     profile_id: row.id,
     workspace_id: row.workspace_id,
+    user_id: row.user_id,
     provider: row.provider,
     name: row.name,
     description: row.description,
@@ -594,10 +646,10 @@ pub(super) fn require_text(value: &str, field: &'static str) -> RuntimeResult<()
 
 #[cfg(test)]
 mod tests {
-  use super::{ByokPolicy, PgPool, Uuid, create, list};
+  use super::{ByokOwner, ByokPolicy, PgPool, Uuid, create, delete, list};
   use crate::{
     llm::{
-      ByokCapabilityInput, ByokEndpointInput, ByokModelDeclarationInput, ByokProfileDefinitionInput,
+      ByokCapabilityInput, ByokEndpointInput, ByokModelDeclarationInput, ByokOwnerInput, ByokProfileDefinitionInput,
       CreateByokProfileInput,
     },
     runtime::config::CopilotByokRuntimeConfig,
@@ -638,12 +690,16 @@ mod tests {
       .unwrap();
     }
 
-    let profiles = list(&pool, &workspace_id).await.unwrap();
+    let owner = ByokOwner::Workspace(workspace_id.clone());
+    let profiles = list(&pool, &owner).await.unwrap();
     assert_eq!(profiles.len(), 1);
     assert_eq!(profiles[0].name, "valid");
 
     let input = || CreateByokProfileInput {
-      workspace_id: workspace_id.clone(),
+      owner: ByokOwnerInput {
+        workspace_id: Some(workspace_id.clone()),
+        user_id: None,
+      },
       provider: "openai".to_string(),
       name: "legacy".to_string(),
       description: None,
@@ -671,7 +727,7 @@ mod tests {
     };
     let policy = ByokPolicy::from(&CopilotByokRuntimeConfig::default());
     create(&pool, &[7; 32], &policy, input()).await.unwrap();
-    let profiles = list(&pool, &workspace_id).await.unwrap();
+    let profiles = list(&pool, &owner).await.unwrap();
     assert_eq!(profiles.len(), 2);
     assert!(profiles.iter().any(|profile| profile.name == "legacy"));
     assert!(create(&pool, &[7; 32], &policy, input()).await.is_err());
@@ -686,5 +742,98 @@ mod tests {
       .execute(&pool)
       .await
       .unwrap();
+  }
+
+  fn openai_definition() -> ByokProfileDefinitionInput {
+    ByokProfileDefinitionInput {
+      endpoint: ByokEndpointInput {
+        kind: "provider_default".to_string(),
+        url: None,
+        dialect: None,
+      },
+      models: vec![ByokModelDeclarationInput {
+        model_id: "gpt-4o-mini".to_string(),
+        enabled: true,
+        capabilities: vec![ByokCapabilityInput {
+          input: vec!["text".to_string()],
+          output: vec!["text".to_string()],
+          features: vec![],
+          attachment_kinds: vec![],
+          attachment_sources: vec![],
+        }],
+      }],
+    }
+  }
+
+  #[test]
+  fn owner_requires_exactly_one_of_workspace_or_user() {
+    let owner = |workspace_id: Option<&str>, user_id: Option<&str>| {
+      ByokOwner::from_input(&ByokOwnerInput {
+        workspace_id: workspace_id.map(str::to_string),
+        user_id: user_id.map(str::to_string),
+      })
+    };
+    assert_eq!(owner(Some("w"), None).unwrap(), ByokOwner::Workspace("w".to_string()));
+    assert_eq!(owner(None, Some("u")).unwrap(), ByokOwner::User("u".to_string()));
+    assert!(owner(Some("w"), Some("u")).is_err());
+    assert!(owner(None, None).is_err());
+    assert!(owner(Some(" "), None).is_err());
+    // La clave de una persona no se puede descifrar como si fuera de un espacio
+    // de trabajo con el mismo id, ni al revés.
+    assert_ne!(
+      ByokOwner::User("x".to_string()).aad("p", "openai", "default"),
+      ByokOwner::Workspace("x".to_string()).aad("p", "openai", "default")
+    );
+  }
+
+  #[tokio::test]
+  async fn personal_keys_are_separate_from_workspace_keys() {
+    let Ok(database_url) = std::env::var("DATABASE_URL") else {
+      return;
+    };
+    let pool = PgPool::connect(&database_url).await.unwrap();
+    let user_id = format!("byok-user-{}", Uuid::new_v4());
+    sqlx::query("INSERT INTO users (id, name, email) VALUES ($1, 'BYOK', $1)")
+      .bind(&user_id)
+      .execute(&pool)
+      .await
+      .unwrap();
+    let policy = ByokPolicy::from(&CopilotByokRuntimeConfig::default());
+    let input = |name: &str| CreateByokProfileInput {
+      owner: ByokOwnerInput {
+        workspace_id: None,
+        user_id: Some(user_id.clone()),
+      },
+      provider: "openai".to_string(),
+      name: name.to_string(),
+      description: None,
+      credential: "personal-key".to_string(),
+      definition: openai_definition(),
+      enabled: true,
+      actor_user_id: user_id.clone(),
+    };
+    let first = create(&pool, &[7; 32], &policy, input("mine")).await.unwrap();
+    assert_eq!(first.user_id.as_deref(), Some(user_id.as_str()));
+    assert_eq!(first.workspace_id, None);
+    let second = create(&pool, &[7; 32], &policy, input("other")).await.unwrap();
+    assert_eq!(second.sort_order, first.sort_order + 1);
+    assert!(create(&pool, &[7; 32], &policy, input("mine")).await.is_err());
+
+    let owner = ByokOwner::User(user_id.clone());
+    assert_eq!(list(&pool, &owner).await.unwrap().len(), 2);
+    // Nadie más ve ni borra estas claves.
+    let stranger = ByokOwner::User(format!("{user_id}-other"));
+    assert!(list(&pool, &stranger).await.unwrap().is_empty());
+    assert!(!delete(&pool, &stranger, &first.profile_id).await.unwrap());
+    assert!(delete(&pool, &owner, &first.profile_id).await.unwrap());
+    assert_eq!(list(&pool, &owner).await.unwrap().len(), 1);
+
+    // Al borrar a la persona se borran sus claves.
+    sqlx::query("DELETE FROM users WHERE id = $1")
+      .bind(&user_id)
+      .execute(&pool)
+      .await
+      .unwrap();
+    assert!(list(&pool, &owner).await.unwrap().is_empty());
   }
 }

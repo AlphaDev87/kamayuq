@@ -83,14 +83,14 @@ export declare class BackendRuntime {
   readEmbeddingSourceContent(input: ReadEmbeddingSourceContentInput): Promise<RuntimeEmbeddingSourceContent>
   matchEmbeddingCandidates(input: MatchEmbeddingCandidatesInput): Promise<Array<RuntimeEmbeddingCandidate>>
   cancelEmbeddingCandidateRequest(requestId: string): Promise<void>
-  listByokProfiles(workspaceId: string): Promise<Array<ByokProfileOutput>>
+  listByokProfiles(owner: ByokOwnerInput): Promise<Array<ByokProfileOutput>>
   getByokPolicy(): ByokPolicyOutput
   createByokProfile(input: CreateByokProfileInput): Promise<ByokProfileOutput>
   replaceByokProfile(input: ReplaceByokProfileInput): Promise<ByokProfileOutput>
   rotateByokCredential(input: RotateByokCredentialInput): Promise<ByokProfileOutput>
   probeByokProfile(input: ProbeByokProfileInput): Promise<ByokProbeResultOutput>
   probeByokDraft(input: ProbeByokDraftInput): Promise<ByokProbeResultOutput>
-  deleteByokProfile(workspaceId: string, profileId: string): Promise<boolean>
+  deleteByokProfile(owner: ByokOwnerInput, profileId: string): Promise<boolean>
   reorderByokProfiles(input: ReorderByokProfilesInput): Promise<Array<ByokProfileOutput>>
   createByokLocalLease(input: CreateByokLocalLeaseInput): Promise<ByokLocalLeaseOutput>
 }
@@ -274,6 +274,15 @@ export interface ByokModelProbeOutput {
   checks: Array<ByokModelProbeCheckOutput>
 }
 
+/**
+ * Dueño de una clave: un espacio de trabajo o una persona (clave personal).
+ * Exactamente uno de los dos.
+ */
+export interface ByokOwnerInput {
+  workspaceId?: string
+  userId?: string
+}
+
 export interface ByokPolicyOutput {
   enabled: boolean
   allowedProviders: Array<string>
@@ -311,7 +320,8 @@ export interface ByokProfileOrderInput {
 
 export interface ByokProfileOutput {
   profileId: string
-  workspaceId: string
+  workspaceId?: string
+  userId?: string
   provider: string
   name: string
   description?: string
@@ -431,6 +441,8 @@ export interface CoordinationLeaseGrant {
 export interface CopilotAccessProjection {
   /** Puede usar los perfiles de la organización (clave del servidor). */
   organization: boolean
+  /** Puede usar sus claves personales. */
+  userByok: boolean
   serverByok: boolean
   localByok: boolean
 }
@@ -483,7 +495,7 @@ export interface CreateByokLocalLeaseProviderInput {
 }
 
 export interface CreateByokProfileInput {
-  workspaceId: string
+  owner: ByokOwnerInput
   provider: string
   name: string
   description?: string
@@ -890,7 +902,7 @@ export declare function permissionActionRoleMatrixV1(): any
 export declare function permissionActionRoleMatrixV1Json(): string
 
 export interface ProbeByokDraftInput {
-  workspaceId: string
+  owner: ByokOwnerInput
   provider: string
   credential?: string
   profileId?: string
@@ -900,7 +912,7 @@ export interface ProbeByokDraftInput {
 }
 
 export interface ProbeByokProfileInput {
-  workspaceId: string
+  owner: ByokOwnerInput
   profileId: string
   checks: Array<ByokProbeCheckInput>
 }
@@ -1027,13 +1039,13 @@ export interface RemoteMimeTypeRequest {
 }
 
 export interface ReorderByokProfilesInput {
-  workspaceId: string
+  owner: ByokOwnerInput
   profiles: Array<ByokProfileOrderInput>
   actorUserId: string
 }
 
 export interface ReplaceByokProfileInput {
-  workspaceId: string
+  owner: ByokOwnerInput
   profileId: string
   expectedRevision: number
   name: string
@@ -1050,7 +1062,7 @@ export interface RerankCandidate {
 }
 
 export interface RotateByokCredentialInput {
-  workspaceId: string
+  owner: ByokOwnerInput
   profileId: string
   expectedRevision: number
   credential: string

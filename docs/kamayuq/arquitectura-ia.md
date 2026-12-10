@@ -41,7 +41,7 @@ Es la arquitectura más usada hoy: una capa de abstracción de proveedores **den
 
 ### Qué clave usa cada pedido
 
-1. La clave personal de la persona, si cargó una.
+1. La clave personal de la persona, si cargó una (después, la del espacio de trabajo).
 2. La de la organización, si tiene permiso para usarla.
 3. Si no hay ninguna: aviso claro de cómo cargar su propia clave.
 
@@ -58,6 +58,16 @@ Cómo está hecho (#33, etapas 1 y 2):
 - **Selector de modelos:** muestra solo los modelos que algún perfil activo de la organización tiene configurados (`copilotRouteOptions`). No aparece para quien no tiene permiso.
 - **Registro de uso:** el uso de la organización también queda en `ai_usage_events`, con `provider_source = 'organization'`.
 - Se sacaron los niveles Standard/Premium, la cuota de mensajes y el error de cuota de AFFiNE.
+
+### Claves personales (#33, etapa 3)
+
+- Misma tabla que las del espacio de trabajo (`ai_workspace_byok_configs`): cada fila tiene `workspace_id` **o** `user_id`, nunca los dos (restricción `CHECK`).
+- En Rust, `ByokOwner::{Workspace, User}` define de quién es la clave. Las claves personales se cifran con su propio AAD (`user_aad`), así que no se pueden mover entre dueños.
+- Orden de uso: personal → espacio de trabajo → local del escritorio → organización (`ProfileSource::rank`).
+- Las tareas de fondo (embeddings, rerank, títulos) nunca usan claves personales ni locales.
+- GraphQL: las mismas mutaciones de BYOK sirven para los dos casos. Sin `workspaceId`, la clave es de quien hace el pedido. Para leerlas: `currentUser { byokSettings byokUsage }`.
+- El uso queda registrado como `provider_source = 'byok_personal'`.
+- En la app: Configuración → **Mis claves de IA**, con sesión iniciada. Es la misma pantalla que la del espacio de trabajo, sin claves locales.
 
 ## Reglas e instrucciones
 

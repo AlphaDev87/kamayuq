@@ -12,10 +12,11 @@ import {
 } from '@nestjs/graphql';
 import { SafeIntResolver } from 'graphql-scalars';
 
-import { Throttle } from '../../../base';
+import { ActionForbidden, Throttle } from '../../../base';
 import { CurrentUser } from '../../../core/auth';
 import { BackendRuntimeProvider } from '../../../core/backend-runtime';
 import { PermissionAccess } from '../../../core/permission';
+import { UserType } from '../../../core/user';
 import { WorkspaceType } from '../../../core/workspaces';
 import { Models } from '../../../models';
 import { llmGetByokCatalog } from '../../../native';
@@ -152,8 +153,17 @@ export class WorkspaceByokProfileType {
   @Field(() => ID)
   profileId!: string;
 
-  @Field(() => String)
-  workspaceId!: string;
+  @Field(() => String, {
+    nullable: true,
+    description: 'Espacio de trabajo dueño de la clave; vacío si es personal',
+  })
+  workspaceId!: string | null;
+
+  @Field(() => String, {
+    nullable: true,
+    description: 'Persona dueña de la clave, si es personal',
+  })
+  userId!: string | null;
 
   @Field(() => ByokProvider)
   provider!: ByokProvider;
@@ -230,8 +240,8 @@ class WorkspaceByokPolicyType {
 
 @ObjectType()
 class WorkspaceByokSettingsType {
-  @Field(() => String)
-  workspaceId!: string;
+  @Field(() => String, { nullable: true })
+  workspaceId!: string | null;
 
   @Field(() => [WorkspaceByokProfileType])
   profiles!: WorkspaceByokProfileType[];
@@ -317,8 +327,12 @@ class WorkspaceByokProfileDefinitionInput {
 
 @InputType()
 class CreateWorkspaceByokProfileInput {
-  @Field(() => String)
-  workspaceId!: string;
+  @Field(() => String, {
+    nullable: true,
+    description:
+      'Sin espacio de trabajo: clave personal de quien hace el pedido',
+  })
+  workspaceId?: string | null;
 
   @Field(() => ByokProvider)
   provider!: ByokProvider;
@@ -341,8 +355,12 @@ class CreateWorkspaceByokProfileInput {
 
 @InputType()
 class ReplaceWorkspaceByokProfileInput {
-  @Field(() => String)
-  workspaceId!: string;
+  @Field(() => String, {
+    nullable: true,
+    description:
+      'Sin espacio de trabajo: clave personal de quien hace el pedido',
+  })
+  workspaceId?: string | null;
 
   @Field(() => ID)
   profileId!: string;
@@ -368,8 +386,12 @@ class ReplaceWorkspaceByokProfileInput {
 
 @InputType()
 class RotateWorkspaceByokCredentialInput {
-  @Field(() => String)
-  workspaceId!: string;
+  @Field(() => String, {
+    nullable: true,
+    description:
+      'Sin espacio de trabajo: clave personal de quien hace el pedido',
+  })
+  workspaceId?: string | null;
 
   @Field(() => ID)
   profileId!: string;
@@ -392,8 +414,12 @@ class WorkspaceByokProbeCheckInput {
 
 @InputType()
 class ProbeWorkspaceByokProfileInput {
-  @Field(() => String)
-  workspaceId!: string;
+  @Field(() => String, {
+    nullable: true,
+    description:
+      'Sin espacio de trabajo: clave personal de quien hace el pedido',
+  })
+  workspaceId?: string | null;
 
   @Field(() => ID)
   profileId!: string;
@@ -404,8 +430,12 @@ class ProbeWorkspaceByokProfileInput {
 
 @InputType()
 class ProbeWorkspaceByokDraftInput {
-  @Field(() => String)
-  workspaceId!: string;
+  @Field(() => String, {
+    nullable: true,
+    description:
+      'Sin espacio de trabajo: clave personal de quien hace el pedido',
+  })
+  workspaceId?: string | null;
 
   @Field(() => ByokProvider)
   provider!: ByokProvider;
@@ -437,8 +467,12 @@ class WorkspaceByokProfileOrderInput {
 
 @InputType()
 class ReorderWorkspaceByokProfilesInput {
-  @Field(() => String)
-  workspaceId!: string;
+  @Field(() => String, {
+    nullable: true,
+    description:
+      'Sin espacio de trabajo: clave personal de quien hace el pedido',
+  })
+  workspaceId?: string | null;
 
   @Field(() => [WorkspaceByokProfileOrderInput])
   profiles!: WorkspaceByokProfileOrderInput[];
@@ -474,6 +508,13 @@ class CreateWorkspaceByokLocalLeaseInput {
   providers!: CreateWorkspaceByokLocalLeaseProviderInput[];
 }
 
+type ByokOwnerInput = { workspaceId?: string; userId?: string };
+
+/**
+ * Claves de IA propias (BYOK). La misma API sirve para las de un espacio de
+ * trabajo (con `workspaceId`, solo dueños y administradores) y para las
+ * personales (sin `workspaceId`, cada persona las suyas).
+ */
 @CopilotEnabled()
 @Resolver(() => WorkspaceType)
 export class WorkspaceByokResolver {
@@ -494,28 +535,7 @@ export class WorkspaceByokResolver {
   ) {
     await this.assertRead(user.id, workspace.id);
     await this.entitlement.assertManagementAccess(workspace.id, user.id);
-    const profiles = await this.runtime.listByokProfiles(workspace.id);
-    const policy = await this.runtime.getByokPolicy();
-    const allowedProviders = new Set(policy.allowedProviders);
-    const catalog = llmGetByokCatalog();
-    return {
-      workspaceId: workspace.id,
-      profiles: profiles.map(profile => projectProfile(profile)),
-      policy: {
-        ...policy,
-        allowedProviders: policy.allowedProviders as ByokProvider[],
-        customEndpointMode: policy.customEndpointMode as ByokCustomEndpointMode,
-      },
-      catalog: {
-        ...catalog,
-        providers: catalog.providers
-          .filter(provider => allowedProviders.has(provider.provider))
-          .map(provider => ({
-            ...provider,
-            provider: provider.provider as ByokProvider,
-          })),
-      },
-    };
+    return await byokSettings(this.runtime, { workspaceId: workspace.id });
   }
 
   @ResolveField(() => [WorkspaceByokUsagePointType], {
@@ -542,13 +562,14 @@ export class WorkspaceByokResolver {
   @Throttle('strict')
   async createWorkspaceByokProfile(
     @CurrentUser() user: CurrentUser,
-    @Args('input') input: CreateWorkspaceByokProfileInput
+    @Args('input') { workspaceId, ...input }: CreateWorkspaceByokProfileInput
   ) {
-    await this.assertUpdate(user.id, input.workspaceId);
+    const owner = await this.ownerFor(user.id, workspaceId);
     requireExplicitDescription(input);
     return projectProfile(
       await this.runtime.createByokProfile({
         ...input,
+        owner,
         description: input.description ?? undefined,
         definition: nativeDefinition(input.definition),
         actorUserId: user.id,
@@ -560,13 +581,14 @@ export class WorkspaceByokResolver {
   @Throttle('strict')
   async replaceWorkspaceByokProfile(
     @CurrentUser() user: CurrentUser,
-    @Args('input') input: ReplaceWorkspaceByokProfileInput
+    @Args('input') { workspaceId, ...input }: ReplaceWorkspaceByokProfileInput
   ) {
-    await this.assertUpdate(user.id, input.workspaceId);
+    const owner = await this.ownerFor(user.id, workspaceId);
     requireExplicitDescription(input);
     return projectProfile(
       await this.runtime.replaceByokProfile({
         ...input,
+        owner,
         description: input.description ?? undefined,
         credential: input.credential ?? undefined,
         definition: nativeDefinition(input.definition),
@@ -579,12 +601,13 @@ export class WorkspaceByokResolver {
   @Throttle('strict')
   async rotateWorkspaceByokCredential(
     @CurrentUser() user: CurrentUser,
-    @Args('input') input: RotateWorkspaceByokCredentialInput
+    @Args('input') { workspaceId, ...input }: RotateWorkspaceByokCredentialInput
   ) {
-    await this.assertUpdate(user.id, input.workspaceId);
+    const owner = await this.ownerFor(user.id, workspaceId);
     return projectProfile(
       await this.runtime.rotateByokCredential({
         ...input,
+        owner,
         actorUserId: user.id,
       })
     );
@@ -594,22 +617,25 @@ export class WorkspaceByokResolver {
   @Throttle('strict')
   async probeWorkspaceByokProfile(
     @CurrentUser() user: CurrentUser,
-    @Args('input') input: ProbeWorkspaceByokProfileInput
+    @Args('input') { workspaceId, ...input }: ProbeWorkspaceByokProfileInput
   ) {
-    await this.assertUpdate(user.id, input.workspaceId);
-    return projectProbeResult(await this.runtime.probeByokProfile(input));
+    const owner = await this.ownerFor(user.id, workspaceId);
+    return projectProbeResult(
+      await this.runtime.probeByokProfile({ ...input, owner })
+    );
   }
 
   @Mutation(() => WorkspaceByokProbeResultType)
   @Throttle('strict')
   async probeWorkspaceByokDraft(
     @CurrentUser() user: CurrentUser,
-    @Args('input') input: ProbeWorkspaceByokDraftInput
+    @Args('input') { workspaceId, ...input }: ProbeWorkspaceByokDraftInput
   ) {
-    await this.assertUpdate(user.id, input.workspaceId);
+    const owner = await this.ownerFor(user.id, workspaceId);
     return projectProbeResult(
       await this.runtime.probeByokDraft({
         ...input,
+        owner,
         credential: input.credential ?? undefined,
         profileId: input.profileId ?? undefined,
         expectedRevision: input.expectedRevision ?? undefined,
@@ -623,22 +649,29 @@ export class WorkspaceByokResolver {
   async deleteWorkspaceByokProfile(
     @CurrentUser() user: CurrentUser,
     @Args('profileId', { type: () => ID }) profileId: string,
-    @Args('workspaceId', { type: () => String }) workspaceId: string
+    @Args('workspaceId', {
+      type: () => String,
+      nullable: true,
+      description:
+        'Sin espacio de trabajo: clave personal de quien hace el pedido',
+    })
+    workspaceId?: string | null
   ) {
-    await this.assertUpdate(user.id, workspaceId);
-    return await this.runtime.deleteByokProfile(workspaceId, profileId);
+    const owner = await this.ownerFor(user.id, workspaceId);
+    return await this.runtime.deleteByokProfile(owner, profileId);
   }
 
   @Mutation(() => [WorkspaceByokProfileType])
   @Throttle('strict')
   async reorderWorkspaceByokProfiles(
     @CurrentUser() user: CurrentUser,
-    @Args('input') input: ReorderWorkspaceByokProfilesInput
+    @Args('input') { workspaceId, ...input }: ReorderWorkspaceByokProfilesInput
   ) {
-    await this.assertUpdate(user.id, input.workspaceId);
+    const owner = await this.ownerFor(user.id, workspaceId);
     return (
       await this.runtime.reorderByokProfiles({
         ...input,
+        owner,
         actorUserId: user.id,
       })
     ).map(profile => projectProfile(profile));
@@ -672,6 +705,19 @@ export class WorkspaceByokResolver {
     };
   }
 
+  /**
+   * Con espacio de trabajo: hace falta poder administrarlo. Sin espacio de
+   * trabajo: la clave es personal y solo la maneja su dueña o dueño.
+   */
+  private async ownerFor(
+    userId: string,
+    workspaceId?: string | null
+  ): Promise<ByokOwnerInput> {
+    if (!workspaceId) return { userId };
+    await this.assertUpdate(userId, workspaceId);
+    return { workspaceId };
+  }
+
   private async assertRead(userId: string, workspaceId: string) {
     await this.ac
       .user(userId)
@@ -688,6 +734,80 @@ export class WorkspaceByokResolver {
       .assert('Workspace.Settings.Update');
     await this.entitlement.assertManagementAccess(workspaceId, userId);
   }
+}
+
+/** Claves personales de la persona que hace el pedido. */
+@CopilotEnabled()
+@Resolver(() => UserType)
+export class PersonalByokResolver {
+  constructor(
+    private readonly runtime: BackendRuntimeProvider,
+    private readonly models: Models
+  ) {}
+
+  @ResolveField(() => WorkspaceByokSettingsType, {
+    name: 'byokSettings',
+    description: 'Claves de IA personales',
+    complexity: 2,
+  })
+  async settings(@CurrentUser() user: CurrentUser, @Parent() parent: UserType) {
+    assertSelf(user, parent);
+    return await byokSettings(this.runtime, { userId: user.id });
+  }
+
+  @ResolveField(() => [WorkspaceByokUsagePointType], {
+    name: 'byokUsage',
+    description: 'Uso de las claves de IA personales',
+    complexity: 2,
+  })
+  async usage(
+    @CurrentUser() user: CurrentUser,
+    @Parent() parent: UserType,
+    @Args('from', { type: () => Date }) from: Date,
+    @Args('to', { type: () => Date }) to: Date
+  ) {
+    assertSelf(user, parent);
+    return await this.models.copilotUsage.aggregateByDay({
+      userId: user.id,
+      from,
+      to,
+      providerSources: [ByokProviderSource.Personal],
+    });
+  }
+}
+
+function assertSelf(user: CurrentUser, parent: UserType) {
+  if (user.id !== parent.id) {
+    throw new ActionForbidden();
+  }
+}
+
+async function byokSettings(
+  runtime: BackendRuntimeProvider,
+  owner: ByokOwnerInput
+) {
+  const profiles = await runtime.listByokProfiles(owner);
+  const policy = await runtime.getByokPolicy();
+  const allowedProviders = new Set(policy.allowedProviders);
+  const catalog = llmGetByokCatalog();
+  return {
+    workspaceId: owner.workspaceId ?? null,
+    profiles: profiles.map(profile => projectProfile(profile)),
+    policy: {
+      ...policy,
+      allowedProviders: policy.allowedProviders as ByokProvider[],
+      customEndpointMode: policy.customEndpointMode as ByokCustomEndpointMode,
+    },
+    catalog: {
+      ...catalog,
+      providers: catalog.providers
+        .filter(provider => allowedProviders.has(provider.provider))
+        .map(provider => ({
+          ...provider,
+          provider: provider.provider as ByokProvider,
+        })),
+    },
+  };
 }
 
 function requireExplicitDescription(input: { description: string | null }) {
@@ -757,6 +877,8 @@ function projectProfile(
 ) {
   return {
     ...profile,
+    workspaceId: profile.workspaceId ?? null,
+    userId: profile.userId ?? null,
     provider: profile.provider as ByokProvider,
     validation: profile.validation
       ? {

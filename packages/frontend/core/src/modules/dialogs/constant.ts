@@ -12,6 +12,7 @@ export type SettingTab =
   | 'editor'
   | 'account'
   | 'meetings'
+  | 'ai-keys'
   | `workspace:${'preference' | 'properties' | 'members' | 'storage' | 'integrations' | 'embedding' | 'byok' | 'search'}`;
 
 export type GLOBAL_DIALOG_SCHEMA = {

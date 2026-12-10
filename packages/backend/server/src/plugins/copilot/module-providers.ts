@@ -1,4 +1,8 @@
-import { ByokAccessPolicy, WorkspaceByokResolver } from './byok';
+import {
+  ByokAccessPolicy,
+  PersonalByokResolver,
+  WorkspaceByokResolver,
+} from './byok';
 import { HistoryAttachmentUrlProjector } from './compat/history-attachment-url-projector';
 import { CompatHistoryProjector } from './compat/history-projector';
 import { HistoryPromptPreloadProjector } from './compat/history-prompt-preload-projector';
@@ -112,6 +116,7 @@ export const COPILOT_RESOLVER_PROVIDERS = [
   CopilotResolver,
   UserCopilotResolver,
   WorkspaceByokResolver,
+  PersonalByokResolver,
 ];
 
 export const COPILOT_JOB_PROVIDERS = [CopilotCronJobs];

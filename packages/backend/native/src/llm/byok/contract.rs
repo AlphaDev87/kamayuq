@@ -47,10 +47,20 @@ pub struct ByokProfileDefinitionInput {
   pub models: Vec<ByokModelDeclarationInput>,
 }
 
+/// Dueño de una clave: un espacio de trabajo o una persona (clave personal).
+/// Exactamente uno de los dos.
+#[derive(Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[napi_derive::napi(object)]
+pub struct ByokOwnerInput {
+  pub workspace_id: Option<String>,
+  pub user_id: Option<String>,
+}
+
 #[derive(Clone)]
 #[napi_derive::napi(object)]
 pub struct CreateByokProfileInput {
-  pub workspace_id: String,
+  pub owner: ByokOwnerInput,
   pub provider: String,
   pub name: String,
   pub description: Option<String>,
@@ -64,7 +74,7 @@ pub struct CreateByokProfileInput {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[napi_derive::napi(object)]
 pub struct ReplaceByokProfileInput {
-  pub workspace_id: String,
+  pub owner: ByokOwnerInput,
   pub profile_id: String,
   pub expected_revision: i32,
   pub name: String,
@@ -78,7 +88,7 @@ pub struct ReplaceByokProfileInput {
 #[derive(Clone)]
 #[napi_derive::napi(object)]
 pub struct RotateByokCredentialInput {
-  pub workspace_id: String,
+  pub owner: ByokOwnerInput,
   pub profile_id: String,
   pub expected_revision: i32,
   pub credential: String,
@@ -97,7 +107,7 @@ pub struct ByokProfileOrderInput {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[napi_derive::napi(object)]
 pub struct ReorderByokProfilesInput {
-  pub workspace_id: String,
+  pub owner: ByokOwnerInput,
   pub profiles: Vec<ByokProfileOrderInput>,
   pub actor_user_id: String,
 }
@@ -106,7 +116,7 @@ pub struct ReorderByokProfilesInput {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[napi_derive::napi(object)]
 pub struct ProbeByokProfileInput {
-  pub workspace_id: String,
+  pub owner: ByokOwnerInput,
   pub profile_id: String,
   pub checks: Vec<ByokProbeCheckInput>,
 }
@@ -115,7 +125,7 @@ pub struct ProbeByokProfileInput {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[napi_derive::napi(object)]
 pub struct ProbeByokDraftInput {
-  pub workspace_id: String,
+  pub owner: ByokOwnerInput,
   pub provider: String,
   pub credential: Option<String>,
   pub profile_id: Option<String>,
@@ -164,7 +174,8 @@ pub struct ByokLocalLeaseOutput {
 #[napi_derive::napi(object)]
 pub struct ByokProfileOutput {
   pub profile_id: String,
-  pub workspace_id: String,
+  pub workspace_id: Option<String>,
+  pub user_id: Option<String>,
   pub provider: String,
   pub name: String,
   pub description: Option<String>,

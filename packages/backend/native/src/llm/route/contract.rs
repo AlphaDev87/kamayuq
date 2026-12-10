@@ -3,6 +3,8 @@
 pub struct CopilotAccessProjection {
   /// Puede usar los perfiles de la organización (clave del servidor).
   pub organization: bool,
+  /// Puede usar sus claves personales.
+  pub user_byok: bool,
   pub server_byok: bool,
   pub local_byok: bool,
 }

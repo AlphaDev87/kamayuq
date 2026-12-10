@@ -93,16 +93,24 @@ export class CapabilityRuntime {
     // (solo admins y quienes tienen la marca `organization_ai`).
     return {
       organization: await this.organizationAllowed(slot, options),
+      userByok:
+        !!options.user &&
+        coverage.personal &&
+        !BACKGROUND_SLOTS.has(slot) &&
+        !this.isBackgroundRoute(options),
       serverByok: !!workspaceId && coverage.server,
       localByok: !!workspaceId && coverage.local,
     };
   }
 
+  private isBackgroundRoute(options: RuntimeOptions) {
+    return (
+      !!options.builtInRouteId && BACKGROUND_ROUTES.has(options.builtInRouteId)
+    );
+  }
+
   private async organizationAllowed(slot: string, options: RuntimeOptions) {
-    if (
-      BACKGROUND_SLOTS.has(slot) ||
-      (options.builtInRouteId && BACKGROUND_ROUTES.has(options.builtInRouteId))
-    ) {
+    if (BACKGROUND_SLOTS.has(slot) || this.isBackgroundRoute(options)) {
       return true;
     }
     if (!options.user) return false;

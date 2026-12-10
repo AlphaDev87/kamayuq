@@ -185,6 +185,7 @@ pub(super) fn compile_execution(
       RouteIdentity {
         profile_id: profile.profile_id.clone(),
         source: match profile.source {
+          crate::llm::route::ProfileSource::Personal => "personal",
           crate::llm::route::ProfileSource::Server => "server",
           crate::llm::route::ProfileSource::Local => "local",
           crate::llm::route::ProfileSource::Managed => "organization",
