@@ -589,8 +589,8 @@ export class AtMenuConfigService extends Service {
               ]
             : []),
           ...members
-            .slice(0, 2)
             .filter(member => member.id !== currentUser?.id)
+            .slice(0, 2)
             .map(member =>
               getMenuItem(member.id, member.name, member.avatarUrl)
             ),
@@ -635,9 +635,9 @@ export class AtMenuConfigService extends Service {
       return query.length > 0 && !loading && members.length === 0;
     });
 
-    if (query.length > 0) {
-      this.memberSearchService.search(query);
-    }
+    // Kamayuq: buscar siempre, como en los comentarios. Si solo se busca con texto,
+    // al escribir "@" la lista de miembros queda vacía.
+    this.memberSearchService.search(query);
 
     return {
       name: I18n.t('com.affine.editor.at-menu.mention-members'),

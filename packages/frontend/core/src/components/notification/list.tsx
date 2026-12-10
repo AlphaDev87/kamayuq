@@ -503,7 +503,7 @@ const InvitationReviewApprovedNotificationItem = ({
     if (!body.workspace?.id) {
       return;
     }
-    jumpToPage(body.workspace.id, 'all');
+    jumpToPage(body.workspace.id, 'home');
   }, [body, jumpToPage, notification, notificationListService]);
 
   return (
@@ -692,7 +692,7 @@ const InvitationNotificationItem = ({
     if (!body.workspace?.id) {
       return; // should never happen
     }
-    jumpToPage(body.workspace.id, 'all');
+    jumpToPage(body.workspace.id, 'home');
   }, [body, jumpToPage, notification.id, notificationListService]);
 
   const handleAcceptInvite = useCallback(() => {

@@ -72,7 +72,7 @@ export const DeleteLeaveWorkspace = ({
       );
       // TODO(@eyhn): if there is no workspace, jump to a new page(wait for design)
       if (backWorkspace) {
-        jumpToPage(backWorkspace?.id || '', 'all', RouteLogic.REPLACE);
+        jumpToPage(backWorkspace?.id || '', 'home', RouteLogic.REPLACE);
       } else {
         jumpToIndex(RouteLogic.REPLACE);
       }
