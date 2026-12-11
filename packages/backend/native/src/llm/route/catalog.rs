@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use llm_adapter::capability::{
   AttachmentKind, AttachmentSource, ModelFeature, ModelInput, ModelOutput, ModelRequirements,
 };
@@ -21,15 +23,60 @@ pub(crate) struct CatalogSlot {
   pub(crate) requirements: ModelRequirements,
 }
 
-pub(crate) fn managed_targets(slot: &CatalogSlot, built_in_route_id: Option<&str>) -> Option<Vec<String>> {
-  if let Some(route_id) = built_in_route_id {
-    return built_in_managed_targets(route_id).map(<[String]>::to_vec);
+/// Kamayuq (#33): tareas para las que el admin elige el modelo de la organización.
+pub(crate) const TASKS: [&str; 7] = [
+  "chat",
+  "text",
+  "structured",
+  "image",
+  "embedding",
+  "rerank",
+  "transcription",
+];
+
+/// Tarea a la que pertenece un pedido: por lo que necesita (audio → transcripción)
+/// y, si no, por su slot.
+pub(crate) fn task_for_slot(slot: &CatalogSlot) -> Option<&'static str> {
+  let requirements = &slot.requirements;
+  if requirements.input.contains(&ModelInput::Audio) || requirements.attachment_kinds.contains(&AttachmentKind::Audio) {
+    return Some("transcription");
   }
-  match slot.id {
-    "index.embedding" => Some(vec!["gemini-embedding-001".to_string()]),
-    "search.rerank" => Some(vec!["gpt-4o-mini".to_string()]),
-    _ => None,
-  }
+  Some(match slot.id {
+    "chat.default" => "chat",
+    "prompt.text" => "text",
+    "chat.structured" | "prompt.structured" | "action.mindmap.generate" | "action.slides.outline" => "structured",
+    "image.generate" | "action.image.filter.anime" => "image",
+    "index.embedding" => "embedding",
+    "search.rerank" => "rerank",
+    "transcript.audio" => "transcription",
+    _ => return None,
+  })
+}
+
+/// Modelos de la organización para un pedido, en orden de preferencia: primero el
+/// que eligió el admin para la tarea y después los del catálogo interno, por si el
+/// elegido no puede con este pedido. Las rutas sin modelos de la organización
+/// (`None`) siguen sin tenerlos.
+pub(crate) fn managed_targets(
+  slot: &CatalogSlot,
+  built_in_route_id: Option<&str>,
+  tasks: &BTreeMap<String, String>,
+) -> Option<Vec<String>> {
+  let defaults = if let Some(route_id) = built_in_route_id {
+    built_in_managed_targets(route_id)?.to_vec()
+  } else {
+    match slot.id {
+      "index.embedding" => vec!["gemini-embedding-001".to_string()],
+      "search.rerank" => vec!["gpt-4o-mini".to_string()],
+      _ => return None,
+    }
+  };
+  let Some(chosen) = task_for_slot(slot).and_then(|task| tasks.get(task)) else {
+    return Some(defaults);
+  };
+  let mut targets = vec![chosen.clone()];
+  targets.extend(defaults.into_iter().filter(|model| model != chosen));
+  Some(targets)
 }
 
 pub(crate) fn managed_selected_target(built_in_route_id: Option<&str>, target_id: &str) -> Option<String> {
@@ -201,21 +248,53 @@ mod tests {
   fn managed_routes_are_built_in_by_prompt_or_system_slot() {
     let prompt_slot = slot("prompt.text").unwrap();
     assert_eq!(
-      managed_targets(&prompt_slot, Some("Summary as title")).unwrap(),
+      managed_targets(&prompt_slot, Some("Summary as title"), &BTreeMap::new()).unwrap(),
       ["gpt-5.6-luna"]
     );
-    assert!(managed_targets(&prompt_slot, Some("workflow:presentation")).is_none());
+    assert!(managed_targets(&prompt_slot, Some("workflow:presentation"), &BTreeMap::new()).is_none());
     assert_eq!(
-      managed_targets(&prompt_slot, Some("Transcript audio structured")).unwrap(),
+      managed_targets(&prompt_slot, Some("Transcript audio structured"), &BTreeMap::new()).unwrap(),
       ["gemini-3.7-flash"]
     );
     assert_eq!(
-      managed_targets(&slot("index.embedding").unwrap(), None).unwrap(),
+      managed_targets(&slot("index.embedding").unwrap(), None, &BTreeMap::new()).unwrap(),
       ["gemini-embedding-001"]
     );
     assert_eq!(
-      managed_targets(&slot("search.rerank").unwrap(), None).unwrap(),
+      managed_targets(&slot("search.rerank").unwrap(), None, &BTreeMap::new()).unwrap(),
       ["gpt-4o-mini"]
+    );
+  }
+
+  #[test]
+  fn admin_task_model_goes_first_and_keeps_defaults_as_fallback() {
+    let tasks = BTreeMap::from([
+      ("text".to_string(), "gemini-3.7-flash".to_string()),
+      ("rerank".to_string(), "gemini-3.7-flash".to_string()),
+      ("transcription".to_string(), "gemini-3.7-pro".to_string()),
+    ]);
+    let prompt_slot = slot("prompt.text").unwrap();
+    assert_eq!(
+      managed_targets(&prompt_slot, Some("Summary as title"), &tasks).unwrap(),
+      ["gemini-3.7-flash", "gpt-5.6-luna"]
+    );
+    // Las rutas sin modelos de la organización siguen sin tenerlos.
+    assert!(managed_targets(&prompt_slot, Some("workflow:presentation"), &tasks).is_none());
+    assert_eq!(
+      managed_targets(&slot("search.rerank").unwrap(), None, &tasks).unwrap(),
+      ["gemini-3.7-flash", "gpt-4o-mini"]
+    );
+    // Un pedido con audio es una transcripción, aunque llegue por otro slot.
+    let audio = slot("transcript.audio").unwrap();
+    assert_eq!(task_for_slot(&audio), Some("transcription"));
+    assert_eq!(
+      managed_targets(&audio, Some("Transcript audio structured"), &tasks).unwrap(),
+      ["gemini-3.7-pro", "gemini-3.7-flash"]
+    );
+    // Sin elección del admin, los del catálogo.
+    assert_eq!(
+      managed_targets(&slot("index.embedding").unwrap(), None, &tasks).unwrap(),
+      ["gemini-embedding-001"]
     );
   }
 }

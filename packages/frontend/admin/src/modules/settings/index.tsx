@@ -199,6 +199,8 @@ const AdminPanel = ({
                             field.key + (field.sub ? '.' + field.sub : '')
                           ),
                           onChange: onUpdate,
+                          input: field.input,
+                          moduleConfig: sourceConfig,
                         };
                       }
 

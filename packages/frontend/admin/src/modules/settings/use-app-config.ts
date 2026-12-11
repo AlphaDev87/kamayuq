@@ -36,6 +36,22 @@ const getUpdateInputs = (
   });
 };
 
+/**
+ * Aplica lo guardado sobre la config. Reemplaza cada clave guardada en vez de
+ * mezclar con `merge`, que combina listas posición por posición: un proveedor de
+ * IA borrado seguía apareciendo hasta recargar la página.
+ */
+const applySaved = (
+  config: AppConfig,
+  entries: Array<[string, { from: any; to: any }]>
+): AppConfig => {
+  const next = cloneDeep(config);
+  for (const [key, value] of entries) {
+    set(next, key, cloneDeep(value.to));
+  }
+  return next;
+};
+
 const getSavedAppConfig = (response: SaveResponse): Partial<AppConfig> => {
   if ('updateAppConfig' in response) {
     return (response.updateAppConfig as Partial<AppConfig>) ?? {};
@@ -117,12 +133,17 @@ export const useAppConfig = () => {
 
       await mutate(prev => {
         return {
-          appConfig: merge({}, prev?.appConfig ?? {}, savedAppConfig),
+          appConfig: applySaved(
+            merge({}, prev?.appConfig ?? {}, savedAppConfig),
+            allEntries
+          ),
         };
       });
 
       setUpdates({});
-      setPatchedAppConfig(prev => merge({}, prev, savedAppConfig));
+      setPatchedAppConfig(prev =>
+        applySaved(merge({}, prev, savedAppConfig), allEntries)
+      );
       notify.success({
         title: 'Saved',
         message: 'Settings have been saved successfully.',
@@ -157,12 +178,17 @@ export const useAppConfig = () => {
 
         await mutate(prev => {
           return {
-            appConfig: merge({}, prev?.appConfig ?? {}, savedAppConfig),
+            appConfig: applySaved(
+              merge({}, prev?.appConfig ?? {}, savedAppConfig),
+              moduleEntries
+            ),
           };
         });
 
         clearModuleUpdates(module);
-        setPatchedAppConfig(prev => merge({}, prev, savedAppConfig));
+        setPatchedAppConfig(prev =>
+          applySaved(merge({}, prev, savedAppConfig), moduleEntries)
+        );
         bumpGroupVersion(module);
         notify.success({
           title: 'Saved',

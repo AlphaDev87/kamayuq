@@ -44,6 +44,16 @@ export type CopilotProviderProfile = CopilotProviderProfileCommon & {
   config: ProviderSpecificConfig;
 };
 
+/** Kamayuq (#33): tareas para las que el admin elige el modelo de la organización. */
+export type CopilotTask =
+  | 'chat'
+  | 'text'
+  | 'structured'
+  | 'image'
+  | 'embedding'
+  | 'rerank'
+  | 'transcription';
+
 declare global {
   interface AppConfigSchema {
     copilot: {
@@ -55,6 +65,7 @@ declare global {
         >;
         allowCustomEndpoint: ConfigItem<boolean>;
         allowPrivateEndpoint: ConfigItem<boolean>;
+        workspaceKeys: ConfigItem<boolean>;
       };
       unsplash: ConfigItem<{
         key: string;
@@ -65,6 +76,7 @@ declare global {
       storage: ConfigItem<StorageProviderConfig>;
       providers: {
         profiles: ConfigItem<CopilotProviderProfile[]>;
+        tasks: ConfigItem<Partial<Record<CopilotTask, string>>>;
       };
     };
   }

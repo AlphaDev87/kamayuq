@@ -1133,6 +1133,7 @@
   "com.affine.settings.workspace.byok.loading": "Cargando claves de proveedores.",
   "com.affine.settings.workspace.byok.subtitle": "Usa tus propias claves de proveedores en este espacio de trabajo.",
   "com.affine.settings.workspace.byok.header": "Las claves del espacio de trabajo se usan antes que la IA de la organización. Tus claves personales van primero.",
+  "com.affine.settings.workspace.byok.disabled": "El administrador del servidor desactivó las claves de IA por espacio de trabajo. Puedes agregar las tuyas en Configuración → Mis claves de IA.",
   "com.affine.settings.workspace.byok.locked.title": "BYOK requiere Pro, Team o Believer",
   "com.affine.settings.workspace.byok.locked.description": "Mejora este espacio de trabajo para agregar claves de proveedores y enrutar Chasqui a través de tu propia cuenta de OpenAI, Anthropic, Gemini o FAL.",
   "com.affine.settings.workspace.byok.keys.title": "Claves de proveedores",

@@ -32,6 +32,7 @@ pub(crate) struct ByokPolicy {
   allowed_providers: BTreeSet<String>,
   custom_endpoint_mode: ByokCustomEndpointMode,
   allow_private_endpoint: bool,
+  workspace_keys: bool,
 }
 
 #[derive(Clone)]
@@ -41,6 +42,8 @@ pub struct ByokPolicyOutput {
   pub allowed_providers: Vec<String>,
   pub custom_endpoint_mode: String,
   pub private_endpoint_supported: bool,
+  /// Kamayuq (#33): si se pueden usar claves por espacio de trabajo.
+  pub workspace_keys: bool,
 }
 
 impl ByokPolicy {
@@ -55,6 +58,7 @@ impl ByokPolicy {
       allowed_providers: config.allowed_providers.iter().cloned().collect(),
       custom_endpoint_mode,
       allow_private_endpoint: custom_endpoint_mode == ByokCustomEndpointMode::Enabled && config.allow_private_endpoint,
+      workspace_keys: config.workspace_keys,
     }
   }
 
@@ -64,7 +68,13 @@ impl ByokPolicy {
       allowed_providers: self.allowed_providers.iter().cloned().collect(),
       custom_endpoint_mode: self.custom_endpoint_mode.name().to_string(),
       private_endpoint_supported: self.allow_private_endpoint,
+      workspace_keys: self.workspace_keys,
     }
+  }
+
+  /// Las claves de un espacio de trabajo solo se usan y se cargan si el admin las habilitó.
+  pub(crate) fn allows_workspace_keys(&self) -> bool {
+    self.enabled && self.workspace_keys
   }
 
   pub(crate) async fn admit(&self, provider: &str, endpoint: &ByokEndpoint) -> RuntimeResult<()> {
@@ -191,7 +201,19 @@ mod tests {
       allowed_providers: vec!["openai".to_string()],
       allow_custom_endpoint: custom,
       allow_private_endpoint: private,
+      workspace_keys: false,
     }
+  }
+
+  #[test]
+  fn workspace_keys_need_their_own_switch() {
+    let mut config = config(false, false);
+    assert!(!ByokPolicy::from(&config).allows_workspace_keys());
+    assert!(!ByokPolicy::from(&config).project().workspace_keys);
+    config.workspace_keys = true;
+    assert!(ByokPolicy::from(&config).allows_workspace_keys());
+    config.enabled = false;
+    assert!(!ByokPolicy::from(&config).allows_workspace_keys());
   }
 
   #[test]

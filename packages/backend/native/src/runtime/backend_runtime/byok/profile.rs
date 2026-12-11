@@ -148,6 +148,7 @@ pub(in super::super) async fn create(
   require_text(&input.actor_user_id, "actorUserId")?;
   let definition = validate_definition(&input.provider, input.definition)
     .map_err(|error| RuntimeError::invalid_input(error.to_string()))?;
+  admit_owner(policy, &owner)?;
   policy.admit(&input.provider, &definition.endpoint).await?;
   let key = envelope_key(root_secret)?;
   let profile_id = Uuid::new_v4().to_string();
@@ -242,6 +243,7 @@ pub(in super::super) async fn replace(
   }
   let definition = validate_definition(&admission.provider, input.definition)
     .map_err(|error| RuntimeError::invalid_input(error.to_string()))?;
+  admit_owner(policy, &owner)?;
   policy.admit(&admission.provider, &definition.endpoint).await?;
 
   let mut tx = pool
@@ -495,6 +497,7 @@ pub(in super::super) async fn probe_profile(
   .map_err(|error| RuntimeError::database("read BYOK profile for probe failed", error))?
   .ok_or_else(|| RuntimeError::invalid_input("BYOK profile not found"))?;
   let definition = parse_definition(profile.definition.clone())?;
+  admit_owner(policy, &owner)?;
   policy.admit(&profile.provider, &definition.endpoint).await?;
   let credential = envelope_key(root_secret)?
     .decrypt(
@@ -538,6 +541,7 @@ pub(in super::super) async fn probe_draft(
   let owner = ByokOwner::from_input(&input.owner)?;
   let definition = validate_definition(&input.provider, input.definition)
     .map_err(|error| RuntimeError::invalid_input(error.to_string()))?;
+  admit_owner(policy, &owner)?;
   policy.admit(&input.provider, &definition.endpoint).await?;
   let credential = match (input.credential, input.profile_id, input.expected_revision) {
     (Some(credential), None, None) => {
@@ -644,6 +648,15 @@ pub(super) fn require_text(value: &str, field: &'static str) -> RuntimeResult<()
   }
 }
 
+/// Kamayuq (#33): sin `byok.workspaceKeys`, no se cargan ni se prueban claves de un
+/// espacio de trabajo. Listarlas y borrarlas sigue andando, para poder limpiarlas.
+fn admit_owner(policy: &ByokPolicy, owner: &ByokOwner) -> RuntimeResult<()> {
+  if matches!(owner, ByokOwner::Workspace(_)) && !policy.allows_workspace_keys() {
+    return Err(RuntimeError::invalid_input("workspace BYOK keys are disabled"));
+  }
+  Ok(())
+}
+
 #[cfg(test)]
 mod tests {
   use super::{ByokOwner, ByokPolicy, PgPool, Uuid, create, delete, list};
@@ -725,7 +738,13 @@ mod tests {
       enabled: true,
       actor_user_id: "user-1".to_string(),
     };
-    let policy = ByokPolicy::from(&CopilotByokRuntimeConfig::default());
+    // Sin byok.workspaceKeys no se crean claves del espacio de trabajo.
+    let off = ByokPolicy::from(&CopilotByokRuntimeConfig::default());
+    assert!(create(&pool, &[7; 32], &off, input()).await.is_err());
+    let policy = ByokPolicy::from(&CopilotByokRuntimeConfig {
+      workspace_keys: true,
+      ..Default::default()
+    });
     create(&pool, &[7; 32], &policy, input()).await.unwrap();
     let profiles = list(&pool, &owner).await.unwrap();
     assert_eq!(profiles.len(), 2);

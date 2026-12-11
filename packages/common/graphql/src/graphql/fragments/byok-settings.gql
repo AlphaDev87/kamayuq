@@ -5,6 +5,7 @@ fragment ByokSettings on WorkspaceByokSettingsType {
     allowedProviders
     customEndpointMode
     privateEndpointSupported
+    workspaceKeys
   }
   catalog {
     version

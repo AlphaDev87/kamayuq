@@ -10,6 +10,7 @@ import type { UserType } from '../../core/user';
 import type { WorkspaceType } from '../../core/workspaces';
 import { Models } from '../../models';
 import {
+  OrganizationAiResolver,
   PersonalByokResolver,
   WorkspaceByokResolver,
 } from '../../plugins/copilot/byok/resolver';
@@ -323,6 +324,26 @@ test('personal keys belong to one person and are separate from workspace keys', 
       currentUser(owner),
       created.profileId,
       null
+    )
+  );
+});
+
+test('admin catalog lists models of every provider for the organization AI', async t => {
+  const catalog = t.context.module.get(OrganizationAiResolver).aiModelCatalog();
+  const providers = new Set(
+    catalog.providers.map(provider => provider.provider)
+  );
+  t.true(providers.has(ByokProvider.gemini));
+  t.true(providers.has(ByokProvider.openai));
+  const gemini = catalog.providers.find(
+    provider => provider.provider === ByokProvider.gemini
+  );
+  t.true((gemini?.models.length ?? 0) > 0);
+  t.true(
+    gemini!.models.some(model =>
+      model.capabilities.some(capability =>
+        capability.output.includes('embedding')
+      )
     )
   );
 });

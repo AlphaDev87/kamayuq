@@ -4620,6 +4620,10 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.byok.header"](): string;
     /**
+      * `The server admin turned off workspace AI keys. Add your own in Settings → My AI keys.`
+      */
+    ["com.affine.settings.workspace.byok.disabled"](): string;
+    /**
       * `BYOK requires Pro, Team, or Believer`
       */
     ["com.affine.settings.workspace.byok.locked.title"](): string;

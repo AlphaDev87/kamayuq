@@ -95,6 +95,11 @@
       "type": "Boolean",
       "desc": "Whether request abuse source facts should trust Cloudflare headers from the origin edge."
     },
+    "inviteQuotaEnabled": {
+      "type": "Boolean",
+      "desc": "kamayuq: interruptor general del anti-abuso de invitaciones. En false no se evalúa ni registra nada (para registrar sin bloquear usar inviteQuotaShadowMode).",
+      "env": "AFFINE_INVITE_QUOTA_ENABLED"
+    },
     "inviteQuotaShadowMode": {
       "type": "Boolean",
       "desc": "Whether workspace invite quota should record would-block decisions without rejecting requests or executing abuse actions."
@@ -225,6 +230,23 @@
     "history.interval": {
       "type": "Number",
       "desc": "The minimum time interval in milliseconds of creating a new history snapshot when doc get updated."
+    }
+  },
+  "quota": {
+    "blobLimit": {
+      "type": "Number",
+      "desc": "Tamaño máximo de un archivo adjunto, en bytes.",
+      "env": "AFFINE_QUOTA_BLOB_LIMIT"
+    },
+    "storageQuota": {
+      "type": "Number",
+      "desc": "Almacenamiento máximo por workspace, en bytes.",
+      "env": "AFFINE_QUOTA_STORAGE"
+    },
+    "historyPeriod": {
+      "type": "Number",
+      "desc": "Cuánto tiempo se guarda el historial de versiones de un documento, en segundos.",
+      "env": "AFFINE_QUOTA_HISTORY_PERIOD"
     }
   },
   "storages": {
@@ -368,6 +390,18 @@
     "byok.allowPrivateEndpoint": {
       "type": "Boolean",
       "desc": "Whether workspace BYOK custom endpoints may resolve to private network targets. Enabling this allows workspace owners and admins to send provider probe requests to the private network."
+    },
+    "byok.workspaceKeys": {
+      "type": "Boolean",
+      "desc": "Allow workspace owners and admins to add AI provider keys for their workspace. Personal keys are always available."
+    },
+    "providers.profiles": {
+      "type": "Array",
+      "desc": "The organization's AI providers: the key and the models everyone with organization AI access uses."
+    },
+    "providers.tasks": {
+      "type": "Object",
+      "desc": "The organization model for each AI task. Tasks without a model use the built-in defaults."
     }
   },
   "indexer": {
@@ -428,26 +462,6 @@
       "type": "Object",
       "desc": "Apple OAuth provider config",
       "link": "https://developer.apple.com/documentation/sign_in_with_apple/sign_in_with_apple_js/implementing_sign_in_with_apple_in_your_app"
-    }
-  },
-  "payment": {
-    "enabled": {
-      "type": "Boolean",
-      "desc": "Whether enable payment plugin"
-    },
-    "showLifetimePrice": {
-      "type": "Boolean",
-      "desc": "Whether enable lifetime price and allow user to pay for it."
-    },
-    "stripe": {
-      "type": "Object",
-      "desc": "Stripe sdk options and credentials",
-      "link": "https://docs.stripe.com/api"
-    },
-    "revenuecat": {
-      "type": "Object",
-      "desc": "RevenueCat integration configs",
-      "link": "https://www.revenuecat.com/docs/"
     }
   },
   "worker": {

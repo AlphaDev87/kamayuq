@@ -2426,6 +2426,8 @@ export interface Query {
   adminWorkspaces: Array<AdminWorkspace>;
   /** Workspaces count for admin */
   adminWorkspacesCount: Scalars['Int']['output'];
+  /** AI models that the organization providers can use */
+  aiModelCatalog: WorkspaceByokCatalogType;
   /** get the whole app configuration */
   appConfig: Scalars['JSONObject']['output'];
   authSigningKeys: Array<AuthSigningKeyType>;
@@ -3186,6 +3188,8 @@ export interface WorkspaceByokPolicyType {
   customEndpointMode: ByokCustomEndpointMode;
   enabled: Scalars['Boolean']['output'];
   privateEndpointSupported: Scalars['Boolean']['output'];
+  /** Whether workspace owners and admins may add AI keys for their workspace */
+  workspaceKeys: Scalars['Boolean']['output'];
 }
 
 export interface WorkspaceByokProbeCheckInput {
@@ -3863,6 +3867,30 @@ export type AdminWorkspacesCountQueryVariables = Exact<{
 export type AdminWorkspacesCountQuery = {
   __typename?: 'Query';
   adminWorkspacesCount: number;
+};
+
+export type AiModelCatalogQueryVariables = Exact<{ [key: string]: never }>;
+
+export type AiModelCatalogQuery = {
+  __typename?: 'Query';
+  aiModelCatalog: {
+    __typename?: 'WorkspaceByokCatalogType';
+    providers: Array<{
+      __typename?: 'WorkspaceByokCatalogProviderType';
+      provider: ByokProvider;
+      models: Array<{
+        __typename?: 'WorkspaceByokCatalogModelType';
+        modelId: string;
+        displayName: string;
+        recommended: boolean;
+        capabilities: Array<{
+          __typename?: 'WorkspaceByokCapabilityType';
+          input: Array<ByokModelInput>;
+          output: Array<ByokModelOutput>;
+        }>;
+      }>;
+    }>;
+  };
 };
 
 export type AuthSigningKeysQueryVariables = Exact<{ [key: string]: never }>;
@@ -5660,6 +5688,7 @@ export type ByokSettingsFragment = {
     allowedProviders: Array<ByokProvider>;
     customEndpointMode: ByokCustomEndpointMode;
     privateEndpointSupported: boolean;
+    workspaceKeys: boolean;
   };
   catalog: {
     __typename?: 'WorkspaceByokCatalogType';
@@ -6761,6 +6790,7 @@ export type UserByokSettingsQuery = {
         allowedProviders: Array<ByokProvider>;
         customEndpointMode: ByokCustomEndpointMode;
         privateEndpointSupported: boolean;
+        workspaceKeys: boolean;
       };
       catalog: {
         __typename?: 'WorkspaceByokCatalogType';
@@ -7038,6 +7068,7 @@ export type WorkspaceByokSettingsQuery = {
         allowedProviders: Array<ByokProvider>;
         customEndpointMode: ByokCustomEndpointMode;
         privateEndpointSupported: boolean;
+        workspaceKeys: boolean;
       };
       catalog: {
         __typename?: 'WorkspaceByokCatalogType';
@@ -7305,6 +7336,11 @@ export type Queries =
       name: 'adminWorkspacesCountQuery';
       variables: AdminWorkspacesCountQueryVariables;
       response: AdminWorkspacesCountQuery;
+    }
+  | {
+      name: 'aiModelCatalogQuery';
+      variables: AiModelCatalogQueryVariables;
+      response: AiModelCatalogQuery;
     }
   | {
       name: 'authSigningKeysQuery';

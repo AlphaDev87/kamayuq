@@ -7,6 +7,7 @@ import {
   Mutation,
   ObjectType,
   Parent,
+  Query,
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
@@ -15,6 +16,7 @@ import { SafeIntResolver } from 'graphql-scalars';
 import { ActionForbidden, Throttle } from '../../../base';
 import { CurrentUser } from '../../../core/auth';
 import { BackendRuntimeProvider } from '../../../core/backend-runtime';
+import { Admin } from '../../../core/common';
 import { PermissionAccess } from '../../../core/permission';
 import { UserType } from '../../../core/user';
 import { WorkspaceType } from '../../../core/workspaces';
@@ -236,6 +238,12 @@ class WorkspaceByokPolicyType {
 
   @Field(() => Boolean)
   privateEndpointSupported!: boolean;
+
+  @Field(() => Boolean, {
+    description:
+      'Whether workspace owners and admins may add AI keys for their workspace',
+  })
+  workspaceKeys!: boolean;
 }
 
 @ObjectType()
@@ -779,6 +787,28 @@ export class PersonalByokResolver {
 function assertSelf(user: CurrentUser, parent: UserType) {
   if (user.id !== parent.id) {
     throw new ActionForbidden();
+  }
+}
+
+/**
+ * Kamayuq (#33): catálogo de modelos para configurar la IA de la organización en
+ * el panel de admin. Incluye todos los proveedores, no solo los permitidos en BYOK.
+ */
+@Admin()
+@Resolver(() => WorkspaceByokCatalogType)
+export class OrganizationAiResolver {
+  @Query(() => WorkspaceByokCatalogType, {
+    description: 'AI models that the organization providers can use',
+  })
+  aiModelCatalog() {
+    const catalog = llmGetByokCatalog();
+    return {
+      ...catalog,
+      providers: catalog.providers.map(provider => ({
+        ...provider,
+        provider: provider.provider as ByokProvider,
+      })),
+    };
   }
 }
 

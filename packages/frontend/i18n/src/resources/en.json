@@ -1133,6 +1133,7 @@
   "com.affine.settings.workspace.byok.loading": "Loading provider keys.",
   "com.affine.settings.workspace.byok.subtitle": "Use your own provider keys for this workspace.",
   "com.affine.settings.workspace.byok.header": "Workspace keys are used before the organization's AI. Your personal keys go first.",
+  "com.affine.settings.workspace.byok.disabled": "The server admin turned off workspace AI keys. Add your own in Settings → My AI keys.",
   "com.affine.settings.workspace.byok.locked.title": "BYOK requires Pro, Team, or Believer",
   "com.affine.settings.workspace.byok.locked.description": "Upgrade this workspace to add provider keys and route Chasqui through your own OpenAI, Anthropic, Gemini, or FAL account.",
   "com.affine.settings.workspace.byok.keys.title": "Provider keys",
