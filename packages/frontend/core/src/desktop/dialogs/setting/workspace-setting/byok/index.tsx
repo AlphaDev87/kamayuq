@@ -322,9 +322,16 @@ const ByokSetting = ({
     );
   }
 
+  // Kamayuq (#33): el admin del servidor puede apagar las claves por espacio de
+  // trabajo. Las que ya existan se pueden ver y borrar, pero no agregar.
+  const workspaceKeysOff = !personal && !settings.policy.workspaceKeys;
+
   return (
     <>
-      <SettingHeader title={text('title')} subtitle={text('header')} />
+      <SettingHeader
+        title={text('title')}
+        subtitle={workspaceKeysOff ? byokT(t, 'disabled') : text('header')}
+      />
       <SettingWrapper>
         <div className={styles.stack}>
           <div className={styles.panel} data-testid="workspace-byok-keys">
@@ -335,16 +342,18 @@ const ByokSetting = ({
                   {text('keys.description')}
                 </div>
               </div>
-              <Button
-                variant="primary"
-                disabled={!canManageKeys}
-                onClick={() => {
-                  setEditingKey(null);
-                  setModalOpen(true);
-                }}
-              >
-                {byokT(t, 'action.add-key')}
-              </Button>
+              {workspaceKeysOff ? null : (
+                <Button
+                  variant="primary"
+                  disabled={!canManageKeys}
+                  onClick={() => {
+                    setEditingKey(null);
+                    setModalOpen(true);
+                  }}
+                >
+                  {byokT(t, 'action.add-key')}
+                </Button>
+              )}
             </div>
             {keys.length ? (
               <KeyList

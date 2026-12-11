@@ -1,3 +1,7 @@
 export { ByokAccessPolicy } from './policy';
-export { PersonalByokResolver, WorkspaceByokResolver } from './resolver';
+export {
+  OrganizationAiResolver,
+  PersonalByokResolver,
+  WorkspaceByokResolver,
+} from './resolver';
 export * from './types';

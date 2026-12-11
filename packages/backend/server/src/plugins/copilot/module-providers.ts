@@ -1,5 +1,6 @@
 import {
   ByokAccessPolicy,
+  OrganizationAiResolver,
   PersonalByokResolver,
   WorkspaceByokResolver,
 } from './byok';
@@ -117,6 +118,7 @@ export const COPILOT_RESOLVER_PROVIDERS = [
   UserCopilotResolver,
   WorkspaceByokResolver,
   PersonalByokResolver,
+  OrganizationAiResolver,
 ];
 
 export const COPILOT_JOB_PROVIDERS = [CopilotCronJobs];

@@ -69,6 +69,16 @@ Cómo está hecho (#33, etapas 1 y 2):
 - El uso queda registrado como `provider_source = 'byok_personal'`.
 - En la app: Configuración → **Mis claves de IA**, con sesión iniciada. Es la misma pantalla que la del espacio de trabajo, sin claves locales.
 
+### Proveedores de la organización y modelo por tarea (#33, etapa 4)
+
+- Se configuran en el **panel de admin → Settings → AI**:
+  - **Proveedores** (`copilot.providers.profiles`): proveedor, nombre, clave, endpoint opcional y modelos, elegidos del catálogo de modelos conocidos (`aiModelCatalog`, solo para admins).
+  - **Modelo por tarea** (`copilot.providers.tasks`): chat, acciones de texto (incluye títulos), salida estructurada, imágenes, embeddings, rerank y transcripción. Solo se ofrecen modelos de proveedores activos que sirven para esa tarea.
+- Ruteo (`route::managed_targets`): primero el modelo que eligió el admin y después los del catálogo interno, por si el elegido no puede con ese pedido. Un pedido con audio cuenta como transcripción.
+- **Claves por espacio de trabajo** (`copilot.byok.workspaceKeys`): **apagadas por defecto**. Con la marca apagada no se usan ni se pueden agregar; las que existan se pueden ver y borrar. La pantalla del espacio de trabajo avisa que existen las claves personales.
+- En el chat, "Auto" usa el modelo que eligió el admin para la tarea.
+- Gemini no tiene ningún modelo que sirva para **rerank** (solo OpenAI: gpt-4o-mini, gpt-4.1, gpt-5.2). Se revisa en la etapa 5.
+
 ## Reglas e instrucciones
 
 - **Instrucciones base:** fijas en el prompt del chat. Dicen lo que la IA puede hacer técnicamente y no se pueden pisar.

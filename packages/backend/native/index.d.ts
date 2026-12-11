@@ -288,6 +288,8 @@ export interface ByokPolicyOutput {
   allowedProviders: Array<string>
   customEndpointMode: string
   privateEndpointSupported: boolean
+  /** Kamayuq (#33): si se pueden usar claves por espacio de trabajo. */
+  workspaceKeys: boolean
 }
 
 export interface ByokProbeCheckInput {

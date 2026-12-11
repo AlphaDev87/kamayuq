@@ -91,6 +91,9 @@ pub(crate) struct CopilotByokRuntimeConfig {
   pub(crate) allowed_providers: Vec<String>,
   pub(crate) allow_custom_endpoint: bool,
   pub(crate) allow_private_endpoint: bool,
+  /// Kamayuq (#33): claves de IA por espacio de trabajo. Apagado por defecto: la IA
+  /// usa la clave de la organización o las claves personales.
+  pub(crate) workspace_keys: bool,
 }
 
 impl Default for CopilotByokRuntimeConfig {
@@ -100,6 +103,7 @@ impl Default for CopilotByokRuntimeConfig {
       allowed_providers: default_allowed_providers(),
       allow_custom_endpoint: false,
       allow_private_endpoint: false,
+      workspace_keys: false,
     }
   }
 }
@@ -114,6 +118,8 @@ fn default_allowed_providers() -> Vec<String> {
 #[serde(rename_all = "camelCase", default)]
 pub(crate) struct CopilotProvidersRuntimeConfig {
   pub(crate) profiles: Vec<CopilotManagedProfileConfig>,
+  /// Kamayuq (#33): modelo de la organización para cada tarea (ver `route::TASKS`).
+  pub(crate) tasks: BTreeMap<String, String>,
 }
 
 #[derive(Clone, Deserialize)]
@@ -145,6 +151,7 @@ pub(crate) struct CopilotRuntimeConfigFile {
 #[serde(rename_all = "camelCase", default)]
 pub(super) struct CopilotProvidersRuntimeConfigFile {
   pub(super) profiles: Vec<CopilotManagedProfileConfigFile>,
+  pub(super) tasks: BTreeMap<String, String>,
 }
 
 #[derive(Clone, Deserialize, serde::Serialize, schemars::JsonSchema)]
@@ -262,6 +269,7 @@ impl TryFrom<CopilotRuntimeConfigFile> for CopilotRuntimeConfig {
           .into_iter()
           .map(TryInto::try_into)
           .collect::<RuntimeResult<_>>()?,
+        tasks: value.providers.tasks,
       },
     })
   }
@@ -404,6 +412,14 @@ pub(super) fn validate_copilot_config(config: &CopilotRuntimeConfig) -> RuntimeR
       return Err(RuntimeError::invalid_state(
         "copilot BYOK allowed providers must be supported and unique",
       ));
+    }
+  }
+  for (task, model) in &config.providers.tasks {
+    if !crate::llm::route::TASKS.contains(&task.as_str()) {
+      return Err(RuntimeError::invalid_state(format!("unknown copilot task: {task}")));
+    }
+    if model.trim().is_empty() {
+      return Err(RuntimeError::invalid_state("copilot task model must be non-empty"));
     }
   }
   let mut profile_ids = std::collections::HashSet::new();

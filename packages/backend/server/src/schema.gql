@@ -1872,6 +1872,9 @@ type Query {
   """Workspaces count for admin"""
   adminWorkspacesCount(filter: ListWorkspaceInput!): Int!
 
+  """AI models that the organization providers can use"""
+  aiModelCatalog: WorkspaceByokCatalogType!
+
   """get the whole app configuration"""
   appConfig: JSONObject!
   authSigningKeys: [AuthSigningKeyType!]!
@@ -2545,6 +2548,11 @@ type WorkspaceByokPolicyType {
   customEndpointMode: ByokCustomEndpointMode!
   enabled: Boolean!
   privateEndpointSupported: Boolean!
+
+  """
+  Whether workspace owners and admins may add AI keys for their workspace
+  """
+  workspaceKeys: Boolean!
 }
 
 input WorkspaceByokProbeCheckInput {

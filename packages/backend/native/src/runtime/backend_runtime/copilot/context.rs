@@ -49,6 +49,7 @@ pub(super) async fn load_profiles(
   }
   if let Some(workspace_id) = input.workspace_id
     && input.access.server_byok
+    && policy.allows_workspace_keys()
   {
     profiles.extend(load_stored_profiles(pool, &ByokOwner::Workspace(workspace_id.to_string()), &policy).await?);
   }
@@ -192,7 +193,7 @@ fn load_managed_profiles(
       route::managed_selected_target(built_in_route_id, target_id)
         .ok_or_else(|| RuntimeError::invalid_input("managed_target_unavailable"))?,
     ]
-  } else if let Some(targets) = route::managed_targets(slot, built_in_route_id) {
+  } else if let Some(targets) = route::managed_targets(slot, built_in_route_id, &config.providers.tasks) {
     targets
   } else {
     return Ok(Vec::new());

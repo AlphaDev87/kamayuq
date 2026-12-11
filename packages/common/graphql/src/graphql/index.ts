@@ -13,6 +13,7 @@ export const byokSettingsFragment = `fragment ByokSettings on WorkspaceByokSetti
     allowedProviders
     customEndpointMode
     privateEndpointSupported
+    workspaceKeys
   }
   catalog {
     version
@@ -425,6 +426,27 @@ export const adminWorkspacesCountQuery = {
   op: 'adminWorkspacesCount',
   query: `query adminWorkspacesCount($filter: ListWorkspaceInput!) {
   adminWorkspacesCount(filter: $filter)
+}`,
+};
+
+export const aiModelCatalogQuery = {
+  id: 'aiModelCatalogQuery' as const,
+  op: 'aiModelCatalog',
+  query: `query aiModelCatalog {
+  aiModelCatalog {
+    providers {
+      provider
+      models {
+        modelId
+        displayName
+        recommended
+        capabilities {
+          input
+          output
+        }
+      }
+    }
+  }
 }`,
 };
 
