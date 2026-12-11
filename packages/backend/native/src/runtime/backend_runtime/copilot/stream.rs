@@ -8,11 +8,7 @@ use std::{
   time::{Duration, Instant},
 };
 
-use llm_adapter::{
-  backend::{BackendError, DefaultHttpClient},
-  core::CoreMessage,
-  router::ExecutableRequest,
-};
+use llm_adapter::{backend::BackendError, core::CoreMessage, router::ExecutableRequest};
 use llm_runtime::{
   AccumulatedToolCall, RuntimeRouteEvent, ToolCallbackRequest, ToolCallbackResponse, ToolExecutionResult,
   ToolLoopEvent, dispatch_compiled_round, run_tool_loop,
@@ -128,7 +124,7 @@ fn run_stream(
     |messages| {
       let mut route_events = Vec::new();
       let result = dispatch_compiled_round(
-        &DefaultHttpClient::default(),
+        &crate::llm::http_client::LlmHttpClient::default(),
         &mut execution.plan,
         messages,
         || aborted.load(Ordering::Relaxed) || Instant::now() >= deadline,

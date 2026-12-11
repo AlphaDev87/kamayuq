@@ -9,6 +9,7 @@ import { DelegatedEditorService } from '../delegated/service';
 import {
   type CopilotChatOptions,
   type CopilotChatTools,
+  type PromptMessage,
 } from '../providers/types';
 import { ArtifactRetrievalService } from '../retrieval/artifact';
 import { DocumentRetrievalService } from '../retrieval/document';
@@ -71,11 +72,16 @@ export class ToolRuntime {
     if (!options?.tools?.length) {
       return tools;
     }
+    // Kamayuq (#33, etapa 5): pasar appendMessages. doc_compose manda ahí el pedido
+    // de la persona; sin él, el modelo escribía "un artículo sobre esto" sin saber
+    // sobre qué.
     const runPromptText = (
       promptName: string,
-      params: Record<string, unknown>
+      params: Record<string, unknown>,
+      promptOptions?: { appendMessages?: PromptMessage[] }
     ) =>
       this.promptRuntime.runText(promptName, params, {
+        appendMessages: promptOptions?.appendMessages,
         providerOptions: {
           user: options.user,
           session: options.session,

@@ -4,7 +4,7 @@ use std::sync::{
 };
 
 use llm_adapter::{
-  backend::{BackendConfig, BackendError, ChatProtocol, DefaultHttpClient},
+  backend::{BackendConfig, BackendError, ChatProtocol},
   core::CoreRequest,
   router::{PreparedChatRoute, RoutedBackend, dispatch_prepared_stream_with_fallback_index},
 };
@@ -46,8 +46,11 @@ fn dispatch_prepared_round_with_fallback(
   let outcome = run_prepared_stream_round_with_fallback(
     &mut pipelines,
     |on_event| {
-      let (selected_index, provider_id) =
-        dispatch_prepared_stream_with_fallback_index(&DefaultHttpClient::default(), &adapter_routes, on_event)?;
+      let (selected_index, provider_id) = dispatch_prepared_stream_with_fallback_index(
+        &crate::llm::http_client::LlmHttpClient::default(),
+        &adapter_routes,
+        on_event,
+      )?;
       selected_provider_id = Some(provider_id);
       Ok(selected_index)
     },

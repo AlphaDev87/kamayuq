@@ -4,7 +4,7 @@ use std::sync::{
 };
 
 use llm_adapter::{
-  backend::{BackendConfig, BackendError, BackendHttpClient, DefaultHttpClient},
+  backend::{BackendConfig, BackendError, BackendHttpClient},
   core::StreamEvent,
   router::{PreparedChatRoute, RoutedBackend, dispatch_prepared_stream_with_pipeline},
 };
@@ -134,9 +134,12 @@ fn dispatch_prepared_stream_with_fallback(
   callback: &ThreadsafeFunction<String, ()>,
   aborted: &AtomicBool,
 ) -> std::result::Result<String, BackendError> {
-  dispatch_prepared_stream_with_fallback_using_client(&DefaultHttpClient::default(), routes, aborted, |event| {
-    emit_stream_event(callback, event)
-  })
+  dispatch_prepared_stream_with_fallback_using_client(
+    &crate::llm::http_client::LlmHttpClient::default(),
+    routes,
+    aborted,
+    |event| emit_stream_event(callback, event),
+  )
 }
 
 fn dispatch_prepared_stream_with_fallback_using_client<F>(

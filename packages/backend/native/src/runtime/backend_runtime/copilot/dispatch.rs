@@ -5,7 +5,7 @@ use std::{
 
 use gcp_auth::{CustomServiceAccount, TokenProvider};
 use llm_adapter::{
-  backend::{BackendError, DefaultHttpClient},
+  backend::BackendError,
   capability::{AttachmentKind, AttachmentSource},
   core::{CoreContent, ImageInput, ImageRequest},
   router::{ExecutablePreparedRoute, ExecutableProtocol, ExecutableRequest, ExecutableResponse},
@@ -108,11 +108,24 @@ pub(super) fn execute(
   candidates: Vec<AuthorizedTargetRef>,
   managed_credentials: HashMap<String, Zeroizing<String>>,
 ) -> RuntimeResult<CopilotExecutionResult> {
-  let execution = compile_execution(&config, slot, request, &profiles, &candidates, &managed_credentials)?;
+  execute_with(&config, slot, request, &profiles, &candidates, &managed_credentials)
+}
+
+fn execute_with(
+  config: &BackendRuntimeConfig,
+  slot: CatalogSlot,
+  request: ExecutableRequest,
+  profiles: &[AuthorizedProviderProfile],
+  candidates: &[AuthorizedTargetRef],
+  managed_credentials: &HashMap<String, Zeroizing<String>>,
+) -> RuntimeResult<CopilotExecutionResult> {
+  let execution = compile_execution(config, slot, request, profiles, candidates, managed_credentials)?;
   let mut runtime_events = Vec::new();
-  let response = dispatch_compiled_plan(&DefaultHttpClient::default(), &execution.plan, |event| {
-    runtime_events.push(event)
-  })
+  let response = dispatch_compiled_plan(
+    &crate::llm::http_client::LlmHttpClient::default(),
+    &execution.plan,
+    |event| runtime_events.push(event),
+  )
   .map_err(|error| RuntimeError::invalid_state(error.to_string()))?;
   let events = runtime_events
     .into_iter()
@@ -125,14 +138,14 @@ pub(super) fn execute(
 }
 
 pub(super) fn execute_embeddings(
-  config: Arc<BackendRuntimeConfig>,
-  slot: CatalogSlot,
+  config: &BackendRuntimeConfig,
+  slot: &CatalogSlot,
   request: ExecutableRequest,
-  profiles: Vec<AuthorizedProviderProfile>,
-  candidates: Vec<AuthorizedTargetRef>,
-  managed_credentials: HashMap<String, Zeroizing<String>>,
+  profiles: &[AuthorizedProviderProfile],
+  candidates: &[AuthorizedTargetRef],
+  managed_credentials: &HashMap<String, Zeroizing<String>>,
 ) -> RuntimeResult<Vec<Vec<f32>>> {
-  let output = execute(config, slot, request, profiles, candidates, managed_credentials)?;
+  let output = execute_with(config, slot.clone(), request, profiles, candidates, managed_credentials)?;
   let response: llm_adapter::core::EmbeddingResponse = serde_json::from_value(output.result)
     .map_err(|error| RuntimeError::json("decode embedding response failed", error))?;
   response
@@ -195,7 +208,8 @@ pub(super) fn compile_execution(
       },
     );
     let protocol = protocol(target.protocol);
-    let route = ExecutablePreparedRoute::new(protocol, target.model, target.config, request.clone())
+    let request = super::gemini_schema::adapt_request(protocol, request.clone());
+    let route = ExecutablePreparedRoute::new(protocol, target.model, target.config, request)
       .map_err(|error| RuntimeError::invalid_input(error.to_string()))?;
     routes.push(CompiledRoute::new(route_id, route));
   }

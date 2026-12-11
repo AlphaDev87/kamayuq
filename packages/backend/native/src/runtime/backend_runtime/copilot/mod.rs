@@ -1,5 +1,6 @@
 mod context;
 mod dispatch;
+mod gemini_schema;
 mod stream;
 
 use std::{
@@ -26,6 +27,8 @@ use crate::{
 
 pub(super) type ManagedTokenProviderCache = RwLock<HashMap<String, Arc<OnceCell<Arc<dyn TokenProvider>>>>>;
 pub(super) const COPILOT_REQUEST_TIMEOUT: Duration = Duration::from_secs(30 * 60);
+/// Textos por pedido de embeddings: el máximo que acepta Gemini.
+const EMBEDDING_BATCH_SIZE: usize = 100;
 
 struct AuthorizedCopilotRoute {
   config: std::sync::Arc<BackendRuntimeConfig>,
@@ -143,18 +146,29 @@ impl BackgroundEmbeddingProvider {
       &self.managed_token_providers,
     )
     .await?;
-    let request = llm_adapter::router::ExecutableRequest::Embedding(llm_adapter::core::EmbeddingRequest {
-      model: target.model_id,
-      inputs,
-      dimensions: Some(1024),
-      task_type: Some(task_type.to_string()),
-    });
     let config = authorized.config;
     let slot = authorized.slot;
     let profiles = authorized.profiles;
     let candidates = authorized.candidates;
+    let task_type = task_type.to_string();
     tokio::task::spawn_blocking(move || {
-      dispatch::execute_embeddings(config, slot, request, profiles, candidates, managed_credentials)
+      // Kamayuq (#33, etapa 5): de a lotes. Gemini acepta hasta 100 textos por pedido.
+      let mut vectors = Vec::with_capacity(inputs.len());
+      for batch in inputs.chunks(EMBEDDING_BATCH_SIZE) {
+        let request = llm_adapter::router::ExecutableRequest::Embedding(llm_adapter::core::EmbeddingRequest {
+          model: target.model_id.clone(),
+          inputs: batch.to_vec(),
+          dimensions: Some(1024),
+          task_type: Some(task_type.clone()),
+        });
+        let batch_vectors =
+          dispatch::execute_embeddings(&config, &slot, request, &profiles, &candidates, &managed_credentials)?;
+        if batch_vectors.len() != batch.len() {
+          return Err(RuntimeError::invalid_state("embedding_count_mismatch"));
+        }
+        vectors.extend(batch_vectors);
+      }
+      Ok(vectors)
     })
     .await
     .map_err(|error| RuntimeError::invalid_state(format!("embedding execution task failed: {error}")))?
