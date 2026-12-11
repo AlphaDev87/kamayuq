@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use llm_adapter::{
-  backend::{BackendError, DefaultHttpClient},
+  backend::BackendError,
   capability::{
     AttachmentKind, AttachmentSource, ModelFeature, ModelInput, ModelOutput, ModelRequirements, declared_model_matches,
   },
@@ -159,11 +159,17 @@ fn dispatch_check(
     Ok(route) => route,
     Err(_) => return failed(checked_at, "invalid_probe_request"),
   };
-  match dispatch_prepared_route(&DefaultHttpClient::default(), &route) {
+  match dispatch_prepared_route(&crate::llm::http_client::LlmHttpClient::default(), &route) {
     Ok(_) => verified(checked_at),
     Err(error) => failed(checked_at, backend_error_kind(&error)),
   }
 }
+
+// Kamayuq (#33, etapa 5): tope de tokens de la prueba. Los modelos que razonan antes
+// de responder (Gemini 2.5 en adelante, GPT-5) gastaban los 8 o 16 de antes pensando
+// y cortaban sin responder: la prueba fallaba con una clave que andaba. Es un tope;
+// la respuesta sigue siendo "OK".
+const PROBE_MAX_TOKENS: u32 = 1024;
 
 fn probe_request_for_operation(operation: &str) -> ExecutableRequest {
   let message = CoreMessage {
@@ -177,7 +183,7 @@ fn probe_request_for_operation(operation: &str) -> ExecutableRequest {
       model: String::new(),
       messages: vec![message],
       stream: false,
-      max_tokens: Some(8),
+      max_tokens: Some(PROBE_MAX_TOKENS),
       temperature: Some(0.0),
       tools: if operation == "tool_calling" {
         vec![CoreToolDefinition {
@@ -202,7 +208,7 @@ fn probe_request_for_operation(operation: &str) -> ExecutableRequest {
         "required": ["ok"],
         "additionalProperties": false
       }),
-      max_tokens: Some(16),
+      max_tokens: Some(PROBE_MAX_TOKENS),
       temperature: Some(0.0),
       reasoning: None,
       strict: Some(true),

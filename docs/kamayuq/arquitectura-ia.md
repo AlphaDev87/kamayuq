@@ -77,7 +77,7 @@ Cómo está hecho (#33, etapas 1 y 2):
 - Ruteo (`route::managed_targets`): primero el modelo que eligió el admin y después los del catálogo interno, por si el elegido no puede con ese pedido. Un pedido con audio cuenta como transcripción.
 - **Claves por espacio de trabajo** (`copilot.byok.workspaceKeys`): **apagadas por defecto**. Con la marca apagada no se usan ni se pueden agregar; las que existan se pueden ver y borrar. La pantalla del espacio de trabajo avisa que existen las claves personales.
 - En el chat, "Auto" usa el modelo que eligió el admin para la tarea.
-- Gemini no tiene ningún modelo que sirva para **rerank** (solo OpenAI: gpt-4o-mini, gpt-4.1, gpt-5.2). Se revisa en la etapa 5.
+- Gemini no tiene ningún modelo que sirva para **rerank** (solo OpenAI: gpt-4o-mini, gpt-4.1, gpt-5.2). Si no hay ninguno configurado, la búsqueda en documentos ordena los resultados por cercanía de embeddings (`embedding/rerank.ts`) y sigue funcionando.
 
 ## Reglas e instrucciones
 
@@ -94,12 +94,12 @@ Cómo está hecho (#33, etapas 1 y 2):
 ## Proveedores
 
 - Gemini primero, después OpenAI y Anthropic. Agregar un proveedor = agregar o arreglar su adaptador en Rust.
-- Errores que tapaba Chasqui (vistos en el modo compatible con OpenAI); hay que comprobar cuáles siguen con el adaptador Gemini propio:
-  - esquemas de herramientas con `const`;
-  - `thought_signature` perdida entre pasos con herramientas;
-  - prueba _structured_ con 16 tokens;
-  - lotes de embeddings de más de 100 textos;
-  - `doc_compose` que pierde el pedido de la persona.
+- Errores que tapaba Chasqui (vistos en el modo compatible con OpenAI) y cómo quedaron con el adaptador Gemini propio (#33, etapa 5):
+  - **Esquemas con `const` y uniones de objetos:** `copilot/gemini_schema.rs` los adapta antes de mandarlos, tanto en herramientas como en salida estructurada. `const` pasa a `enum` de un valor. Un `anyOf`/`oneOf` de objetos se aplana en uno solo: el campo que los distingue pasa a `enum` y los campos de una sola variante dicen en su descripción cuándo van.
+  - **`thought_signature`:** `llm_adapter` 0.2.20 la descarta en las llamadas a herramientas, y Gemini 3 rechaza el paso siguiente sin ella. `llm/http_client.rs` envuelve el cliente HTTP y completa la firma con `skip_thought_signature_validator`, el valor que Google documenta para estos casos. Todo el código de IA usa ese cliente (`LlmHttpClient`), no `DefaultHttpClient`. Si una versión nueva del adaptador conserva la firma real, la corrección no la pisa.
+  - **Prueba de claves:** usa 1024 tokens (`PROBE_MAX_TOKENS`). Los modelos que piensan gastaban los 8 o 16 tokens anteriores antes de contestar.
+  - **Embeddings:** se mandan en lotes de 100 textos, el máximo de Gemini.
+  - **`doc_compose`:** `tool-runtime.ts` ahora pasa `appendMessages`, así el modelo recibe el pedido de la persona y no solo "Write an article about this".
 - Tests con los pedidos reales grabados por Chasqui (`chasqui-agent/test/fixtures/affine-0.27.4/`).
 
 ## Lo que no hacemos, y por qué

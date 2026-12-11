@@ -1,7 +1,7 @@
 use llm_adapter::{
   backend::{
-    BackendConfig, BackendError, DefaultHttpClient, dispatch_embedding_request, dispatch_rerank_request,
-    dispatch_structured_request, resolve_attachment_reference_plan, resolve_request_intent,
+    BackendConfig, BackendError, dispatch_embedding_request, dispatch_rerank_request, dispatch_structured_request,
+    resolve_attachment_reference_plan, resolve_request_intent,
   },
   core::{EmbeddingResponse, ImageResponse, RerankResponse, StructuredResponse},
   router::{
@@ -44,7 +44,8 @@ impl Task for AsyncLlmDispatchPreparedTask {
   fn compute(&mut self) -> Result<Self::Output> {
     let routes = parse_prepared_dispatch_routes(&self.routes_json)?;
     let (provider_id, response) =
-      dispatch_prepared_with_fallback(&DefaultHttpClient::default(), &routes).map_err(map_backend_error)?;
+      dispatch_prepared_with_fallback(&crate::llm::http_client::LlmHttpClient::default(), &routes)
+        .map_err(map_backend_error)?;
 
     serde_json::to_string(&serde_json::json!({
       "provider_id": provider_id,
@@ -70,8 +71,13 @@ impl Task for AsyncLlmStructuredDispatchTask {
     let request =
       apply_structured_request_middlewares(payload.request, &payload.middleware, protocol, config.request_layer)?;
 
-    let response = dispatch_structured_request(&DefaultHttpClient::default(), &config, protocol, &request)
-      .map_err(map_backend_error)?;
+    let response = dispatch_structured_request(
+      &crate::llm::http_client::LlmHttpClient::default(),
+      &config,
+      protocol,
+      &request,
+    )
+    .map_err(map_backend_error)?;
 
     serde_json::to_string(&response).map_err(map_json_error)
   }
@@ -125,8 +131,13 @@ impl Task for AsyncLlmEmbeddingDispatchTask {
     let config: BackendConfig = serde_json::from_str(&self.backend_config_json).map_err(map_json_error)?;
     let payload: LlmEmbeddingDispatchPayload = serde_json::from_str(&self.request_json).map_err(map_json_error)?;
 
-    let response = dispatch_embedding_request(&DefaultHttpClient::default(), &config, protocol, &payload.request)
-      .map_err(map_backend_error)?;
+    let response = dispatch_embedding_request(
+      &crate::llm::http_client::LlmHttpClient::default(),
+      &config,
+      protocol,
+      &payload.request,
+    )
+    .map_err(map_backend_error)?;
 
     serde_json::to_string(&response).map_err(map_json_error)
   }
@@ -144,7 +155,8 @@ impl Task for AsyncLlmEmbeddingDispatchPreparedTask {
   fn compute(&mut self) -> Result<Self::Output> {
     let routes = parse_prepared_embedding_routes(&self.routes_json)?;
     let (provider_id, response) =
-      dispatch_prepared_embedding_with_fallback(&DefaultHttpClient::default(), &routes).map_err(map_backend_error)?;
+      dispatch_prepared_embedding_with_fallback(&crate::llm::http_client::LlmHttpClient::default(), &routes)
+        .map_err(map_backend_error)?;
 
     serde_json::to_string(&serde_json::json!({
       "provider_id": provider_id,
@@ -166,7 +178,8 @@ impl Task for AsyncLlmImageDispatchPreparedTask {
   fn compute(&mut self) -> Result<Self::Output> {
     let routes = parse_prepared_image_routes(&self.routes_json)?;
     let (provider_id, response) =
-      dispatch_image_with_fallback(&DefaultHttpClient::default(), &routes).map_err(map_backend_error)?;
+      dispatch_image_with_fallback(&crate::llm::http_client::LlmHttpClient::default(), &routes)
+        .map_err(map_backend_error)?;
 
     serde_json::to_string(&serde_json::json!({
       "provider_id": provider_id,
@@ -200,8 +213,13 @@ impl Task for AsyncLlmRerankDispatchTask {
     let config: BackendConfig = serde_json::from_str(&self.backend_config_json).map_err(map_json_error)?;
     let payload: LlmRerankDispatchPayload = serde_json::from_str(&self.request_json).map_err(map_json_error)?;
 
-    let response = dispatch_rerank_request(&DefaultHttpClient::default(), &config, protocol, &payload.request)
-      .map_err(map_backend_error)?;
+    let response = dispatch_rerank_request(
+      &crate::llm::http_client::LlmHttpClient::default(),
+      &config,
+      protocol,
+      &payload.request,
+    )
+    .map_err(map_backend_error)?;
 
     serde_json::to_string(&response).map_err(map_json_error)
   }
@@ -219,7 +237,8 @@ impl Task for AsyncLlmRerankDispatchPreparedTask {
   fn compute(&mut self) -> Result<Self::Output> {
     let routes = parse_prepared_rerank_routes(&self.routes_json)?;
     let (provider_id, response) =
-      dispatch_prepared_rerank_with_fallback(&DefaultHttpClient::default(), &routes).map_err(map_backend_error)?;
+      dispatch_prepared_rerank_with_fallback(&crate::llm::http_client::LlmHttpClient::default(), &routes)
+        .map_err(map_backend_error)?;
 
     serde_json::to_string(&serde_json::json!({
       "provider_id": provider_id,
@@ -292,14 +311,15 @@ fn parse_prepared_structured_routes(routes_json: &str) -> Result<Vec<PreparedStr
 
 pub(crate) fn dispatch_prepared_structured_routes(routes_json: &str) -> Result<(String, StructuredResponse)> {
   let routes = parse_prepared_structured_routes(routes_json)?;
-  dispatch_prepared_structured_with_fallback(&DefaultHttpClient::default(), &routes).map_err(map_backend_error)
+  dispatch_prepared_structured_with_fallback(&crate::llm::http_client::LlmHttpClient::default(), &routes)
+    .map_err(map_backend_error)
 }
 
 pub(crate) fn dispatch_prepared_image_route_payloads(
   payload: Vec<LlmPreparedImageDispatchRoutePayload>,
 ) -> Result<(String, ImageResponse)> {
   let routes = prepared_image_routes_from_payload(payload)?;
-  dispatch_image_with_fallback(&DefaultHttpClient::default(), &routes).map_err(map_backend_error)
+  dispatch_image_with_fallback(&crate::llm::http_client::LlmHttpClient::default(), &routes).map_err(map_backend_error)
 }
 
 fn parse_prepared_embedding_routes(routes_json: &str) -> Result<Vec<PreparedEmbeddingRoute>> {
