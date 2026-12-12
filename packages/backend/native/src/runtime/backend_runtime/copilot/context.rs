@@ -188,57 +188,84 @@ fn load_managed_profiles(
   built_in_route_id: Option<&str>,
   managed_target_id: Option<&str>,
 ) -> RuntimeResult<Vec<AuthorizedProviderProfile>> {
-  let targets = if let Some(target_id) = managed_target_id {
-    vec![
-      route::managed_selected_target(built_in_route_id, target_id)
-        .ok_or_else(|| RuntimeError::invalid_input("managed_target_unavailable"))?,
-    ]
-  } else if let Some(targets) = route::managed_targets(slot, built_in_route_id, &config.providers.tasks) {
-    targets
+  let (targets, preferred) = if let Some(target_id) = managed_target_id {
+    let target = route::managed_selected_target(built_in_route_id, target_id)
+      .ok_or_else(|| RuntimeError::invalid_input("managed_target_unavailable"))?;
+    (vec![target], 1)
   } else {
-    return Ok(Vec::new());
+    // Kamayuq (#33): primero el modelo del admin para la tarea y los de
+    // fábrica; después, de respaldo, cualquier otro modelo que el admin haya
+    // activado. Sin esto, si los de fábrica no estaban cargados (por ejemplo,
+    // solo Gemini 3.7 Flash), la organización no tenía ningún modelo. Los que
+    // no sirven para la tarea los descarta después la política de ruteo.
+    let mut targets = route::managed_targets(slot, built_in_route_id, &config.providers.tasks).unwrap_or_default();
+    let preferred = targets.len();
+    for profile in config.providers.profiles.iter().filter(|profile| profile.enabled) {
+      for model in &profile.models {
+        if !targets.contains(model) {
+          targets.push(model.clone());
+        }
+      }
+    }
+    (targets, preferred)
   };
   targets
     .iter()
     .enumerate()
-    .map(|(index, model_id)| {
-      let matches = config
-        .providers
-        .profiles
-        .iter()
-        .filter(|profile| profile.enabled && profile.models.iter().any(|model| model == model_id))
-        .collect::<Vec<_>>();
-      let Some(profile) = matches.first() else {
-        return Ok(None);
-      };
-      if matches.len() > 1 {
-        return Err(RuntimeError::invalid_state(
-          "built-in managed route model matches multiple profiles",
-        ));
-      }
-      let capabilities = provider_default_capability_upper_bound(&profile.provider, model_id)
-        .ok_or_else(|| RuntimeError::invalid_state("built-in managed route model is incompatible with its profile"))?;
-      let endpoint = managed_endpoint(profile)?;
-      Ok(Some(AuthorizedProviderProfile {
-        profile_id: profile.id.clone(),
-        source: ProfileSource::Managed,
-        provider: profile.provider.clone(),
-        endpoint,
-        openai_dialect: (profile.provider == "openai").then_some(OpenAiDialect::Responses),
-        egress_policy: llm_adapter::target::EgressPolicy::PublicOnly,
-        models: vec![crate::llm::byok::ByokModelDeclaration {
-          model_id: model_id.clone(),
-          enabled: true,
-          capabilities,
-        }],
-        sort_order: index as i32,
-        credential_ref: CredentialRef::Managed {
-          profile_id: profile.id.clone(),
-        },
-      }))
-    })
+    .map(|(index, model_id)| managed_profile_for_model(config, index, model_id, index >= preferred))
     .filter_map(|profile| profile.transpose())
     .collect()
+}
+
+/// Perfil de la organización que tiene `model_id`, o `None` si ninguno lo
+/// tiene. Un modelo de respaldo (`fallback`) sin capacidades conocidas se salta
+/// en vez de dar error.
+fn managed_profile_for_model(
+  config: &CopilotRuntimeConfig,
+  index: usize,
+  model_id: &str,
+  fallback: bool,
+) -> RuntimeResult<Option<AuthorizedProviderProfile>> {
+  let matches = config
+    .providers
+    .profiles
+    .iter()
+    .filter(|profile| profile.enabled && profile.models.iter().any(|model| model == model_id))
+    .collect::<Vec<_>>();
+  let Some(profile) = matches.first() else {
+    return Ok(None);
+  };
+  if matches.len() > 1 && !fallback {
+    return Err(RuntimeError::invalid_state(
+      "built-in managed route model matches multiple profiles",
+    ));
+  }
+  let Some(capabilities) = provider_default_capability_upper_bound(&profile.provider, model_id) else {
+    if fallback {
+      return Ok(None);
+    }
+    return Err(RuntimeError::invalid_state(
+      "built-in managed route model is incompatible with its profile",
+    ));
+  };
+  let endpoint = managed_endpoint(profile)?;
+  Ok(Some(AuthorizedProviderProfile {
+    profile_id: profile.id.clone(),
+    source: ProfileSource::Managed,
+    provider: profile.provider.clone(),
+    endpoint,
+    openai_dialect: (profile.provider == "openai").then_some(OpenAiDialect::Responses),
+    egress_policy: llm_adapter::target::EgressPolicy::PublicOnly,
+    models: vec![crate::llm::byok::ByokModelDeclaration {
+      model_id: model_id.to_string(),
+      enabled: true,
+      capabilities,
+    }],
+    sort_order: index as i32,
+    credential_ref: CredentialRef::Managed {
+      profile_id: profile.id.clone(),
+    },
+  }))
 }
 
 fn managed_endpoint(profile: &CopilotManagedProfileConfig) -> RuntimeResult<BackendEndpoint> {
@@ -327,7 +354,10 @@ pub(super) fn required_config_text<'a>(
 mod tests {
   use serde_json::json;
 
-  use super::{BackendEndpoint, CopilotManagedProfileConfig, managed_endpoint};
+  use super::{
+    BackendEndpoint, CopilotManagedProfileConfig, CopilotRuntimeConfig, load_managed_profiles, managed_endpoint,
+  };
+  use crate::llm::route::slot;
 
   fn vertex_profile(location: &str) -> CopilotManagedProfileConfig {
     CopilotManagedProfileConfig {
@@ -358,5 +388,32 @@ mod tests {
           .to_string()
       )
     );
+  }
+
+  // Kamayuq (#33): con un proveedor que solo tiene un modelo que no es de
+  // fábrica (lo que pasó en staging), la organización igual tiene modelo.
+  #[test]
+  fn admin_models_back_up_the_built_in_defaults() {
+    let mut config = CopilotRuntimeConfig::default();
+    config.providers.profiles = vec![CopilotManagedProfileConfig {
+      id: "gemini".to_string(),
+      provider: "gemini".to_string(),
+      enabled: true,
+      models: vec!["gemini-3.7-flash".to_string(), "gemini-embedding-001".to_string()],
+      config: json!({ "apiKey": "k" }),
+    }];
+    let chat = slot("chat.default").unwrap();
+    let models = |profiles: Vec<crate::llm::route::AuthorizedProviderProfile>| {
+      profiles
+        .into_iter()
+        .map(|profile| profile.models[0].model_id.clone())
+        .collect::<Vec<_>>()
+    };
+    let loaded = models(load_managed_profiles(&config, &chat, None, None).unwrap());
+    assert!(loaded.contains(&"gemini-3.7-flash".to_string()), "{loaded:?}");
+
+    // Con el proveedor apagado no queda nada.
+    config.providers.profiles[0].enabled = false;
+    assert!(load_managed_profiles(&config, &chat, None, None).unwrap().is_empty());
   }
 }
