@@ -15,6 +15,10 @@ on:
   push:
     branches:
       - staging
+    # Un cambio solo de documentación no cambia la app: no se despliega.
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   workflow_dispatch:
 
 concurrency:
@@ -72,30 +76,50 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
+      # Antes de instalar dependencias, así el hash ve solo el código (igual que ci.yml).
+      # El módulo nativo compilado queda en caché por el hash del código Rust
+      # (misma clave que ci.yml): si no cambió, no se recompila.
+      - name: Restore server-native.node
+        id: native-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ./packages/backend/native/server-native.node
+          key: server-native-x64-22.04-${{ hashFiles('packages/backend/native/**', 'packages/common/native/**', 'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml') }}
       - name: Setup Node.js
         uses: ./.github/actions/setup-node
         with:
           electron-install: false
           extra-flags: workspaces focus @affine/monorepo @affine/server @affine/server-native @types/affine__env
       - name: Read Rust toolchain
+        if: steps.native-cache.outputs.cache-hit != 'true'
         id: rust
         run: echo "version=$(grep 'channel' rust-toolchain.toml | head -1 | awk -F '"' '{print $2}')" >> "$GITHUB_OUTPUT"
       - name: Setup Rust
+        if: steps.native-cache.outputs.cache-hit != 'true'
         uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ steps.rust.outputs.version }}
           targets: x86_64-unknown-linux-gnu
       - name: Cache cargo
+        if: steps.native-cache.outputs.cache-hit != 'true'
         uses: Swatinem/rust-cache@v2
         with:
           shared-key: server-native-x86_64-linux-release
       - name: Build server native
+        if: steps.native-cache.outputs.cache-hit != 'true'
         env:
           CC: clang -D_BSD_SOURCE
           TARGET_CC: clang -D_BSD_SOURCE
-        run: |
-          yarn workspace @affine/server-native build --target x86_64-unknown-linux-gnu
-          mv ./packages/backend/native/server-native.node ./packages/backend/native/server-native.x64.node
+        run: yarn workspace @affine/server-native build --target x86_64-unknown-linux-gnu
+      # Guardada desde la rama staging, la usan también los PRs (ci.yml).
+      - name: Save server-native.node
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ./packages/backend/native/server-native.node
+          key: ${{ steps.native-cache.outputs.cache-primary-key }}
+      - name: Rename server native
+        run: mv ./packages/backend/native/server-native.node ./packages/backend/native/server-native.x64.node
       # native/index.js referencia los binarios de las tres arquitecturas y el
       # bundler exige que existan. Solo compilamos x64: los otros dos van vacíos
       # y docker-clean.mjs los borra de la imagen (deja solo el de TARGETARCH).
