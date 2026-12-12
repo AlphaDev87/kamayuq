@@ -133,11 +133,19 @@ impl BackgroundEmbeddingProvider {
     inputs: Vec<String>,
     task_type: &str,
   ) -> RuntimeResult<Vec<Vec<f32>>> {
-    let authorized = self.route(workspace_id).await?;
+    // Kamayuq: la consulta tiene que usar el mismo modelo que el índice. Con
+    // varios modelos de embeddings habilitados, "Automático" puede poner primero
+    // otro (por ejemplo, uno recién habilitado); se usa el que coincide con el
+    // índice, y solo ese, para no mezclar vectores de modelos distintos.
+    let mut authorized = self.route(workspace_id).await?;
+    let matching = (0..authorized.candidates.len())
+      .find(|index| {
+        target_for_candidate(&authorized, *index).is_ok_and(|target| target.fingerprint == expected_fingerprint)
+      })
+      .ok_or_else(|| RuntimeError::invalid_state("embedding_space_changed"))?;
+    let chosen = authorized.candidates.swap_remove(matching);
+    authorized.candidates = vec![chosen];
     let target = target_from_route(&authorized)?;
-    if target.fingerprint != expected_fingerprint {
-      return Err(RuntimeError::invalid_state("embedding_space_changed"));
-    }
     let managed_credentials = resolve_managed_credentials(
       &authorized.config,
       &authorized.profiles,
@@ -175,9 +183,13 @@ impl BackgroundEmbeddingProvider {
 }
 
 fn target_from_route(authorized: &AuthorizedCopilotRoute) -> RuntimeResult<EmbeddingTarget> {
+  target_for_candidate(authorized, 0)
+}
+
+fn target_for_candidate(authorized: &AuthorizedCopilotRoute, index: usize) -> RuntimeResult<EmbeddingTarget> {
   let candidate = authorized
     .candidates
-    .first()
+    .get(index)
     .ok_or_else(|| RuntimeError::invalid_state("embedding_route_unavailable"))?;
   let profile = authorized
     .profiles
