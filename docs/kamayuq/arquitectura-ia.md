@@ -75,7 +75,8 @@ Cómo está hecho (#33, etapas 1 y 2):
   - **Proveedores** (`copilot.providers.profiles`): proveedor, nombre, clave, endpoint opcional y modelos, elegidos del catálogo de modelos conocidos (`aiModelCatalog`, solo para admins).
   - **Modelo por tarea** (`copilot.providers.tasks`): chat, acciones de texto (incluye títulos), salida estructurada, imágenes, embeddings, rerank y transcripción. Solo se ofrecen modelos de proveedores activos que sirven para esa tarea.
 - Ruteo (`route::managed_targets`): primero el modelo que eligió el admin y después los del catálogo interno, por si el elegido no puede con ese pedido. Un pedido con audio cuenta como transcripción.
-- **Claves por espacio de trabajo** (`copilot.byok.workspaceKeys`): **apagadas por defecto**. Con la marca apagada no se usan ni se pueden agregar; las que existan se pueden ver y borrar. La pantalla del espacio de trabajo avisa que existen las claves personales.
+- **Claves por espacio de trabajo** (`copilot.byok.workspaceKeys`): **apagadas por defecto**. Con la marca apagada no se usan, y la pantalla del espacio de trabajo (Integraciones → BYOK) ni siquiera aparece. Las claves de cada persona están en "Mis claves de IA".
+- **Idea para más adelante** (https://github.com/AlphaDev87/kamayuq/issues/47): si un espacio necesita una clave distinta de la de la organización, en vez de reactivar esa pantalla, agregar en "Mis claves de IA" un switch "Compartir con los miembros de…", disponible solo para los dueños del espacio.
 - En el chat, "Auto" usa el modelo que eligió el admin para la tarea.
 - Gemini no tiene ningún modelo que sirva para **rerank** (solo OpenAI: gpt-4o-mini, gpt-4.1, gpt-5.2). Si no hay ninguno configurado, la búsqueda en documentos ordena los resultados por cercanía de embeddings (`embedding/rerank.ts`) y sigue funcionando.
 

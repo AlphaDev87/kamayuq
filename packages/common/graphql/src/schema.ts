@@ -4226,6 +4226,23 @@ export type GetBlobUploadPartUrlQuery = {
   };
 };
 
+export type ByokPolicyQueryVariables = Exact<{ [key: string]: never }>;
+
+export type ByokPolicyQuery = {
+  __typename?: 'Query';
+  currentUser: {
+    __typename?: 'UserType';
+    id: string;
+    byokSettings: {
+      __typename?: 'WorkspaceByokSettingsType';
+      policy: {
+        __typename?: 'WorkspaceByokPolicyType';
+        workspaceKeys: boolean;
+      };
+    };
+  } | null;
+};
+
 export type CalendarAccountsQueryVariables = Exact<{ [key: string]: never }>;
 
 export type CalendarAccountsQuery = {
@@ -7376,6 +7393,11 @@ export type Queries =
       name: 'getBlobUploadPartUrlQuery';
       variables: GetBlobUploadPartUrlQueryVariables;
       response: GetBlobUploadPartUrlQuery;
+    }
+  | {
+      name: 'byokPolicyQuery';
+      variables: ByokPolicyQueryVariables;
+      response: ByokPolicyQuery;
     }
   | {
       name: 'calendarAccountsQuery';

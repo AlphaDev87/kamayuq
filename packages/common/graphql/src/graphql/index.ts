@@ -758,6 +758,21 @@ export const getBlobUploadPartUrlQuery = {
 }`,
 };
 
+export const byokPolicyQuery = {
+  id: 'byokPolicyQuery' as const,
+  op: 'byokPolicy',
+  query: `query byokPolicy {
+  currentUser {
+    id
+    byokSettings {
+      policy {
+        workspaceKeys
+      }
+    }
+  }
+}`,
+};
+
 export const calendarAccountsQuery = {
   id: 'calendarAccountsQuery' as const,
   op: 'calendarAccounts',

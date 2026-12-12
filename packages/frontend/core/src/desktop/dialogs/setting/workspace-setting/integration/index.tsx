@@ -13,6 +13,7 @@ import {
 
 import { CALENDAR_INTEGRATION_SCROLL_ANCHOR } from '../../navigation-constants';
 import { SubPageProvider, useSubPageIsland } from '../../sub-page';
+import { useWorkspaceKeysEnabled } from '../byok';
 import {
   IntegrationCard,
   IntegrationCardContent,
@@ -32,7 +33,14 @@ export const IntegrationSetting = ({
   const workspaceService = useService(WorkspaceService);
   const info = useWorkspaceInfo(workspaceService.workspace);
   const isCloudWorkspace = workspaceService.workspace.flavour !== 'local';
-  const showByok = isCloudWorkspace && !!(info?.isOwner || info?.isAdmin);
+  // Kamayuq (#33): la pantalla de claves del espacio de trabajo solo aparece si
+  // el servidor las permite (vienen apagadas). Las personales están siempre en
+  // "Mis claves de IA".
+  const workspaceKeysEnabled = useWorkspaceKeysEnabled();
+  const showByok =
+    isCloudWorkspace &&
+    workspaceKeysEnabled &&
+    !!(info?.isOwner || info?.isAdmin);
 
   const integrationList = useMemo(
     () => getAllowedIntegrationList(isCloudWorkspace, showByok),
