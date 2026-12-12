@@ -500,4 +500,40 @@ mod tests {
     // El chat tiene selector de modelos; las opciones las arma el runtime.
     assert!(llm_get_built_in_route_options(chat.name.clone()).is_some());
   }
+
+  /// Kamayuq: el modelo nunca recibe el nombre AFFiNE (después lo repite a las
+  /// personas). Se permiten solo los nombres internos: el id de los prompts, las
+  /// variables `affine::…` de las plantillas y las variables CSS `--affine-…`.
+  #[test]
+  fn prompts_never_mention_affine() {
+    fn walk(value: &Value, path: &str, found: &mut Vec<String>) {
+      match value {
+        Value::Object(object) => {
+          for (key, value) in object {
+            if key != "name" {
+              walk(value, &format!("{path}.{key}"), found);
+            }
+          }
+        }
+        Value::Array(items) => {
+          for (index, item) in items.iter().enumerate() {
+            walk(item, &format!("{path}[{index}]"), found);
+          }
+        }
+        Value::String(text) => {
+          let visible = text.replace("affine::", "").replace("--affine-", "");
+          if visible.to_lowercase().contains("affine") {
+            found.push(path.to_string());
+          }
+        }
+        _ => {}
+      }
+    }
+    let prompts: Value = serde_json::from_str(PROMPT_SPECS_SOURCE).unwrap();
+    let mut found = Vec::new();
+    walk(&prompts, "built-in", &mut found);
+    let partials: Value = serde_json::from_str(PROMPT_PARTIALS_SOURCE).unwrap();
+    walk(&partials, "partials", &mut found);
+    assert!(found.is_empty(), "prompts que mencionan AFFiNE: {found:#?}");
+  }
 }
