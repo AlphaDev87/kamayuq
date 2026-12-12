@@ -232,6 +232,20 @@ enum AiJobStatus {
   running
 }
 
+type AiProviderIncidentType {
+  autoFixed: Boolean!
+  detail: String!
+  field: String
+  id: String!
+
+  """schema_field_rejected (fixed automatically) or request_rejected"""
+  kind: String!
+  model: String
+  occurredAt: DateTime!
+  provider: String!
+  tool: String
+}
+
 type AlreadyInSpaceDataType {
   spaceId: String!
 }
@@ -1874,6 +1888,9 @@ type Query {
 
   """AI models that the organization providers can use"""
   aiModelCatalog: WorkspaceByokCatalogType!
+
+  """Latest AI provider incidents (requests the provider rejected)"""
+  aiProviderIncidents(limit: SafeInt! = 50): [AiProviderIncidentType!]!
 
   """get the whole app configuration"""
   appConfig: JSONObject!

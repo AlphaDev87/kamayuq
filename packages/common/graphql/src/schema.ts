@@ -287,6 +287,20 @@ export enum AiJobStatus {
   running = 'running',
 }
 
+export interface AiProviderIncidentType {
+  __typename?: 'AiProviderIncidentType';
+  autoFixed: Scalars['Boolean']['output'];
+  detail: Scalars['String']['output'];
+  field: Maybe<Scalars['String']['output']>;
+  id: Scalars['String']['output'];
+  /** schema_field_rejected (fixed automatically) or request_rejected */
+  kind: Scalars['String']['output'];
+  model: Maybe<Scalars['String']['output']>;
+  occurredAt: Scalars['DateTime']['output'];
+  provider: Scalars['String']['output'];
+  tool: Maybe<Scalars['String']['output']>;
+}
+
 export interface AlreadyInSpaceDataType {
   __typename?: 'AlreadyInSpaceDataType';
   spaceId: Scalars['String']['output'];
@@ -2428,6 +2442,8 @@ export interface Query {
   adminWorkspacesCount: Scalars['Int']['output'];
   /** AI models that the organization providers can use */
   aiModelCatalog: WorkspaceByokCatalogType;
+  /** Latest AI provider incidents (requests the provider rejected) */
+  aiProviderIncidents: Array<AiProviderIncidentType>;
   /** get the whole app configuration */
   appConfig: Scalars['JSONObject']['output'];
   authSigningKeys: Array<AuthSigningKeyType>;
@@ -2488,6 +2504,10 @@ export interface QueryAdminWorkspacesArgs {
 
 export interface QueryAdminWorkspacesCountArgs {
   filter: ListWorkspaceInput;
+}
+
+export interface QueryAiProviderIncidentsArgs {
+  limit?: Scalars['SafeInt']['input'];
 }
 
 export interface QueryErrorArgs {
@@ -3891,6 +3911,24 @@ export type AiModelCatalogQuery = {
       }>;
     }>;
   };
+};
+
+export type AiProviderIncidentsQueryVariables = Exact<{ [key: string]: never }>;
+
+export type AiProviderIncidentsQuery = {
+  __typename?: 'Query';
+  aiProviderIncidents: Array<{
+    __typename?: 'AiProviderIncidentType';
+    id: string;
+    provider: string;
+    model: string | null;
+    kind: string;
+    field: string | null;
+    tool: string | null;
+    autoFixed: boolean;
+    detail: string;
+    occurredAt: string;
+  }>;
 };
 
 export type AuthSigningKeysQueryVariables = Exact<{ [key: string]: never }>;
@@ -7358,6 +7396,11 @@ export type Queries =
       name: 'aiModelCatalogQuery';
       variables: AiModelCatalogQueryVariables;
       response: AiModelCatalogQuery;
+    }
+  | {
+      name: 'aiProviderIncidentsQuery';
+      variables: AiProviderIncidentsQueryVariables;
+      response: AiProviderIncidentsQuery;
     }
   | {
       name: 'authSigningKeysQuery';

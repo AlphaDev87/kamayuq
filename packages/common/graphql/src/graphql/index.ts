@@ -450,6 +450,24 @@ export const aiModelCatalogQuery = {
 }`,
 };
 
+export const aiProviderIncidentsQuery = {
+  id: 'aiProviderIncidentsQuery' as const,
+  op: 'aiProviderIncidents',
+  query: `query aiProviderIncidents {
+  aiProviderIncidents {
+    id
+    provider
+    model
+    kind
+    field
+    tool
+    autoFixed
+    detail
+    occurredAt
+  }
+}`,
+};
+
 export const authSigningKeysQuery = {
   id: 'authSigningKeysQuery' as const,
   op: 'authSigningKeys',

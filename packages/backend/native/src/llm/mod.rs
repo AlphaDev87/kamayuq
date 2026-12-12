@@ -5,6 +5,7 @@ mod core;
 mod ffi;
 pub(crate) mod http_client;
 pub(crate) mod prompt_catalog;
+mod provider_incidents;
 pub(crate) mod route;
 
 pub use action::copilot_action_recipe;
@@ -41,6 +42,7 @@ pub(crate) use ffi::{
   LlmDispatchPayload, LlmMiddlewarePayload, LlmRerankDispatchPayload, LlmStructuredDispatchPayload,
 };
 pub use prompt_catalog::llm_get_built_in_route_options;
+pub use provider_incidents::{AiProviderIncident, llm_set_gemini_rejected_fields, llm_take_ai_provider_incidents};
 pub use route::{CopilotAccessProjection, CopilotExecuteInput, CopilotRouteCheckInput, CopilotTargetOverrideInput};
 
 pub(crate) use self::core::contracts::LlmImageRequestContract;

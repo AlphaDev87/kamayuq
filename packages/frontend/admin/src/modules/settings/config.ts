@@ -3,6 +3,7 @@ import type { ComponentType } from 'react';
 
 import CONFIG_DESCRIPTORS from '../../config.json';
 import type { ConfigInputProps } from './config-input-row';
+import { AiProviderIncidents } from './operations/ai-provider-incidents';
 import { AuthSigningKeys } from './operations/auth-signing-keys';
 import { SendTestEmail } from './operations/send-test-email';
 import {
@@ -181,6 +182,7 @@ export const KNOWN_CONFIG_GROUPS = [
         desc: 'Allow own AI keys on private network endpoints. Only enable this for trusted users.',
       },
     ],
+    operations: [AiProviderIncidents],
   } as ConfigGroup<'copilot'>,
 ];
 

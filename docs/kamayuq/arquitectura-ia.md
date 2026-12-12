@@ -104,6 +104,26 @@ Cómo está hecho (#33, etapas 1 y 2):
   - **`doc_compose`:** `tool-runtime.ts` ahora pasa `appendMessages`, así el modelo recibe el pedido de la persona y no solo "Write an article about this".
 - Tests con los pedidos reales grabados por Chasqui (`chasqui-agent/test/fixtures/affine-0.27.4/`).
 
+### Por qué producción no fallaba y staging sí
+
+Chasqui le habla a Gemini por su puerta compatible con OpenAI (`/v1beta/openai`), que acepta JSON Schema estándar y descarta por su cuenta lo que no entiende. Kamayuq usa la API nativa (`generateContent`), que es estricta: un solo campo que no conoce (por ejemplo `exclusiveMinimum`, que zod genera con `.positive()` en `doc_canvas_read`) y rechaza el pedido entero con 400. Por eso la adaptación de esquemas es nuestra responsabilidad, y por eso tiene contrato, corrección automática y aviso.
+
+### Cambios del proveedor: contrato, corrección automática y aviso (#33)
+
+Tres capas, de la más temprana a la más tardía:
+
+1. **Contrato en CI.** `copilot/gemini_schema.rs` deja solo los campos que Gemini acepta (lista `GEMINI_FIELDS`), convierte `exclusiveMinimum`/`exclusiveMaximum` en `minimum`/`maximum` y `const` en `enum`. El test del servidor `gemini-tool-schemas.spec.ts` guarda los esquemas reales de todas las herramientas del chat en `copilot/tool_schemas.json`, y el test de Rust `every_chat_tool_schema_is_accepted_by_gemini` los pasa por el adaptador. Si una herramienta nueva trae algo que Gemini no acepta, el PR no pasa. Al cambiar una herramienta: `UPDATE_TOOL_SCHEMAS=1` en ese test del servidor y volver a correr los de Rust. No gasta llamadas a Gemini.
+2. **Corrección automática.** Si igual Gemini rechaza un campo de esquema (porque dejó de aceptar uno que hoy acepta), `llm/http_client.rs` lee el 400 (`Unknown name "x" at 'tools[…]…'`), agrega el campo a la lista de rechazados (`llm/provider_incidents.rs`), lo quita y reintenta el mismo pedido al mismo modelo, hasta dos veces. Desde ese momento se quita en todos los pedidos. La lista vive en la tabla `ai_provider_incidents` y se carga al arrancar. Solo cuesta una llamada extra cuando ocurre.
+3. **Aviso.** `plugins/copilot/incidents.ts` vacía la cola de incidentes cada 15 s: los guarda en `ai_provider_incidents`, los escribe en el log (`AiProviderIncident`, warn si se corrigió solo, error si no) y manda el mail `AiProviderIncident` a los administradores (si el mail no está configurado, queda registrado como no enviado). El admin los muestra en Settings → AI → Provider incidents.
+
+Lo que no se puede corregir solo: que Gemini empiece a **exigir** algo nuevo (como pasó con `thought_signature`). Eso se detecta igual (400 con `Invalid JSON payload` o `thought_signature`), el pedido pasa al siguiente modelo habilitado si lo hay, y queda el incidente "Needs a fix" con el detalle. Los 400 por el contenido (por ejemplo, demasiados tokens) no son incidentes.
+
+Cuando aparece un incidente corregido solo, hay que llevar la corrección al código (sacar el campo de `GEMINI_FIELDS`) para que quede probada por el contrato.
+
+Agregar otro proveedor con API estricta sigue el mismo patrón: su adaptador de esquemas, su archivo de contrato y su lectura de rechazos en `provider_incidents.rs`.
+
+Ojo: los pedidos a Gemini se reconocen por `:generateContent` y `:streamGenerateContent` en la URL. Hasta este cambio se buscaba `generateContent` en minúscula y el chat (que usa `streamGenerateContent`) no recibía la corrección de `thought_signature`.
+
 ## Lo que no hacemos, y por qué
 
 - **Gateway aparte** (LiteLLM Proxy, Portkey, Cloudflare AI Gateway): con una sola app sería volver a tener un Chasqui. Si hacen falta muchos modelos sin escribir adaptadores, OpenRouter habla el formato de OpenAI y se carga como un perfil más.

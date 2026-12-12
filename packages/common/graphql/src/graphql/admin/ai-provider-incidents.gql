@@ -1,0 +1,13 @@
+query aiProviderIncidents {
+  aiProviderIncidents {
+    id
+    provider
+    model
+    kind
+    field
+    tool
+    autoFixed
+    detail
+    occurredAt
+  }
+}

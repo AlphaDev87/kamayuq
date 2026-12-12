@@ -900,6 +900,26 @@ model AiUsageEvent {
   @@map("ai_usage_events")
 }
 
+/// kamayuq (#33): rechazos del proveedor de IA (por ejemplo, Gemini deja de
+/// aceptar un campo de esquema). Los `schema_field_rejected` se corrigen solos
+/// y su campo se quita de ahí en más en todos los pedidos.
+model AiProviderIncident {
+  id         String   @id @default(uuid()) @db.VarChar
+  provider   String   @db.VarChar
+  model      String?  @db.VarChar
+  kind       String   @db.VarChar
+  field      String?  @db.VarChar
+  tool       String?  @db.VarChar
+  autoFixed  Boolean  @map("auto_fixed")
+  detail     String
+  occurredAt DateTime @map("occurred_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([occurredAt])
+  @@index([provider, kind])
+  @@map("ai_provider_incidents")
+}
+
 enum AiJobStatus {
   pending
   running

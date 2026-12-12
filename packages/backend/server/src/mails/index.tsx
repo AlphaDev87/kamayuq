@@ -1,5 +1,6 @@
 import { type ComponentType, createElement } from 'react';
 
+import AiProviderIncident from './admin/ai-provider-incident';
 import { LogoAttachment } from './components/logo';
 import { Comment, CommentMention, Mention } from './docs';
 import { render } from './render';
@@ -109,6 +110,14 @@ export const Renderers = {
   Mention: make(Mention, 'Te mencionaron en Kamayuq'),
   Comment: make(Comment, 'Nuevo comentario en Kamayuq'),
   CommentMention: make(CommentMention, 'Te mencionaron en un comentario'),
+  //#endregion
+
+  //#region Admin
+  AiProviderIncident: make(AiProviderIncident, props =>
+    props.autoFixed
+      ? 'Kamayuq: la IA se corrigió sola'
+      : 'Kamayuq: la IA necesita una corrección'
+  ),
   //#endregion
 
   //#region Team (roles)

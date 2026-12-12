@@ -1,0 +1,357 @@
+{
+  "artifact_read": {
+    "type": "object",
+    "properties": {
+      "artifact_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "max_chars": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100000
+      },
+      "cursor": {
+        "type": "string",
+        "maxLength": 128
+      }
+    },
+    "required": ["artifact_id"],
+    "additionalProperties": false
+  },
+  "artifact_search": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+      }
+    },
+    "required": ["query"],
+    "additionalProperties": false
+  },
+  "code_artifact": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "description": "The title of the HTML page"
+      },
+      "userPrompt": {
+        "type": "string",
+        "description": "The user description of the code artifact, will be used to generate the code artifact"
+      }
+    },
+    "required": ["title", "userPrompt"],
+    "additionalProperties": false
+  },
+  "conversation_summary": {
+    "type": "object",
+    "properties": {
+      "focus": {
+        "type": "string",
+        "description": "Optional focus area for the summary (e.g., \"technical decisions\", \"user requirements\", \"project status\")"
+      },
+      "length": {
+        "type": "string",
+        "enum": ["brief", "detailed", "comprehensive"],
+        "default": "detailed",
+        "description": "The desired length of the summary: brief (1-2 sentences), detailed (paragraph), comprehensive (multiple paragraphs)"
+      }
+    },
+    "additionalProperties": false
+  },
+  "doc_canvas_read": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "target": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "overview"
+              }
+            },
+            "required": ["kind"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "frame"
+              },
+              "frame_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": ["kind", "frame_id"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "elements"
+              },
+              "element_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "minItems": 1,
+                "maxItems": 100
+              }
+            },
+            "required": ["kind", "element_ids"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "region"
+              },
+              "bounds": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": -10000000,
+                    "maximum": 10000000
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": -10000000,
+                    "maximum": 10000000
+                  },
+                  "width": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 10000000
+                  },
+                  "height": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 10000000
+                  }
+                },
+                "required": ["x", "y", "width", "height"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["kind", "bounds"],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "cursor": {
+        "type": "string",
+        "maxLength": 2048
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      }
+    },
+    "required": ["doc_id", "target"],
+    "additionalProperties": false
+  },
+  "doc_compose": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "description": "The title of the document"
+      },
+      "userPrompt": {
+        "type": "string",
+        "description": "The user description of the document, will be used to generate the document"
+      }
+    },
+    "required": ["title", "userPrompt"],
+    "additionalProperties": false
+  },
+  "doc_read": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "The persisted document to read"
+      },
+      "max_chars": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100000
+      }
+    },
+    "required": ["doc_id"],
+    "additionalProperties": false
+  },
+  "doc_search": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "doc_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "maxItems": 50,
+        "description": "Restrict workspace search to these document ids. When the user selected documents above the chat input, the complete selected scope is always searched instead."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20
+      }
+    },
+    "required": ["query"],
+    "additionalProperties": false
+  },
+  "frontend_get_editor_state": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "frontend_read_nodes": {
+    "type": "object",
+    "properties": {
+      "block_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "maxItems": 50
+      },
+      "element_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "maxItems": 50
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50000
+      }
+    },
+    "additionalProperties": false
+  },
+  "frontend_read_selection": {
+    "type": "object",
+    "properties": {
+      "format": {
+        "type": "string",
+        "enum": ["text", "markdown", "structure"]
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50000
+      },
+      "neighborhood": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 20
+      }
+    },
+    "additionalProperties": false
+  },
+  "frontend_snapshot_document": {
+    "type": "object",
+    "properties": {
+      "view": {
+        "type": "string",
+        "enum": ["outline", "selection_neighborhood", "viewport"]
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200
+      }
+    },
+    "required": ["view"],
+    "additionalProperties": false
+  },
+  "section_edit": {
+    "type": "object",
+    "properties": {
+      "section": {
+        "type": "string",
+        "description": "The specific section or text snippet to be modified (in markdown format). This is the target content that will be edited and replaced."
+      },
+      "instructions": {
+        "type": "string",
+        "description": "Clear and specific instructions describing the desired changes. Examples: \"make this more formal and professional\", \"translate to Chinese while keeping technical terms\", \"add more technical details and examples\", \"fix grammar and improve clarity\", \"restructure for better readability\""
+      },
+      "document": {
+        "type": "string",
+        "description": "The complete document content (in markdown format) that provides context for the section being edited. This ensures the edited section maintains consistency with the document's overall tone, style, terminology, and structure."
+      }
+    },
+    "required": ["section", "instructions", "document"],
+    "additionalProperties": false
+  },
+  "web_crawl_exa": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "The URL to crawl (including http:// or https://)"
+      }
+    },
+    "required": ["url"],
+    "additionalProperties": false
+  },
+  "web_search_exa": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "The query to search the web for."
+      },
+      "mode": {
+        "type": "string",
+        "enum": ["MUST", "AUTO"],
+        "description": "The mode to search the web for."
+      }
+    },
+    "required": ["query", "mode"],
+    "additionalProperties": false
+  }
+}

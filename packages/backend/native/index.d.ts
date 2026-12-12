@@ -151,6 +151,23 @@ export declare class Tokenizer {
  */
 export declare function addDocToRootDoc(rootDocBin: Buffer, docId: string, title?: string | undefined | null): Buffer
 
+export interface AiProviderIncident {
+  provider: string
+  model?: string
+  /**
+   * `schema_field_rejected` (se corrigió solo) o `request_rejected` (hay que
+   * corregir el código).
+   */
+  kind: string
+  field?: string
+  tool?: string
+  autoFixed: boolean
+  /** Respuesta del proveedor, recortada. */
+  detail: string
+  /** Milisegundos desde 1970. */
+  occurredAt: number
+}
+
 export interface AppConfigDescriptor {
   key: string
   description: string
@@ -703,6 +720,12 @@ export interface LlmRerankRequestContract {
 
 export declare function llmResolveModelRegistryVariant(request: ModelRegistryResolveRequest): ModelRegistryResolveResponse
 
+/**
+ * Campos que Gemini rechazó alguna vez. El servidor la carga desde la base al
+ * arrancar.
+ */
+export declare function llmSetGeminiRejectedFields(fields: Array<string>): void
+
 export interface LlmStructuredRequestContract {
   model: string
   messages: Array<LlmCoreMessage>
@@ -714,6 +737,9 @@ export interface LlmStructuredRequestContract {
   responseMimeType?: string
   middleware?: any
 }
+
+/** Devuelve y vacía la cola de incidentes. */
+export declare function llmTakeAiProviderIncidents(): Array<AiProviderIncident>
 
 export declare function llmValidateContract(name: string, value: any): any
 
