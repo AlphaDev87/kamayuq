@@ -9,6 +9,7 @@ import {
 } from '@affine/core/modules/cloud';
 import { WorkspaceService } from '@affine/core/modules/workspace';
 import {
+  byokPolicyQuery,
   type ByokSettingsFragment,
   deleteWorkspaceByokProfileMutation,
   probeWorkspaceByokProfileMutation,
@@ -46,6 +47,33 @@ const PERSONAL_TEXT = new Set([
   'keys.description',
   'empty.description',
 ]);
+
+/**
+ * Kamayuq (#33): si el servidor permite claves por espacio de trabajo
+ * (`copilot.byok.workspaceKeys`). Mientras no se sabe, devuelve `false`, así la
+ * pantalla no aparece y desaparece.
+ */
+export function useWorkspaceKeysEnabled() {
+  const server = useService(WorkspaceServerService).server;
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    if (!server) return;
+    let cancelled = false;
+    server
+      .gql({ query: byokPolicyQuery })
+      .then(data => {
+        if (!cancelled)
+          setEnabled(!!data.currentUser?.byokSettings.policy.workspaceKeys);
+      })
+      .catch(() => {
+        if (!cancelled) setEnabled(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [server]);
+  return enabled;
+}
 
 export const WorkspaceByokSetting = () => {
   const workspace = useService(WorkspaceService).workspace;

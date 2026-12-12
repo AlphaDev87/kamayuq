@@ -18,6 +18,7 @@ const workspaceState = vi.hoisted(() => ({
   flavour: 'affine',
 }));
 
+const byokState = vi.hoisted(() => ({ workspaceKeys: true }));
 const WorkspaceServiceToken = vi.hoisted(() => class WorkspaceService {});
 
 vi.mock('@affine/component/setting-components', () => ({
@@ -82,6 +83,7 @@ vi.mock('@toeverything/infra', () => ({
 
 vi.mock('../byok', () => ({
   WorkspaceByokSetting: () => null,
+  useWorkspaceKeysEnabled: () => byokState.workspaceKeys,
 }));
 
 vi.mock('../../sub-page', () => ({
@@ -111,6 +113,7 @@ describe('IntegrationSetting', () => {
       isTeam: false,
     };
     workspaceState.flavour = 'affine';
+    byokState.workspaceKeys = true;
   });
 
   afterEach(() => {
@@ -152,4 +155,13 @@ describe('IntegrationSetting', () => {
       }
     });
   }
+
+  // Kamayuq (#33): con las claves por espacio de trabajo apagadas en el
+  // servidor, la pantalla no aparece ni para el dueño.
+  test('hides BYOK integration when workspace keys are off', () => {
+    workspaceInfoState.info = { isOwner: true, isAdmin: false, isTeam: false };
+    byokState.workspaceKeys = false;
+    render(<IntegrationSetting />);
+    expect(screen.queryByText('AI BYOK')).toBeNull();
+  });
 });
