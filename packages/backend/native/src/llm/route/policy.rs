@@ -82,7 +82,10 @@ pub(crate) struct RoutePolicyInput<'a> {
 }
 
 /// Elige los modelos para una tarea. Las claves propias (BYOK) van primero;
-/// si ninguna sirve, se usa el perfil de la organización (Managed).
+/// si ninguna sirve, se usa el perfil de la organización (Managed). Kamayuq
+/// (#33): si la persona puede usar la organización, sus modelos quedan además
+/// como respaldo detrás de las claves propias, por si estas fallan (una clave
+/// vencida, un endpoint que no responde).
 pub(crate) fn decide(input: RoutePolicyInput<'_>) -> RouteDecision {
   if let Some(target) = input.target_override {
     if !input.target_override_managed && !input.byok_enabled {
@@ -107,8 +110,11 @@ pub(crate) fn decide(input: RoutePolicyInput<'_>) -> RouteDecision {
     return RouteDecision::Denied(RouteDecisionReason::ExplicitTargetUnavailable);
   }
   if input.byok_enabled {
-    let byok = compatible_targets(&input, false);
+    let mut byok = compatible_targets(&input, false);
     if !byok.is_empty() {
+      if input.organization_allowed {
+        byok.extend(compatible_targets(&input, true));
+      }
       return RouteDecision::Ready(byok);
     }
   }
@@ -228,7 +234,8 @@ mod tests {
       profile("byok", ProfileSource::Server, "B", ModelOutput::Text),
       profile("org", ProfileSource::Managed, "A", ModelOutput::Text),
     ];
-    assert_eq!(chosen(route(true, &profiles), &profiles), vec!["byok"]);
+    // La organización queda de respaldo detrás de la clave propia (#33).
+    assert_eq!(chosen(route(true, &profiles), &profiles), vec!["byok", "org"]);
     // BYOK apagado en el servidor: las claves propias se ignoran.
     assert_eq!(chosen(route(false, &profiles), &profiles), vec!["org"]);
 
@@ -345,6 +352,9 @@ mod tests {
       profile("org", ProfileSource::Managed, "A", ModelOutput::Text),
       profile("mine", ProfileSource::Personal, "C", ModelOutput::Text),
     ];
-    assert_eq!(chosen(route(true, &profiles), &profiles), vec!["mine", "workspace"]);
+    assert_eq!(
+      chosen(route(true, &profiles), &profiles),
+      vec!["mine", "workspace", "org"]
+    );
   }
 }
