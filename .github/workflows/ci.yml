@@ -8,6 +8,13 @@
 #   (build-server-native) y lo usan, en paralelo, los unitarios repartidos en
 #   4 máquinas (AVA reparte los archivos con CI_NODE_INDEX/CI_NODE_TOTAL) y
 #   los e2e. "Server Test" resume el resultado en un solo check.
+#
+# Ahorro de minutos (la cuenta gratis de GitHub tiene 2.000 por mes):
+# - `changes` mira qué tocó el PR. Si son solo docs no corre nada; si no tocó
+#   el backend no corren los tests del servidor.
+# - El módulo nativo compilado queda en caché por el hash del código Rust: si
+#   no cambió, no se recompila (~20 min). Se compila en ubuntu-22.04 igual que
+#   en staging.yml, así las dos comparten la caché.
 name: CI
 
 on:
@@ -25,8 +32,37 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    # A mano (workflow_dispatch) corre todo.
+    outputs:
+      code: ${{ (github.event_name == 'workflow_dispatch' && 'true') || steps.filter.outputs.code }}
+      server: ${{ (github.event_name == 'workflow_dispatch' && 'true') || steps.filter.outputs.server }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v3
+        if: github.event_name != 'workflow_dispatch'
+        id: filter
+        with:
+          predicate-quantifier: every
+          filters: |
+            code:
+              - '**'
+              - '!docs/**'
+              - '!**/*.md'
+            # Con `every`, un archivo tiene que cumplir todas las líneas.
+            server:
+              - '{packages/backend/**,packages/common/**,tools/**,.github/**,yarn.lock,package.json,.yarnrc.yml,tsconfig*.json,Cargo.toml,Cargo.lock,rust-toolchain.toml}'
+              - '!**/*.md'
+
   lint:
     name: Lint
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -45,6 +81,8 @@ jobs:
 
   typecheck:
     name: Typecheck
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     env:
       NODE_OPTIONS: --max-old-space-size=6144
@@ -62,29 +100,41 @@ jobs:
 
   build-server-native:
     name: Build server native
-    if: github.event_name != 'push'
-    runs-on: ubuntu-latest
+    needs: changes
+    if: github.event_name != 'push' && needs.changes.outputs.server == 'true'
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
+      - name: Restore server-native.node
+        id: native-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ./packages/backend/native/server-native.node
+          key: server-native-x64-22.04-${{ hashFiles('packages/backend/native/**', 'packages/common/native/**', 'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml') }}
       - name: Setup Node.js
+        if: steps.native-cache.outputs.cache-hit != 'true'
         uses: ./.github/actions/setup-node
         with:
           extra-flags: workspaces focus @affine/monorepo @affine/server-native
           electron-install: false
       - name: Read Rust toolchain
+        if: steps.native-cache.outputs.cache-hit != 'true'
         id: rust
         run: echo "version=$(grep 'channel' rust-toolchain.toml | head -1 | awk -F '"' '{print $2}')" >> "$GITHUB_OUTPUT"
       - name: Setup Rust
+        if: steps.native-cache.outputs.cache-hit != 'true'
         uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ steps.rust.outputs.version }}
           targets: x86_64-unknown-linux-gnu
       - name: Cache cargo
+        if: steps.native-cache.outputs.cache-hit != 'true'
         uses: Swatinem/rust-cache@v2
         with:
-          shared-key: server-native-x86_64-linux
-          save-if: ${{ github.ref_name == 'main' || github.event_name == 'workflow_dispatch' }}
+          shared-key: server-native-x86_64-linux-release
+          save-if: false
       - name: Build server native
+        if: steps.native-cache.outputs.cache-hit != 'true'
         env:
           CC: clang -D_BSD_SOURCE
           TARGET_CC: clang -D_BSD_SOURCE
@@ -215,14 +265,17 @@ jobs:
   server-test:
     name: Server Test
     if: ${{ always() && github.event_name != 'push' }}
-    needs: [build-server-native, server-unit-test, server-e2e-test]
+    needs: [changes, build-server-native, server-unit-test, server-e2e-test]
     runs-on: ubuntu-latest
     steps:
+      # Si el PR no tocó el backend, los tests se saltean y el check pasa.
       - name: Check results
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
+          SERVER: ${{ needs.changes.outputs.server }}
         run: |
-          echo "Resultados: $RESULTS"
+          echo "Resultados: $RESULTS (backend cambiado: $SERVER)"
           for r in $RESULTS; do
+            if [ "$r" = "skipped" ] && [ "$SERVER" != "true" ]; then continue; fi
             [ "$r" = "success" ] || { echo "::error::Algún job de tests del servidor no pasó"; exit 1; }
           done
