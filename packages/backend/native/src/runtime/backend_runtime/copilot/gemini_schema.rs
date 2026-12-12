@@ -6,6 +6,8 @@
 //! `overview`. Acá, antes de mandar el pedido y solo para Gemini:
 //!
 //! - `const: x` pasa a `enum: [x]`.
+//! - `exclusiveMinimum`/`exclusiveMaximum` pasan a `minimum`/`maximum`, y se quitan
+//!   los campos que Gemini no conoce (rechaza el pedido entero si llega uno).
 //! - Una unión de objetos pasa a un solo objeto con todos los campos. El campo que
 //!   distingue las opciones (por ejemplo `kind`) queda como `enum` con todos sus
 //!   valores; los demás quedan opcionales y su descripción dice para qué opción son.
@@ -47,7 +49,7 @@ pub(super) fn gemini_schema(schema: &Value) -> Value {
           let mut merged = merged;
           for (other, value) in object {
             if other != key && !merged.contains_key(other) {
-              merged.insert(other.clone(), gemini_schema(value));
+              adapt_key(&mut merged, object, other, value);
             }
           }
           return Value::Object(merged);
@@ -55,21 +57,85 @@ pub(super) fn gemini_schema(schema: &Value) -> Value {
       }
       let mut adapted = Map::new();
       for (key, value) in object {
-        if key == "const" {
-          adapted.insert("enum".to_string(), json!([value]));
-          if !object.contains_key("type")
-            && let Some(kind) = json_type(value)
-          {
-            adapted.insert("type".to_string(), json!(kind));
-          }
-          continue;
-        }
-        adapted.insert(key.clone(), gemini_schema(value));
+        adapt_key(&mut adapted, object, key, value);
       }
       Value::Object(adapted)
     }
     Value::Array(items) => Value::Array(items.iter().map(gemini_schema).collect()),
     other => other.clone(),
+  }
+}
+
+/// Campos de esquema que la API de Gemini acepta tal cual. Cualquier otro (por
+/// ejemplo `exclusiveMinimum`, que zod genera con `.positive()`) hace que Gemini
+/// rechace el pedido entero con un 400.
+const GEMINI_FIELDS: &[&str] = &[
+  "type",
+  "format",
+  "title",
+  "description",
+  "nullable",
+  "enum",
+  "maxItems",
+  "minItems",
+  "required",
+  "minProperties",
+  "maxProperties",
+  "minLength",
+  "maxLength",
+  "pattern",
+  "example",
+  "propertyOrdering",
+  "default",
+  "minimum",
+  "maximum",
+];
+
+/// Campos que resuelve o quita después el saneador de `llm_adapter`.
+const ADAPTER_FIELDS: &[&str] = &["$schema", "$ref", "additionalProperties"];
+
+fn adapt_key(adapted: &mut Map<String, Value>, object: &Map<String, Value>, key: &str, value: &Value) {
+  match key {
+    // Mapas de nombre → esquema: los nombres no son campos de esquema.
+    "properties" | "$defs" | "definitions" => {
+      let schemas = match value {
+        Value::Object(schemas) => Value::Object(
+          schemas
+            .iter()
+            .map(|(name, schema)| (name.clone(), gemini_schema(schema)))
+            .collect(),
+        ),
+        other => other.clone(),
+      };
+      adapted.insert(key.to_string(), schemas);
+    }
+    "items" | "anyOf" | "oneOf" => {
+      adapted.insert(key.to_string(), gemini_schema(value));
+    }
+    "const" => {
+      adapted.insert("enum".to_string(), json!([value]));
+      if !object.contains_key("type")
+        && let Some(kind) = json_type(value)
+      {
+        adapted.insert("type".to_string(), json!(kind));
+      }
+    }
+    // Gemini no tiene límites exclusivos: se usa el inclusivo. La herramienta
+    // valida el pedido con su esquema original.
+    "exclusiveMinimum" | "exclusiveMaximum" => {
+      let inclusive = if key == "exclusiveMinimum" {
+        "minimum"
+      } else {
+        "maximum"
+      };
+      if value.is_number() && !object.contains_key(inclusive) {
+        adapted.insert(inclusive.to_string(), value.clone());
+      }
+    }
+    key if GEMINI_FIELDS.contains(&key) || ADAPTER_FIELDS.contains(&key) => {
+      adapted.insert(key.to_string(), value.clone());
+    }
+    _ => {}
   }
 }
 
@@ -262,6 +328,44 @@ mod tests {
       "Only when kind is region."
     );
     assert!(target.get("anyOf").is_none());
+  }
+
+  #[test]
+  fn fields_gemini_does_not_know_are_dropped() {
+    // Como lo genera zod para `z.number().positive()` dentro de un objeto.
+    let schema = json!({
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "object",
+          "properties": {
+            "width": { "type": "number", "exclusiveMinimum": 0 },
+            "height": { "type": "number", "exclusiveMinimum": 0, "minimum": 1, "multipleOf": 2 },
+            "exclusiveMinimum": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "tags": { "type": "array", "items": { "type": "string", "format": "uri" }, "uniqueItems": true }
+      }
+    });
+    assert_eq!(
+      gemini_schema(&schema),
+      json!({
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "object",
+            "properties": {
+              "width": { "type": "number", "minimum": 0 },
+              "height": { "type": "number", "minimum": 1 },
+              "exclusiveMinimum": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          "tags": { "type": "array", "items": { "type": "string", "format": "uri" } }
+        }
+      })
+    );
   }
 
   #[test]
