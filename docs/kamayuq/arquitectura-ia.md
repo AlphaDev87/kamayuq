@@ -42,7 +42,7 @@ Es la arquitectura más usada hoy: una capa de abstracción de proveedores **den
 ### Qué clave usa cada pedido
 
 1. La clave personal de la persona, si cargó una (después, la del espacio de trabajo).
-2. La de la organización, si tiene permiso para usarla.
+2. La de la organización, si tiene permiso para usarla. Si además tiene claves propias, la de la organización queda **de respaldo**: se usa cuando las propias fallan (clave vencida, endpoint que no responde) antes de mostrar un error (`route/policy.rs`).
 3. Si no hay ninguna: aviso claro de cómo cargar su propia clave.
 
 ### Quién puede usar la clave de la organización
