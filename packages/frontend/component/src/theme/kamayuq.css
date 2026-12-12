@@ -296,6 +296,8 @@ html[data-theme] body [data-full-width-layout='true'] [class] {
   --affine-v2-button-primary: var(--kmq-verde);
   --affine-v2-button-checkBox: var(--kmq-verde);
   --affine-v2-toggle-background: var(--kmq-verde);
+  /* Switches del panel de admin (usan las variables selfhost del tema). */
+  --affine-v2-selfhost-toggle-backgroundOn: var(--kmq-verde);
   --affine-v2-radio-active-chekced: var(--kmq-verde);
   --affine-v2-loading-foreground: var(--kmq-verde);
   --affine-v2-block-footnote-numberBgHover: var(--kmq-verde);
