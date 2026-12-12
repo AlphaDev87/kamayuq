@@ -126,7 +126,6 @@ pub(crate) struct BuiltInPrompt {
   pub(crate) name: String,
   #[serde(skip_serializing_if = "Option::is_none")]
   pub(crate) action: Option<String>,
-  pub(crate) managed_targets: Vec<String>,
   #[serde(skip)]
   pub(crate) managed_selectable_targets: Vec<BuiltInManagedTargetDefinition>,
   #[serde(skip_serializing_if = "Option::is_none")]
@@ -137,7 +136,6 @@ pub(crate) struct BuiltInPrompt {
 #[derive(Clone)]
 pub(crate) struct BuiltInManagedTargetDefinition {
   pub(crate) id: String,
-  pub(crate) model_id: String,
   pub(crate) display_name: String,
 }
 
@@ -166,32 +164,15 @@ pub(crate) fn built_in_prompt(name: &str) -> Option<&'static BuiltInPrompt> {
     .and_then(|index| BUILTIN_PROMPT_CATALOG.prompts.get(*index))
 }
 
-pub(crate) fn built_in_managed_targets(name: &str) -> Option<&'static [String]> {
-  built_in_prompt(name)
-    .map(|prompt| prompt.managed_targets.as_slice())
-    .filter(|targets| !targets.is_empty())
-}
-
-pub(crate) fn built_in_managed_target(name: &str, target_id: &str) -> Option<&'static BuiltInManagedTargetDefinition> {
-  built_in_prompt(name)?
-    .managed_selectable_targets
-    .iter()
-    .find(|target| target.id == target_id)
-}
-
 #[napi(catch_unwind)]
 pub fn llm_get_built_in_route_options(name: String) -> Option<BuiltInRouteOptions> {
   let prompt = built_in_prompt(&name)?;
   if prompt.managed_selectable_targets.is_empty() {
     return None;
   }
-  let default_target_id = prompt.managed_targets.first().and_then(|model| {
-    prompt
-      .managed_selectable_targets
-      .iter()
-      .find(|target| &target.model_id == model)
-      .map(|target| target.id.clone())
-  });
+  // Kamayuq (#33): sin modelos de fábrica. El runtime reemplaza las opciones
+  // por los modelos activos de la organización (`configured_route_options`).
+  let default_target_id = None;
   Some(BuiltInRouteOptions {
     route_id: prompt.name.clone(),
     default_target_id,
@@ -301,11 +282,6 @@ fn compile_prompt_spec(spec: &PromptCatalogSpec, partials: &BTreeMap<String, Str
   Ok(BuiltInPrompt {
     name: spec.name.clone(),
     action: spec.action.clone(),
-    managed_targets: spec
-      .managed_route
-      .as_ref()
-      .map(|route| route.targets.clone())
-      .unwrap_or_default(),
     managed_selectable_targets: spec
       .managed_route
       .as_ref()
@@ -315,7 +291,6 @@ fn compile_prompt_spec(spec: &PromptCatalogSpec, partials: &BTreeMap<String, Str
           .iter()
           .map(|target| BuiltInManagedTargetDefinition {
             id: target.id.clone(),
-            model_id: target.model_id.clone(),
             display_name: target.display_name.clone(),
           })
           .collect()
@@ -522,16 +497,7 @@ mod tests {
     assert!(chat_tools.iter().any(|tool| tool == "artifactSearch"));
     assert!(!chat_tools.iter().any(|tool| tool == "contextSearch"));
     assert!(!chat_tools.iter().any(|tool| tool == "blobRead"));
-    assert_eq!(chat.managed_targets, ["gpt-5.6-luna"]);
-    let options = llm_get_built_in_route_options(chat.name.clone()).expect("chat route options");
-    assert_eq!(options.default_target_id.as_deref(), Some("luna"));
-    assert_eq!(options.choices.len(), 4);
-    assert_eq!(
-      built_in_managed_target(&chat.name, "terra").map(|target| target.model_id.as_str()),
-      Some("gpt-5.6-terra")
-    );
-
-    let transcript = built_in_prompt("Transcript audio structured").expect("transcript prompt");
-    assert_eq!(transcript.managed_targets, ["gemini-3.7-flash"]);
+    // El chat tiene selector de modelos; las opciones las arma el runtime.
+    assert!(llm_get_built_in_route_options(chat.name.clone()).is_some());
   }
 }

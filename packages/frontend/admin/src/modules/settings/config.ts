@@ -166,7 +166,7 @@ export const KNOWN_CONFIG_GROUPS = [
       },
       {
         key: 'providers.tasks',
-        desc: 'Model for each task. “Built-in default” uses the model Kamayuq ships with if a provider has it, and otherwise any enabled model that fits the task.',
+        desc: 'Model for each task. “Automatic” uses the first enabled model that fits the task, in the order of the providers above.',
         input: OrganizationAiTasksInput,
       },
       {
