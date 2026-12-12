@@ -10,6 +10,7 @@ import {
 } from '@affine/admin/components/ui/select';
 import { Switch } from '@affine/admin/components/ui/switch';
 import { useQuery } from '@affine/admin/use-query';
+import { cn } from '@affine/admin/utils';
 import {
   type AiModelCatalogQuery,
   aiModelCatalogQuery,
@@ -303,7 +304,10 @@ export const ORGANIZATION_AI_TASKS: Array<{
   },
 ];
 
-const DEFAULT_MODEL = '__default__';
+// Kamayuq (#33): sin modelo elegido, la tarea usa "Automático": el primer
+// modelo activo que sirva para ella, en el orden de los proveedores (igual que
+// el ruteo del servidor). Ya no hay modelos de fábrica.
+const AUTOMATIC = '__automatic__';
 
 export function OrganizationAiTasksInput({
   defaultValue,
@@ -339,6 +343,7 @@ export function OrganizationAiTasksInput({
         const options = configured.filter(task.fits);
         const value = tasks[task.key];
         const missing = value && !options.some(m => m.modelId === value);
+        const automatic = options[0];
         return (
           <div
             key={task.key}
@@ -352,21 +357,36 @@ export function OrganizationAiTasksInput({
                   {value} is not enabled in any provider.
                 </span>
               ) : null}
+              {!automatic ? (
+                <span
+                  className="text-xs text-destructive"
+                  data-testid={`organization-ai-task-${task.key}-empty`}
+                >
+                  No model for this task: enable one that supports it in a
+                  provider.
+                </span>
+              ) : null}
             </div>
             <Select
-              value={value ?? DEFAULT_MODEL}
+              value={value ?? AUTOMATIC}
               onValueChange={next => {
                 const { [task.key]: _, ...rest } = tasks;
                 onChange(
-                  next === DEFAULT_MODEL ? rest : { ...rest, [task.key]: next }
+                  next === AUTOMATIC ? rest : { ...rest, [task.key]: next }
                 );
               }}
             >
-              <SelectTrigger className="w-64">
+              <SelectTrigger
+                className={cn('w-64', !automatic && 'border-destructive')}
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={DEFAULT_MODEL}>Built-in default</SelectItem>
+                <SelectItem value={AUTOMATIC}>
+                  {automatic
+                    ? `Automatic (${automatic.displayName})`
+                    : 'Automatic (no model)'}
+                </SelectItem>
                 {options.map(model => (
                   <SelectItem key={model.modelId} value={model.modelId}>
                     {model.displayName}

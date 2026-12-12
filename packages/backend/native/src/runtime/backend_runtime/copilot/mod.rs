@@ -19,10 +19,10 @@ use super::{BackendRuntime, RuntimeError, RuntimeResult, to_napi_error};
 use crate::{
   llm::{
     CopilotExecuteInput, CopilotRouteCheckInput,
-    prompt_catalog::BuiltInRouteOptions,
+    prompt_catalog::{BuiltInManagedTarget, BuiltInRouteOptions},
     route::{self, AuthorizedProviderProfile, AuthorizedTargetRef, CredentialRef},
   },
-  runtime::{BackendRuntimeConfig, CopilotManagedProfileConfig},
+  runtime::{BackendRuntimeConfig, CopilotManagedProfileConfig, CopilotRuntimeConfig},
 };
 
 pub(super) type ManagedTokenProviderCache = RwLock<HashMap<String, Arc<OnceCell<Arc<dyn TokenProvider>>>>>;
@@ -91,7 +91,6 @@ impl BackgroundEmbeddingProvider {
       &config,
       context::ProfileLoadInput {
         slot: &slot,
-        built_in_route_id: None,
         workspace_id: Some(workspace_id),
         user_id: None,
         local_lease_id: None,
@@ -233,7 +232,7 @@ impl BackendRuntime {
     let config = self.config().map_err(to_napi_error)?;
     Ok(
       crate::llm::llm_get_built_in_route_options(route_id)
-        .map(|options| configured_route_options(options, &config.copilot.providers.profiles)),
+        .map(|options| configured_route_options(options, &config.copilot)),
     )
   }
 
@@ -322,31 +321,36 @@ impl BackendRuntime {
     if !config.copilot.enabled {
       return Err(RuntimeError::invalid_state("copilot_disabled"));
     }
+    // Kamayuq (#33): el modelo elegido en el selector del chat es el id del
+    // modelo. Si ya no está activo en la organización (o es un id viejo del
+    // catálogo de fábrica, como "luna"), se ignora y se usa Automático.
+    let managed_target_id = input
+      .managed_target_id
+      .as_deref()
+      .filter(|model_id| context::organization_has_model(&config.copilot, model_id));
     let profiles = context::load_profiles(
       &self.pool().await?,
       &config,
       context::ProfileLoadInput {
         slot: &slot,
-        built_in_route_id: input.built_in_route_id.as_deref(),
         workspace_id: input.workspace_id.as_deref(),
         user_id: input.user_id.as_deref(),
         local_lease_id: input.local_lease_id.as_deref(),
         access: &input.access,
-        managed_target_id: input.managed_target_id.as_deref(),
+        managed_target_id,
       },
     )
     .await?;
-    if input.managed_target_id.is_some() && input.target_override.is_some() {
+    if managed_target_id.is_some() && input.target_override.is_some() {
       return Err(RuntimeError::invalid_input("multiple_target_selections"));
     }
-    if input.managed_target_id.is_some() && !input.access.organization {
+    if managed_target_id.is_some() && !input.access.organization {
       return Err(RuntimeError::invalid_input(reason_name(
         route::RouteDecisionReason::OrganizationNotAllowed,
       )));
     }
-    let target_override = if let Some(target_id) = input.managed_target_id.as_deref() {
-      let model_id = route::managed_selected_target(input.built_in_route_id.as_deref(), target_id)
-        .ok_or_else(|| RuntimeError::invalid_input("managed_target_unavailable"))?;
+    let target_override = if let Some(model_id) = managed_target_id {
+      let model_id = model_id.to_string();
       let profile = profiles
         .iter()
         .find(|profile| {
@@ -370,7 +374,7 @@ impl BackendRuntime {
       organization_allowed: input.access.organization,
       profiles: &profiles,
       target_override: target_override.as_ref(),
-      target_override_managed: input.managed_target_id.is_some(),
+      target_override_managed: managed_target_id.is_some(),
     }) {
       route::RouteDecision::Ready(candidates) => candidates,
       route::RouteDecision::Denied(reason) => {
@@ -389,25 +393,40 @@ impl BackendRuntime {
   }
 }
 
-fn configured_route_options(
-  mut options: BuiltInRouteOptions,
-  profiles: &[CopilotManagedProfileConfig],
-) -> BuiltInRouteOptions {
-  options.choices.retain(|choice| {
-    route::managed_selected_target(Some(&options.route_id), &choice.id).is_some_and(|model_id| {
-      profiles
-        .iter()
-        .any(|profile| profile.enabled && profile.models.contains(&model_id))
-    })
-  });
-  let default_configured = options
-    .default_target_id
-    .as_ref()
-    .is_some_and(|default| options.choices.iter().any(|choice| &choice.id == default));
-  if !default_configured {
-    options.default_target_id = options.choices.first().map(|choice| choice.id.clone());
+/// Kamayuq (#33): opciones del selector de modelos del chat. Son los modelos
+/// activos de la organización que sirven para chatear, en el orden del admin.
+/// Por defecto, el que el admin eligió para el chat o, si no eligió, el primero.
+/// Del catálogo de fábrica solo queda saber qué rutas tienen selector.
+fn configured_route_options(options: BuiltInRouteOptions, config: &CopilotRuntimeConfig) -> BuiltInRouteOptions {
+  let chat = route::slot("chat.default").expect("chat slot must exist");
+  let names = crate::llm::byok_catalog()
+    .providers
+    .into_iter()
+    .flat_map(|provider| provider.models)
+    .map(|model| (model.model_id, model.display_name))
+    .collect::<HashMap<_, _>>();
+  let mut choices: Vec<BuiltInManagedTarget> = Vec::new();
+  for profile in config.providers.profiles.iter().filter(|profile| profile.enabled) {
+    for model_id in &profile.models {
+      let serves_chat = llm_adapter::capability::provider_default_capability_upper_bound(&profile.provider, model_id)
+        .is_some_and(|capabilities| llm_adapter::capability::declared_model_matches(&capabilities, &chat.requirements));
+      if serves_chat && !choices.iter().any(|choice| &choice.id == model_id) {
+        choices.push(BuiltInManagedTarget {
+          id: model_id.clone(),
+          display_name: names.get(model_id).cloned().unwrap_or_else(|| model_id.clone()),
+        });
+      }
+    }
   }
-  options
+  let default_target_id = route::task_model(&chat, &config.providers.tasks)
+    .filter(|model_id| choices.iter().any(|choice| choice.id == *model_id))
+    .map(str::to_string)
+    .or_else(|| choices.first().map(|choice| choice.id.clone()));
+  BuiltInRouteOptions {
+    route_id: options.route_id,
+    default_target_id,
+    choices,
+  }
 }
 
 async fn resolve_managed_credentials(
@@ -479,19 +498,24 @@ fn reason_name(reason: route::RouteDecisionReason) -> &'static str {
 mod route_options_tests {
   use super::*;
 
-  fn profile(enabled: bool, models: &[&str]) -> CopilotManagedProfileConfig {
-    CopilotManagedProfileConfig {
+  fn config(enabled: bool, models: &[&str], chat: Option<&str>) -> CopilotRuntimeConfig {
+    let mut config = CopilotRuntimeConfig::default();
+    config.providers.profiles = vec![CopilotManagedProfileConfig {
       id: "org".to_string(),
-      provider: "openai".to_string(),
+      provider: "gemini".to_string(),
       enabled,
       models: models.iter().map(|model| model.to_string()).collect(),
       config: serde_json::json!({}),
+    }];
+    if let Some(chat) = chat {
+      config.providers.tasks.insert("chat".to_string(), chat.to_string());
     }
+    config
   }
 
-  fn chat_options(profiles: &[CopilotManagedProfileConfig]) -> BuiltInRouteOptions {
+  fn chat_options(config: &CopilotRuntimeConfig) -> BuiltInRouteOptions {
     let options = crate::llm::llm_get_built_in_route_options("Chat With AFFiNE AI".to_string()).unwrap();
-    configured_route_options(options, profiles)
+    configured_route_options(options, config)
   }
 
   fn ids(options: &BuiltInRouteOptions) -> Vec<&str> {
@@ -499,17 +523,27 @@ mod route_options_tests {
   }
 
   #[test]
-  fn lists_only_models_the_organization_configured() {
-    let options = chat_options(&[profile(true, &["gpt-5.6-luna", "claude-sonnet-4-6"])]);
-    assert_eq!(ids(&options), ["luna", "claude"]);
-    assert_eq!(options.default_target_id.as_deref(), Some("luna"));
+  fn lists_the_organization_chat_models_in_admin_order() {
+    // Los modelos de embeddings no sirven para chatear y no aparecen.
+    let options = chat_options(&config(
+      true,
+      &["gemini-3.7-flash", "gemini-embedding-001", "gemini-2.5-pro"],
+      None,
+    ));
+    assert_eq!(ids(&options), ["gemini-3.7-flash", "gemini-2.5-pro"]);
+    // Automático: el primero.
+    assert_eq!(options.default_target_id.as_deref(), Some("gemini-3.7-flash"));
+    assert!(options.choices[0].display_name.contains("Gemini"));
 
-    // Si el modelo por defecto no está configurado, se usa el primero que sí.
-    let options = chat_options(&[profile(true, &["gemini-3.7-flash"])]);
-    assert_eq!(ids(&options), ["gemini"]);
-    assert_eq!(options.default_target_id.as_deref(), Some("gemini"));
+    // Con un modelo elegido para el chat, ese es el de por defecto.
+    let options = chat_options(&config(
+      true,
+      &["gemini-3.7-flash", "gemini-2.5-pro"],
+      Some("gemini-2.5-pro"),
+    ));
+    assert_eq!(options.default_target_id.as_deref(), Some("gemini-2.5-pro"));
 
-    let options = chat_options(&[profile(false, &["gpt-5.6-luna"])]);
+    let options = chat_options(&config(false, &["gemini-3.7-flash"], None));
     assert!(options.choices.is_empty());
     assert_eq!(options.default_target_id, None);
   }

@@ -4,8 +4,6 @@ use llm_adapter::capability::{
   AttachmentKind, AttachmentSource, ModelFeature, ModelInput, ModelOutput, ModelRequirements,
 };
 
-use crate::llm::prompt_catalog::{built_in_managed_target, built_in_managed_targets};
-
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum RouteOperation {
   Chat,
@@ -53,34 +51,11 @@ pub(crate) fn task_for_slot(slot: &CatalogSlot) -> Option<&'static str> {
   })
 }
 
-/// Modelos de la organización para un pedido, en orden de preferencia: primero el
-/// que eligió el admin para la tarea y después los del catálogo interno, por si el
-/// elegido no puede con este pedido. Las rutas sin modelos de la organización
-/// (`None`) siguen sin tenerlos.
-pub(crate) fn managed_targets(
-  slot: &CatalogSlot,
-  built_in_route_id: Option<&str>,
-  tasks: &BTreeMap<String, String>,
-) -> Option<Vec<String>> {
-  let defaults = if let Some(route_id) = built_in_route_id {
-    built_in_managed_targets(route_id)?.to_vec()
-  } else {
-    match slot.id {
-      "index.embedding" => vec!["gemini-embedding-001".to_string()],
-      "search.rerank" => vec!["gpt-4o-mini".to_string()],
-      _ => return None,
-    }
-  };
-  let Some(chosen) = task_for_slot(slot).and_then(|task| tasks.get(task)) else {
-    return Some(defaults);
-  };
-  let mut targets = vec![chosen.clone()];
-  targets.extend(defaults.into_iter().filter(|model| model != chosen));
-  Some(targets)
-}
-
-pub(crate) fn managed_selected_target(built_in_route_id: Option<&str>, target_id: &str) -> Option<String> {
-  built_in_managed_target(built_in_route_id?, target_id).map(|target| target.model_id.clone())
+/// Kamayuq (#33): modelo que el admin eligió para la tarea de este pedido, si
+/// eligió uno. Si no ("Automático"), se usa el primer modelo activo de la
+/// organización que sirva para el pedido. Ya no hay modelos de fábrica.
+pub(crate) fn task_model<'a>(slot: &CatalogSlot, tasks: &'a BTreeMap<String, String>) -> Option<&'a str> {
+  task_for_slot(slot).and_then(|task| tasks.get(task)).map(String::as_str)
 }
 
 pub(crate) fn slot(id: &str) -> Option<CatalogSlot> {
@@ -245,56 +220,20 @@ mod tests {
   }
 
   #[test]
-  fn managed_routes_are_built_in_by_prompt_or_system_slot() {
-    let prompt_slot = slot("prompt.text").unwrap();
-    assert_eq!(
-      managed_targets(&prompt_slot, Some("Summary as title"), &BTreeMap::new()).unwrap(),
-      ["gpt-5.6-luna"]
-    );
-    assert!(managed_targets(&prompt_slot, Some("workflow:presentation"), &BTreeMap::new()).is_none());
-    assert_eq!(
-      managed_targets(&prompt_slot, Some("Transcript audio structured"), &BTreeMap::new()).unwrap(),
-      ["gemini-3.7-flash"]
-    );
-    assert_eq!(
-      managed_targets(&slot("index.embedding").unwrap(), None, &BTreeMap::new()).unwrap(),
-      ["gemini-embedding-001"]
-    );
-    assert_eq!(
-      managed_targets(&slot("search.rerank").unwrap(), None, &BTreeMap::new()).unwrap(),
-      ["gpt-4o-mini"]
-    );
-  }
-
-  #[test]
-  fn admin_task_model_goes_first_and_keeps_defaults_as_fallback() {
+  fn task_model_is_the_admin_choice_for_the_task() {
     let tasks = BTreeMap::from([
       ("text".to_string(), "gemini-3.7-flash".to_string()),
-      ("rerank".to_string(), "gemini-3.7-flash".to_string()),
       ("transcription".to_string(), "gemini-3.7-pro".to_string()),
     ]);
-    let prompt_slot = slot("prompt.text").unwrap();
     assert_eq!(
-      managed_targets(&prompt_slot, Some("Summary as title"), &tasks).unwrap(),
-      ["gemini-3.7-flash", "gpt-5.6-luna"]
+      task_model(&slot("prompt.text").unwrap(), &tasks),
+      Some("gemini-3.7-flash")
     );
-    // Las rutas sin modelos de la organización siguen sin tenerlos.
-    assert!(managed_targets(&prompt_slot, Some("workflow:presentation"), &tasks).is_none());
-    assert_eq!(
-      managed_targets(&slot("search.rerank").unwrap(), None, &tasks).unwrap(),
-      ["gemini-3.7-flash", "gpt-4o-mini"]
-    );
+    // Sin elección del admin: Automático.
+    assert_eq!(task_model(&slot("chat.default").unwrap(), &tasks), None);
     // Un pedido con audio es una transcripción, aunque llegue por otro slot.
     let audio = slot("transcript.audio").unwrap();
     assert_eq!(task_for_slot(&audio), Some("transcription"));
-    assert_eq!(
-      managed_targets(&audio, Some("Transcript audio structured"), &tasks).unwrap(),
-      ["gemini-3.7-pro", "gemini-3.7-flash"]
-    );
-    // Sin elección del admin, los del catálogo.
-    assert_eq!(
-      managed_targets(&slot("index.embedding").unwrap(), None, &tasks).unwrap(),
-      ["gemini-embedding-001"]
-    );
+    assert_eq!(task_model(&audio, &tasks), Some("gemini-3.7-pro"));
   }
 }
