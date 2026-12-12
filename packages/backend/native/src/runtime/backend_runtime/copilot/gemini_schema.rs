@@ -401,4 +401,41 @@ mod tests {
     );
     assert_eq!(parameters(openai)["properties"]["k"]["const"], json!("a"));
   }
+
+  /// Devuelve los campos de esquema que Gemini no aceptaría, con su ruta.
+  fn unknown_fields(schema: &Value, path: &str, found: &mut Vec<String>) {
+    let Value::Object(object) = schema else { return };
+    for (key, value) in object {
+      let here = format!("{path}.{key}");
+      match key.as_str() {
+        "properties" | "$defs" | "definitions" => {
+          for (name, schema) in value.as_object().into_iter().flatten() {
+            unknown_fields(schema, &format!("{here}.{name}"), found);
+          }
+        }
+        "items" => unknown_fields(value, &here, found),
+        "anyOf" | "oneOf" => {
+          for (index, schema) in value.as_array().into_iter().flatten().enumerate() {
+            unknown_fields(schema, &format!("{here}[{index}]"), found);
+          }
+        }
+        key if GEMINI_FIELDS.contains(&key) || ADAPTER_FIELDS.contains(&key) => {}
+        _ => found.push(here),
+      }
+    }
+  }
+
+  /// Contrato con Gemini: las herramientas reales del chat, después del
+  /// adaptador, solo traen campos que Gemini acepta. El archivo lo genera
+  /// `server/src/__tests__/copilot/gemini-tool-schemas.spec.ts`.
+  #[test]
+  fn every_chat_tool_schema_is_accepted_by_gemini() {
+    let tools: Map<String, Value> = serde_json::from_str(include_str!("tool_schemas.json")).unwrap();
+    assert!(tools.len() > 10);
+    let mut found = Vec::new();
+    for (name, schema) in &tools {
+      unknown_fields(&gemini_schema(schema), name, &mut found);
+    }
+    assert!(found.is_empty(), "campos que Gemini rechazaría: {found:#?}");
+  }
 }

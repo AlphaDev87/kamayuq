@@ -790,6 +790,40 @@ function assertSelf(user: CurrentUser, parent: UserType) {
   }
 }
 
+/** Kamayuq (#33): un rechazo del proveedor de IA (ver incidents.ts). */
+@ObjectType()
+export class AiProviderIncidentType {
+  @Field(() => String)
+  id!: string;
+
+  @Field(() => String)
+  provider!: string;
+
+  @Field(() => String, { nullable: true })
+  model!: string | null;
+
+  @Field(() => String, {
+    description:
+      'schema_field_rejected (fixed automatically) or request_rejected',
+  })
+  kind!: string;
+
+  @Field(() => String, { nullable: true })
+  field!: string | null;
+
+  @Field(() => String, { nullable: true })
+  tool!: string | null;
+
+  @Field(() => Boolean)
+  autoFixed!: boolean;
+
+  @Field(() => String)
+  detail!: string;
+
+  @Field(() => Date)
+  occurredAt!: Date;
+}
+
 /**
  * Kamayuq (#33): catálogo de modelos para configurar la IA de la organización en
  * el panel de admin. Incluye todos los proveedores, no solo los permitidos en BYOK.
@@ -797,6 +831,21 @@ function assertSelf(user: CurrentUser, parent: UserType) {
 @Admin()
 @Resolver(() => WorkspaceByokCatalogType)
 export class OrganizationAiResolver {
+  constructor(private readonly models: Models) {}
+
+  @Query(() => [AiProviderIncidentType], {
+    description:
+      'Latest AI provider incidents (requests the provider rejected)',
+  })
+  async aiProviderIncidents(
+    @Args('limit', { type: () => SafeIntResolver, defaultValue: 50 })
+    limit: number
+  ) {
+    return await this.models.aiProviderIncident.list(
+      Math.min(Math.max(limit, 1), 200)
+    );
+  }
+
   @Query(() => WorkspaceByokCatalogType, {
     description: 'AI models that the organization providers can use',
   })

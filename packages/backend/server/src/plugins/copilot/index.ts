@@ -5,6 +5,7 @@ import { Module } from '@nestjs/common';
 import { ServerConfigModule } from '../../core';
 import { DocStorageModule } from '../../core/doc';
 import { FeatureModule } from '../../core/features';
+import { MailModule } from '../../core/mail';
 import { PermissionModule } from '../../core/permission';
 import { QuotaModule } from '../../core/quota';
 import { StorageModule } from '../../core/storage';
@@ -12,6 +13,7 @@ import { WorkspaceModule } from '../../core/workspaces';
 import { IndexerModule } from '../indexer';
 import { CopilotController } from './controller';
 import { CopilotFeatureGuard, CopilotFeatureService } from './feature';
+import { AiProviderIncidentService } from './incidents';
 import { WorkspaceMcpController } from './mcp/controller';
 import { McpCredentialService } from './mcp/credential';
 import { McpCredentialResolver } from './mcp/resolver';
@@ -74,11 +76,16 @@ export class CopilotApiModule {}
 @Module({
   imports: [
     PermissionModule,
+    MailModule,
     CopilotKernelModule,
     CopilotFeatureModule,
     CopilotApiModule,
   ],
-  providers: [McpCredentialService, McpCredentialResolver],
+  providers: [
+    McpCredentialService,
+    McpCredentialResolver,
+    AiProviderIncidentService,
+  ],
   controllers: [CopilotController, WorkspaceMcpController],
 })
 export class CopilotModule {}
