@@ -71,9 +71,10 @@ test('the tool schemas file for the Gemini contract test is up to date', async t
     writeFileSync(FIXTURE, content);
   }
   t.true(Object.keys(schemas).length > 10);
-  t.is(
-    readFileSync(FIXTURE, 'utf8'),
-    content,
+  // Se compara el contenido, no el texto: el formateador reacomoda el archivo.
+  t.deepEqual(
+    JSON.parse(readFileSync(FIXTURE, 'utf8')),
+    JSON.parse(content),
     'Las herramientas cambiaron: regenerar con UPDATE_TOOL_SCHEMAS=1'
   );
 });
