@@ -193,6 +193,65 @@
     "required": ["title", "userPrompt"],
     "additionalProperties": false
   },
+  "doc_create": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The title of the new document"
+      },
+      "content": {
+        "type": "string",
+        "description": "The markdown content for the document body"
+      },
+      "parent_doc_id": {
+        "type": "string",
+        "description": "Optional ID of the document to nest the new one under. Omit to create it at the top level."
+      }
+    },
+    "required": ["title", "content"],
+    "additionalProperties": false
+  },
+  "doc_edit_text": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The ID of the document (from doc_search or the current document)"
+      },
+      "search": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The exact text currently in the document"
+      },
+      "replacement": {
+        "type": "string",
+        "description": "The new text (empty to delete)"
+      }
+    },
+    "required": ["doc_id", "search", "replacement"],
+    "additionalProperties": false
+  },
+  "doc_move": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The ID of the document (from doc_search or the current document)"
+      },
+      "to_parent_doc_id": {
+        "type": "string",
+        "description": "The ID of the document to nest it under"
+      },
+      "from_parent_doc_id": {
+        "type": "string",
+        "description": "Optional ID of the current parent to take it out of"
+      }
+    },
+    "required": ["doc_id", "to_parent_doc_id"],
+    "additionalProperties": false
+  },
   "doc_read": {
     "type": "object",
     "properties": {
@@ -206,6 +265,17 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 100000
+      }
+    },
+    "required": ["doc_id"],
+    "additionalProperties": false
+  },
+  "doc_restore": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The ID of the document (from doc_search or the current document)"
       }
     },
     "required": ["doc_id"],
@@ -236,6 +306,53 @@
       }
     },
     "required": ["query"],
+    "additionalProperties": false
+  },
+  "doc_trash": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The ID of the document (from doc_search or the current document)"
+      }
+    },
+    "required": ["doc_id"],
+    "additionalProperties": false
+  },
+  "doc_update": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The ID of the document (from doc_search or the current document)"
+      },
+      "content": {
+        "type": "string",
+        "description": "The markdown content (do NOT include a title H1)"
+      },
+      "mode": {
+        "type": "string",
+        "enum": ["replace", "append"],
+        "description": "\"replace\" (default) or \"append\""
+      }
+    },
+    "required": ["doc_id", "content"],
+    "additionalProperties": false
+  },
+  "doc_update_meta": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The ID of the document (from doc_search or the current document)"
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The new document title"
+      }
+    },
+    "required": ["doc_id", "title"],
     "additionalProperties": false
   },
   "frontend_get_editor_state": {
