@@ -5,6 +5,8 @@
 @import 'tailwindcss';
 @import 'tailwindcss/utilities';
 @import '@toeverything/theme/style.css';
+/* Kamayuq: mismos colores y fuentes que la app (docs/kamayuq/marca.md). */
+@import '../../component/src/theme/kamayuq.css';
 
 @plugin 'tailwindcss-animate';
 
