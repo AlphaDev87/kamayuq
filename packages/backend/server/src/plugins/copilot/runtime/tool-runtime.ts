@@ -17,6 +17,9 @@ import {
   buildDocCanvasGetter,
   buildDocContentGetter,
   buildDocCreateHandler,
+  buildDocEditTextHandler,
+  buildDocMoveHandler,
+  buildDocTrashHandler,
   buildDocumentSearch,
   buildDocUpdateHandler,
   buildDocUpdateMetaHandler,
@@ -29,8 +32,12 @@ import {
   createDocCanvasReadTool,
   createDocComposeTool,
   createDocCreateTool,
+  createDocEditTextTool,
+  createDocMoveTool,
   createDocReadTool,
+  createDocRestoreTool,
   createDocSearchTool,
+  createDocTrashTool,
   createDocUpdateMetaTool,
   createDocUpdateTool,
   createExaCrawlTool,
@@ -109,13 +116,8 @@ export class ToolRuntime {
         continue;
       }
 
-      if (
-        !(env.dev || env.namespaces.canary) &&
-        ['docCreate', 'docUpdate', 'docUpdateMeta'].includes(tool)
-      ) {
-        continue;
-      }
-
+      // Kamayuq (#34): las herramientas de escritura están prendidas en todas
+      // las versiones; cada una verifica los permisos de la persona.
       switch (tool) {
         case 'artifactRead': {
           tools.artifact_read = createArtifactReadTool(
@@ -223,6 +225,26 @@ export class ToolRuntime {
           );
           tools.doc_update_meta = createDocUpdateMetaTool(
             updateDocMeta.bind(null, options)
+          );
+          break;
+        }
+        case 'docEditText': {
+          const editText = buildDocEditTextHandler(this.ac, this.docWriter);
+          tools.doc_edit_text = createDocEditTextTool(
+            editText.bind(null, options)
+          );
+          break;
+        }
+        case 'docMove': {
+          const moveDoc = buildDocMoveHandler(this.ac, this.docWriter);
+          tools.doc_move = createDocMoveTool(moveDoc.bind(null, options));
+          break;
+        }
+        case 'docTrash': {
+          const trashDoc = buildDocTrashHandler(this.ac, this.docWriter);
+          tools.doc_trash = createDocTrashTool(trashDoc.bind(null, options));
+          tools.doc_restore = createDocRestoreTool(
+            trashDoc.bind(null, options)
           );
           break;
         }

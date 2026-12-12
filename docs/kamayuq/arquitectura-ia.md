@@ -81,6 +81,25 @@ Cómo está hecho (#33, etapas 1 y 2):
 - **Selector de modelos del chat:** lista los modelos activos de la organización que sirven para chatear, con el nombre del catálogo. Por defecto, el modelo elegido para Chat o, si no hay, el primero. El id de cada opción es el del modelo. Un id que ya no está activo (o uno viejo del catálogo de fábrica, como `luna`) se ignora y se usa Automático.
 - Gemini no tiene ningún modelo que sirva para **rerank** (solo OpenAI: gpt-4o-mini, gpt-4.1, gpt-5.2). Si no hay ninguno configurado, la búsqueda en documentos ordena los resultados por cercanía de embeddings (`embedding/rerank.ts`) y sigue funcionando.
 
+### La IA escribe en el espacio de trabajo (#34)
+
+Sin "Aplicar cambio": cada pedido trae a la persona, así que la IA aplica el cambio directo y lo limita **el permiso de esa persona** (`PermissionAccess`). Si no tiene permiso sobre un documento, la herramienta responde como si no existiera. El documento raíz del espacio de trabajo nunca se edita.
+
+Etapa 1, páginas (`plugins/copilot/tools/doc-write.ts`):
+
+| Herramienta                 | Qué hace                                                                                                  | Permiso                                             |
+| --------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `doc_create`                | Crea una página; opcional `parent_doc_id` la anida                                                        | `Workspace.CreateDoc` (+ `Doc.Update` del padre)    |
+| `doc_update`                | `replace` reescribe el cuerpo; `append` agrega al final sin tocar el resto                                | `Doc.Update`                                        |
+| `doc_edit_text`             | Reemplaza un fragmento que aparece una sola vez, con su formato                                           | `Doc.Update`                                        |
+| `doc_update_meta`           | Cambia el título                                                                                          | `Doc.Update`                                        |
+| `doc_move`                  | Anida una página en otra (tarjeta de página enlazada al final) y opcionalmente la saca del padre anterior | `Doc.Read` de la página, `Doc.Update` de los padres |
+| `doc_trash` / `doc_restore` | Papelera y recuperación                                                                                   | `Doc.Trash` / `Doc.Restore`                         |
+
+Las ediciones que no trae `affine_doc_loader` están en `core/doc/yjs-edit.ts` (funciones puras sobre `Y.Doc`, portadas de `affine-mcp-server` para que el resultado sea el mismo que en producción) y las aplica `DocWriter`, que publica solo el cambio como el resto de las escrituras. `append` arma los bloques con el conversor nativo de Markdown y los copia con ids nuevos, así no reescribe bloques que el Markdown no representa (por ejemplo, bases de datos).
+
+Siguientes etapas: bases de datos (columnas, opciones, filas, vistas); organización (propiedades, colecciones, etiquetas) y registro de cada cambio de la IA.
+
 ## Reglas e instrucciones
 
 - **Instrucciones base:** fijas en el prompt del chat. Dicen lo que la IA puede hacer técnicamente y no se pueden pisar.

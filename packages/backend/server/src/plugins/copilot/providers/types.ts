@@ -86,6 +86,10 @@ export const PromptToolsSchema = z
     'docCreate',
     'docUpdate',
     'docUpdateMeta',
+    // Kamayuq (#34): editar texto, anidar páginas y papelera.
+    'docEditText',
+    'docMove',
+    'docTrash',
     'frontendGetEditorState',
     'frontendReadSelection',
     'frontendReadNodes',

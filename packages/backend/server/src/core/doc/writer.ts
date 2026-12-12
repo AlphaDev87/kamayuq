@@ -1,5 +1,6 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { nanoid } from 'nanoid';
+import * as Y from 'yjs';
 
 import { EventBus } from '../../base';
 import {
@@ -11,6 +12,15 @@ import {
   updateRootDocMetaTitle,
 } from '../../native';
 import { PgWorkspaceDocStorageAdapter } from './adapters/workspace';
+import {
+  appendDocContent,
+  findRootDocPage,
+  linkChildDoc,
+  replaceUniqueText,
+  type RootDocPage,
+  setPageTrash,
+  unlinkChildDoc,
+} from './yjs-edit';
 
 export interface CreateDocResult {
   docId: string;
@@ -288,6 +298,144 @@ export class DocWriter {
     );
 
     return { success: true };
+  }
+
+  // Kamayuq (#34): ediciones que usa la IA para escribir en el espacio de
+  // trabajo. Cada una carga el documento, lo edita con `yjs-edit.ts` y publica
+  // solo el cambio, como `updateDoc`.
+
+  /** La página en el documento raíz (título y si está en la papelera). */
+  async getDocPage(
+    workspaceId: string,
+    docId: string
+  ): Promise<RootDocPage | undefined> {
+    const root = await this.loadYDoc(workspaceId, workspaceId);
+    return findRootDocPage(root, docId);
+  }
+
+  /** Manda la página a la papelera (`true`) o la recupera (`false`). */
+  async setDocTrash(
+    workspaceId: string,
+    docId: string,
+    inTrash: boolean,
+    editorId?: string
+  ) {
+    return await this.editYDoc(
+      workspaceId,
+      workspaceId,
+      doc => setPageTrash(doc, docId, inTrash),
+      editorId
+    );
+  }
+
+  /** Pone `childId` como subpágina de `parentId` (tarjeta al final). */
+  async linkDoc(
+    workspaceId: string,
+    parentId: string,
+    childId: string,
+    editorId?: string
+  ) {
+    return await this.editYDoc(
+      workspaceId,
+      parentId,
+      doc => linkChildDoc(doc, childId),
+      editorId
+    );
+  }
+
+  /** Saca a `childId` de las subpáginas de `parentId`. */
+  async unlinkDoc(
+    workspaceId: string,
+    parentId: string,
+    childId: string,
+    editorId?: string
+  ) {
+    return await this.editYDoc(
+      workspaceId,
+      parentId,
+      doc => unlinkChildDoc(doc, childId),
+      editorId
+    );
+  }
+
+  /** Reemplaza un fragmento que aparece una sola vez en el documento. */
+  async replaceDocText(
+    workspaceId: string,
+    docId: string,
+    search: string,
+    replacement: string,
+    editorId?: string
+  ) {
+    return await this.editYDoc(
+      workspaceId,
+      docId,
+      doc => replaceUniqueText(doc, search, replacement),
+      editorId
+    );
+  }
+
+  /** Agrega Markdown al final del documento sin tocar lo que ya tiene. */
+  async appendDocMarkdown(
+    workspaceId: string,
+    docId: string,
+    markdown: string,
+    editorId?: string
+  ) {
+    const source = new Y.Doc();
+    Y.applyUpdate(source, createDocWithMarkdown('', markdown, nanoid()));
+    return await this.editYDoc(
+      workspaceId,
+      docId,
+      doc => appendDocContent(doc, source),
+      editorId
+    );
+  }
+
+  private async loadYDoc(workspaceId: string, docId: string) {
+    const stored = await this.storage.getDoc(workspaceId, docId);
+    if (!stored?.bin) {
+      throw new NotFoundException(`Document ${docId} not found`);
+    }
+    const doc = new Y.Doc({ guid: docId });
+    Y.applyUpdate(doc, stored.bin);
+    return doc;
+  }
+
+  private async editYDoc<T>(
+    workspaceId: string,
+    docId: string,
+    edit: (doc: Y.Doc) => T,
+    editorId?: string
+  ): Promise<T> {
+    const doc = await this.loadYDoc(workspaceId, docId);
+    const before = Y.encodeStateVector(doc);
+    const result = edit(doc);
+    const delta = Y.encodeStateAsUpdate(doc, before);
+    // Una actualización vacía ocupa 2 bytes: no hubo cambios.
+    if (delta.byteLength <= 2) return result;
+
+    const timestamp = await this.storage.pushDocUpdates(
+      workspaceId,
+      docId,
+      [delta],
+      editorId
+    );
+    this.emitDocUpdatesPushed({
+      spaceId: workspaceId,
+      docId,
+      updates: [delta],
+      timestamp,
+      editor: editorId,
+    });
+    if (docId !== workspaceId) {
+      await this.updateDocProperties(
+        workspaceId,
+        docId,
+        { updatedBy: editorId },
+        editorId
+      );
+    }
+    return result;
   }
 
   private emitDocUpdatesPushed(payload: {
