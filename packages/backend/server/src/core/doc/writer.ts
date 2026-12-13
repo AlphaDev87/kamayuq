@@ -17,6 +17,7 @@ import {
   findRootDocPage,
   linkChildDoc,
   replaceUniqueText,
+  rewriteBlockers,
   type RootDocPage,
   setPageTrash,
   unlinkChildDoc,
@@ -311,6 +312,14 @@ export class DocWriter {
   ): Promise<RootDocPage | undefined> {
     const root = await this.loadYDoc(workspaceId, workspaceId);
     return findRootDocPage(root, docId);
+  }
+
+  /**
+   * Lo que una reescritura completa (`updateDoc`) no conservaría de la página;
+   * vacío si se puede reescribir sin perder nada.
+   */
+  async getRewriteBlockers(workspaceId: string, docId: string) {
+    return rewriteBlockers(await this.loadYDoc(workspaceId, docId));
   }
 
   /** Manda la página a la papelera (`true`) o la recupera (`false`). */

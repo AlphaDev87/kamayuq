@@ -38,6 +38,7 @@ function setup(allowed: Record<string, string[]> = {}) {
     linkDoc: record('linkDoc', true),
     unlinkDoc: record('unlinkDoc', 1),
     updateDoc: record('updateDoc', { success: true }),
+    getRewriteBlockers: record('getRewriteBlockers', []),
     appendDocMarkdown: record('appendDocMarkdown', 1),
     replaceDocText: record('replaceDocText', { ok: true }),
     getDocPage: record('getDocPage', {
@@ -104,6 +105,22 @@ test('append mode adds content at the end', async t => {
     'append'
   );
   t.deepEqual(calls[0], ['appendDocMarkdown', 'w1', 'd1', 'Más', 'u1']);
+});
+
+test('a full rewrite is refused when the page has content it would lose', async t => {
+  const { ac, writer, calls } = setup({ d1: ['Doc.Update'] });
+  writer.getRewriteBlockers = async () => ['database', 'reference'];
+  const result: any = await buildDocUpdateHandler(ac, writer)(
+    options,
+    'd1',
+    'Nuevo'
+  );
+  t.regex(result.message, /database, reference/);
+  t.false(calls.some(([name]) => name === 'updateDoc'));
+
+  const plain = setup({ d1: ['Doc.Update'] });
+  await buildDocUpdateHandler(plain.ac, plain.writer)(options, 'd1', 'Nuevo');
+  t.deepEqual(plain.calls.at(-1), ['updateDoc', 'w1', 'd1', 'Nuevo', 'u1']);
 });
 
 test('text edits explain why they could not be applied', async t => {

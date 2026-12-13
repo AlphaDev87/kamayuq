@@ -11,6 +11,7 @@ import {
   findRootDocPage,
   linkChildDoc,
   replaceUniqueText,
+  rewriteBlockers,
   setPageTrash,
   unlinkChildDoc,
 } from '../yjs-edit';
@@ -109,4 +110,27 @@ test('markdown is appended without touching the existing content', t => {
       [...(source.getMap('blocks') as Y.Map<unknown>).keys()].includes(id)
     )
   );
+});
+
+test('a full rewrite is only allowed when nothing would be lost', t => {
+  const plain = docFrom(
+    '# Título\n\n- [ ] uno\n\nTexto **fuerte** con [enlace](https://example.com)'
+  );
+  t.deepEqual(rewriteBlockers(plain), []);
+
+  const withChild = docFrom('Intro');
+  linkChildDoc(withChild, 'child-1');
+  t.deepEqual(rewriteBlockers(withChild), ['embed-linked-doc']);
+
+  const withMention = docFrom('Ver página');
+  for (const [, block] of withMention.getMap('blocks') as Y.Map<
+    Y.Map<unknown>
+  >) {
+    const text = block.get('prop:text');
+    if (text instanceof Y.Text && text.length) {
+      text.format(0, 3, { reference: { type: 'LinkedPage', pageId: 'x' } });
+      text.format(4, 6, { color: 'red' });
+    }
+  }
+  t.deepEqual(rewriteBlockers(withMention), ['color', 'reference']);
 });

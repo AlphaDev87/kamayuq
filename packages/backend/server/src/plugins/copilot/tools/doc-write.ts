@@ -125,6 +125,18 @@ export const buildDocUpdateHandler = (
         context.user
       );
     } else {
+      // Kamayuq (#34): la reescritura completa no conserva lo que el markdown
+      // no representa; en esas páginas, cambios puntuales o agregar al final.
+      const blockers = await writer.getRewriteBlockers(
+        context.workspace,
+        docId
+      );
+      if (blockers.length) {
+        return toolError(
+          'Doc Update Failed',
+          `This page has content a full rewrite would lose (${blockers.join(', ')}). Do not rewrite it: change text with doc_edit_text, add content with mode "append", and tell the person if what they asked needs a full rewrite.`
+        );
+      }
       await writer.updateDoc(context.workspace, docId, content, context.user);
     }
 
@@ -336,7 +348,7 @@ export const createDocUpdateTool = (
 ) => {
   return defineTool({
     description:
-      'Change the body of an existing document with markdown. mode "replace" (default) rewrites the whole body: send the COMPLETE new body (the parts you keep plus your changes), not only the changed part. mode "append" adds the markdown at the end without touching the rest. Does not change the title. For a small change prefer doc_edit_text. Databases and images are not supported yet.',
+      'Change the body of an existing document with markdown. mode "append" adds the markdown at the end without touching the rest. mode "replace" (default) rewrites the whole body: send the COMPLETE new body (the parts you keep plus your changes); use it only when the person asks to rewrite or restructure the whole page, never to change some words or a section (use doc_edit_text for that). replace is refused on pages with content markdown cannot keep (databases, embedded pages, mentions, comments, colors). Does not change the title.',
     inputSchema: z.object({
       doc_id: docId,
       content: z
