@@ -132,6 +132,8 @@ strip         = "symbols"
   [profile.release.package.affine_mobile_native]
   strip = "none"
 
-  # [patch.crates-io]
-  # llm_adapter = { path = "../llm_adapter/crates/llm_adapter" }
-  # llm_runtime = { path = "../llm_adapter/crates/llm_runtime" }
+# Kamayuq: copia de llm_adapter 0.2.20 con el lector de Gemini corregido
+# (cada llamada a herramienta se cierra con el id de sus fragmentos).
+# Ver packages/backend/native/vendor/llm_adapter/KAMAYUQ.md.
+[patch.crates-io]
+llm_adapter = { path = "./packages/backend/native/vendor/llm_adapter" }

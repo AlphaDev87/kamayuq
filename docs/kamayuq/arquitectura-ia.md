@@ -143,6 +143,17 @@ Agregar otro proveedor con API estricta sigue el mismo patrón: su adaptador de 
 
 Ojo: los pedidos a Gemini se reconocen por `:generateContent` y `:streamGenerateContent` en la URL. Hasta este cambio se buscaba `generateContent` en minúscula y el chat (que usa `streamGenerateContent`) no recibía la corrección de `thought_signature`.
 
+### Copia corregida de `llm_adapter`
+
+El lector de streaming de Gemini de `llm_adapter` (0.2.20, y sigue igual en
+0.4.2) emitía los fragmentos de cada llamada a herramienta con el id de Gemini
+pero la cerraba con otro (`nombre:índice`). `llm_runtime` las tomaba como dos
+llamadas y ejecutaba ambas: la IA creaba dos páginas o agregaba dos veces el
+mismo texto. Se corrigió en el origen, en una copia de la biblioteca en
+`packages/backend/native/vendor/llm_adapter` (usada con `[patch.crates-io]`);
+el cambio y su test están en su `KAMAYUQ.md`. Al actualizar la dependencia,
+revisar si el arreglo ya está publicado antes de quitar la copia.
+
 ## Lo que no hacemos, y por qué
 
 - **Gateway aparte** (LiteLLM Proxy, Portkey, Cloudflare AI Gateway): con una sola app sería volver a tener un Chasqui. Si hacen falta muchos modelos sin escribir adaptadores, OpenRouter habla el formato de OpenAI y se carga como un perfil más.
