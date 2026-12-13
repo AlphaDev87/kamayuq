@@ -306,3 +306,82 @@ export function appendDocContent(doc: Y.Doc, source: Y.Doc): number {
   });
   return topLevel.length;
 }
+
+/**
+ * Bloques que la reescritura completa (`update_doc` de `affine_doc_loader`)
+ * sabe leer y volver a escribir desde markdown.
+ */
+const REWRITABLE_FLAVOURS = new Set([
+  'affine:paragraph',
+  'affine:list',
+  'affine:code',
+  'affine:divider',
+  'affine:image',
+  'affine:table',
+  'affine:bookmark',
+  'affine:embed-youtube',
+  'affine:embed-iframe',
+  'affine:callout',
+]);
+
+/** Formato de texto que el markdown conserva. */
+const MARKDOWN_ATTRIBUTES = new Set([
+  'bold',
+  'italic',
+  'underline',
+  'strike',
+  'code',
+  'link',
+]);
+
+/**
+ * Lo que tiene la página que una reescritura completa no conservaría: bloques
+ * que no se pueden escribir en markdown (bases de datos, páginas embebidas,
+ * adjuntos…) y formato de texto que el markdown pierde (menciones, colores,
+ * comentarios…). Solo mira la primera nota, que es la que reescribe
+ * `update_doc`. Lista vacía: se puede reescribir sin perder nada.
+ */
+export function rewriteBlockers(doc: Y.Doc): string[] {
+  const blocks = blocksOf(doc);
+  const page = findBlockByFlavour(blocks, 'affine:page');
+  const pageChildren = page?.get('sys:children');
+  let note: Y.Map<unknown> | undefined;
+  if (pageChildren instanceof Y.Array) {
+    for (const id of pageChildren.toArray()) {
+      const block = blocks.get(String(id));
+      if (block?.get('sys:flavour') === 'affine:note') {
+        note = block;
+        break;
+      }
+    }
+  }
+  if (!note) return [];
+
+  const blockers = new Set<string>();
+  const visit = (block: Y.Map<unknown>) => {
+    const children = block.get('sys:children');
+    if (!(children instanceof Y.Array)) return;
+    for (const id of children.toArray()) {
+      const child = blocks.get(String(id));
+      if (!child) continue;
+      const flavour = String(child.get('sys:flavour') ?? '');
+      if (!REWRITABLE_FLAVOURS.has(flavour)) {
+        blockers.add(flavour.replace(/^affine:/, ''));
+      }
+      const text = child.get('prop:text');
+      if (text instanceof Y.Text) {
+        for (const run of text.toDelta() as Run[]) {
+          if (typeof run.insert !== 'string') blockers.add('inline embed');
+          for (const key of Object.keys(run.attributes ?? {})) {
+            if (!MARKDOWN_ATTRIBUTES.has(key)) {
+              blockers.add(key.startsWith('comment') ? 'comment' : key);
+            }
+          }
+        }
+      }
+      visit(child);
+    }
+  };
+  visit(note);
+  return [...blockers].sort();
+}
