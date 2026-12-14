@@ -1,7 +1,10 @@
 import { Logger } from '@nestjs/common';
+import * as Y from 'yjs';
 import { z } from 'zod';
 
 import { DocReader } from '../../../core/doc';
+import { nameMentions } from '../../../core/doc/mentions';
+import { listRootDocPages } from '../../../core/doc/yjs-edit';
 import { PermissionAccess } from '../../../core/permission';
 import { Models } from '../../../models';
 import {
@@ -21,6 +24,23 @@ const logger = new Logger('DocReadTool');
 
 const isToolError = (result: ToolError | object): result is ToolError =>
   'type' in result && result.type === 'error';
+
+/**
+ * Kamayuq (#34): las menciones se leen como `[ ](/workspace/…/<id>)`, sin el
+ * nombre de la página; se lo agrega para que la IA sepa a qué página apuntan.
+ */
+async function withMentionTitles(
+  docReader: DocReader,
+  workspaceId: string,
+  markdown: string
+) {
+  if (!markdown.includes(`/workspace/${workspaceId}/`)) return markdown;
+  const root = await docReader.getDoc(workspaceId, workspaceId);
+  if (!root?.bin) return markdown;
+  const doc = new Y.Doc();
+  Y.applyUpdate(doc, root.bin);
+  return nameMentions(markdown, workspaceId, listRootDocPages(doc));
+}
 
 export const buildDocContentGetter = (
   ac: PermissionAccess,
@@ -87,14 +107,19 @@ export const buildDocContentGetter = (
       return documentSyncPendingError(docId);
     }
 
-    const markdown = content.markdown.slice(0, maxChars);
+    const fullMarkdown = await withMentionTitles(
+      docReader,
+      options.workspace,
+      content.markdown
+    );
+    const markdown = fullMarkdown.slice(0, maxChars);
     return {
       doc_id: docId,
       title: content.title,
       markdown,
       revision: content.revision,
       max_chars: maxChars,
-      truncated: markdown.length < content.markdown.length,
+      truncated: markdown.length < fullMarkdown.length,
       source: {
         type: 'document' as const,
         workspace_id: options.workspace,

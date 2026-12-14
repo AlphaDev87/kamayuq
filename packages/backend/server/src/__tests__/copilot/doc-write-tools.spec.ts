@@ -104,7 +104,13 @@ test('append mode adds content at the end', async t => {
     '# T\n\nMás',
     'append'
   );
-  t.deepEqual(calls[0], ['appendDocMarkdown', 'w1', 'd1', 'Más', 'u1']);
+  t.deepEqual(calls[0].slice(0, 5), [
+    'appendDocMarkdown',
+    'w1',
+    'd1',
+    'Más',
+    'u1',
+  ]);
 });
 
 test('a full rewrite is refused when the page has content it would lose', async t => {
@@ -120,7 +126,13 @@ test('a full rewrite is refused when the page has content it would lose', async 
 
   const plain = setup({ d1: ['Doc.Update'] });
   await buildDocUpdateHandler(plain.ac, plain.writer)(options, 'd1', 'Nuevo');
-  t.deepEqual(plain.calls.at(-1), ['updateDoc', 'w1', 'd1', 'Nuevo', 'u1']);
+  t.deepEqual(plain.calls.at(-1)!.slice(0, 5), [
+    'updateDoc',
+    'w1',
+    'd1',
+    'Nuevo',
+    'u1',
+  ]);
 });
 
 test('text edits explain why they could not be applied', async t => {
@@ -173,4 +185,21 @@ test('moving needs to edit the new and the old parent', async t => {
   );
   t.is(result.type, 'error');
   t.is(blocked.calls.length, 0);
+});
+
+test('a page is only mentioned when the person can see it', async t => {
+  const { ac, writer, calls } = setup({
+    d1: ['Doc.Read', 'Doc.Update'],
+    visible: ['Doc.Read'],
+  });
+  await buildDocEditTextHandler(ac, writer)(
+    options,
+    'd1',
+    'a',
+    '[V](doc:visible)'
+  );
+  const canMention = calls.at(-1)!.at(-1) as (id: string) => Promise<boolean>;
+  t.true(await canMention('visible'));
+  t.false(await canMention('hidden'));
+  t.false(await canMention('w1'), 'the workspace itself is not a page');
 });

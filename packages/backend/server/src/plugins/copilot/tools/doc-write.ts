@@ -43,6 +43,11 @@ async function canOnDoc(
 const notFound = (title: string, docId: string) =>
   toolError(title, `Doc with id ${docId} not found.`);
 
+/** Solo se mencionan páginas que quien escribe puede ver. */
+const canMentionFor =
+  (ac: PermissionAccess, context: WriteContext) => (pageId: string) =>
+    canOnDoc(ac, context, pageId, 'Doc.Read');
+
 export const buildDocCreateHandler = (
   ac: PermissionAccess,
   writer: DocWriter
@@ -82,7 +87,8 @@ export const buildDocCreateHandler = (
       context.workspace,
       sanitizedTitle,
       strippedContent,
-      context.user
+      context.user,
+      canMentionFor(ac, context)
     );
     if (parentDocId) {
       await writer.linkDoc(
@@ -122,7 +128,8 @@ export const buildDocUpdateHandler = (
         context.workspace,
         docId,
         stripLeadingH1(content),
-        context.user
+        context.user,
+        canMentionFor(ac, context)
       );
     } else {
       // Kamayuq (#34): la reescritura completa no conserva lo que el markdown
@@ -137,7 +144,13 @@ export const buildDocUpdateHandler = (
           `This page has content a full rewrite would lose (${blockers.join(', ')}). Do not rewrite it: change text with doc_edit_text, add content with mode "append", and tell the person if what they asked needs a full rewrite.`
         );
       }
-      await writer.updateDoc(context.workspace, docId, content, context.user);
+      await writer.updateDoc(
+        context.workspace,
+        docId,
+        content,
+        context.user,
+        canMentionFor(ac, context)
+      );
     }
 
     return {
@@ -204,7 +217,8 @@ export const buildDocEditTextHandler = (
       docId,
       search,
       replacement,
-      context.user
+      context.user,
+      canMentionFor(ac, context)
     );
     if (!result.ok) {
       const reasons = {
@@ -302,6 +316,9 @@ export const buildDocTrashHandler = (
   };
 };
 
+const MENTIONS =
+  'To mention another page (a link that opens it), write [Page title](doc:<doc_id>) with the doc_id from doc_search or doc_read; mentions read as [Title](/workspace/<id>/<doc_id>) can be copied as they are. Only existing pages can be mentioned.';
+
 const docId = z
   .string()
   .describe('The ID of the document (from doc_search or the current document)');
@@ -314,8 +331,7 @@ export const createDocCreateTool = (
   ) => Promise<object>
 ) => {
   return defineTool({
-    description:
-      'Create a new document in the workspace with the given title and markdown content. Optionally nest it under a parent document. Returns the ID of the created document. Databases and images are not supported yet.',
+    description: `Create a new document in the workspace with the given title and markdown content. Optionally nest it under a parent document. Returns the ID of the created document. ${MENTIONS} Databases and images are not supported yet.`,
     inputSchema: z.object({
       title: z.string().min(1).describe('The title of the new document'),
       content: z
@@ -347,8 +363,7 @@ export const createDocUpdateTool = (
   ) => Promise<object>
 ) => {
   return defineTool({
-    description:
-      'Change the body of an existing document with markdown. mode "append" adds the markdown at the end without touching the rest. mode "replace" (default) rewrites the whole body: send the COMPLETE new body (the parts you keep plus your changes); use it only when the person asks to rewrite or restructure the whole page, never to change some words or a section (use doc_edit_text for that). replace is refused on pages with content markdown cannot keep (databases, embedded pages, mentions, comments, colors). Does not change the title.',
+    description: `Change the body of an existing document with markdown. mode "append" adds the markdown at the end without touching the rest. mode "replace" (default) rewrites the whole body: send the COMPLETE new body (the parts you keep plus your changes); use it only when the person asks to rewrite or restructure the whole page, never to change some words or a section (use doc_edit_text for that). replace is refused on pages with content markdown cannot keep (databases, embedded pages, mentions, comments, colors). ${MENTIONS} Does not change the title.`,
     inputSchema: z.object({
       doc_id: docId,
       content: z
@@ -398,8 +413,7 @@ export const createDocEditTextTool = (
   ) => Promise<object>
 ) => {
   return defineTool({
-    description:
-      'Replace a piece of text in a document, keeping everything else (and its formatting) as it is. The text to find must appear exactly once in the document: include enough surrounding words to make it unique. Use an empty replacement to delete the text.',
+    description: `Replace a piece of text in a document, keeping everything else (and its formatting) as it is. The text to find must appear exactly once in the document: include enough surrounding words to make it unique. Use an empty replacement to delete the text. The replacement is plain text, except mention links ([Page title](doc:<doc_id>)), which become mentions.`,
     inputSchema: z.object({
       doc_id: docId,
       search: z

@@ -10,6 +10,8 @@
 import { nanoid } from 'nanoid';
 import * as Y from 'yjs';
 
+import { mentionInsert, type TextPiece } from './mentions';
+
 type Blocks = Y.Map<Y.Map<unknown>>;
 
 function blocksOf(doc: Y.Doc): Blocks {
@@ -40,6 +42,13 @@ function findPageEntry(rootDoc: Y.Doc, docId: string) {
   return pagesOf(rootDoc)
     ?.toArray()
     .find(page => page instanceof Y.Map && page.get('id') === docId);
+}
+
+/** Todas las páginas del documento raíz del espacio de trabajo. */
+export function listRootDocPages(rootDoc: Y.Doc): RootDocPage[] {
+  return (pagesOf(rootDoc)?.toArray() ?? [])
+    .filter((page): page is Y.Map<unknown> => page instanceof Y.Map)
+    .map(pageInfo);
 }
 
 /** La página del documento raíz del espacio de trabajo, o `undefined`. */
@@ -191,12 +200,13 @@ function countOccurrences(text: string, search: string) {
 /**
  * Reemplaza un fragmento de texto que aparece una sola vez en todo el
  * documento. El texto nuevo toma el formato del inicio del fragmento. No toca
- * menciones de páginas ni objetos embebidos.
+ * menciones de páginas ni objetos embebidos. El reemplazo puede traer menciones
+ * nuevas (ver `splitMentions`).
  */
 export function replaceUniqueText(
   doc: Y.Doc,
   search: string,
-  replacement: string
+  replacement: string | TextPiece[]
 ): ReplaceTextResult {
   const blocks = blocksOf(doc);
   const matches: Y.Text[] = [];
@@ -230,9 +240,21 @@ export function replaceUniqueText(
     }
     offset = next;
   }
+  const pieces = typeof replacement === 'string' ? [replacement] : replacement;
   doc.transact(() => {
     text.delete(start, search.length);
-    if (replacement) text.insert(start, replacement, attributes ?? {});
+    let at = start;
+    for (const piece of pieces) {
+      if (typeof piece === 'string') {
+        if (!piece) continue;
+        text.insert(at, piece, attributes ?? {});
+        at += piece.length;
+      } else {
+        const mention = mentionInsert(piece.pageId);
+        text.insert(at, mention.insert, mention.attributes);
+        at += mention.insert.length;
+      }
+    }
   });
   return { ok: true };
 }
