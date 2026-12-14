@@ -130,7 +130,13 @@ export type DatabaseSummary = {
   database_id: string;
   title: string;
   columns: Array<{ name: string; type: string; options?: string[] }>;
-  views: Array<{ name: string; mode: string }>;
+  views: Array<{
+    view_id: string;
+    name: string;
+    mode: string;
+    group_by?: string;
+    hidden_columns?: string[];
+  }>;
   row_count: number;
 };
 
@@ -219,10 +225,21 @@ function summaryOf(id: string, block: Y.Map<unknown>): DatabaseSummary {
           }
         : { name: column.name, type: column.type }
     ),
-    views: list(block.get('prop:views')).map(view => ({
-      name: String(field(view, 'name') ?? ''),
-      mode: String(field(view, 'mode') ?? 'table'),
-    })),
+    views: list(block.get('prop:views')).map(view => {
+      const nameOf = (id: unknown) =>
+        columns.find(column => column.id === id)?.name ?? String(id);
+      const groupBy = field(field(view, 'groupBy'), 'columnId');
+      const hidden = list(field(view, 'columns'))
+        .filter(entry => field(entry, 'hide') === true)
+        .map(entry => nameOf(field(entry, 'id')));
+      return {
+        view_id: String(field(view, 'id') ?? ''),
+        name: String(field(view, 'name') ?? ''),
+        mode: String(field(view, 'mode') ?? 'table'),
+        ...(groupBy ? { group_by: nameOf(groupBy) } : {}),
+        ...(hidden.length ? { hidden_columns: hidden } : {}),
+      };
+    }),
     row_count: rowIdsOf(block).length,
   };
 }
@@ -286,7 +303,7 @@ function findDatabase(doc: Y.Doc, databaseId?: string) {
 }
 
 class DatabaseEditor {
-  private readonly columns: Column[];
+  columns: Column[];
 
   constructor(
     private readonly doc: Y.Doc,
@@ -323,40 +340,25 @@ class DatabaseEditor {
     );
   }
 
-  /** La columna como `Y.Map`, convirtiéndola si estaba guardada como objeto. */
-  private columnMap(column: Column): Y.Map<unknown> {
+  /** El arreglo de columnas del bloque. */
+  columnsArray(): Y.Array<unknown> {
     const columns = this.block.get('prop:columns');
-    if (!(columns instanceof Y.Array))
-      return fail('The database has no columns.');
-    const current = columns.get(column.index);
-    if (current instanceof Y.Map) return current;
-    const map = toYMap(current as Record<string, unknown>);
-    columns.delete(column.index, 1);
-    columns.insert(column.index, [map]);
-    return map;
+    return columns instanceof Y.Array
+      ? columns
+      : fail('The database has no columns.');
   }
 
-  /** El id de la opción con ese texto (sin distinguir mayúsculas), o una nueva. */
-  private optionId(column: Column, label: string): string {
-    const value = label.trim();
-    if (!value) fail(`Column "${column.name}": an option cannot be empty.`);
-    const existing = column.options.find(
-      option => normalize(option.value) === normalize(value)
-    );
-    if (existing) return existing.id;
-    if (column.options.length >= MAX_OPTIONS) {
-      fail(`Column "${column.name}" already has ${MAX_OPTIONS} options.`);
-    }
-    const option: Option = {
-      id: newId(),
-      value,
-      color: TAG_COLORS[column.options.length % TAG_COLORS.length],
-    };
+  /** La columna como `Y.Map`, convirtiéndola si estaba guardada como objeto. */
+  columnMap(column: Column): Y.Map<unknown> {
+    return mapAt(this.columnsArray(), column.index);
+  }
+
+  /** Las opciones de la columna como `Y.Map` dentro de un `Y.Array`. */
+  optionsArray(column: Column): Y.Array<Y.Map<unknown>> {
     const map = this.columnMap(column);
     let data = map.get('data');
     if (!(data instanceof Y.Map)) {
-      const plain = (data ?? {}) as Record<string, unknown>;
-      data = toYMap(plain);
+      data = toYMap((data ?? {}) as Record<string, unknown>);
       map.set('data', data);
     }
     const dataMap = data as Y.Map<unknown>;
@@ -371,7 +373,61 @@ class DatabaseEditor {
       );
       dataMap.set('options', options);
     }
-    (options as Y.Array<unknown>).push([toYMap(option)]);
+    const array = options as Y.Array<unknown>;
+    for (let index = 0; index < array.length; index += 1) mapAt(array, index);
+    return array as Y.Array<Y.Map<unknown>>;
+  }
+
+  /** Las celdas de todas las filas, fila → celdas. */
+  allRowCells(): Array<[string, Y.Map<unknown>]> {
+    return rowIdsOf(this.block).map(rowId => [rowId, this.rowCells(rowId)]);
+  }
+
+  /** El arreglo de vistas del bloque. */
+  viewsArray(): Y.Array<unknown> {
+    const views = this.block.get('prop:views');
+    if (views instanceof Y.Array) return views;
+    const created = new Y.Array<unknown>();
+    created.push(list(views));
+    this.block.set('prop:views', created);
+    return created;
+  }
+
+  /** Cada vista como `Y.Map`, con sus columnas como `Y.Array` de `Y.Map`. */
+  viewMaps(): Y.Map<unknown>[] {
+    const views = this.viewsArray();
+    return views.toArray().map((_, index) => {
+      const view = mapAt(views, index);
+      let entries = view.get('columns');
+      if (!(entries instanceof Y.Array)) {
+        const previous = list(entries);
+        entries = new Y.Array<unknown>();
+        (entries as Y.Array<unknown>).push(previous);
+        view.set('columns', entries);
+      }
+      const array = entries as Y.Array<unknown>;
+      for (let index = 0; index < array.length; index += 1) mapAt(array, index);
+      return view;
+    });
+  }
+
+  /** El id de la opción con ese texto (sin distinguir mayúsculas), o una nueva. */
+  optionId(column: Column, label: string): string {
+    const value = label.trim();
+    if (!value) fail(`Column "${column.name}": an option cannot be empty.`);
+    const existing = column.options.find(
+      option => normalize(option.value) === normalize(value)
+    );
+    if (existing) return existing.id;
+    if (column.options.length >= MAX_OPTIONS) {
+      fail(`Column "${column.name}" already has ${MAX_OPTIONS} options.`);
+    }
+    const option: Option = {
+      id: newId(),
+      value,
+      color: TAG_COLORS[column.options.length % TAG_COLORS.length],
+    };
+    this.optionsArray(column).push([toYMap(option)]);
     column.options.push(option);
     return option.id;
   }
@@ -425,7 +481,7 @@ class DatabaseEditor {
     }
   }
 
-  private rowCells(rowId: string): Y.Map<unknown> {
+  rowCells(rowId: string): Y.Map<unknown> {
     let cells = this.block.get('prop:cells');
     if (!(cells instanceof Y.Map)) {
       cells = toYMap((cells ?? {}) as Record<string, unknown>);
@@ -508,6 +564,16 @@ class DatabaseEditor {
     if (cells instanceof Y.Map) cells.delete(rowId);
     deleteBlockTree(blocksOf(this.doc), rowId);
   }
+}
+
+/** El elemento `index` como `Y.Map`, reemplazándolo si era un objeto. */
+function mapAt(array: Y.Array<unknown>, index: number): Y.Map<unknown> {
+  const current = array.get(index);
+  if (current instanceof Y.Map) return current;
+  const map = toYMap((current ?? {}) as Record<string, unknown>);
+  array.delete(index, 1);
+  array.insert(index, [map]);
+  return map;
 }
 
 function toYMap(value: Record<string, unknown>): Y.Map<unknown> {
@@ -802,4 +868,411 @@ export function mentionedPagesIn(
     }
   }
   return [...ids];
+}
+
+// ------------------------------------------------- columnas, opciones y vistas
+
+export const TAG_COLOR_NAMES = [
+  'blue',
+  'green',
+  'red',
+  'orange',
+  'purple',
+  'yellow',
+  'teal',
+  'pink',
+  'gray',
+] as const;
+export type TagColor = (typeof TAG_COLOR_NAMES)[number];
+
+const isOptionColumn = (column: Column) =>
+  column.type === 'select' || column.type === 'multi-select';
+
+function editorFor(doc: Y.Doc, workspaceId: string, databaseId?: string) {
+  const [id, block] = findDatabase(doc, databaseId);
+  return new DatabaseEditor(doc, workspaceId, id, block);
+}
+
+function assertNewColumnName(editor: DatabaseEditor, name: string) {
+  if (!name) fail('Column names cannot be empty.');
+  if (
+    editor.columns.some(column => normalize(column.name) === normalize(name))
+  ) {
+    fail(`There is already a column named "${name}".`);
+  }
+}
+
+/** Agrega una columna al final, visible en todas las vistas. */
+export function addDatabaseColumn(
+  doc: Y.Doc,
+  workspaceId: string,
+  databaseId: string | undefined,
+  spec: NewColumn
+): { databaseId: string; column: string } {
+  const editor = editorFor(doc, workspaceId, databaseId);
+  const name = spec.name.trim();
+  assertNewColumnName(editor, name);
+  if (!WRITABLE_COLUMN_TYPES.includes(spec.type)) {
+    fail(`Column "${name}": type ${spec.type} is not supported.`);
+  }
+  if (editor.columns.length >= MAX_COLUMNS) {
+    fail(`A database can have up to ${MAX_COLUMNS} columns.`);
+  }
+  const id = newId();
+  doc.transact(() => {
+    editor.columnsArray().push([newColumn(id, name, spec.type, spec.options)]);
+    for (const view of editor.viewMaps()) {
+      (view.get('columns') as Y.Array<unknown>).push([viewColumn(id, 200)]);
+    }
+  });
+  return { databaseId: editor.id, column: name };
+}
+
+export type ColumnChanges = {
+  renameTo?: string;
+  addOptions?: string[];
+  renameOptions?: Array<{ from: string; to: string }>;
+  removeOptions?: string[];
+  optionColors?: Array<{ option: string; color: TagColor }>;
+  optionOrder?: string[];
+};
+
+/**
+ * Cambia el nombre de una columna y sus opciones. Al quitar opciones también
+ * se quitan de las filas que las tenían; devuelve cuántas filas cambiaron.
+ */
+export function updateDatabaseColumn(
+  doc: Y.Doc,
+  workspaceId: string,
+  databaseId: string | undefined,
+  columnName: string,
+  changes: ColumnChanges
+): { databaseId: string; column: string; rowsChanged: number } {
+  const editor = editorFor(doc, workspaceId, databaseId);
+  const column = editor.column(columnName);
+  const touchesOptions =
+    !!changes.addOptions?.length ||
+    !!changes.renameOptions?.length ||
+    !!changes.removeOptions?.length ||
+    !!changes.optionColors?.length ||
+    !!changes.optionOrder?.length;
+  if (touchesOptions && !isOptionColumn(column)) {
+    fail(`Column "${column.name}" (${column.type}) has no options.`);
+  }
+  const option = (label: string) =>
+    column.options.find(o => normalize(o.value) === normalize(label)) ??
+    fail(
+      `Column "${column.name}" has no option "${label}". Options: ${column.options
+        .map(o => o.value)
+        .join(', ')}.`
+    );
+
+  let rowsChanged = 0;
+  doc.transact(() => {
+    if (changes.renameTo !== undefined) {
+      const name = changes.renameTo.trim();
+      if (normalize(name) !== normalize(column.name)) {
+        assertNewColumnName(editor, name);
+      } else if (!name) {
+        fail('Column names cannot be empty.');
+      }
+      editor.columnMap(column).set('name', name);
+      column.name = name;
+    }
+
+    for (const label of changes.addOptions ?? [])
+      editor.optionId(column, label);
+
+    for (const { from, to } of changes.renameOptions ?? []) {
+      const target = option(from);
+      const value = to.trim();
+      if (!value) fail(`Column "${column.name}": an option cannot be empty.`);
+      const clash = column.options.find(
+        o => o !== target && normalize(o.value) === normalize(value)
+      );
+      if (clash) {
+        fail(`Column "${column.name}" already has an option "${clash.value}".`);
+      }
+      optionMap(editor, column, target.id).set('value', value);
+      target.value = value;
+    }
+
+    for (const { option: label, color } of changes.optionColors ?? []) {
+      if (!TAG_COLOR_NAMES.includes(color)) {
+        fail(`Unknown color ${color}. Colors: ${TAG_COLOR_NAMES.join(', ')}.`);
+      }
+      const target = option(label);
+      const value = `var(--affine-tag-${color})`;
+      optionMap(editor, column, target.id).set('color', value);
+      target.color = value;
+    }
+
+    const removed = new Set(
+      (changes.removeOptions ?? []).map(l => option(l).id)
+    );
+    if (removed.size) {
+      const options = editor.optionsArray(column);
+      for (let index = options.length - 1; index >= 0; index -= 1) {
+        if (removed.has(String(options.get(index).get('id')))) {
+          options.delete(index, 1);
+        }
+      }
+      column.options = column.options.filter(o => !removed.has(o.id));
+      rowsChanged = removeOptionsFromRows(editor, column, removed);
+    }
+
+    if (changes.optionOrder?.length) {
+      const first = changes.optionOrder.map(label => option(label).id);
+      const order = [...new Set([...first, ...column.options.map(o => o.id)])];
+      const options = editor.optionsArray(column);
+      const byId = new Map(
+        options.toArray().map(map => [String(map.get('id')), map.toJSON()])
+      );
+      // Un Y.Map no se puede mover: se vuelven a crear en el orden pedido.
+      options.delete(0, options.length);
+      options.push(order.map(id => toYMap(byId.get(id) ?? {})));
+      column.options = order.map(
+        id => column.options.find(o => o.id === id) as Option
+      );
+    }
+  });
+  return { databaseId: editor.id, column: column.name, rowsChanged };
+}
+
+function optionMap(editor: DatabaseEditor, column: Column, id: string) {
+  return (
+    editor
+      .optionsArray(column)
+      .toArray()
+      .find(map => map.get('id') === id) ?? fail('Option not found.')
+  );
+}
+
+function removeOptionsFromRows(
+  editor: DatabaseEditor,
+  column: Column,
+  removed: Set<string>
+): number {
+  let changed = 0;
+  for (const [, cells] of editor.allRowCells()) {
+    const cell = cells.get(column.id);
+    const value = field(cell, 'value');
+    if (column.type === 'select') {
+      if (typeof value === 'string' && removed.has(value)) {
+        cells.delete(column.id);
+        changed += 1;
+      }
+      continue;
+    }
+    const ids = list(value).map(String);
+    const kept = ids.filter(id => !removed.has(id));
+    if (kept.length === ids.length) continue;
+    changed += 1;
+    if (!kept.length) {
+      cells.delete(column.id);
+      continue;
+    }
+    const array = new Y.Array<string>();
+    array.push(kept);
+    cells.set(column.id, cellMap(column.id, array));
+  }
+  return changed;
+}
+
+/**
+ * Borra una columna con sus valores. No borra la de títulos ni la que agrupa
+ * un tablero. Las vistas que filtraban u ordenaban por ella quedan sin filtro
+ * ni orden; devuelve sus nombres.
+ */
+export function deleteDatabaseColumn(
+  doc: Y.Doc,
+  workspaceId: string,
+  databaseId: string | undefined,
+  columnName: string
+): { databaseId: string; column: string; viewsReset: string[] } {
+  const editor = editorFor(doc, workspaceId, databaseId);
+  const column = editor.column(columnName);
+  if (column.type === 'title') fail('The title column cannot be deleted.');
+  const views = editor.viewMaps();
+  const grouping = views.find(
+    view => field(view.get('groupBy'), 'columnId') === column.id
+  );
+  if (grouping) {
+    fail(
+      `The view "${String(grouping.get('name'))}" groups by "${column.name}": change its group_by or delete the view first.`
+    );
+  }
+  const viewsReset: string[] = [];
+  doc.transact(() => {
+    editor.columnsArray().delete(column.index, 1);
+    for (const view of views) {
+      const entries = view.get('columns') as Y.Array<Y.Map<unknown>>;
+      for (let index = entries.length - 1; index >= 0; index -= 1) {
+        if (entries.get(index).get('id') === column.id)
+          entries.delete(index, 1);
+      }
+      const uses = (key: string) =>
+        JSON.stringify(view.get(key) ?? null).includes(`"${column.id}"`);
+      if (uses('filter') || uses('sort')) {
+        view.set('filter', { type: 'group', op: 'and', conditions: [] });
+        view.set('sort', null);
+        viewsReset.push(String(view.get('name')));
+      }
+    }
+    for (const [, cells] of editor.allRowCells()) cells.delete(column.id);
+  });
+  return { databaseId: editor.id, column: column.name, viewsReset };
+}
+
+function findView(editor: DatabaseEditor, name: string) {
+  const views = editor.viewMaps();
+  const key = normalize(name);
+  const matches = views.filter(
+    view => normalize(String(view.get('name'))) === key
+  );
+  if (matches.length > 1) {
+    fail(`There are ${matches.length} views named "${name}"; use its view_id.`);
+  }
+  return (
+    matches[0] ??
+    views.find(view => view.get('id') === name) ??
+    fail(
+      `View "${name}" not found. Views: ${views
+        .map(view => String(view.get('name')))
+        .join(', ')}.`
+    )
+  );
+}
+
+function groupByColumn(editor: DatabaseEditor, name?: string) {
+  const column = name
+    ? editor.column(name)
+    : editor.columns.find(c => c.type === 'select');
+  if (!column || column.type !== 'select') {
+    fail(
+      'A board (kanban) groups its cards by a select column: pass one as group_by.'
+    );
+  }
+  return column as Column;
+}
+
+const groupBySpec = (column: Column) => ({
+  columnId: column.id,
+  name: 'select',
+  type: 'groupBy',
+});
+
+/** Agrega una vista (tabla o tablero) con todas las columnas. */
+export function addDatabaseView(
+  doc: Y.Doc,
+  workspaceId: string,
+  databaseId: string | undefined,
+  spec: { name: string; mode: 'table' | 'kanban'; groupBy?: string }
+): { databaseId: string; viewId: string } {
+  const editor = editorFor(doc, workspaceId, databaseId);
+  const name = spec.name.trim();
+  if (!name) fail('The view needs a name.');
+  if (
+    editor
+      .viewMaps()
+      .some(view => normalize(String(view.get('name'))) === normalize(name))
+  ) {
+    fail(`There is already a view named "${name}".`);
+  }
+  const group =
+    spec.mode === 'kanban' ? groupByColumn(editor, spec.groupBy) : undefined;
+  const title = editor.columns.find(column => column.type === 'title');
+  const entries = new Y.Array<unknown>();
+  entries.push(
+    editor.columns.map(column =>
+      viewColumn(column.id, column.type === 'title' ? 320 : 200)
+    )
+  );
+  const viewId = newId();
+  doc.transact(() => {
+    editor.viewsArray().push([
+      toYMap({
+        id: viewId,
+        name,
+        mode: spec.mode,
+        columns: entries,
+        filter: { type: 'group', op: 'and', conditions: [] },
+        groupBy: group ? groupBySpec(group) : null,
+        ...(spec.mode === 'kanban' ? { groupProperties: [] } : {}),
+        sort: null,
+        header: { titleColumn: title?.id, iconColumn: 'type' },
+      }),
+    ]);
+  });
+  return { databaseId: editor.id, viewId };
+}
+
+/** Cambia nombre, agrupación o columnas visibles de una vista. */
+export function updateDatabaseView(
+  doc: Y.Doc,
+  workspaceId: string,
+  databaseId: string | undefined,
+  viewName: string,
+  changes: {
+    renameTo?: string;
+    groupBy?: string;
+    hideColumns?: string[];
+    showColumns?: string[];
+  }
+): { databaseId: string; view: string } {
+  const editor = editorFor(doc, workspaceId, databaseId);
+  const view = findView(editor, viewName);
+  doc.transact(() => {
+    if (changes.renameTo !== undefined) {
+      const name = changes.renameTo.trim();
+      if (!name) fail('The view needs a name.');
+      const clash = editor
+        .viewMaps()
+        .find(
+          other =>
+            other !== view &&
+            normalize(String(other.get('name'))) === normalize(name)
+        );
+      if (clash) fail(`There is already a view named "${name}".`);
+      view.set('name', name);
+    }
+    if (changes.groupBy !== undefined) {
+      if (view.get('mode') !== 'kanban') {
+        fail('Only a board (kanban) view groups its cards.');
+      }
+      view.set('groupBy', groupBySpec(groupByColumn(editor, changes.groupBy)));
+    }
+    const entries = view.get('columns') as Y.Array<Y.Map<unknown>>;
+    const setHidden = (names: string[], hide: boolean) => {
+      for (const name of names) {
+        const column = editor.column(name);
+        if (hide && column.type === 'title') {
+          fail('The title column cannot be hidden.');
+        }
+        const entry = entries.toArray().find(e => e.get('id') === column.id);
+        if (entry) entry.set('hide', hide);
+        else entries.push([toYMap({ id: column.id, width: 200, hide })]);
+      }
+    };
+    setHidden(changes.hideColumns ?? [], true);
+    setHidden(changes.showColumns ?? [], false);
+  });
+  return { databaseId: editor.id, view: String(view.get('name')) };
+}
+
+/** Borra una vista; la última no se puede borrar. */
+export function deleteDatabaseView(
+  doc: Y.Doc,
+  workspaceId: string,
+  databaseId: string | undefined,
+  viewName: string
+): { databaseId: string; view: string } {
+  const editor = editorFor(doc, workspaceId, databaseId);
+  const view = findView(editor, viewName);
+  const views = editor.viewsArray();
+  if (views.length <= 1) fail('A database needs at least one view.');
+  const index = views.toArray().indexOf(view);
+  const name = String(view.get('name'));
+  doc.transact(() => views.delete(index, 1));
+  return { databaseId: editor.id, view: name };
 }

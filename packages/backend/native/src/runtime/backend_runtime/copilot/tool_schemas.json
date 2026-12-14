@@ -67,6 +67,147 @@
     },
     "additionalProperties": false
   },
+  "db_column_add": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The ID of the document that has (or will have) the database"
+      },
+      "database_id": {
+        "type": "string",
+        "description": "The database_id from db_read. Omit it when the document has only one database."
+      },
+      "name": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "rich-text",
+          "select",
+          "multi-select",
+          "number",
+          "checkbox",
+          "date",
+          "link"
+        ]
+      },
+      "options": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Options of a select or multi-select column"
+      }
+    },
+    "required": ["doc_id", "name", "type"],
+    "additionalProperties": false
+  },
+  "db_column_delete": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The ID of the document that has (or will have) the database"
+      },
+      "database_id": {
+        "type": "string",
+        "description": "The database_id from db_read. Omit it when the document has only one database."
+      },
+      "column": {
+        "type": "string",
+        "description": "The column name (from db_read)"
+      }
+    },
+    "required": ["doc_id", "column"],
+    "additionalProperties": false
+  },
+  "db_column_update": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The ID of the document that has (or will have) the database"
+      },
+      "database_id": {
+        "type": "string",
+        "description": "The database_id from db_read. Omit it when the document has only one database."
+      },
+      "column": {
+        "type": "string",
+        "description": "The column name (from db_read)"
+      },
+      "rename_to": {
+        "type": "string",
+        "description": "New column name"
+      },
+      "add_options": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "rename_options": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            }
+          },
+          "required": ["from", "to"],
+          "additionalProperties": false
+        }
+      },
+      "remove_options": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "option_colors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "option": {
+              "type": "string"
+            },
+            "color": {
+              "type": "string",
+              "enum": [
+                "blue",
+                "green",
+                "red",
+                "orange",
+                "purple",
+                "yellow",
+                "teal",
+                "pink",
+                "gray"
+              ]
+            }
+          },
+          "required": ["option", "color"],
+          "additionalProperties": false
+        }
+      },
+      "option_order": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Options in the new order; options not listed keep their order after them"
+      }
+    },
+    "required": ["doc_id", "column"],
+    "additionalProperties": false
+  },
   "db_create": {
     "type": "object",
     "properties": {
@@ -292,6 +433,90 @@
       }
     },
     "required": ["doc_id", "rows"],
+    "additionalProperties": false
+  },
+  "db_view_add": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The ID of the document that has (or will have) the database"
+      },
+      "database_id": {
+        "type": "string",
+        "description": "The database_id from db_read. Omit it when the document has only one database."
+      },
+      "name": {
+        "type": "string",
+        "description": "The view name"
+      },
+      "mode": {
+        "type": "string",
+        "enum": ["table", "kanban"]
+      },
+      "group_by": {
+        "type": "string",
+        "description": "For a board: the select column that groups the cards (default: the first select column)"
+      }
+    },
+    "required": ["doc_id", "name", "mode"],
+    "additionalProperties": false
+  },
+  "db_view_delete": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The ID of the document that has (or will have) the database"
+      },
+      "database_id": {
+        "type": "string",
+        "description": "The database_id from db_read. Omit it when the document has only one database."
+      },
+      "view": {
+        "type": "string",
+        "description": "The view name or view_id (from db_read)"
+      }
+    },
+    "required": ["doc_id", "view"],
+    "additionalProperties": false
+  },
+  "db_view_update": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The ID of the document that has (or will have) the database"
+      },
+      "database_id": {
+        "type": "string",
+        "description": "The database_id from db_read. Omit it when the document has only one database."
+      },
+      "view": {
+        "type": "string",
+        "description": "The view name or view_id (from db_read)"
+      },
+      "rename_to": {
+        "type": "string"
+      },
+      "group_by": {
+        "type": "string",
+        "description": "Boards only"
+      },
+      "hide_columns": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "show_columns": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": ["doc_id", "view"],
     "additionalProperties": false
   },
   "doc_canvas_read": {
