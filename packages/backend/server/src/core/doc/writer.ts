@@ -13,9 +13,17 @@ import {
 } from '../../native';
 import { PgWorkspaceDocStorageAdapter } from './adapters/workspace';
 import {
+  convertPageLinks,
+  linkedPageIds,
+  missingPages,
+  missingPagesMessage,
+  splitMentions,
+} from './mentions';
+import {
   appendDocContent,
   findRootDocPage,
   linkChildDoc,
+  listRootDocPages,
   replaceUniqueText,
   rewriteBlockers,
   type RootDocPage,
@@ -30,6 +38,12 @@ export interface CreateDocResult {
 export interface UpdateDocResult {
   success: boolean;
 }
+
+/**
+ * Kamayuq (#34): si quien escribe puede mencionar una página (verla). Sin esta
+ * función, alcanza con que la página exista y no esté en la papelera.
+ */
+export type CanMention = (pageId: string) => Promise<boolean>;
 
 declare global {
   interface Events {
@@ -66,7 +80,8 @@ export class DocWriter {
     workspaceId: string,
     title: string,
     markdown: string,
-    editorId?: string
+    editorId?: string,
+    canMention?: CanMention
   ): Promise<CreateDocResult> {
     // Fetch workspace root doc first - reject if not found
     // The root doc (docId = workspaceId) contains meta.pages array
@@ -92,7 +107,12 @@ export class DocWriter {
     );
 
     // Convert markdown to y-octo binary using the provided title
-    const binary = createDocWithMarkdown(title, markdown, docId);
+    const binary = await this.withMentions(
+      workspaceId,
+      docId,
+      createDocWithMarkdown(title, markdown, docId),
+      canMention
+    );
 
     // Prepare root doc update to register the new document
     const rootDocUpdate = addDocToRootDoc(rootDocBin, docId, title);
@@ -161,7 +181,8 @@ export class DocWriter {
     workspaceId: string,
     docId: string,
     markdown: string,
-    editorId?: string
+    editorId?: string,
+    canMention?: CanMention
   ): Promise<UpdateDocResult> {
     this.logger.debug(
       `Updating doc ${docId} in workspace ${workspaceId} from markdown`
@@ -182,7 +203,13 @@ export class DocWriter {
           existingDoc.bin.byteOffset,
           existingDoc.bin.byteLength
         );
-    const delta = updateDocWithMarkdown(existingBinary, markdown, docId);
+    const delta = await this.withMentions(
+      workspaceId,
+      docId,
+      updateDocWithMarkdown(existingBinary, markdown, docId),
+      canMention,
+      existingBinary
+    );
 
     // Push only the delta changes
     const timestamp = await this.storage.pushDocUpdates(
@@ -373,12 +400,21 @@ export class DocWriter {
     docId: string,
     search: string,
     replacement: string,
-    editorId?: string
+    editorId?: string,
+    canMention?: CanMention
   ) {
+    const pieces = splitMentions(replacement, workspaceId);
+    await this.assertMentionable(
+      workspaceId,
+      pieces.flatMap(piece =>
+        typeof piece === 'string' ? [] : [piece.pageId]
+      ),
+      canMention
+    );
     return await this.editYDoc(
       workspaceId,
       docId,
-      doc => replaceUniqueText(doc, search, replacement),
+      doc => replaceUniqueText(doc, search, pieces),
       editorId
     );
   }
@@ -388,16 +424,67 @@ export class DocWriter {
     workspaceId: string,
     docId: string,
     markdown: string,
-    editorId?: string
+    editorId?: string,
+    canMention?: CanMention
   ) {
     const source = new Y.Doc();
     Y.applyUpdate(source, createDocWithMarkdown('', markdown, nanoid()));
+    await this.assertMentionable(
+      workspaceId,
+      linkedPageIds(source, workspaceId),
+      canMention
+    );
+    convertPageLinks(source, workspaceId);
     return await this.editYDoc(
       workspaceId,
       docId,
       doc => appendDocContent(doc, source),
       editorId
     );
+  }
+
+  /**
+   * Falla, sin cambiar nada, si alguna página mencionada no existe, está en la
+   * papelera o quien escribe no la puede ver.
+   */
+  private async assertMentionable(
+    workspaceId: string,
+    pageIds: string[],
+    canMention?: CanMention
+  ) {
+    if (!pageIds.length) return;
+    const pages = listRootDocPages(
+      await this.loadYDoc(workspaceId, workspaceId)
+    );
+    const missing = missingPages(pageIds, pages, workspaceId);
+    for (const pageId of pageIds) {
+      if (missing.includes(pageId) || !canMention) continue;
+      if (!(await canMention(pageId))) missing.push(pageId);
+    }
+    if (missing.length) throw new Error(missingPagesMessage(missing));
+  }
+
+  /**
+   * Convierte en menciones los enlaces a páginas de una actualización armada
+   * desde markdown. `base` es el documento al que se aplica (vacío al crear);
+   * devuelve la actualización a publicar.
+   */
+  private async withMentions(
+    workspaceId: string,
+    docId: string,
+    update: Uint8Array,
+    canMention?: CanMention,
+    base?: Uint8Array
+  ): Promise<Uint8Array> {
+    const doc = new Y.Doc({ guid: docId });
+    if (base) Y.applyUpdate(doc, base);
+    const before = Y.encodeStateVector(doc);
+    Y.applyUpdate(doc, update);
+    const pageIds = linkedPageIds(doc, workspaceId);
+    if (!pageIds.length) return update;
+    await this.assertMentionable(workspaceId, pageIds, canMention);
+    convertPageLinks(doc, workspaceId);
+    return Buffer.from(Y.encodeStateAsUpdate(doc, before));
   }
 
   private async loadYDoc(workspaceId: string, docId: string) {

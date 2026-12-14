@@ -98,6 +98,10 @@ Etapa 1, páginas (`plugins/copilot/tools/doc-write.ts`):
 
 Las ediciones que no trae `affine_doc_loader` están en `core/doc/yjs-edit.ts` (funciones puras sobre `Y.Doc`, portadas de `affine-mcp-server` para que el resultado sea el mismo que en producción) y las aplica `DocWriter`, que publica solo el cambio como el resto de las escrituras. `append` arma los bloques con el conversor nativo de Markdown y los copia con ids nuevos, así no reescribe bloques que el Markdown no representa (por ejemplo, bases de datos).
 
+La reescritura completa (`replace`) se rechaza si la página tiene algo que el Markdown no puede volver a escribir: bloques no soportados (bases de datos, páginas incrustadas), menciones, comentarios o colores. `rewriteBlockers` en `yjs-edit.ts` hace esa revisión, y la IA cambia esas páginas de a partes, con `doc_edit_text` o con `append`.
+
+**Menciones** (`core/doc/mentions.ts`). El conversor de Markdown solo produce enlaces web. Para mencionar una página, la IA escribe un enlace a ella: `[Título](doc:<id>)`, o `[Título](/workspace/<espacio>/<id>)`, que es la forma en que las lee. Antes de guardar, `DocWriter` convierte esos enlaces en menciones como las del `@` del editor (un espacio con el atributo `reference`). Lo hace en `doc_create`, en los dos modos de `doc_update` y en el reemplazo de `doc_edit_text`, y en todos los casos se publica una sola actualización. Si alguna página mencionada no existe, está en la papelera o quien pide el cambio no la puede leer, no se escribe nada y la IA recibe la lista de ids que fallaron. Al leer (`doc_read`), las menciones vienen sin nombre, porque el editor no lo guarda; la herramienta les agrega el título de la página.
+
 Siguientes etapas: bases de datos (columnas, opciones, filas, vistas); organización (propiedades, colecciones, etiquetas) y registro de cada cambio de la IA.
 
 ## Reglas e instrucciones
