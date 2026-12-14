@@ -17,6 +17,7 @@ import {
   linkedPageIds,
   missingPages,
   missingPagesMessage,
+  searchPieces,
   splitMentions,
 } from './mentions';
 import {
@@ -414,7 +415,7 @@ export class DocWriter {
     return await this.editYDoc(
       workspaceId,
       docId,
-      doc => replaceUniqueText(doc, search, pieces),
+      doc => replaceUniqueText(doc, searchPieces(search, workspaceId), pieces),
       editorId
     );
   }

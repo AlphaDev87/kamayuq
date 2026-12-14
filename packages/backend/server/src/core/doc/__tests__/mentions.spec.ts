@@ -12,6 +12,7 @@ import {
   mentionTarget,
   missingPages,
   nameMentions,
+  searchPieces,
   splitMentions,
 } from '../mentions';
 import { DocWriter } from '../writer';
@@ -103,6 +104,58 @@ test('a text replacement can bring new mentions', t => {
     markdownOf(doc),
     'Pendientes en [](/workspace/ws-1/page-a) y [web](https://x.y) para hoy.'
   );
+});
+
+test('text is found as the AI reads it, mentions and links included', t => {
+  // El caso de staging: la IA copia la mención tal como la lee.
+  const doc = docFrom(
+    'Por acá vamos al área de [Tareas](doc:page-a). Así no perdemos nada.\n\nVer [la web](https://example.com) y [Notas](/workspace/ws-1/page-c).'
+  );
+  convertPageLinks(doc, WS);
+  const read = markdownOf(doc);
+  t.true(read.includes('área de [](/workspace/ws-1/page-a).'));
+
+  const search = searchPieces('área de [Tareas](/workspace/ws-1/page-a).', WS);
+  t.deepEqual(search, ['área de ', { pageId: 'page-a', label: 'Tareas' }, '.']);
+  t.deepEqual(
+    replaceUniqueText(
+      doc,
+      search,
+      splitMentions('página [Prueba Tareas](doc:page-b).', WS)
+    ),
+    { ok: true }
+  );
+  t.deepEqual(mentionsIn(doc).sort(), [
+    'LinkedPage:page-b: ',
+    'LinkedPage:page-c: ',
+  ]);
+  t.true(
+    markdownOf(doc).startsWith(
+      'Por acá vamos al página [](/workspace/ws-1/page-b). Así no perdemos nada.'
+    ),
+    'the sentence is not duplicated'
+  );
+
+  // Un enlace común vale por su texto.
+  t.deepEqual(
+    replaceUniqueText(
+      doc,
+      searchPieces('Ver [la web](https://example.com)', WS),
+      'Mirar la web'
+    ),
+    { ok: true }
+  );
+  // Un enlace común a una página (no una mención) también se encuentra.
+  const linked = docFrom('Ir a [Notas](/workspace/ws-1/page-c) hoy.');
+  t.deepEqual(
+    replaceUniqueText(
+      linked,
+      searchPieces('a [Notas](/workspace/ws-1/page-c) hoy', WS),
+      splitMentions('a [Notas](doc:page-c) mañana', WS)
+    ),
+    { ok: true }
+  );
+  t.deepEqual(mentionsIn(linked), ['LinkedPage:page-c: ']);
 });
 
 test('only pages that exist and are not in the trash can be mentioned', t => {

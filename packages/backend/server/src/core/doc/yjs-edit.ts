@@ -178,10 +178,67 @@ export type ReplaceTextResult =
 
 type Run = { insert: string | object; attributes?: Record<string, unknown> };
 
-/** Texto plano de un bloque, con los objetos embebidos como un solo carácter. */
-function plainText(runs: Run[]) {
-  return runs
-    .map(run => (typeof run.insert === 'string' ? run.insert : '￼'))
+// La búsqueda compara contra una vista del bloque donde cada mención es una
+// marca con el id de la página y cada objeto embebido es un carácter. Así la IA
+// puede copiar una mención tal como la lee (`[Título](/workspace/…/<id>)`).
+const MENTION_OPEN = '\uE000';
+const MENTION_CLOSE = '\uE001';
+const EMBED = '\uFFFC';
+
+const mentionMark = (pageId: string) =>
+  `${MENTION_OPEN}${pageId}${MENTION_CLOSE}`;
+
+function referencePageId(run: Run): string | undefined {
+  const reference = run.attributes?.reference as
+    | { pageId?: unknown }
+    | undefined;
+  return typeof reference?.pageId === 'string' ? reference.pageId : undefined;
+}
+
+type Span = {
+  /** Posición en la vista de búsqueda. */
+  from: number;
+  to: number;
+  /** Posición en el texto del bloque. */
+  at: number;
+  length: number;
+  kind: 'text' | 'mention' | 'embed';
+  attributes?: Record<string, unknown>;
+};
+
+function searchView(runs: Run[]) {
+  const spans: Span[] = [];
+  let view = '';
+  let at = 0;
+  for (const run of runs) {
+    const length = typeof run.insert === 'string' ? run.insert.length : 1;
+    const pageId = referencePageId(run);
+    const shown =
+      typeof run.insert !== 'string'
+        ? EMBED
+        : pageId
+          ? mentionMark(pageId)
+          : run.insert;
+    spans.push({
+      from: view.length,
+      to: view.length + shown.length,
+      at,
+      length,
+      kind:
+        typeof run.insert !== 'string' ? 'embed' : pageId ? 'mention' : 'text',
+      attributes: run.attributes,
+    });
+    view += shown;
+    at += length;
+  }
+  return { view, spans };
+}
+
+function encodePieces(pieces: TextPiece[]) {
+  return pieces
+    .map(piece =>
+      typeof piece === 'string' ? piece : mentionMark(piece.pageId)
+    )
     .join('');
 }
 
@@ -197,52 +254,77 @@ function countOccurrences(text: string, search: string) {
   return count;
 }
 
-/**
- * Reemplaza un fragmento de texto que aparece una sola vez en todo el
- * documento. El texto nuevo toma el formato del inicio del fragmento. No toca
- * menciones de páginas ni objetos embebidos. El reemplazo puede traer menciones
- * nuevas (ver `splitMentions`).
- */
-export function replaceUniqueText(
-  doc: Y.Doc,
-  search: string,
-  replacement: string | TextPiece[]
-): ReplaceTextResult {
-  const blocks = blocksOf(doc);
+function findText(doc: Y.Doc, needle: string) {
   const matches: Y.Text[] = [];
   let total = 0;
-  for (const [, block] of blocks) {
+  for (const [, block] of blocksOf(doc)) {
     const text = block instanceof Y.Map ? block.get('prop:text') : undefined;
     if (!(text instanceof Y.Text)) continue;
-    const count = countOccurrences(plainText(text.toDelta() as Run[]), search);
+    const count = countOccurrences(
+      searchView(text.toDelta() as Run[]).view,
+      needle
+    );
     if (count) {
       total += count;
       matches.push(text);
     }
   }
+  return { matches, total };
+}
+
+/**
+ * Reemplaza un fragmento de texto que aparece una sola vez en todo el
+ * documento. El texto nuevo toma el formato del inicio del fragmento. La
+ * búsqueda y el reemplazo pueden traer menciones (ver `searchPieces` y
+ * `splitMentions`); los objetos embebidos no se tocan.
+ */
+export function replaceUniqueText(
+  doc: Y.Doc,
+  search: string | TextPiece[],
+  replacement: string | TextPiece[]
+): ReplaceTextResult {
+  const searched = typeof search === 'string' ? [search] : search;
+  // Lo que la IA lee como enlace a una página puede ser una mención o un
+  // enlace común: primero se busca la mención y, si no está, el texto visible.
+  const candidates = [
+    encodePieces(searched),
+    searched
+      .map(piece => (typeof piece === 'string' ? piece : (piece.label ?? '')))
+      .join(''),
+  ];
+  let needle = '';
+  let matches: Y.Text[] = [];
+  let total = 0;
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    needle = candidate;
+    ({ matches, total } = findText(doc, needle));
+    if (total) break;
+  }
   if (total === 0) return { ok: false, reason: 'not_found' };
   if (total > 1) return { ok: false, reason: 'ambiguous' };
 
   const text = matches[0];
-  const runs = text.toDelta() as Run[];
-  const start = plainText(runs).indexOf(search);
-  const end = start + search.length;
-  let attributes: Record<string, unknown> | undefined;
-  let offset = 0;
-  for (const run of runs) {
-    const length = typeof run.insert === 'string' ? run.insert.length : 1;
-    const next = offset + length;
-    if (next > start && offset < end) {
-      if (typeof run.insert !== 'string' || run.attributes?.reference) {
-        return { ok: false, reason: 'crosses_reference' };
-      }
-      if (offset <= start) attributes = run.attributes;
-    }
-    offset = next;
+  const { view, spans } = searchView(text.toDelta() as Run[]);
+  const from = view.indexOf(needle);
+  const to = from + needle.length;
+  const covered = spans.filter(span => span.to > from && span.from < to);
+  if (covered.some(span => span.kind === 'embed')) {
+    return { ok: false, reason: 'crosses_reference' };
   }
+  // Las marcas de mención no aparecen sueltas en la búsqueda: una coincidencia
+  // siempre cubre menciones enteras.
+  const first = covered[0];
+  const last = covered[covered.length - 1];
+  const start =
+    first.kind === 'text' ? first.at + (from - first.from) : first.at;
+  const end =
+    last.kind === 'text' ? last.at + (to - last.from) : last.at + last.length;
+  const attributes = covered.find(span => span.kind === 'text')?.attributes;
+
   const pieces = typeof replacement === 'string' ? [replacement] : replacement;
   doc.transact(() => {
-    text.delete(start, search.length);
+    text.delete(start, end - start);
     let at = start;
     for (const piece of pieces) {
       if (typeof piece === 'string') {

@@ -104,6 +104,14 @@ export const buildDocCreateHandler = (
       docId: result.docId,
       parentDocId: parentDocId ?? null,
       message: `Document "${sanitizedTitle}" created successfully`,
+      // Para que la respuesta del chat enlace la página nueva.
+      source: {
+        type: 'document' as const,
+        workspace_id: context.workspace,
+        doc_id: result.docId,
+        title: sanitizedTitle,
+        visibility: 'page' as const,
+      },
     };
   };
 };
@@ -413,7 +421,7 @@ export const createDocEditTextTool = (
   ) => Promise<object>
 ) => {
   return defineTool({
-    description: `Replace a piece of text in a document, keeping everything else (and its formatting) as it is. The text to find must appear exactly once in the document: include enough surrounding words to make it unique. Use an empty replacement to delete the text. The replacement is plain text, except mention links ([Page title](doc:<doc_id>)), which become mentions.`,
+    description: `Replace a piece of text in a document, keeping everything else (and its formatting) as it is. The replacement takes the place of exactly the text found, nothing more: do not repeat in it words that are outside the text to find. The text to find must appear exactly once in the document: include enough surrounding words to make it unique. Copy it as doc_read shows it; mentions and links ([Title](...)) can be included as they are, other markdown marks (**, _, \`) cannot. Use an empty replacement to delete the text. The replacement is plain text, except mention links ([Page title](doc:<doc_id>)), which become mentions.`,
     inputSchema: z.object({
       doc_id: docId,
       search: z

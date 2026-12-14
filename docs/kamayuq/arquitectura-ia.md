@@ -102,6 +102,8 @@ La reescritura completa (`replace`) se rechaza si la página tiene algo que el M
 
 **Menciones** (`core/doc/mentions.ts`). El conversor de Markdown solo produce enlaces web. Para mencionar una página, la IA escribe un enlace a ella: `[Título](doc:<id>)`, o `[Título](/workspace/<espacio>/<id>)`, que es la forma en que las lee. Antes de guardar, `DocWriter` convierte esos enlaces en menciones como las del `@` del editor (un espacio con el atributo `reference`). Lo hace en `doc_create`, en los dos modos de `doc_update` y en el reemplazo de `doc_edit_text`, y en todos los casos se publica una sola actualización. Si alguna página mencionada no existe, está en la papelera o quien pide el cambio no la puede leer, no se escribe nada y la IA recibe la lista de ids que fallaron. Al leer (`doc_read`), las menciones vienen sin nombre, porque el editor no lo guarda; la herramienta les agrega el título de la página.
 
+`doc_edit_text` busca el texto tal como la IA lo lee. Las menciones se comparan por la página a la que apuntan y los enlaces comunes por su texto visible (`searchPieces` en `mentions.ts`). Antes buscaba solo en el texto plano, y una mención copiada de la lectura nunca coincidía: en staging la IA probó una docena de variantes y terminó duplicando una oración. `doc_create` devuelve la página nueva como fuente, así la respuesta del chat también la enlaza.
+
 Siguientes etapas: bases de datos (columnas, opciones, filas, vistas); organización (propiedades, colecciones, etiquetas) y registro de cada cambio de la IA.
 
 ## Reglas e instrucciones
