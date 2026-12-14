@@ -122,9 +122,22 @@ El formato es el que guarda el editor y el que escribe `affine-mcp-server` en pr
 - Si la página tiene varias bases de datos y la IA no dice cuál, la herramienta le pide que pregunte.
 - `db_read` devuelve hasta 2000 filas por base (500 por defecto), en vez de 1000.
 
-Los valores van como texto: las fechas como `YYYY-MM-DD`, guardadas al mediodía UTC para que se vean el mismo día en cualquier zona horaria. En el título y en las columnas de texto, `[Título](doc:<id>)` crea una mención, con la misma validación que en las páginas. Límites: 40 columnas, 200 opciones por columna, 200 filas por llamada. Las columnas "creado por" y "fecha de creación" son de solo lectura. Cambiar columnas, opciones y vistas queda para la etapa 2b.
+Los valores van como texto: las fechas como `YYYY-MM-DD`, guardadas al mediodía UTC para que se vean el mismo día en cualquier zona horaria. En el título y en las columnas de texto, `[Título](doc:<id>)` crea una mención, con la misma validación que en las páginas. Límites: 40 columnas, 200 opciones por columna, 200 filas por llamada. Las columnas "creado por" y "fecha de creación" son de solo lectura.
 
-Siguientes etapas: columnas, opciones y vistas (2b); organización (propiedades, colecciones, etiquetas) y registro de cada cambio de la IA.
+Etapa 2b, columnas, opciones y vistas (mismas reglas: todo o nada, permiso `Doc.Update`):
+
+| Herramienta        | Qué hace                                                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `db_column_add`    | Agrega una columna, visible en todas las vistas                                                                                                                                      |
+| `db_column_update` | Renombra la columna; agrega, renombra, colorea, reordena y quita opciones. Las opciones quitadas también salen de las filas, y la respuesta dice cuántas filas cambiaron             |
+| `db_column_delete` | Borra la columna con sus valores. No borra la columna de títulos ni la que agrupa un tablero; las vistas que filtraban u ordenaban por ella quedan sin filtro ni orden y se informan |
+| `db_view_add`      | Agrega una tabla, o un tablero agrupado por una columna de selección                                                                                                                 |
+| `db_view_update`   | Renombra la vista, cambia la agrupación del tablero, oculta o muestra columnas                                                                                                       |
+| `db_view_delete`   | Borra una vista; la última no se puede borrar                                                                                                                                        |
+
+Las columnas, opciones y vistas guardadas como objetos simples, como en documentos más viejos, se convierten a `Y.Map` antes de cambiarlas. Para reordenar las opciones se vuelven a crear, porque un `Y.Map` no se puede mover. El tipo de una columna no se puede cambiar.
+
+Siguientes etapas: organización (propiedades, colecciones, etiquetas) y registro de cada cambio de la IA.
 
 ## Reglas e instrucciones
 

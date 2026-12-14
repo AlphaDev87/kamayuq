@@ -3,12 +3,18 @@ import * as Y from 'yjs';
 
 import { createDocWithMarkdown, parseYDocToMarkdown } from '../../../native';
 import {
+  addDatabaseColumn,
   addDatabaseRows,
+  addDatabaseView,
   createDatabase,
   DatabaseEditError,
+  deleteDatabaseColumn,
   deleteDatabaseRows,
+  deleteDatabaseView,
   readDatabases,
+  updateDatabaseColumn,
   updateDatabaseRows,
+  updateDatabaseView,
 } from '../database';
 import { DocWriter } from '../writer';
 
@@ -77,7 +83,8 @@ test('a database is created at the end of the page, as the editor stores it', t 
     ]
   );
   t.deepEqual(db.columns[1].options, ['Pendiente', 'Hecho']);
-  t.deepEqual(db.views, [{ name: 'Table View', mode: 'table' }]);
+  t.like(db.views[0], { name: 'Table View', mode: 'table' });
+  t.is(db.views.length, 1);
   t.deepEqual(
     db.rows.map(row => row.row_id),
     rowIds
@@ -141,7 +148,11 @@ test('a board groups its cards by a select column', t => {
     view: 'kanban',
   });
   const [db] = readDatabases(doc);
-  t.deepEqual(db.views, [{ name: 'Kanban View', mode: 'kanban' }]);
+  t.like(db.views[0], {
+    name: 'Kanban View',
+    mode: 'kanban',
+    group_by: 'Estado',
+  });
   const block = [...doc.getMap('blocks').values()].find(
     b => (b as Y.Map<unknown>).get('sys:flavour') === 'affine:database'
   ) as Y.Map<unknown>;
@@ -263,4 +274,158 @@ test('columns stored as plain objects by older documents are updated too', t => 
 
   addDatabaseRows(doc, WS, undefined, [cells({ Estado: 'B' })]);
   t.deepEqual(readDatabases(doc)[0].columns[1].options, ['A', 'B']);
+});
+
+// Etapa 2b: columnas, opciones y vistas.
+
+test('a new column is shown in every view', t => {
+  const { doc } = tasksDoc();
+  addDatabaseView(doc, WS, undefined, { name: 'Tablero', mode: 'kanban' });
+  addDatabaseColumn(doc, WS, undefined, {
+    name: 'Prioridad',
+    type: 'select',
+    options: ['Alta', 'Baja'],
+  });
+  const [db] = readDatabases(doc);
+  t.like(db.columns.at(-1), { name: 'Prioridad', options: ['Alta', 'Baja'] });
+  const block = doc.getMap('blocks').get(db.database_id) as Y.Map<unknown>;
+  for (const view of block.get('prop:views') as Y.Array<Y.Map<unknown>>) {
+    const ids = (view.get('columns') as Y.Array<Y.Map<unknown>>)
+      .toArray()
+      .map(entry => entry.get('id'));
+    t.is(ids.length, db.columns.length);
+  }
+  t.throws(
+    () =>
+      addDatabaseColumn(doc, WS, undefined, { name: 'estado', type: 'number' }),
+    { message: /already a column named "estado"/ }
+  );
+});
+
+test('options are renamed, recolored, reordered and removed from the rows', t => {
+  const { doc } = tasksDoc();
+  addDatabaseRows(doc, WS, undefined, [
+    cells({ Tarea: 'Tercera', Etiquetas: 'a, b', Estado: 'Hecho' }),
+  ]);
+  const result = updateDatabaseColumn(doc, WS, undefined, 'estado', {
+    renameTo: 'Situación',
+    addOptions: ['En curso'],
+    renameOptions: [{ from: 'pendiente', to: 'Por hacer' }],
+    optionColors: [{ option: 'Hecho', color: 'green' }],
+    optionOrder: ['En curso'],
+    removeOptions: ['Hecho'],
+  });
+  t.is(result.rowsChanged, 2, 'two rows had "Hecho"');
+  const [db] = readDatabases(doc);
+  t.like(db.columns[1], {
+    name: 'Situación',
+    options: ['En curso', 'Por hacer'],
+  });
+  t.deepEqual(
+    db.rows.map(row => row.cells['Situación']),
+    ['Por hacer', null, null],
+    'renamed options stay in the rows; removed ones are cleared'
+  );
+
+  t.is(
+    updateDatabaseColumn(doc, WS, undefined, 'Etiquetas', {
+      removeOptions: ['A'],
+    }).rowsChanged,
+    1
+  );
+  t.deepEqual(readDatabases(doc)[0].rows[2].cells.Etiquetas, ['b']);
+
+  t.throws(
+    () =>
+      updateDatabaseColumn(doc, WS, undefined, 'Horas', { addOptions: ['x'] }),
+    { message: /has no options/ }
+  );
+  t.throws(
+    () =>
+      updateDatabaseColumn(doc, WS, undefined, 'Situación', {
+        renameOptions: [{ from: 'Por hacer', to: 'en curso' }],
+      }),
+    { message: /already has an option "En curso"/ }
+  );
+});
+
+test('a column is deleted with its values, unless a board groups by it', t => {
+  const { doc } = tasksDoc();
+  const [before] = readDatabases(doc);
+  const block = doc.getMap('blocks').get(before.database_id) as Y.Map<unknown>;
+  const view = (block.get('prop:views') as Y.Array<Y.Map<unknown>>).get(0);
+  const hours = (block.get('prop:columns') as Y.Array<Y.Map<unknown>>).get(3);
+  view.set('sort', { columnId: hours.get('id'), desc: true });
+
+  const result = deleteDatabaseColumn(doc, WS, undefined, 'Horas');
+  t.deepEqual(result.viewsReset, ['Table View']);
+  t.is(view.get('sort'), null);
+  const [db] = readDatabases(doc);
+  t.false(db.columns.some(column => column.name === 'Horas'));
+  t.false(
+    JSON.stringify(block.get('prop:cells')).includes(String(hours.get('id')))
+  );
+
+  t.throws(() => deleteDatabaseColumn(doc, WS, undefined, 'Tarea'), {
+    message: /title column cannot be deleted/,
+  });
+  addDatabaseView(doc, WS, undefined, {
+    name: 'Tablero',
+    mode: 'kanban',
+    groupBy: 'Estado',
+  });
+  t.throws(() => deleteDatabaseColumn(doc, WS, undefined, 'Estado'), {
+    message: /"Tablero" groups by "Estado"/,
+  });
+});
+
+test('views are added, changed and deleted', t => {
+  const { doc } = tasksDoc();
+  addDatabaseView(doc, WS, undefined, { name: 'Tablero', mode: 'kanban' });
+  updateDatabaseView(doc, WS, undefined, 'tablero', {
+    renameTo: 'Por estado',
+    hideColumns: ['Notas', 'Horas'],
+  });
+  updateDatabaseView(doc, WS, undefined, 'Por estado', {
+    showColumns: ['Horas'],
+  });
+  let [db] = readDatabases(doc);
+  t.like(db.views[1], {
+    name: 'Por estado',
+    mode: 'kanban',
+    group_by: 'Estado',
+    hidden_columns: ['Notas'],
+  });
+
+  t.throws(
+    () =>
+      updateDatabaseView(doc, WS, undefined, 'Table View', {
+        groupBy: 'Estado',
+      }),
+    { message: /Only a board/ }
+  );
+  t.throws(
+    () =>
+      updateDatabaseView(doc, WS, undefined, 'Por estado', {
+        groupBy: 'Horas',
+      }),
+    { message: /select column/ }
+  );
+  t.throws(
+    () =>
+      updateDatabaseView(doc, WS, undefined, 'Por estado', {
+        hideColumns: ['Tarea'],
+      }),
+    { message: /title column cannot be hidden/ }
+  );
+
+  deleteDatabaseView(doc, WS, undefined, 'Table View');
+  [db] = readDatabases(doc);
+  t.deepEqual(
+    db.views.map(view => view.name),
+    ['Por estado']
+  );
+  t.throws(() => deleteDatabaseView(doc, WS, undefined, 'Por estado'), {
+    message: /at least one view/,
+  });
 });

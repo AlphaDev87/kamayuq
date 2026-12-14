@@ -30,11 +30,17 @@ import {
   createArtifactSearchTool,
   createCodeArtifactTool,
   createConversationSummaryTool,
+  createDatabaseColumnAddTool,
+  createDatabaseColumnDeleteTool,
+  createDatabaseColumnUpdateTool,
   createDatabaseCreateTool,
   createDatabaseReadTool,
   createDatabaseRowsAddTool,
   createDatabaseRowsDeleteTool,
   createDatabaseRowsUpdateTool,
+  createDatabaseViewAddTool,
+  createDatabaseViewDeleteTool,
+  createDatabaseViewUpdateTool,
   createDocCanvasReadTool,
   createDocComposeTool,
   createDocCreateTool,
@@ -273,6 +279,24 @@ export class ToolRuntime {
           );
           tools.db_rows_delete = createDatabaseRowsDeleteTool(
             db.deleteRows.bind(null, options)
+          );
+          tools.db_column_add = createDatabaseColumnAddTool(
+            db.addColumn.bind(null, options)
+          );
+          tools.db_column_update = createDatabaseColumnUpdateTool(
+            db.updateColumn.bind(null, options)
+          );
+          tools.db_column_delete = createDatabaseColumnDeleteTool(
+            db.deleteColumn.bind(null, options)
+          );
+          tools.db_view_add = createDatabaseViewAddTool(
+            db.addView.bind(null, options)
+          );
+          tools.db_view_update = createDatabaseViewUpdateTool(
+            db.updateView.bind(null, options)
+          );
+          tools.db_view_delete = createDatabaseViewDeleteTool(
+            db.deleteView.bind(null, options)
           );
           break;
         }

@@ -4,13 +4,22 @@ import { z } from 'zod';
 
 import { DocWriter } from '../../../core/doc';
 import {
+  addDatabaseColumn,
   addDatabaseRows,
+  addDatabaseView,
   type CellInput,
+  type ColumnChanges,
   createDatabase,
   DatabaseEditError,
+  deleteDatabaseColumn,
   deleteDatabaseRows,
+  deleteDatabaseView,
   MAX_ROWS_PER_CALL,
+  type NewColumn,
+  TAG_COLOR_NAMES,
+  updateDatabaseColumn,
   updateDatabaseRows,
+  updateDatabaseView,
   WRITABLE_COLUMN_TYPES,
 } from '../../../core/doc/database';
 import { PermissionAccess } from '../../../core/permission';
@@ -141,6 +150,98 @@ export const buildDatabaseHandlers = (
       values: [],
       run: context => doc =>
         deleteDatabaseRows(doc, context.workspace, databaseId, rowIds),
+    }),
+
+  addColumn: (
+    options: CopilotChatOptions,
+    docId: string,
+    databaseId: string | undefined,
+    spec: NewColumn
+  ) =>
+    edit(ac, writer, options, {
+      title: 'Database Column Add Failed',
+      docId,
+      values: [],
+      run: context => doc =>
+        addDatabaseColumn(doc, context.workspace, databaseId, spec),
+    }),
+
+  updateColumn: (
+    options: CopilotChatOptions,
+    docId: string,
+    databaseId: string | undefined,
+    column: string,
+    changes: ColumnChanges
+  ) =>
+    edit(ac, writer, options, {
+      title: 'Database Column Update Failed',
+      docId,
+      values: [],
+      run: context => doc =>
+        updateDatabaseColumn(
+          doc,
+          context.workspace,
+          databaseId,
+          column,
+          changes
+        ),
+    }),
+
+  deleteColumn: (
+    options: CopilotChatOptions,
+    docId: string,
+    databaseId: string | undefined,
+    column: string
+  ) =>
+    edit(ac, writer, options, {
+      title: 'Database Column Delete Failed',
+      docId,
+      values: [],
+      run: context => doc =>
+        deleteDatabaseColumn(doc, context.workspace, databaseId, column),
+    }),
+
+  addView: (
+    options: CopilotChatOptions,
+    docId: string,
+    databaseId: string | undefined,
+    spec: Parameters<typeof addDatabaseView>[3]
+  ) =>
+    edit(ac, writer, options, {
+      title: 'Database View Add Failed',
+      docId,
+      values: [],
+      run: context => doc =>
+        addDatabaseView(doc, context.workspace, databaseId, spec),
+    }),
+
+  updateView: (
+    options: CopilotChatOptions,
+    docId: string,
+    databaseId: string | undefined,
+    view: string,
+    changes: Parameters<typeof updateDatabaseView>[4]
+  ) =>
+    edit(ac, writer, options, {
+      title: 'Database View Update Failed',
+      docId,
+      values: [],
+      run: context => doc =>
+        updateDatabaseView(doc, context.workspace, databaseId, view, changes),
+    }),
+
+  deleteView: (
+    options: CopilotChatOptions,
+    docId: string,
+    databaseId: string | undefined,
+    view: string
+  ) =>
+    edit(ac, writer, options, {
+      title: 'Database View Delete Failed',
+      docId,
+      values: [],
+      run: context => doc =>
+        deleteDatabaseView(doc, context.workspace, databaseId, view),
     }),
 });
 
@@ -308,5 +409,154 @@ export const createDatabaseRowsDeleteTool = (
     }),
     execute: guard('Database Rows Delete Failed', input =>
       deleteRows(input.doc_id, input.database_id, input.row_ids)
+    ),
+  });
+
+const columnName = z.string().describe('The column name (from db_read)');
+const viewName = z.string().describe('The view name or view_id (from db_read)');
+
+export const createDatabaseColumnAddTool = (
+  addColumn: Bound<Handlers['addColumn']>
+) =>
+  defineTool({
+    description: `Add a column at the end of a database; it is shown in every view. ${COLUMN_HELP}`,
+    inputSchema: z.object({
+      doc_id: docId,
+      database_id: databaseId,
+      name: z.string(),
+      type: z.enum(WRITABLE_COLUMN_TYPES),
+      options: z
+        .array(z.string())
+        .optional()
+        .describe('Options of a select or multi-select column'),
+    }),
+    execute: guard('Database Column Add Failed', input =>
+      addColumn(input.doc_id, input.database_id, {
+        name: input.name,
+        type: input.type,
+        options: input.options,
+      })
+    ),
+  });
+
+export const createDatabaseColumnUpdateTool = (
+  updateColumn: Bound<Handlers['updateColumn']>
+) =>
+  defineTool({
+    description:
+      'Rename a column or change the options of a select or multi-select column: add, rename (the rows keep them), remove (they are taken out of the rows that had them; the result says how many rows changed), recolor or reorder. Everything is applied together, or nothing if something is wrong. The column type cannot be changed.',
+    inputSchema: z.object({
+      doc_id: docId,
+      database_id: databaseId,
+      column: columnName,
+      rename_to: z.string().optional().describe('New column name'),
+      add_options: z.array(z.string()).optional(),
+      rename_options: z
+        .array(z.object({ from: z.string(), to: z.string() }))
+        .optional(),
+      remove_options: z.array(z.string()).optional(),
+      option_colors: z
+        .array(z.object({ option: z.string(), color: z.enum(TAG_COLOR_NAMES) }))
+        .optional(),
+      option_order: z
+        .array(z.string())
+        .optional()
+        .describe(
+          'Options in the new order; options not listed keep their order after them'
+        ),
+    }),
+    execute: guard('Database Column Update Failed', input =>
+      updateColumn(input.doc_id, input.database_id, input.column, {
+        renameTo: input.rename_to,
+        addOptions: input.add_options,
+        renameOptions: input.rename_options,
+        removeOptions: input.remove_options,
+        optionColors: input.option_colors,
+        optionOrder: input.option_order,
+      })
+    ),
+  });
+
+export const createDatabaseColumnDeleteTool = (
+  deleteColumn: Bound<Handlers['deleteColumn']>
+) =>
+  defineTool({
+    description:
+      'Delete a column and all its values. The title column cannot be deleted, nor a column a board groups by. Views that filtered or sorted by it lose their filter and sort (the result lists them): tell the person.',
+    inputSchema: z.object({
+      doc_id: docId,
+      database_id: databaseId,
+      column: columnName,
+    }),
+    execute: guard('Database Column Delete Failed', input =>
+      deleteColumn(input.doc_id, input.database_id, input.column)
+    ),
+  });
+
+export const createDatabaseViewAddTool = (
+  addView: Bound<Handlers['addView']>
+) =>
+  defineTool({
+    description:
+      'Add a view to a database: a table, or a board (kanban) that groups the rows by a select column. The new view shows every column.',
+    inputSchema: z.object({
+      doc_id: docId,
+      database_id: databaseId,
+      name: z.string().describe('The view name'),
+      mode: z.enum(['table', 'kanban']),
+      group_by: z
+        .string()
+        .optional()
+        .describe(
+          'For a board: the select column that groups the cards (default: the first select column)'
+        ),
+    }),
+    execute: guard('Database View Add Failed', input =>
+      addView(input.doc_id, input.database_id, {
+        name: input.name,
+        mode: input.mode,
+        groupBy: input.group_by,
+      })
+    ),
+  });
+
+export const createDatabaseViewUpdateTool = (
+  updateView: Bound<Handlers['updateView']>
+) =>
+  defineTool({
+    description:
+      'Change a view of a database: rename it, change the select column a board groups by, or hide and show columns in it.',
+    inputSchema: z.object({
+      doc_id: docId,
+      database_id: databaseId,
+      view: viewName,
+      rename_to: z.string().optional(),
+      group_by: z.string().optional().describe('Boards only'),
+      hide_columns: z.array(z.string()).optional(),
+      show_columns: z.array(z.string()).optional(),
+    }),
+    execute: guard('Database View Update Failed', input =>
+      updateView(input.doc_id, input.database_id, input.view, {
+        renameTo: input.rename_to,
+        groupBy: input.group_by,
+        hideColumns: input.hide_columns,
+        showColumns: input.show_columns,
+      })
+    ),
+  });
+
+export const createDatabaseViewDeleteTool = (
+  deleteView: Bound<Handlers['deleteView']>
+) =>
+  defineTool({
+    description:
+      'Delete a view of a database (its rows stay). The last view cannot be deleted.',
+    inputSchema: z.object({
+      doc_id: docId,
+      database_id: databaseId,
+      view: viewName,
+    }),
+    execute: guard('Database View Delete Failed', input =>
+      deleteView(input.doc_id, input.database_id, input.view)
     ),
   });
