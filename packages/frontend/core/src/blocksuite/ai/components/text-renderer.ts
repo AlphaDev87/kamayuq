@@ -7,6 +7,7 @@ import type { ColorScheme } from '@blocksuite/affine/model';
 import {
   codeBlockWrapMiddleware,
   defaultImageProxyMiddleware,
+  docLinkBaseURLMiddleware,
   ImageProxyService,
 } from '@blocksuite/affine/shared/adapters';
 import { unsafeCSSVarV2 } from '@blocksuite/affine/shared/theme';
@@ -77,6 +78,34 @@ const customHeadingStyles = css`
     }
   }
 `;
+
+// Kamayuq (#34): la IA enlaza páginas como `[Título](doc:<id>)`. En la
+// respuesta se convierten en la URL de la página dentro del espacio actual, y
+// `docLinkBaseURLMiddleware` las vuelve menciones: al hacer clic se abre la
+// página (ver `_subscribeDocLinkClicked`). Sin espacio en la URL quedan como
+// estaban.
+const DOC_LINK = /\]\(doc:([A-Za-z0-9_-]+)\)/g;
+
+function currentWorkspaceId() {
+  if (typeof window === 'undefined') return undefined;
+  return /\/workspace\/([^/?#]+)/.exec(window.location.pathname)?.[1];
+}
+
+export function linkPagesInAnswer(
+  answer: string,
+  workspaceId: string,
+  origin: string
+) {
+  return answer
+    .replace(
+      DOC_LINK,
+      (_, docId: string) => `](${origin}/workspace/${workspaceId}/${docId})`
+    )
+    .replaceAll(
+      `](/workspace/${workspaceId}/`,
+      `](${origin}/workspace/${workspaceId}/`
+    );
+}
 
 export type TextRendererOptions = {
   customHeading?: boolean;
@@ -257,13 +286,21 @@ export class TextRenderer extends SignalWatcher(
       const latestAnswer = this._answers.pop();
       this._answers = [];
       if (latestAnswer) {
+        const workspaceId = currentWorkspaceId();
         const middlewares = [
           defaultImageProxyMiddleware,
           codeBlockWrapMiddleware(true),
+          ...(workspaceId ? [docLinkBaseURLMiddleware(workspaceId)] : []),
           ...(this.options.additionalMiddlewares ?? []),
         ];
         markDownToDoc(
-          latestAnswer,
+          workspaceId
+            ? linkPagesInAnswer(
+                latestAnswer,
+                workspaceId,
+                window.location.origin
+              )
+            : latestAnswer,
           middlewares,
           this.options.affineFeatureFlagService
         )

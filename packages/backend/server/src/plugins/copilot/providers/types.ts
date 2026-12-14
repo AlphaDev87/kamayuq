@@ -93,6 +93,7 @@ export const PromptToolsSchema = z
     // Kamayuq (#34): bases de datos.
     'dbRead',
     'dbWrite',
+    'organize',
     'frontendGetEditorState',
     'frontendReadSelection',
     'frontendReadNodes',
