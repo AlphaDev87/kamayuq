@@ -3,7 +3,11 @@
  */
 import { describe, expect, test } from 'vitest';
 
-import { linkPagesInAnswer } from '../text-renderer';
+import {
+  linkPagesInAnswer,
+  pagesLinkedIn,
+  registerLinkedPages,
+} from '../text-renderer';
 
 // Kamayuq (#34): los enlaces a páginas de la respuesta llevan a esas páginas.
 describe('linkPagesInAnswer', () => {
@@ -46,5 +50,31 @@ describe('page links in the rendered answer', () => {
         }),
       })
     );
+  });
+});
+
+describe('linked pages of the answer', () => {
+  const origin = 'https://staging.kamayuq.com.ar';
+
+  test('are read from the converted answer, only in this workspace', () => {
+    const answer = linkPagesInAnswer(
+      'Ver [Resumen \\[v2\\]](doc:abc123), [otra vez](doc:abc123), [web](https://example.com) y [ajena](/workspace/ws-2/b2).',
+      'ws-1',
+      origin
+    );
+    expect([...pagesLinkedIn(answer, 'ws-1', origin)]).toEqual([
+      ['abc123', 'Resumen [v2]'],
+    ]);
+  });
+
+  test('are known to the answer, so mentions do not look deleted', async () => {
+    const { markDownToDoc } = await import('../../../utils');
+    const doc = await markDownToDoc('Hola');
+    registerLinkedPages(doc, new Map([['page-xyz', 'Resumen']]));
+    registerLinkedPages(doc, new Map([['page-xyz', 'Otro']]));
+    expect(doc.workspace.meta.getDocMeta('page-xyz')).toMatchObject({
+      id: 'page-xyz',
+      title: 'Resumen',
+    });
   });
 });
