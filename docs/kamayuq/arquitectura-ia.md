@@ -104,7 +104,27 @@ La reescritura completa (`replace`) se rechaza si la página tiene algo que el M
 
 `doc_edit_text` busca el texto tal como la IA lo lee. Las menciones se comparan por la página a la que apuntan y los enlaces comunes por su texto visible (`searchPieces` en `mentions.ts`). Antes buscaba solo en el texto plano, y una mención copiada de la lectura nunca coincidía: en staging la IA probó una docena de variantes y terminó duplicando una oración. `doc_create` devuelve la página nueva como fuente, así la respuesta del chat también la enlaza.
 
-Siguientes etapas: bases de datos (columnas, opciones, filas, vistas); organización (propiedades, colecciones, etiquetas) y registro de cada cambio de la IA.
+Etapa 2a, bases de datos (`plugins/copilot/tools/database.ts`, lógica en `core/doc/database.ts`):
+
+| Herramienta      | Qué hace                                                                                    | Permiso      |
+| ---------------- | ------------------------------------------------------------------------------------------- | ------------ |
+| `db_read`        | Bases de datos de la página: id, columnas con opciones, vistas y filas (`row_id` y valores) | `Doc.Read`   |
+| `db_create`      | Crea una tabla, o un tablero agrupado por una columna de selección, con sus primeras filas  | `Doc.Update` |
+| `db_rows_add`    | Agrega filas                                                                                | `Doc.Update` |
+| `db_rows_update` | Cambia celdas de filas existentes; un valor vacío vacía la celda                            | `Doc.Update` |
+| `db_rows_delete` | Borra filas                                                                                 | `Doc.Update` |
+
+El formato es el que guarda el editor y el que escribe `affine-mcp-server` en producción: cada fila es un párrafo hijo del bloque `affine:database`, el título de la fila es su texto, y el resto de los valores está en `prop:cells`. Diferencias con producción:
+
+- Cada llamada se aplica entera o no se aplica. `DocWriter.editDatabase` no publica nada si una fila falla.
+- Las columnas se buscan sin distinguir mayúsculas ni espacios.
+- Una opción de selección se reutiliza aunque cambien las mayúsculas, y si no existe se crea.
+- Si la página tiene varias bases de datos y la IA no dice cuál, la herramienta le pide que pregunte.
+- `db_read` devuelve hasta 2000 filas por base (500 por defecto), en vez de 1000.
+
+Los valores van como texto: las fechas como `YYYY-MM-DD`, guardadas al mediodía UTC para que se vean el mismo día en cualquier zona horaria. En el título y en las columnas de texto, `[Título](doc:<id>)` crea una mención, con la misma validación que en las páginas. Límites: 40 columnas, 200 opciones por columna, 200 filas por llamada. Las columnas "creado por" y "fecha de creación" son de solo lectura. Cambiar columnas, opciones y vistas queda para la etapa 2b.
+
+Siguientes etapas: columnas, opciones y vistas (2b); organización (propiedades, colecciones, etiquetas) y registro de cada cambio de la IA.
 
 ## Reglas e instrucciones
 

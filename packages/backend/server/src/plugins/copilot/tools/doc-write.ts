@@ -18,15 +18,17 @@ const sanitizeTitle = (title: string) => title.replace(/[\r\n]+/g, ' ').trim();
 // permisos de quien le pide el cambio. Si no tiene permiso sobre un documento,
 // la herramienta responde como si no existiera (no revela que está ahí).
 
-type WriteContext = { user: string; workspace: string };
+export type WriteContext = { user: string; workspace: string };
 
-function contextOf(options: CopilotChatOptions): WriteContext | undefined {
+export function contextOf(
+  options: CopilotChatOptions
+): WriteContext | undefined {
   return options?.user && options.workspace
     ? { user: options.user, workspace: options.workspace }
     : undefined;
 }
 
-async function canOnDoc(
+export async function canOnDoc(
   ac: PermissionAccess,
   context: WriteContext,
   docId: string,
@@ -40,11 +42,11 @@ async function canOnDoc(
     .can(action);
 }
 
-const notFound = (title: string, docId: string) =>
+export const notFound = (title: string, docId: string) =>
   toolError(title, `Doc with id ${docId} not found.`);
 
 /** Solo se mencionan páginas que quien escribe puede ver. */
-const canMentionFor =
+export const canMentionFor =
   (ac: PermissionAccess, context: WriteContext) => (pageId: string) =>
     canOnDoc(ac, context, pageId, 'Doc.Read');
 
