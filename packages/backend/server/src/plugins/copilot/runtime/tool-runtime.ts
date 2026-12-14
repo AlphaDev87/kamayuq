@@ -14,6 +14,7 @@ import {
 import { ArtifactRetrievalService } from '../retrieval/artifact';
 import { DocumentRetrievalService } from '../retrieval/document';
 import {
+  buildDatabaseHandlers,
   buildDocCanvasGetter,
   buildDocContentGetter,
   buildDocCreateHandler,
@@ -29,6 +30,11 @@ import {
   createArtifactSearchTool,
   createCodeArtifactTool,
   createConversationSummaryTool,
+  createDatabaseCreateTool,
+  createDatabaseReadTool,
+  createDatabaseRowsAddTool,
+  createDatabaseRowsDeleteTool,
+  createDatabaseRowsUpdateTool,
   createDocCanvasReadTool,
   createDocComposeTool,
   createDocCreateTool,
@@ -245,6 +251,28 @@ export class ToolRuntime {
           tools.doc_trash = createDocTrashTool(trashDoc.bind(null, options));
           tools.doc_restore = createDocRestoreTool(
             trashDoc.bind(null, options)
+          );
+          break;
+        }
+        // Kamayuq (#34): bases de datos.
+        case 'dbRead': {
+          const db = buildDatabaseHandlers(this.ac, this.docWriter);
+          tools.db_read = createDatabaseReadTool(db.read.bind(null, options));
+          break;
+        }
+        case 'dbWrite': {
+          const db = buildDatabaseHandlers(this.ac, this.docWriter);
+          tools.db_create = createDatabaseCreateTool(
+            db.create.bind(null, options)
+          );
+          tools.db_rows_add = createDatabaseRowsAddTool(
+            db.addRows.bind(null, options)
+          );
+          tools.db_rows_update = createDatabaseRowsUpdateTool(
+            db.updateRows.bind(null, options)
+          );
+          tools.db_rows_delete = createDatabaseRowsDeleteTool(
+            db.deleteRows.bind(null, options)
           );
           break;
         }

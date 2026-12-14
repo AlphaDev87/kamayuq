@@ -67,6 +67,233 @@
     },
     "additionalProperties": false
   },
+  "db_create": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The ID of the document that has (or will have) the database"
+      },
+      "title": {
+        "type": "string",
+        "description": "The database name"
+      },
+      "title_column": {
+        "type": "string",
+        "description": "Name of the title column, in the language of the person (default \"Title\")"
+      },
+      "columns": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "rich-text",
+                "select",
+                "multi-select",
+                "number",
+                "checkbox",
+                "date",
+                "link"
+              ]
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Options of a select or multi-select column"
+            }
+          },
+          "required": ["name", "type"],
+          "additionalProperties": false
+        },
+        "description": "The other columns, in order"
+      },
+      "view": {
+        "type": "string",
+        "enum": ["table", "kanban"],
+        "description": "\"table\" (default) or \"kanban\" (a board)"
+      },
+      "group_by": {
+        "type": "string",
+        "description": "For a board: the select column that groups the cards"
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "cells": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "column": {
+                    "type": "string",
+                    "description": "The column name"
+                  },
+                  "value": {
+                    "type": "string",
+                    "description": "The value as text. select: the option; multi-select: options separated by commas; checkbox: true or false; date: YYYY-MM-DD; text and title cells can mention pages with [Page title](doc:<doc_id>). An empty value clears the cell."
+                  }
+                },
+                "required": ["column", "value"],
+                "additionalProperties": false
+              },
+              "description": "The cells to write; columns not listed are left as they are"
+            }
+          },
+          "required": ["cells"],
+          "additionalProperties": false
+        },
+        "maxItems": 200,
+        "description": "Rows to add right away"
+      }
+    },
+    "required": ["doc_id", "title", "columns"],
+    "additionalProperties": false
+  },
+  "db_read": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The ID of the document that has (or will have) the database"
+      },
+      "max_rows": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2000,
+        "description": "Rows to return per database (default 500)"
+      }
+    },
+    "required": ["doc_id"],
+    "additionalProperties": false
+  },
+  "db_rows_add": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The ID of the document that has (or will have) the database"
+      },
+      "database_id": {
+        "type": "string",
+        "description": "The database_id from db_read. Omit it when the document has only one database."
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "cells": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "column": {
+                    "type": "string",
+                    "description": "The column name"
+                  },
+                  "value": {
+                    "type": "string",
+                    "description": "The value as text. select: the option; multi-select: options separated by commas; checkbox: true or false; date: YYYY-MM-DD; text and title cells can mention pages with [Page title](doc:<doc_id>). An empty value clears the cell."
+                  }
+                },
+                "required": ["column", "value"],
+                "additionalProperties": false
+              },
+              "description": "The cells to write; columns not listed are left as they are"
+            }
+          },
+          "required": ["cells"],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 200
+      }
+    },
+    "required": ["doc_id", "rows"],
+    "additionalProperties": false
+  },
+  "db_rows_delete": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The ID of the document that has (or will have) the database"
+      },
+      "database_id": {
+        "type": "string",
+        "description": "The database_id from db_read. Omit it when the document has only one database."
+      },
+      "row_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "maxItems": 200
+      }
+    },
+    "required": ["doc_id", "row_ids"],
+    "additionalProperties": false
+  },
+  "db_rows_update": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The ID of the document that has (or will have) the database"
+      },
+      "database_id": {
+        "type": "string",
+        "description": "The database_id from db_read. Omit it when the document has only one database."
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "row_id": {
+              "type": "string"
+            },
+            "cells": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "column": {
+                    "type": "string",
+                    "description": "The column name"
+                  },
+                  "value": {
+                    "type": "string",
+                    "description": "The value as text. select: the option; multi-select: options separated by commas; checkbox: true or false; date: YYYY-MM-DD; text and title cells can mention pages with [Page title](doc:<doc_id>). An empty value clears the cell."
+                  }
+                },
+                "required": ["column", "value"],
+                "additionalProperties": false
+              },
+              "description": "The cells to write; columns not listed are left as they are"
+            }
+          },
+          "required": ["row_id", "cells"],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 200
+      }
+    },
+    "required": ["doc_id", "rows"],
+    "additionalProperties": false
+  },
   "doc_canvas_read": {
     "type": "object",
     "properties": {

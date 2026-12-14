@@ -1,0 +1,805 @@
+/**
+ * Kamayuq (#34): bases de datos (tablas y tableros) que lee y escribe la IA.
+ *
+ * Funciones puras sobre un `Y.Doc`, con el mismo formato que guarda el editor
+ * y que escribe `affine-mcp-server` en producción:
+ * - el bloque `affine:database` tiene `prop:title`, `prop:columns` (cada una con
+ *   `id`, `name`, `type`, `width` y `data`), `prop:views` y `prop:cells`
+ *   (fila → columna → `{ columnId, value }`);
+ * - cada fila es un párrafo hijo del bloque; su título es el texto del párrafo.
+ *
+ * Los errores se lanzan antes de publicar: `DocWriter.editYDoc` no publica nada
+ * si la edición falla, así cada operación se aplica entera o no se aplica.
+ */
+import { nanoid } from 'nanoid';
+import * as Y from 'yjs';
+
+import { mentionInsert, splitMentions } from './mentions';
+
+export class DatabaseEditError extends Error {}
+
+const fail = (message: string): never => {
+  throw new DatabaseEditError(message);
+};
+
+export const MAX_COLUMNS = 40;
+export const MAX_ROWS_PER_CALL = 200;
+export const MAX_OPTIONS = 200;
+
+/** Tipos de columna que la IA puede crear y escribir. */
+export const WRITABLE_COLUMN_TYPES = [
+  'rich-text',
+  'select',
+  'multi-select',
+  'number',
+  'checkbox',
+  'date',
+  'link',
+] as const;
+export type WritableColumnType = (typeof WRITABLE_COLUMN_TYPES)[number];
+
+const READ_ONLY_TYPES = new Set(['created-by', 'created-time']);
+
+const TAG_COLORS = [
+  'blue',
+  'green',
+  'red',
+  'orange',
+  'purple',
+  'yellow',
+  'teal',
+  'pink',
+  'gray',
+].map(color => `var(--affine-tag-${color})`);
+
+const newId = () => nanoid(10);
+
+type Blocks = Y.Map<Y.Map<unknown>>;
+type Run = { insert: unknown; attributes?: Record<string, unknown> };
+
+export type CellInput = { column: string; value: string | null };
+
+type Option = { id: string; value: string; color: string };
+type Column = {
+  index: number;
+  id: string;
+  name: string;
+  type: string;
+  options: Option[];
+};
+
+function blocksOf(doc: Y.Doc): Blocks {
+  return doc.getMap('blocks') as Blocks;
+}
+
+/** Lee un campo de un valor que puede ser `Y.Map` u objeto plano. */
+function field(value: unknown, key: string): unknown {
+  if (value instanceof Y.Map) return value.get(key);
+  if (value && typeof value === 'object') {
+    return (value as Record<string, unknown>)[key];
+  }
+  return undefined;
+}
+
+function list(value: unknown): unknown[] {
+  if (value instanceof Y.Array) return value.toArray();
+  return Array.isArray(value) ? value : [];
+}
+
+function textOf(value: unknown): string {
+  if (value instanceof Y.Text) return value.toString();
+  return typeof value === 'string' ? value : '';
+}
+
+const normalize = (name: string) => name.trim().toLowerCase();
+
+// ---------------------------------------------------------------- lectura
+
+function databaseBlocks(doc: Y.Doc): Array<[string, Y.Map<unknown>]> {
+  return [...blocksOf(doc).entries()].filter(
+    ([, block]) =>
+      block instanceof Y.Map && block.get('sys:flavour') === 'affine:database'
+  );
+}
+
+function readOptions(column: unknown): Option[] {
+  return list(field(field(column, 'data'), 'options')).map(option => ({
+    id: String(field(option, 'id') ?? ''),
+    value: String(field(option, 'value') ?? ''),
+    color: String(field(option, 'color') ?? ''),
+  }));
+}
+
+function readColumns(block: Y.Map<unknown>): Column[] {
+  return list(block.get('prop:columns'))
+    .map((column, index) => ({
+      index,
+      id: String(field(column, 'id') ?? ''),
+      name: String(field(column, 'name') ?? ''),
+      type: String(field(column, 'type') ?? 'rich-text'),
+      options: readOptions(column),
+    }))
+    .filter(column => column.id);
+}
+
+function rowIdsOf(block: Y.Map<unknown>): string[] {
+  return list(block.get('sys:children')).map(String);
+}
+
+export type DatabaseSummary = {
+  database_id: string;
+  title: string;
+  columns: Array<{ name: string; type: string; options?: string[] }>;
+  views: Array<{ name: string; mode: string }>;
+  row_count: number;
+};
+
+export type DatabaseContent = DatabaseSummary & {
+  rows: Array<{ row_id: string; cells: Record<string, unknown> }>;
+  truncated: boolean;
+};
+
+/** Texto con las menciones escritas como enlaces `[Título](doc:<id>)`. */
+function textWithMentions(value: unknown, titles: Map<string, string>): string {
+  const runs: Run[] =
+    value instanceof Y.Text
+      ? (value.toDelta() as Run[])
+      : Array.isArray(value)
+        ? (value as Run[])
+        : [{ insert: textOf(value) }];
+  return runs
+    .map(run => {
+      const reference = run.attributes?.reference as
+        | { pageId?: unknown }
+        | undefined;
+      if (typeof reference?.pageId === 'string') {
+        const title = titles.get(reference.pageId) || 'Untitled';
+        return `[${title}](doc:${reference.pageId})`;
+      }
+      return typeof run.insert === 'string' ? run.insert : '';
+    })
+    .join('');
+}
+
+const isoDate = (value: number) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10);
+};
+
+function readCell(
+  column: Column,
+  row: Y.Map<unknown> | undefined,
+  cell: unknown,
+  titles: Map<string, string>
+): unknown {
+  if (column.type === 'title') {
+    return textWithMentions(row?.get('prop:text'), titles);
+  }
+  if (column.type === 'created-by') {
+    return row?.get('prop:meta:createdBy') ?? null;
+  }
+  if (column.type === 'created-time') {
+    const at = row?.get('prop:meta:createdAt');
+    return typeof at === 'number' ? new Date(at).toISOString() : null;
+  }
+  const value = field(cell, 'value');
+  if (value === undefined || value === null) return null;
+  switch (column.type) {
+    case 'rich-text':
+      return textWithMentions(value, titles) || null;
+    case 'select':
+      return column.options.find(option => option.id === value)?.value ?? null;
+    case 'multi-select':
+      return list(value)
+        .map(id => column.options.find(option => option.id === id)?.value)
+        .filter((label): label is string => !!label);
+    case 'number':
+      return typeof value === 'number' ? value : Number(value);
+    case 'checkbox':
+      return value === true;
+    case 'date':
+      return typeof value === 'number' ? isoDate(value) : null;
+    default:
+      if (value instanceof Y.Text) return value.toString();
+      return typeof value === 'object' ? null : value;
+  }
+}
+
+function summaryOf(id: string, block: Y.Map<unknown>): DatabaseSummary {
+  const columns = readColumns(block);
+  return {
+    database_id: id,
+    title: textOf(block.get('prop:title')),
+    columns: columns.map(column =>
+      column.type === 'select' || column.type === 'multi-select'
+        ? {
+            name: column.name,
+            type: column.type,
+            options: column.options.map(option => option.value),
+          }
+        : { name: column.name, type: column.type }
+    ),
+    views: list(block.get('prop:views')).map(view => ({
+      name: String(field(view, 'name') ?? ''),
+      mode: String(field(view, 'mode') ?? 'table'),
+    })),
+    row_count: rowIdsOf(block).length,
+  };
+}
+
+/**
+ * Las bases de datos del documento con sus filas (hasta `maxRows` por base).
+ * `titles` da el nombre de las páginas mencionadas en las celdas.
+ */
+export function readDatabases(
+  doc: Y.Doc,
+  titles: Map<string, string> = new Map(),
+  maxRows = 500
+): DatabaseContent[] {
+  const blocks = blocksOf(doc);
+  return databaseBlocks(doc).map(([id, block]) => {
+    const columns = readColumns(block);
+    const cells = block.get('prop:cells');
+    const rowIds = rowIdsOf(block);
+    const rows = rowIds.slice(0, maxRows).map(rowId => {
+      const row = blocks.get(rowId);
+      const rowCells = field(cells, rowId);
+      return {
+        row_id: rowId,
+        cells: Object.fromEntries(
+          columns.map(column => [
+            column.name,
+            readCell(
+              column,
+              row instanceof Y.Map ? row : undefined,
+              field(rowCells, column.id),
+              titles
+            ),
+          ])
+        ),
+      };
+    });
+    return {
+      ...summaryOf(id, block),
+      rows,
+      truncated: rowIds.length > rows.length,
+    };
+  });
+}
+
+// ---------------------------------------------------------------- escritura
+
+/** La base de datos indicada o, si el documento tiene una sola, esa. */
+function findDatabase(doc: Y.Doc, databaseId?: string) {
+  const databases = databaseBlocks(doc);
+  if (databaseId) {
+    const found = databases.find(([id]) => id === databaseId);
+    return found ?? fail(`Database ${databaseId} is not in this document.`);
+  }
+  if (databases.length === 1) return databases[0];
+  if (!databases.length) return fail('This document has no databases.');
+  return fail(
+    `This document has ${databases.length} databases; ask the person which one and pass its database_id: ${databases
+      .map(([id, block]) => `${id} ("${textOf(block.get('prop:title'))}")`)
+      .join(', ')}.`
+  );
+}
+
+class DatabaseEditor {
+  private readonly columns: Column[];
+
+  constructor(
+    private readonly doc: Y.Doc,
+    private readonly workspaceId: string,
+    readonly id: string,
+    readonly block: Y.Map<unknown>
+  ) {
+    this.columns = readColumns(block);
+  }
+
+  private get titleColumn() {
+    return this.columns.find(column => column.type === 'title');
+  }
+
+  column(name: string): Column {
+    const key = normalize(name);
+    const byName = this.columns.filter(
+      column => normalize(column.name) === key
+    );
+    if (byName.length > 1) {
+      fail(`There are ${byName.length} columns named "${name}".`);
+    }
+    const found =
+      byName[0] ??
+      this.columns.find(column => column.id === name) ??
+      (key === 'title' ? this.titleColumn : undefined);
+    return (
+      found ??
+      fail(
+        `Column "${name}" not found. Columns: ${this.columns
+          .map(column => `${column.name} (${column.type})`)
+          .join(', ')}.`
+      )
+    );
+  }
+
+  /** La columna como `Y.Map`, convirtiéndola si estaba guardada como objeto. */
+  private columnMap(column: Column): Y.Map<unknown> {
+    const columns = this.block.get('prop:columns');
+    if (!(columns instanceof Y.Array))
+      return fail('The database has no columns.');
+    const current = columns.get(column.index);
+    if (current instanceof Y.Map) return current;
+    const map = toYMap(current as Record<string, unknown>);
+    columns.delete(column.index, 1);
+    columns.insert(column.index, [map]);
+    return map;
+  }
+
+  /** El id de la opción con ese texto (sin distinguir mayúsculas), o una nueva. */
+  private optionId(column: Column, label: string): string {
+    const value = label.trim();
+    if (!value) fail(`Column "${column.name}": an option cannot be empty.`);
+    const existing = column.options.find(
+      option => normalize(option.value) === normalize(value)
+    );
+    if (existing) return existing.id;
+    if (column.options.length >= MAX_OPTIONS) {
+      fail(`Column "${column.name}" already has ${MAX_OPTIONS} options.`);
+    }
+    const option: Option = {
+      id: newId(),
+      value,
+      color: TAG_COLORS[column.options.length % TAG_COLORS.length],
+    };
+    const map = this.columnMap(column);
+    let data = map.get('data');
+    if (!(data instanceof Y.Map)) {
+      const plain = (data ?? {}) as Record<string, unknown>;
+      data = toYMap(plain);
+      map.set('data', data);
+    }
+    const dataMap = data as Y.Map<unknown>;
+    let options = dataMap.get('options');
+    if (!(options instanceof Y.Array)) {
+      const previous = list(options);
+      options = new Y.Array<unknown>();
+      (options as Y.Array<unknown>).push(
+        previous.map(item =>
+          item instanceof Y.Map ? item : toYMap(item as Record<string, unknown>)
+        )
+      );
+      dataMap.set('options', options);
+    }
+    (options as Y.Array<unknown>).push([toYMap(option)]);
+    column.options.push(option);
+    return option.id;
+  }
+
+  private cellValue(column: Column, raw: string): unknown {
+    const value = raw.trim();
+    switch (column.type) {
+      case 'rich-text':
+        return textFrom(raw, this.workspaceId);
+      case 'number': {
+        const number = Number(
+          value.includes('.') ? value : value.replace(',', '.')
+        );
+        return Number.isFinite(number)
+          ? number
+          : fail(`Column "${column.name}": "${raw}" is not a number.`);
+      }
+      case 'checkbox': {
+        const key = normalize(value);
+        if (['true', 'yes', 'sí', 'si', '1', 'x', '✓'].includes(key))
+          return true;
+        if (['false', 'no', '0'].includes(key)) return false;
+        return fail(`Column "${column.name}": use true or false.`);
+      }
+      case 'select':
+        return this.optionId(column, value);
+      case 'multi-select': {
+        const ids = new Y.Array<string>();
+        const labels = value
+          .split(',')
+          .map(label => label.trim())
+          .filter(Boolean);
+        ids.push([
+          ...new Set(labels.map(label => this.optionId(column, label))),
+        ]);
+        return ids;
+      }
+      case 'date':
+        return (
+          parseDate(value) ??
+          fail(
+            `Column "${column.name}": "${raw}" is not a date (use YYYY-MM-DD).`
+          )
+        );
+      case 'link':
+        return value;
+      default:
+        return fail(
+          `Column "${column.name}" (${column.type}) cannot be written.`
+        );
+    }
+  }
+
+  private rowCells(rowId: string): Y.Map<unknown> {
+    let cells = this.block.get('prop:cells');
+    if (!(cells instanceof Y.Map)) {
+      cells = toYMap((cells ?? {}) as Record<string, unknown>);
+      this.block.set('prop:cells', cells);
+    }
+    const cellsMap = cells as Y.Map<unknown>;
+    const current = cellsMap.get(rowId);
+    if (current instanceof Y.Map) return current;
+    const map = toYMap((current ?? {}) as Record<string, unknown>);
+    cellsMap.set(rowId, map);
+    return map;
+  }
+
+  /** Escribe las celdas de una fila; un valor vacío o null vacía la celda. */
+  writeCells(rowId: string, row: Y.Map<unknown>, cells: CellInput[]) {
+    const rowCells = this.rowCells(rowId);
+    const seen = new Set<string>();
+    for (const input of cells) {
+      const column = this.column(input.column);
+      if (seen.has(column.id)) {
+        fail(`Column "${column.name}" appears twice in the same row.`);
+      }
+      seen.add(column.id);
+      if (READ_ONLY_TYPES.has(column.type)) {
+        fail(
+          `Column "${column.name}" (${column.type}) is filled in automatically.`
+        );
+      }
+      const raw = input.value ?? '';
+      if (column.type === 'title') {
+        row.set('prop:text', textFrom(raw, this.workspaceId));
+        // Como en producción: el título también queda en las celdas.
+        rowCells.set(
+          column.id,
+          cellMap(column.id, textFrom(raw, this.workspaceId))
+        );
+        continue;
+      }
+      if (!raw.trim()) {
+        rowCells.delete(column.id);
+        continue;
+      }
+      rowCells.set(column.id, cellMap(column.id, this.cellValue(column, raw)));
+    }
+  }
+
+  addRow(cells: CellInput[], creatorId?: string): string {
+    const blocks = blocksOf(this.doc);
+    const rowId = newId();
+    const row = new Y.Map<unknown>();
+    row.set('sys:id', rowId);
+    row.set('sys:flavour', 'affine:paragraph');
+    row.set('sys:version', 1);
+    row.set('sys:parent', null);
+    row.set('sys:children', new Y.Array<string>());
+    row.set('prop:type', 'text');
+    row.set('prop:text', new Y.Text());
+    if (creatorId) row.set('prop:meta:createdBy', creatorId);
+    row.set('prop:meta:createdAt', Date.now());
+    blocks.set(rowId, row);
+    childrenOf(this.block).push([rowId]);
+    this.writeCells(rowId, row, cells);
+    return rowId;
+  }
+
+  row(rowId: string): Y.Map<unknown> {
+    const row = blocksOf(this.doc).get(rowId);
+    if (!rowIdsOf(this.block).includes(rowId) || !(row instanceof Y.Map)) {
+      fail(`Row ${rowId} is not in database ${this.id}.`);
+    }
+    return row as Y.Map<unknown>;
+  }
+
+  deleteRow(rowId: string) {
+    this.row(rowId);
+    const children = childrenOf(this.block);
+    const index = children.toArray().indexOf(rowId);
+    children.delete(index, 1);
+    const cells = this.block.get('prop:cells');
+    if (cells instanceof Y.Map) cells.delete(rowId);
+    deleteBlockTree(blocksOf(this.doc), rowId);
+  }
+}
+
+function toYMap(value: Record<string, unknown>): Y.Map<unknown> {
+  const map = new Y.Map<unknown>();
+  for (const [key, item] of Object.entries(value)) map.set(key, item);
+  return map;
+}
+
+function cellMap(columnId: string, value: unknown) {
+  return toYMap({ columnId, value });
+}
+
+function childrenOf(block: Y.Map<unknown>): Y.Array<string> {
+  const children = block.get('sys:children');
+  if (children instanceof Y.Array) return children as Y.Array<string>;
+  const created = new Y.Array<string>();
+  created.push(list(children).map(String));
+  block.set('sys:children', created);
+  return created;
+}
+
+function deleteBlockTree(blocks: Blocks, id: string) {
+  const block = blocks.get(id);
+  if (block instanceof Y.Map) {
+    for (const child of list(block.get('sys:children'))) {
+      deleteBlockTree(blocks, String(child));
+    }
+  }
+  blocks.delete(id);
+}
+
+/** Texto de una celda; los enlaces a páginas (`[Título](doc:<id>)`) son menciones. */
+function textFrom(raw: string, workspaceId: string): Y.Text {
+  const text = new Y.Text();
+  const delta = splitMentions(raw, workspaceId)
+    .filter(piece => piece !== '')
+    .map(piece =>
+      typeof piece === 'string'
+        ? { insert: piece }
+        : mentionInsert(piece.pageId)
+    );
+  if (delta.length) text.applyDelta(delta);
+  return text;
+}
+
+/** Fecha `YYYY-MM-DD` (al mediodía UTC, así se ve el mismo día en cualquier zona) o ISO. */
+function parseDate(value: string): number | undefined {
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const time = day
+    ? Date.UTC(Number(day[1]), Number(day[2]) - 1, Number(day[3]), 12)
+    : Date.parse(value);
+  return Number.isFinite(time) ? time : undefined;
+}
+
+export type NewColumn = {
+  name: string;
+  type: WritableColumnType;
+  options?: string[];
+};
+
+export type NewDatabase = {
+  title: string;
+  titleColumn?: string;
+  columns: NewColumn[];
+  view?: 'table' | 'kanban';
+  groupBy?: string;
+  rows?: CellInput[][];
+};
+
+function newColumn(
+  id: string,
+  name: string,
+  type: string,
+  options: string[] = []
+) {
+  const data = new Y.Map<unknown>();
+  if (type === 'number') {
+    data.set('decimal', 0);
+    data.set('format', 'number');
+  } else if (type === 'select' || type === 'multi-select') {
+    const unique = [
+      ...new Map(options.map(o => [normalize(o), o.trim()])).values(),
+    ].filter(Boolean);
+    if (unique.length > MAX_OPTIONS) {
+      fail(`Column "${name}" can have up to ${MAX_OPTIONS} options.`);
+    }
+    const list = new Y.Array<unknown>();
+    list.push(
+      unique.map((value, index) =>
+        toYMap({
+          id: newId(),
+          value,
+          color: TAG_COLORS[index % TAG_COLORS.length],
+        })
+      )
+    );
+    data.set('options', list);
+  }
+  return toYMap({
+    id,
+    name,
+    type,
+    width: type === 'title' ? 320 : 200,
+    data,
+  });
+}
+
+function viewColumn(id: string, width: number) {
+  return toYMap({ id, width, hide: false });
+}
+
+/**
+ * Crea una base de datos al final del documento, con sus filas. Devuelve su id
+ * y los de las filas.
+ */
+export function createDatabase(
+  doc: Y.Doc,
+  workspaceId: string,
+  spec: NewDatabase,
+  creatorId?: string
+): { databaseId: string; rowIds: string[] } {
+  const title = spec.title.trim();
+  const titleColumn = spec.titleColumn?.trim() || 'Title';
+  const names = [
+    titleColumn,
+    ...spec.columns.map(column => column.name.trim()),
+  ];
+  if (names.some(name => !name)) fail('Column names cannot be empty.');
+  const repeated = names.find(
+    (name, index) =>
+      names.findIndex(n => normalize(n) === normalize(name)) !== index
+  );
+  if (repeated) fail(`Column "${repeated}" appears twice.`);
+  if (names.length > MAX_COLUMNS) {
+    fail(`A database can have up to ${MAX_COLUMNS} columns.`);
+  }
+  for (const column of spec.columns) {
+    if (!WRITABLE_COLUMN_TYPES.includes(column.type)) {
+      fail(`Column "${column.name}": type ${column.type} is not supported.`);
+    }
+  }
+  const mode = spec.view ?? 'table';
+  let groupColumn: NewColumn | undefined;
+  if (mode === 'kanban') {
+    const groupBy = spec.groupBy;
+    groupColumn = groupBy
+      ? spec.columns.find(
+          column => normalize(column.name) === normalize(groupBy)
+        )
+      : spec.columns.find(column => column.type === 'select');
+    if (!groupColumn || groupColumn.type !== 'select') {
+      fail(
+        'A board (kanban) groups its cards by a select column: add one and pass it as group_by.'
+      );
+    }
+  }
+  if ((spec.rows?.length ?? 0) > MAX_ROWS_PER_CALL) {
+    fail(`Up to ${MAX_ROWS_PER_CALL} rows per call.`);
+  }
+
+  const blocks = blocksOf(doc);
+  // La última nota, como `append`: ahí termina el contenido de la página.
+  const note =
+    [...blocks.values()].findLast(
+      block =>
+        block instanceof Y.Map && block.get('sys:flavour') === 'affine:note'
+    ) ?? fail('The document has no content area.');
+
+  const databaseId = newId();
+  const titleId = newId();
+  const others = spec.columns.map(column => ({ ...column, id: newId() }));
+  const groupId = groupColumn
+    ? others[spec.columns.indexOf(groupColumn)].id
+    : undefined;
+  const block = new Y.Map<unknown>();
+  const columns = new Y.Array<unknown>();
+  columns.push([
+    newColumn(titleId, titleColumn, 'title'),
+    ...others.map(column =>
+      newColumn(column.id, column.name.trim(), column.type, column.options)
+    ),
+  ]);
+  const viewColumns = new Y.Array<unknown>();
+  viewColumns.push([
+    viewColumn(titleId, 320),
+    ...others.map(column => viewColumn(column.id, 200)),
+  ]);
+  const view = toYMap({
+    id: newId(),
+    name: mode === 'kanban' ? 'Kanban View' : 'Table View',
+    mode,
+    columns: viewColumns,
+    filter: { type: 'group', op: 'and', conditions: [] },
+    groupBy: groupId
+      ? { columnId: groupId, name: 'select', type: 'groupBy' }
+      : null,
+    ...(mode === 'kanban' ? { groupProperties: [] } : {}),
+    sort: null,
+    header: { titleColumn: titleId, iconColumn: 'type' },
+  });
+  const views = new Y.Array<unknown>();
+  views.push([view]);
+
+  const titleText = new Y.Text();
+  if (title) titleText.insert(0, title);
+  let rowIds: string[] = [];
+  doc.transact(() => {
+    block.set('sys:id', databaseId);
+    block.set('sys:flavour', 'affine:database');
+    block.set('sys:version', 1);
+    block.set('sys:parent', null);
+    block.set('sys:children', new Y.Array<string>());
+    block.set('prop:title', titleText);
+    block.set('prop:cells', new Y.Map<unknown>());
+    block.set('prop:columns', columns);
+    block.set('prop:views', views);
+    blocks.set(databaseId, block);
+    childrenOf(note).push([databaseId]);
+    const editor = new DatabaseEditor(doc, workspaceId, databaseId, block);
+    rowIds = (spec.rows ?? []).map(cells => editor.addRow(cells, creatorId));
+  });
+  return { databaseId, rowIds };
+}
+
+/** Agrega filas; devuelve sus ids en el mismo orden. */
+export function addDatabaseRows(
+  doc: Y.Doc,
+  workspaceId: string,
+  databaseId: string | undefined,
+  rows: CellInput[][],
+  creatorId?: string
+): { databaseId: string; rowIds: string[] } {
+  if (!rows.length) fail('No rows to add.');
+  if (rows.length > MAX_ROWS_PER_CALL)
+    fail(`Up to ${MAX_ROWS_PER_CALL} rows per call.`);
+  const [id, block] = findDatabase(doc, databaseId);
+  const editor = new DatabaseEditor(doc, workspaceId, id, block);
+  let rowIds: string[] = [];
+  doc.transact(() => {
+    rowIds = rows.map(cells => editor.addRow(cells, creatorId));
+  });
+  return { databaseId: id, rowIds };
+}
+
+/** Cambia celdas de filas existentes. */
+export function updateDatabaseRows(
+  doc: Y.Doc,
+  workspaceId: string,
+  databaseId: string | undefined,
+  rows: Array<{ rowId: string; cells: CellInput[] }>
+): { databaseId: string; updated: number } {
+  if (!rows.length) fail('No rows to update.');
+  if (rows.length > MAX_ROWS_PER_CALL)
+    fail(`Up to ${MAX_ROWS_PER_CALL} rows per call.`);
+  const [id, block] = findDatabase(doc, databaseId);
+  const editor = new DatabaseEditor(doc, workspaceId, id, block);
+  doc.transact(() => {
+    for (const { rowId, cells } of rows) {
+      editor.writeCells(rowId, editor.row(rowId), cells);
+    }
+  });
+  return { databaseId: id, updated: rows.length };
+}
+
+/** Borra filas (y lo que tengan adentro). */
+export function deleteDatabaseRows(
+  doc: Y.Doc,
+  workspaceId: string,
+  databaseId: string | undefined,
+  rowIds: string[]
+): { databaseId: string; deleted: number } {
+  const unique = [...new Set(rowIds)];
+  if (!unique.length) fail('No rows to delete.');
+  const [id, block] = findDatabase(doc, databaseId);
+  const editor = new DatabaseEditor(doc, workspaceId, id, block);
+  for (const rowId of unique) editor.row(rowId);
+  doc.transact(() => {
+    for (const rowId of unique) editor.deleteRow(rowId);
+  });
+  return { databaseId: id, deleted: unique.length };
+}
+
+/** Las páginas mencionadas en los valores (`[Título](doc:<id>)`), sin repetir. */
+export function mentionedPagesIn(
+  values: Array<string | null>,
+  workspaceId: string
+) {
+  const ids = new Set<string>();
+  for (const value of values) {
+    for (const piece of splitMentions(value ?? '', workspaceId)) {
+      if (typeof piece !== 'string') ids.add(piece.pageId);
+    }
+  }
+  return [...ids];
+}

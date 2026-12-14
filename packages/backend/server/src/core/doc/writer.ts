@@ -12,6 +12,7 @@ import {
   updateRootDocMetaTitle,
 } from '../../native';
 import { PgWorkspaceDocStorageAdapter } from './adapters/workspace';
+import { mentionedPagesIn, readDatabases } from './database';
 import {
   convertPageLinks,
   linkedPageIds,
@@ -442,6 +443,40 @@ export class DocWriter {
       doc => appendDocContent(doc, source),
       editorId
     );
+  }
+
+  /** Las bases de datos del documento, con sus filas. */
+  async readDatabases(workspaceId: string, docId: string, maxRows?: number) {
+    const doc = await this.loadYDoc(workspaceId, docId);
+    const pages = listRootDocPages(
+      await this.loadYDoc(workspaceId, workspaceId)
+    );
+    return readDatabases(
+      doc,
+      new Map(pages.map(page => [page.id, page.title])),
+      maxRows
+    );
+  }
+
+  /**
+   * Edita las bases de datos de un documento con las funciones de
+   * `database.ts`. `values` son los textos que se escriben: si mencionan
+   * páginas, se validan antes. Si la edición falla no se publica nada.
+   */
+  async editDatabase<T>(
+    workspaceId: string,
+    docId: string,
+    values: Array<string | null>,
+    edit: (doc: Y.Doc) => T,
+    editorId?: string,
+    canMention?: CanMention
+  ): Promise<T> {
+    await this.assertMentionable(
+      workspaceId,
+      mentionedPagesIn(values, workspaceId),
+      canMention
+    );
+    return await this.editYDoc(workspaceId, docId, edit, editorId);
   }
 
   /**
