@@ -112,9 +112,10 @@ export function convertPageLinks(doc: Y.Doc, workspaceId: string): number {
   return count;
 }
 
-export type TextPiece = string | { pageId: string };
+/** Texto, o una mención (`label` es el texto del enlace del que salió). */
+export type TextPiece = string | { pageId: string; label?: string };
 
-const MARKDOWN_LINK = /\[([^\]\n]*)\]\(([^)\s]+)\)/g;
+const MARKDOWN_LINK = /\[((?:\\.|[^\]\\\n])*)\]\(([^)\s]+)\)/g;
 
 /**
  * Parte un texto en tramos de texto y menciones. Los enlaces que no son a
@@ -131,6 +132,33 @@ export function splitMentions(text: string, workspaceId: string): TextPiece[] {
     last = match.index + match[0].length;
   }
   if (last < text.length) pieces.push(text.slice(last));
+  return pieces;
+}
+
+const unescape = (label: string) => label.replace(/\\(.)/g, '$1');
+
+/**
+ * El texto a buscar en un documento, escrito como la IA lo lee: las menciones
+ * son enlaces a páginas y los demás enlaces valen por su texto.
+ */
+export function searchPieces(text: string, workspaceId: string): TextPiece[] {
+  const pieces: TextPiece[] = [];
+  let pending = '';
+  let last = 0;
+  for (const match of text.matchAll(MARKDOWN_LINK)) {
+    pending += text.slice(last, match.index);
+    last = match.index + match[0].length;
+    const pageId = mentionTarget(match[2], workspaceId);
+    if (!pageId) {
+      pending += unescape(match[1]);
+      continue;
+    }
+    if (pending) pieces.push(pending);
+    pending = '';
+    pieces.push({ pageId, label: unescape(match[1]) });
+  }
+  pending += text.slice(last);
+  if (pending) pieces.push(pending);
   return pieces;
 }
 
