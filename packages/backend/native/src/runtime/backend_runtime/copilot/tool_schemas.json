@@ -685,6 +685,23 @@
     "required": ["doc_id", "search", "replacement"],
     "additionalProperties": false
   },
+  "doc_list_recent": {
+    "type": "object",
+    "properties": {
+      "days": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 90,
+        "description": "How many days back (default 7)"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+      }
+    },
+    "additionalProperties": false
+  },
   "doc_move": {
     "type": "object",
     "properties": {
@@ -805,6 +822,72 @@
       }
     },
     "required": ["doc_id", "title"],
+    "additionalProperties": false
+  },
+  "folder_create": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "The folder name"
+      },
+      "parent_folder_id": {
+        "type": "string",
+        "description": "Omit to create it at the top level"
+      },
+      "doc_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Page doc_ids (from doc_search, doc_list_recent or doc_read)"
+      }
+    },
+    "required": ["name"],
+    "additionalProperties": false
+  },
+  "folder_delete": {
+    "type": "object",
+    "properties": {
+      "folder_id": {
+        "type": "string",
+        "description": "The folder_id (from folder_list or folder_create)"
+      }
+    },
+    "required": ["folder_id"],
+    "additionalProperties": false
+  },
+  "folder_list": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "folder_update": {
+    "type": "object",
+    "properties": {
+      "folder_id": {
+        "type": "string",
+        "description": "The folder_id (from folder_list or folder_create)"
+      },
+      "rename_to": {
+        "type": "string"
+      },
+      "add_doc_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Page doc_ids (from doc_search, doc_list_recent or doc_read)"
+      },
+      "remove_doc_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Page doc_ids (from doc_search, doc_list_recent or doc_read)"
+      }
+    },
+    "required": ["folder_id"],
     "additionalProperties": false
   },
   "frontend_get_editor_state": {

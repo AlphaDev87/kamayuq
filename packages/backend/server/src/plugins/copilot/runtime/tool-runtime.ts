@@ -24,6 +24,7 @@ import {
   buildDocumentSearch,
   buildDocUpdateHandler,
   buildDocUpdateMetaHandler,
+  buildOrganizeHandlers,
   type CopilotTool,
   type CopilotToolSet,
   createArtifactReadTool,
@@ -45,6 +46,7 @@ import {
   createDocComposeTool,
   createDocCreateTool,
   createDocEditTextTool,
+  createDocListRecentTool,
   createDocMoveTool,
   createDocReadTool,
   createDocRestoreTool,
@@ -54,6 +56,10 @@ import {
   createDocUpdateTool,
   createExaCrawlTool,
   createExaSearchTool,
+  createFolderCreateTool,
+  createFolderDeleteTool,
+  createFolderListTool,
+  createFolderUpdateTool,
   createFrontendEditorStateTool,
   createFrontendNodesTool,
   createFrontendSelectionTool,
@@ -257,6 +263,30 @@ export class ToolRuntime {
           tools.doc_trash = createDocTrashTool(trashDoc.bind(null, options));
           tools.doc_restore = createDocRestoreTool(
             trashDoc.bind(null, options)
+          );
+          break;
+        }
+        // Kamayuq (#34): carpetas de la barra lateral y páginas recientes.
+        case 'organize': {
+          const organize = buildOrganizeHandlers(
+            this.ac,
+            this.docWriter,
+            this.models
+          );
+          tools.folder_list = createFolderListTool(
+            organize.list.bind(null, options)
+          );
+          tools.folder_create = createFolderCreateTool(
+            organize.create.bind(null, options)
+          );
+          tools.folder_update = createFolderUpdateTool(
+            organize.update.bind(null, options)
+          );
+          tools.folder_delete = createFolderDeleteTool(
+            organize.remove.bind(null, options)
+          );
+          tools.doc_list_recent = createDocListRecentTool(
+            organize.recent.bind(null, options)
           );
           break;
         }

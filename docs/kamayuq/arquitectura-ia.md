@@ -137,6 +137,22 @@ Etapa 2b, columnas, opciones y vistas (mismas reglas: todo o nada, permiso `Doc.
 
 Las columnas, opciones y vistas guardadas como objetos simples, como en documentos más viejos, se convierten a `Y.Map` antes de cambiarlas. Para reordenar las opciones se vuelven a crear, porque un `Y.Map` no se puede mover. El tipo de una columna no se puede cambiar.
 
+**Carpetas y páginas recientes** (`plugins/copilot/tools/organize.ts`, lógica en `core/doc/folders.ts`). Cuando la persona pide una "carpeta", la IA crea una carpeta de la barra lateral ("Organizar"), no una página que contenga a las otras. Las carpetas se guardan en `db$<espacio>$folders`, con el formato de la tabla `folders` del frontend: cada registro es un mapa de primer nivel con `id`, `parentId`, `type`, `data` e `index`. La clave de orden usa el mismo formato que la app (`fractional-indexing` más un sufijo al azar), y un registro borrado conserva solo el id y la marca `$$DELETED`.
+
+| Herramienta       | Qué hace                                                             | Permiso                                        |
+| ----------------- | -------------------------------------------------------------------- | ---------------------------------------------- |
+| `folder_list`     | Carpetas con su carpeta madre y sus páginas                          | `Workspace.Organize.Read`                      |
+| `folder_create`   | Crea una carpeta, opcionalmente dentro de otra y con páginas         | `Workspace.Sync` (+ `Doc.Read` de las páginas) |
+| `folder_update`   | Renombra la carpeta, agrega y saca páginas                           | `Workspace.Sync` (+ `Doc.Read`)                |
+| `folder_delete`   | Borra la carpeta y sus subcarpetas; las páginas no se tocan          | `Workspace.Sync`                               |
+| `doc_list_recent` | Páginas editadas en los últimos días, de la más nueva a la más vieja | `Doc.Read` de cada una                         |
+
+Solo se listan y se agregan páginas que la persona puede ver y que no están en la papelera.
+
+**Confirmación.** Si la persona nombra las páginas, la IA hace el cambio directo. Si las páginas salen de una descripción ("las que estuvimos trabajando", "las de pruebas"), primero las busca, las lista por título y pide confirmación antes de cambiar nada. Lo decidimos después de que la IA eligiera páginas de más al agrupar.
+
+**Enlaces en las respuestas.** La IA enlaza páginas con `[Título](doc:<id>)`, tanto en documentos como en el chat. En el chat (`components/text-renderer.ts`, `linkPagesInAnswer`), esos enlaces se convierten en la URL de la página dentro del espacio actual, y `docLinkBaseURLMiddleware` los vuelve menciones: al hacer clic se abre la página. Antes eran enlaces relativos que llevaban a `/chat`.
+
 Siguientes etapas: organización (propiedades, colecciones, etiquetas) y registro de cada cambio de la IA.
 
 ## Reglas e instrucciones

@@ -44,6 +44,7 @@ const ALL_TOOLS = [
   'docTrash',
   'dbRead',
   'dbWrite',
+  'organize',
   'webSearch',
   'docCompose',
   'sectionEdit',

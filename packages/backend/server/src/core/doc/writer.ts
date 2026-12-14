@@ -13,6 +13,7 @@ import {
 } from '../../native';
 import { PgWorkspaceDocStorageAdapter } from './adapters/workspace';
 import { mentionedPagesIn, readDatabases } from './database';
+import { foldersDocId, readFolders } from './folders';
 import {
   convertPageLinks,
   linkedPageIds,
@@ -445,6 +446,36 @@ export class DocWriter {
     );
   }
 
+  /** Las páginas del espacio de trabajo (título y si están en la papelera). */
+  async listPages(workspaceId: string) {
+    return listRootDocPages(await this.loadYDoc(workspaceId, workspaceId));
+  }
+
+  /** Las carpetas de la barra lateral; vacío si el espacio no tiene ninguna. */
+  async readFolders(workspaceId: string) {
+    const doc = await this.loadYDoc(
+      workspaceId,
+      foldersDocId(workspaceId),
+      true
+    );
+    return readFolders(doc);
+  }
+
+  /** Edita las carpetas con las funciones de `folders.ts`. */
+  async editFolders<T>(
+    workspaceId: string,
+    edit: (doc: Y.Doc) => T,
+    editorId?: string
+  ): Promise<T> {
+    return await this.editYDoc(
+      workspaceId,
+      foldersDocId(workspaceId),
+      edit,
+      editorId,
+      true
+    );
+  }
+
   /** Las bases de datos del documento, con sus filas. */
   async readDatabases(workspaceId: string, docId: string, maxRows?: number) {
     const doc = await this.loadYDoc(workspaceId, docId);
@@ -523,13 +554,17 @@ export class DocWriter {
     return Buffer.from(Y.encodeStateAsUpdate(doc, before));
   }
 
-  private async loadYDoc(workspaceId: string, docId: string) {
+  private async loadYDoc(
+    workspaceId: string,
+    docId: string,
+    allowMissing = false
+  ) {
     const stored = await this.storage.getDoc(workspaceId, docId);
-    if (!stored?.bin) {
+    if (!stored?.bin && !allowMissing) {
       throw new NotFoundException(`Document ${docId} not found`);
     }
     const doc = new Y.Doc({ guid: docId });
-    Y.applyUpdate(doc, stored.bin);
+    if (stored?.bin) Y.applyUpdate(doc, stored.bin);
     return doc;
   }
 
@@ -537,9 +572,10 @@ export class DocWriter {
     workspaceId: string,
     docId: string,
     edit: (doc: Y.Doc) => T,
-    editorId?: string
+    editorId?: string,
+    allowMissing = false
   ): Promise<T> {
-    const doc = await this.loadYDoc(workspaceId, docId);
+    const doc = await this.loadYDoc(workspaceId, docId, allowMissing);
     const before = Y.encodeStateVector(doc);
     const result = edit(doc);
     const delta = Y.encodeStateAsUpdate(doc, before);
