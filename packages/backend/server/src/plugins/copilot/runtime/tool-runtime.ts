@@ -74,6 +74,7 @@ import {
   createTagListTool,
 } from '../tools';
 import { PromptRuntime } from './prompt-runtime';
+import { recordToolChanges } from './tool-changes';
 
 export type ProviderSpecificToolResolver = (
   toolName: CopilotChatTools,
@@ -372,6 +373,15 @@ export class ToolRuntime {
       }
     }
 
-    return tools;
+    // Kamayuq (#34): queda registro de cada cambio que hace la IA.
+    return recordToolChanges(
+      tools,
+      {
+        workspaceId: options.workspace,
+        userId: options.user,
+        sessionId: options.session,
+      },
+      change => this.models.aiToolChange.create(change)
+    );
   }
 }

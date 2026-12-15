@@ -171,7 +171,7 @@ Solo se listan y se agregan páginas que la persona puede ver y que no están en
 
 Sacarle una etiqueta a una página no la borra del espacio. Una etiqueta se busca por nombre sin distinguir mayúsculas; si no existe, se crea con el color pedido o con uno al azar. El título de la página se sigue cambiando con `doc_update_meta`.
 
-Siguiente etapa: registro de cada cambio de la IA.
+**Registro de cambios** (`runtime/tool-changes.ts`, tabla `ai_tool_changes`). Cada herramienta de escritura (`WRITE_TOOLS`) deja una fila cuando corre: quién la pidió, espacio, sesión, herramienta, sobre qué actuó (`doc_id`, `folder_id`, `collection_id` o `parent_doc_id`), resultado (`success` o `error`), tipo de error (por ejemplo `Tag Update Failed`, sin el mensaje) y duración. No guarda texto: ni el pedido, ni el contenido, ni los nombres. Los tokens de cada pedido ya quedan en `ai_usage_events` con la misma sesión, así que no se duplican. Si guardar el registro falla, la herramienta sigue igual. Reemplaza las tablas `chat_requests` y `acciones` de la base `chasqui`. Una herramienta de escritura nueva se agrega a `WRITE_TOOLS`; el test `tool-changes.spec.ts` falla si un nombre de esa lista no es una herramienta.
 
 ## Reglas e instrucciones
 
@@ -183,7 +183,7 @@ Siguiente etapa: registro de cada cambio de la IA.
 - Las herramientas internas corren en el ciclo de herramientas del servidor (`runtime/tool-runtime.ts`), sobre `DocWriter` y los servicios de documentos y bases de datos. No usan MCP.
 - La IA aplica los cambios **directo**, sin confirmación ni "Aplicar cambio": esos pasos solo existían para que Chasqui identificara a la persona.
 - Lo único que limita lo que puede hacer son **los permisos de la persona** (`PermissionAccess`), que se van a extender más adelante.
-- Queda un registro de cada pedido y de cada cambio: quién, qué, resultado, tokens y tiempos, sin el texto.
+- Queda un registro de cada pedido y de cada cambio, sin el texto: los tokens de cada pedido en `ai_usage_events` y cada cambio (quién, qué, resultado, tiempo) en `ai_tool_changes`.
 
 ## Proveedores
 
