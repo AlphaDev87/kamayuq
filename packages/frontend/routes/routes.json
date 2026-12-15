@@ -11,6 +11,7 @@
         "accounts": "accounts",
         "workspaces": "workspaces",
         "queue": "queue",
+        "accessRequests": "access-requests",
         "ai": "ai",
         "settings": {
           "route": "settings",

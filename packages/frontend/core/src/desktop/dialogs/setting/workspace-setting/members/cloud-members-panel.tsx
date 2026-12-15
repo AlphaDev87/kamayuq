@@ -12,6 +12,7 @@ import {
 } from '@affine/core/modules/permissions';
 import { WorkspaceQuotaService } from '@affine/core/modules/quota';
 import { WorkspaceShareSettingService } from '@affine/core/modules/share-setting';
+import { WorkspaceService } from '@affine/core/modules/workspace';
 import { copyTextToClipboard } from '@affine/core/utils/clipboard';
 import { emailRegex } from '@affine/core/utils/email-regex';
 import type { WorkspaceInviteLinkExpireTime } from '@affine/graphql';
@@ -20,6 +21,7 @@ import { ExportIcon } from '@blocksuite/icons/rc';
 import { useLiveData, useService } from '@toeverything/infra';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { AccessRequestsSection } from './access-requests';
 import { MemberList, MemberListError, MemberListFallback } from './member-list';
 import * as styles from './styles.css';
 
@@ -45,6 +47,7 @@ export const CloudWorkspaceMembersPanel = () => {
   );
   const membersService = useService(WorkspaceMembersService);
   const permissionService = useService(WorkspacePermissionService);
+  const workspaceId = useService(WorkspaceService).workspace.id;
 
   const isOwner = useLiveData(permissionService.permission.isOwner$);
   const isAdmin = useLiveData(permissionService.permission.isAdmin$);
@@ -164,6 +167,10 @@ export const CloudWorkspaceMembersPanel = () => {
           </>
         ) : null}
       </SettingRow>
+
+      {isOwnerOrAdmin ? (
+        <AccessRequestsSection workspaceId={workspaceId} />
+      ) : null}
 
       <div className={styles.membersPanel}>
         <MemberList isOwner={!!isOwner} isAdmin={!!isAdmin} />

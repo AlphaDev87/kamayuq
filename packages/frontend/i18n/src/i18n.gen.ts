@@ -302,6 +302,136 @@ export function useAFFiNEI18N(): {
       */
     ["Invite Members Message"](): string;
     /**
+      * `Approve`
+      */
+    ["com.affine.access-request.approve"](): string;
+    /**
+      * `{{name}} can now choose a password and get in.`
+      */
+    ["com.affine.access-request.approve.done"](options: {
+        readonly name: string;
+    }): string;
+    /**
+      * `Decline`
+      */
+    ["com.affine.access-request.decline"](): string;
+    /**
+      * `Request from {{name}} declined.`
+      */
+    ["com.affine.access-request.decline.done"](options: {
+        readonly name: string;
+    }): string;
+    /**
+      * `Could not complete the action`
+      */
+    ["com.affine.access-request.error"](): string;
+    /**
+      * `Back to sign in`
+      */
+    ["com.affine.access-request.form.back"](): string;
+    /**
+      * `No workspace is accepting access requests right now. Ask an owner to invite you.`
+      */
+    ["com.affine.access-request.form.closed"](): string;
+    /**
+      * `Enter a valid email.`
+      */
+    ["com.affine.access-request.form.error.email"](): string;
+    /**
+      * `The request could not be sent. Try again.`
+      */
+    ["com.affine.access-request.form.error.generic"](): string;
+    /**
+      * `Enter your name.`
+      */
+    ["com.affine.access-request.form.error.name"](): string;
+    /**
+      * `Choose a workspace.`
+      */
+    ["com.affine.access-request.form.error.workspace"](): string;
+    /**
+      * `Full name`
+      */
+    ["com.affine.access-request.form.name"](): string;
+    /**
+      * `Why do you need access? (optional)`
+      */
+    ["com.affine.access-request.form.reason"](): string;
+    /**
+      * `You are requesting access to {{workspace}}.`
+      */
+    ["com.affine.access-request.form.single"](options: {
+        readonly workspace: string;
+    }): string;
+    /**
+      * `Send request`
+      */
+    ["com.affine.access-request.form.submit"](): string;
+    /**
+      * `An owner or admin will review your request and email you.`
+      */
+    ["com.affine.access-request.form.subtitle"](): string;
+    /**
+      * `Request access`
+      */
+    ["com.affine.access-request.form.title"](): string;
+    /**
+      * `Workspace`
+      */
+    ["com.affine.access-request.form.workspace"](): string;
+    /**
+      * `Choose a workspace`
+      */
+    ["com.affine.access-request.form.workspace.placeholder"](): string;
+    /**
+      * `Resend link`
+      */
+    ["com.affine.access-request.resend"](): string;
+    /**
+      * `Link sent again to {{name}}.`
+      */
+    ["com.affine.access-request.resend.done"](options: {
+        readonly name: string;
+    }): string;
+    /**
+      * `We will email you when it is reviewed. If it is approved, the email brings a link to choose your password.`
+      */
+    ["com.affine.access-request.sent.description"](): string;
+    /**
+      * `If you do not see it, check your spam folder.`
+      */
+    ["com.affine.access-request.sent.spam"](): string;
+    /**
+      * `Request sent`
+      */
+    ["com.affine.access-request.sent.title"](): string;
+    /**
+      * `Let people without an account request access to this workspace from the sign-in page. Owners and admins approve each request.`
+      */
+    ["com.affine.access-request.settings.description"](): string;
+    /**
+      * `Access requests`
+      */
+    ["com.affine.access-request.settings.title"](): string;
+    /**
+      * `Don't have an account?`
+      */
+    ["com.affine.access-request.sign-in.hint"](): string;
+    /**
+      * `Request access`
+      */
+    ["com.affine.access-request.sign-in.link"](): string;
+    /**
+      * `Approved, waiting for the password`
+      */
+    ["com.affine.access-request.status.approved"](): string;
+    /**
+      * `Requested {{date}}`
+      */
+    ["com.affine.access-request.status.pending"](options: {
+        readonly date: string;
+    }): string;
+    /**
       * `Insufficient team seat`
       */
     ["insufficient-team-seat"](): string;

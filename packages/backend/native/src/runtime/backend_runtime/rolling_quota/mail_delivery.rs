@@ -140,6 +140,12 @@ mod tests {
       ("CommentMention", MailClass::CollaborationNotice),
       ("TeamWorkspaceExpired", MailClass::WorkspaceLifecycle),
       ("TeamLicense", MailClass::BillingLicense),
+      ("AccessRequestReceived", MailClass::Auth),
+      ("AccessRequestHasAccess", MailClass::Auth),
+      ("AccessRequestApproved", MailClass::Auth),
+      ("AccessRequestReview", MailClass::CollaborationNotice),
+      ("AccessRequestDeclined", MailClass::CollaborationNotice),
+      ("AiProviderIncident", MailClass::CollaborationNotice),
     ] {
       assert_eq!(mail_class(name, &config), Some(class), "{name}");
     }

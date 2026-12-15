@@ -590,6 +590,16 @@ fn default_mail_class_mapping() -> BTreeMap<String, String> {
     ("TeamWorkspaceExpireSoon", "workspace_lifecycle"),
     ("TeamWorkspaceExpired", "workspace_lifecycle"),
     ("TeamLicense", "billing_license"),
+    // Kamayuq (#35): solicitud de acceso. Las que dispara el formulario público
+    // (recibida, "ya tienes acceso") y la que trae el enlace de contraseña van
+    // como auth, con límite por IP de origen.
+    ("AccessRequestReceived", "auth"),
+    ("AccessRequestHasAccess", "auth"),
+    ("AccessRequestApproved", "auth"),
+    ("AccessRequestReview", "collaboration_notice"),
+    ("AccessRequestDeclined", "collaboration_notice"),
+    // Kamayuq (#33): aviso a los admins de rechazos del proveedor de IA.
+    ("AiProviderIncident", "collaboration_notice"),
   ]
   .into_iter()
   .map(|(mail_name, class)| (mail_name.to_string(), class.to_string()))

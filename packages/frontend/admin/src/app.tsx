@@ -32,6 +32,13 @@ export const Workspaces = lazy(
 export const Queue = lazy(
   () => import(/* webpackChunkName: "queue" */ './modules/queue')
 );
+// Kamayuq (#35)
+export const AccessRequests = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "access-requests" */ './modules/access-requests'
+    )
+);
 export const About = lazy(
   () => import(/* webpackChunkName: "about" */ './modules/about')
 );
@@ -123,6 +130,10 @@ export const App = () => {
                     }
                   />
                   <Route path={`${ROUTES.admin.queue}/*`} element={<Queue />} />
+                  <Route
+                    path={ROUTES.admin.accessRequests}
+                    element={<AccessRequests />}
+                  />
                   <Route
                     path={ROUTES.admin.ai}
                     element={
