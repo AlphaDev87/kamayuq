@@ -2,6 +2,7 @@ import { upperFirst } from 'lodash-es';
 import type { ComponentType } from 'react';
 
 import CONFIG_DESCRIPTORS from '../../config.json';
+import { AiRulesInput } from './ai-rules';
 import type { ConfigInputProps } from './config-input-row';
 import { AiProviderIncidents } from './operations/ai-provider-incidents';
 import { AuthSigningKeys } from './operations/auth-signing-keys';
@@ -169,6 +170,12 @@ export const KNOWN_CONFIG_GROUPS = [
         key: 'providers.tasks',
         desc: 'Model for each task. “Automatic” uses the first enabled model that fits the task, in the order of the providers above.',
         input: OrganizationAiTasksInput,
+      },
+      {
+        // Kamayuq (#38)
+        key: 'rules',
+        desc: 'AI rules. Tone, language, vocabulary, what to prioritize and what to avoid. They apply to the chat, actions on selected text and drafts, from the next request on. The built-in instructions (what the AI can do, tools, safety) always take precedence.',
+        input: AiRulesInput,
       },
       {
         key: 'byok.enabled',

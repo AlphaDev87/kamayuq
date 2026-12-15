@@ -371,6 +371,10 @@
       "type": "Object",
       "desc": "The config for the exa web search key."
     },
+    "rules": {
+      "type": "String",
+      "desc": "Rules for the AI written by the administrators (tone, language, vocabulary, what to prioritize and what to avoid). They are added after the built-in instructions, which take precedence."
+    },
     "storage": {
       "type": "Object",
       "desc": "The config for the storage provider."
