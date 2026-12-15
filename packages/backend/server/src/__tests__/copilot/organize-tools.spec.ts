@@ -11,6 +11,15 @@ const options = { user: 'u1', workspace: 'w1' } as any;
 
 function setup(workspace: string[], docs: Record<string, string[]>) {
   const folders = new Y.Doc();
+  const root = new Y.Doc();
+  const pageList = new Y.Array<Y.Map<unknown>>();
+  for (const id of ['a', 'b', 'secret', 'old']) {
+    const page = new Y.Map<unknown>();
+    page.set('id', id);
+    pageList.push([page]);
+  }
+  root.getMap('meta').set('pages', pageList);
+  const icons = new Y.Doc();
   const ac = {
     user: () => ({
       workspace: () => ({
@@ -32,6 +41,11 @@ function setup(workspace: string[], docs: Record<string, string[]>) {
       (await import('../../core/doc/folders')).readFolders(folders),
     editFolders: async (_ws: string, edit: (doc: Y.Doc) => unknown) =>
       edit(folders),
+    readWorkspaceRoot: async () => root,
+    editWorkspaceRoot: async (_ws: string, edit: (doc: Y.Doc) => unknown) =>
+      edit(root),
+    editExplorerIcons: async (_ws: string, edit: (doc: Y.Doc) => unknown) =>
+      edit(icons),
   };
   const models = {
     doc: {
@@ -80,4 +94,64 @@ test('recent pages are the visible ones, newest first', async t => {
     ['Borrador', 'Acta'],
     'no hidden, trashed or internal documents'
   );
+});
+
+const editor = {
+  a: ['Doc.Read', 'Doc.Update'],
+  b: ['Doc.Read'],
+  old: ['Doc.Read', 'Doc.Update'],
+};
+
+test('tagging a page needs permission to edit it', async t => {
+  const organize = setup(['Workspace.Organize.Read'], editor);
+  const tagged: any = await organize.tagDoc(options, 'a', ['Urgente'], []);
+  t.like(tagged, { success: true, created: ['Urgente'] });
+
+  const readOnly: any = await organize.tagDoc(options, 'b', ['Urgente'], []);
+  t.regex(readOnly.message, /cannot edit this page/);
+  const trashed: any = await organize.tagDoc(options, 'old', ['Urgente'], []);
+  t.regex(trashed.message, /in the trash/);
+  const hidden: any = await organize.tagDoc(options, 'secret', ['x'], []);
+  t.regex(hidden.message, /cannot be seen/);
+
+  const listed: any = await organize.tags(options);
+  t.deepEqual(listed.tags[0].pages, [{ doc_id: 'a', title: 'Acta' }]);
+});
+
+test('collections hold only visible pages and need workspace write access', async t => {
+  const reading = setup(['Workspace.Organize.Read'], editor);
+  const refused: any = await reading.createCollection(options, 'Proyecto', []);
+  t.regex(refused.message, /cannot organize/);
+
+  const organize = setup(['Workspace.Sync', 'Workspace.Organize.Read'], editor);
+  const hidden: any = await organize.createCollection(options, 'Proyecto', [
+    'a',
+    'secret',
+  ]);
+  t.regex(hidden.message, /secret\. Nothing was changed/);
+
+  const created: any = await organize.createCollection(options, 'Proyecto', [
+    'a',
+  ]);
+  t.like(created, { success: true, name: 'Proyecto', added: 1 });
+  const listed: any = await organize.collections(options);
+  t.deepEqual(listed.collections[0].pages, [{ doc_id: 'a', title: 'Acta' }]);
+
+  const missing: any = await organize.deleteCollection(options, 'nope');
+  t.regex(
+    missing.message,
+    /not found\. Use collection_list.*Nothing was changed/
+  );
+});
+
+test('a page icon needs permission to edit the page', async t => {
+  const organize = setup([], editor);
+  t.like(await organize.setIcon(options, 'a', '📘'), {
+    success: true,
+    icon: '📘',
+  });
+  const refused: any = await organize.setIcon(options, 'b', '📘');
+  t.regex(refused.message, /cannot edit this page/);
+  const invalid: any = await organize.setIcon(options, 'a', 'libro');
+  t.regex(invalid.message, /single emoji.*Nothing was changed/);
 });

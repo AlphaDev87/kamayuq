@@ -51,6 +51,68 @@
     "required": ["title", "userPrompt"],
     "additionalProperties": false
   },
+  "collection_create": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "The collection name"
+      },
+      "doc_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Page doc_ids (from doc_search, doc_list_recent or doc_read)"
+      }
+    },
+    "required": ["name"],
+    "additionalProperties": false
+  },
+  "collection_delete": {
+    "type": "object",
+    "properties": {
+      "collection_id": {
+        "type": "string",
+        "description": "The collection_id (from collection_list or collection_create)"
+      }
+    },
+    "required": ["collection_id"],
+    "additionalProperties": false
+  },
+  "collection_list": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "collection_update": {
+    "type": "object",
+    "properties": {
+      "collection_id": {
+        "type": "string",
+        "description": "The collection_id (from collection_list or collection_create)"
+      },
+      "rename_to": {
+        "type": "string"
+      },
+      "add_doc_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Page doc_ids (from doc_search, doc_list_recent or doc_read)"
+      },
+      "remove_doc_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Page doc_ids (from doc_search, doc_list_recent or doc_read)"
+      }
+    },
+    "required": ["collection_id"],
+    "additionalProperties": false
+  },
   "conversation_summary": {
     "type": "object",
     "properties": {
@@ -685,6 +747,21 @@
     "required": ["doc_id", "search", "replacement"],
     "additionalProperties": false
   },
+  "doc_icon_update": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The page doc_id (from doc_search, doc_list_recent or doc_read)"
+      },
+      "emoji": {
+        "type": ["string", "null"],
+        "description": "A single emoji, for example \"📘\"; null removes the icon"
+      }
+    },
+    "required": ["doc_id", "emoji"],
+    "additionalProperties": false
+  },
   "doc_list_recent": {
     "type": "object",
     "properties": {
@@ -775,6 +852,46 @@
       }
     },
     "required": ["query"],
+    "additionalProperties": false
+  },
+  "doc_tags_update": {
+    "type": "object",
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "The page doc_id (from doc_search, doc_list_recent or doc_read)"
+      },
+      "add": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Tag names to add"
+      },
+      "remove": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Tag names to remove"
+      },
+      "color": {
+        "type": "string",
+        "enum": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "teal",
+          "blue",
+          "purple",
+          "pink",
+          "gray"
+        ],
+        "description": "Color for the tags this call creates; omit for a random one"
+      }
+    },
+    "required": ["doc_id"],
     "additionalProperties": false
   },
   "doc_trash": {
@@ -977,6 +1094,11 @@
       }
     },
     "required": ["section", "instructions", "document"],
+    "additionalProperties": false
+  },
+  "tag_list": {
+    "type": "object",
+    "properties": {},
     "additionalProperties": false
   },
   "web_crawl_exa": {
