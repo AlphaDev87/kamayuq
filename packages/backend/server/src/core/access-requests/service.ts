@@ -178,8 +178,9 @@ export class AccessRequestService {
           email: request.email,
           reason: request.reason,
           url: workspaceReviewers.has(to)
-            ? this.url.link(`/workspace/${request.workspaceId}/all`, {
-                accessRequests: '1',
+            ? this.url.link(`/workspace/${request.workspaceId}/settings`, {
+                tab: 'workspace:members',
+                scrollAnchor: 'access-requests',
               })
             : this.url.link('/admin/access-requests'),
         },
