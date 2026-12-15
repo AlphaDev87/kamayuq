@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { pretty } from '@react-email/render';
 import test from 'ava';
 
@@ -12,6 +14,22 @@ test('should render emails', async t => {
     const content = await render();
     t.snapshot(await pretty(content.html), content.subject);
   }
+});
+
+// Kamayuq: el servidor nativo descarta en silencio los mails sin clase
+// (`unmapped_mail_name`). Cada mail nuevo tiene que estar en ese mapeo.
+test('every mail has a delivery class in the native runtime', t => {
+  const config = readFileSync(
+    new URL('../../../native/src/runtime/config.rs', import.meta.url),
+    'utf8'
+  );
+  const mapped = new Set(
+    [...config.matchAll(/^\s*\("(\w+)", "\w+"\),$/gm)].map(match => match[1])
+  );
+  const missing = Object.keys(Renderers).filter(
+    name => name !== 'TestMail' && !mapped.has(name)
+  );
+  t.deepEqual(missing, []);
 });
 
 test('should render mention email with empty doc title', async t => {
