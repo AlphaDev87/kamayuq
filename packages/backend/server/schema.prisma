@@ -192,6 +192,7 @@ model Workspace {
   ignoredDocs                AiWorkspaceIgnoredDocs[]
   byokConfigs                AiWorkspaceByokConfig[]
   aiUsageEvents              AiUsageEvent[]
+  aiToolChanges           AiToolChange[]
   comments                   Comment[]
   commentAttachments         CommentAttachment[]
   workspaceCalendars         WorkspaceCalendar[]
@@ -918,6 +919,33 @@ model AiProviderIncident {
   @@index([occurredAt])
   @@index([provider, kind])
   @@map("ai_provider_incidents")
+}
+
+/// kamayuq (#34): registro de cada cambio que hizo la IA en un espacio de
+/// trabajo: quién lo pidió, qué herramienta corrió, sobre qué, el resultado y
+/// cuánto tardó. No guarda texto. Los tokens de cada pedido están en
+/// `ai_usage_events`, con la misma sesión.
+model AiToolChange {
+  id          String   @id @default(uuid()) @db.VarChar
+  workspaceId String   @map("workspace_id") @db.VarChar
+  userId      String   @map("user_id") @db.VarChar
+  sessionId   String?  @map("session_id") @db.VarChar
+  tool        String   @db.VarChar
+  /// La página, carpeta o colección sobre la que actuó, si la herramienta la nombra.
+  targetId    String?  @map("target_id") @db.VarChar
+  /// success o error
+  status      String   @db.VarChar
+  /// Tipo de error (por ejemplo "Tag Update Failed"), sin el mensaje.
+  error       String?  @db.VarChar
+  durationMs  Int      @map("duration_ms")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt])
+  @@index([userId, createdAt])
+  @@index([sessionId])
+  @@map("ai_tool_changes")
 }
 
 enum AiJobStatus {

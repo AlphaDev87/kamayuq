@@ -8,6 +8,7 @@ import { ModuleRef } from '@nestjs/core';
 
 import { ApplyType } from '../base';
 import { AiProviderIncidentModel } from './ai-provider-incident';
+import { AiToolChangeModel } from './ai-tool-change';
 import { AuthSessionModel } from './auth-session';
 import { BlobModel } from './blob';
 import { CalendarAccountModel } from './calendar-account';
@@ -76,6 +77,7 @@ const MODELS = {
   copilotSession: CopilotSessionModel,
   copilotUsage: CopilotUsageModel,
   aiProviderIncident: AiProviderIncidentModel,
+  aiToolChange: AiToolChangeModel,
   copilotTranscriptTask: CopilotTranscriptTaskModel,
   copilotActionRun: CopilotActionRunModel,
   copilotWorkspace: CopilotWorkspaceConfigModel,
@@ -144,6 +146,7 @@ const ModelsSymbolProvider: ExistingProvider = {
 export class ModelsModule {}
 
 export * from './ai-provider-incident';
+export * from './ai-tool-change';
 export * from './auth-session';
 export * from './blob';
 export * from './calendar-account';
