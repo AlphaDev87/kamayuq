@@ -87,7 +87,7 @@ export const EditorChatPanel = ({
     () => new NotificationServiceImpl(closeConfirmModal, openConfirmModal),
     [closeConfirmModal, openConfirmModal]
   );
-  const specs = useAISpecs();
+  const [specs, specPortals] = useAISpecs();
 
   const {
     docDisplayConfig,
@@ -514,6 +514,7 @@ export const EditorChatPanel = ({
           <div className={styles.content} ref={onChatContainerRef} />
         </div>
       )}
+      {specPortals}
     </div>
   );
 };

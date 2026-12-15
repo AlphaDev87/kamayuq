@@ -154,7 +154,7 @@ export const Component = () => {
       ),
     [confirmModal.closeConfirmModal, confirmModal.openConfirmModal]
   );
-  const specs = useAISpecs();
+  const [specs, specPortals] = useAISpecs();
   const mockStd = useMockStd();
 
   const deleteSession = useCallback(
@@ -305,6 +305,7 @@ export const Component = () => {
       </ViewHeader>
       <ViewBody>
         <div className={styles.chatRoot} ref={onChatContainerRef} />
+        {specPortals}
       </ViewBody>
     </>
   );

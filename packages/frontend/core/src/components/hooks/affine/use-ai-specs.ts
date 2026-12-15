@@ -3,15 +3,18 @@ import { getViewManager } from '@affine/core/blocksuite/manager/view';
 import { FeatureFlagService } from '@affine/core/modules/feature-flag';
 import { WorkspaceService } from '@affine/core/modules/workspace';
 import { useFramework, useLiveData, useServices } from '@toeverything/infra';
-import { useMemo } from 'react';
+import { createElement, Fragment, useMemo } from 'react';
 
 import { useEnableAI } from './use-enable-ai';
 
+// Kamayuq (#34): las menciones a páginas de las respuestas las dibuja React con
+// `reactToLit`. Esos portales se tienen que montar en la pantalla del chat: si
+// no, la mención queda vacía (sin ícono ni título) y no se puede hacer clic.
 export const useAISpecs = () => {
   const framework = useFramework();
   const enableAI = useEnableAI();
   const confirmModal = useConfirmModal();
-  const [reactToLit, _portals] = useLitPortalFactory();
+  const [reactToLit, portals] = useLitPortalFactory();
 
   const { workspaceService, featureFlagService } = useServices({
     WorkspaceService,
@@ -57,5 +60,15 @@ export const useAISpecs = () => {
     confirmModal,
   ]);
 
-  return specs;
+  const portalNodes = useMemo(
+    () =>
+      createElement(
+        Fragment,
+        null,
+        portals.map(p => createElement(Fragment, { key: p.id }, p.portal))
+      ),
+    [portals]
+  );
+
+  return [specs, portalNodes] as const;
 };
