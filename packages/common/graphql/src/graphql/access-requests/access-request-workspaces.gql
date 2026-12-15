@@ -1,0 +1,6 @@
+query accessRequestWorkspaces {
+  accessRequestWorkspaces {
+    id
+    name
+  }
+}

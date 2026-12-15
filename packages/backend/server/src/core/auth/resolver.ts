@@ -16,6 +16,7 @@ import {
   EmailAlreadyUsed,
   EmailTokenNotFound,
   EmailVerificationRequired,
+  EventBus,
   InvalidEmailToken,
   LinkExpired,
   SameEmailProvided,
@@ -53,7 +54,8 @@ export class AuthResolver {
     private readonly url: URLHelper,
     private readonly auth: AuthService,
     private readonly models: Models,
-    private readonly config: Config
+    private readonly config: Config,
+    private readonly event: EventBus
   ) {}
 
   private mailMetadata(
@@ -123,6 +125,8 @@ export class AuthResolver {
     }
 
     await this.auth.changePasswordAndRevokeSessions(userId, newPassword);
+    // Kamayuq (#35): quien entró por una solicitud de acceso completa su alta.
+    await this.event.emitAsync('user.password.setByToken', { userId });
 
     return true;
   }
