@@ -9,7 +9,10 @@ import { OAuth } from '@affine/core/components/affine/auth/oauth';
 import { useAsyncCallback } from '@affine/core/components/hooks/affine-async-hooks';
 import { AuthService, ServerService } from '@affine/core/modules/cloud';
 import type { AuthSessionStatus } from '@affine/core/modules/cloud/entities/session';
-import { ServerDeploymentType } from '@affine/graphql';
+import {
+  accessRequestWorkspacesQuery,
+  ServerDeploymentType,
+} from '@affine/graphql';
 import { useI18n } from '@affine/i18n';
 import {
   ArrowRightBigIcon,
@@ -69,6 +72,22 @@ export const SignInStep = ({
   const [isValidEmail, setIsValidEmail] = useState(true);
 
   const loginStatus = useLiveData(authService.session.status$);
+
+  // Kamayuq (#35): si algún espacio acepta solicitudes, se ofrece pedir acceso.
+  const [canRequestAccess, setCanRequestAccess] = useState(false);
+  useEffect(() => {
+    if (BUILD_CONFIG.isNative) return;
+    let cancelled = false;
+    serverService.server
+      .gql({ query: accessRequestWorkspacesQuery })
+      .then(({ accessRequestWorkspaces }) => {
+        if (!cancelled) setCanRequestAccess(accessRequestWorkspaces.length > 0);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [serverService]);
 
   useEffect(() => {
     if (loginStatus === 'authenticated') {
@@ -193,6 +212,15 @@ export const SignInStep = ({
             {t['com.affine.auth.sign.email.continue']()}
           </Button>
         </form>
+
+        {canRequestAccess ? (
+          <div className={style.requestAccess}>
+            {t['com.affine.access-request.sign-in.hint']()}{' '}
+            <a href="/request-access" data-testid="request-access-link">
+              {t['com.affine.access-request.sign-in.link']()}
+            </a>
+          </div>
+        ) : null}
 
         {!isSelfhosted && (
           <>

@@ -22,6 +22,13 @@ El registro de kamayuq está cerrado. Una persona sin cuenta pide entrar a un es
 
 Estados: `pending` → `approved` → `completed`, o `pending` → `declined`. Cada cambio se condiciona al estado anterior, así dos clics a la vez no aprueban dos veces.
 
+## Pantallas
+
+- **Formulario público** `/request-access`: nombre, correo, motivo y espacio (con un solo espacio abierto no hay selector). Muestra el captcha si el servidor lo pide. Sin espacios abiertos, avisa que no se reciben solicitudes.
+- **Inicio de sesión**: debajo del formulario aparece "¿No tienes cuenta? Solicita acceso", solo en la web y solo si algún espacio está abierto.
+- **Configuración del espacio → Miembros** (dueños y administradores): interruptor para recibir solicitudes y lista de las pendientes y aprobadas, con Aprobar, Rechazar y Reenviar enlace. El aviso por mail abre esta sección.
+- **Panel de admin → Access requests** (`/admin/access-requests`): todas las solicitudes del servidor, con filtro Abiertas / Pendientes / Todas.
+
 ## Piezas
 
 - Tabla `access_requests` y columna `workspaces.enable_access_requests` (migración `20261216000000_kamayuq_access_requests`).
@@ -29,6 +36,7 @@ Estados: `pending` → `approved` → `completed`, o `pending` → `declined`. C
 - Mails en `packages/backend/server/src/mails/access/`: recibida, aviso a quienes aprueban, aprobada, rechazada y "ya tienes acceso".
 - Operaciones del cliente en `packages/common/graphql/src/graphql/access-requests/`.
 - Test: `__tests__/e2e/workspace/access-requests.spec.ts`.
+- Frontend: `desktop/pages/auth/request-access/`, `components/sign-in/sign-in.tsx`, `desktop/dialogs/setting/workspace-setting/members/access-requests.tsx` y `admin/src/modules/access-requests/`.
 
 ## En el corte a producción (#37)
 

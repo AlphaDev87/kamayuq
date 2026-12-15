@@ -159,3 +159,61 @@ export const confirmInputContainer = style({
 export const importButton = style({
   padding: '4px 8px',
 });
+
+// Kamayuq (#35): solicitudes de acceso.
+export const accessRequestList = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+  margin: '8px 0 24px',
+});
+
+export const accessRequestItem = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '12px',
+  padding: '12px',
+  borderRadius: '8px',
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  background: cssVarV2('layer/background/primary'),
+});
+
+export const accessRequestInfo = style({
+  flex: 1,
+  minWidth: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2px',
+});
+
+export const accessRequestName = style({
+  fontSize: cssVar('fontSm'),
+  fontWeight: 600,
+  color: cssVarV2('text/primary'),
+});
+
+export const accessRequestEmail = style({
+  fontWeight: 400,
+  color: cssVarV2('text/secondary'),
+});
+
+export const accessRequestReason = style({
+  fontSize: cssVar('fontXs'),
+  color: cssVarV2('text/primary'),
+  whiteSpace: 'pre-wrap',
+});
+
+export const accessRequestMeta = style({
+  fontSize: cssVar('fontXs'),
+  color: cssVarV2('text/secondary'),
+});
+
+export const accessRequestActions = style({
+  display: 'flex',
+  gap: '8px',
+  flexShrink: 0,
+});
+
+export const accessRequestSection = style({
+  marginBottom: '16px',
+});

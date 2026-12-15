@@ -5,6 +5,7 @@ import {
   BarChart3Icon,
   LayoutDashboardIcon,
   ListChecksIcon,
+  UserPlusIcon,
 } from 'lucide-react';
 
 import { NavItem } from './nav-item';
@@ -56,6 +57,13 @@ export function Nav({ isCollapsed = false }: NavProps) {
           to={ROUTES.admin.queue}
           icon={<ListChecksIcon size={18} />}
           label="Queue"
+          isCollapsed={isCollapsed}
+        />
+        {/* Kamayuq (#35) */}
+        <NavItem
+          to={ROUTES.admin.accessRequests}
+          icon={<UserPlusIcon size={18} />}
+          label="Access requests"
           isCollapsed={isCollapsed}
         />
         <SettingsItem isCollapsed={isCollapsed} />
