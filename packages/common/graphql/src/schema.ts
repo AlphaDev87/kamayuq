@@ -37,6 +37,26 @@ export interface Scalars {
   Upload: { input: File; output: File };
 }
 
+export interface AccessRequestType {
+  __typename?: 'AccessRequestType';
+  createdAt: Scalars['DateTime']['output'];
+  decidedAt: Maybe<Scalars['DateTime']['output']>;
+  email: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  reason: Maybe<Scalars['String']['output']>;
+  /** pending, approved, completed or declined */
+  status: Scalars['String']['output'];
+  workspaceId: Scalars['String']['output'];
+  workspaceName: Scalars['String']['output'];
+}
+
+export interface AccessRequestWorkspaceType {
+  __typename?: 'AccessRequestWorkspaceType';
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+}
+
 export interface AdminAllSharedLink {
   __typename?: 'AdminAllSharedLink';
   docId: Scalars['String']['output'];
@@ -1685,6 +1705,7 @@ export interface Mutation {
   addWorkspaceArtifact: CopilotWorkspaceArtifact;
   /** Update workspace flags for admin */
   adminUpdateWorkspace: Maybe<AdminWorkspace>;
+  approveAccessRequest: Scalars['Boolean']['output'];
   approveMember: Scalars['Boolean']['output'];
   /** Ban an user */
   banUser: UserType;
@@ -1715,6 +1736,7 @@ export interface Mutation {
   createWorkspace: WorkspaceType;
   createWorkspaceByokLocalLease: CreateWorkspaceByokLocalLeaseResultType;
   createWorkspaceByokProfile: WorkspaceByokProfileType;
+  declineAccessRequest: Scalars['Boolean']['output'];
   deleteAccount: DeleteAccount;
   deleteAuthSigningKey: Array<AuthSigningKeyType>;
   deleteBlob: Scalars['Boolean']['output'];
@@ -1755,6 +1777,10 @@ export interface Mutation {
   removeWorkspaceArtifact: Scalars['Boolean']['output'];
   reorderWorkspaceByokProfiles: Array<WorkspaceByokProfileType>;
   replaceWorkspaceByokProfile: WorkspaceByokProfileType;
+  /** Ask for access to a workspace. Always answers the same, so it does not reveal who has an account. */
+  requestAccess: Scalars['Boolean']['output'];
+  /** Send again the link to choose a password (a new one) */
+  resendAccessRequest: Scalars['Boolean']['output'];
   /** Resolve a comment or not */
   resolveComment: Scalars['Boolean']['output'];
   retryTranscriptTask: Maybe<TranscriptionResultType>;
@@ -1825,6 +1851,10 @@ export interface MutationAddWorkspaceArtifactArgs {
 
 export interface MutationAdminUpdateWorkspaceArgs {
   input: AdminUpdateWorkspaceInput;
+}
+
+export interface MutationApproveAccessRequestArgs {
+  id: Scalars['String']['input'];
 }
 
 export interface MutationApproveMemberArgs {
@@ -1913,6 +1943,10 @@ export interface MutationCreateWorkspaceByokLocalLeaseArgs {
 
 export interface MutationCreateWorkspaceByokProfileArgs {
   input: CreateWorkspaceByokProfileInput;
+}
+
+export interface MutationDeclineAccessRequestArgs {
+  id: Scalars['String']['input'];
 }
 
 export interface MutationDeleteAuthSigningKeyArgs {
@@ -2031,6 +2065,14 @@ export interface MutationReorderWorkspaceByokProfilesArgs {
 
 export interface MutationReplaceWorkspaceByokProfileArgs {
   input: ReplaceWorkspaceByokProfileInput;
+}
+
+export interface MutationRequestAccessArgs {
+  input: RequestAccessInput;
+}
+
+export interface MutationResendAccessRequestArgs {
+  id: Scalars['String']['input'];
 }
 
 export interface MutationResolveCommentArgs {
@@ -2428,6 +2470,10 @@ export interface PublicUserType {
 
 export interface Query {
   __typename?: 'Query';
+  /** Workspaces that accept access requests */
+  accessRequestWorkspaces: Array<AccessRequestWorkspaceType>;
+  /** Access requests of a workspace (owners and admins), or of every workspace (server admins) */
+  accessRequests: Array<AccessRequestType>;
   /** List all shared links across workspaces for admin panel */
   adminAllSharedLinks: PaginatedAdminAllSharedLink;
   /** Get aggregated dashboard metrics for admin panel */
@@ -2479,6 +2525,11 @@ export interface Query {
   workspaceRolePermissions: WorkspaceRolePermissions;
   /** Get all accessible workspaces for current user */
   workspaces: Array<WorkspaceType>;
+}
+
+export interface QueryAccessRequestsArgs {
+  status?: InputMaybe<Array<Scalars['String']['input']>>;
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
 export interface QueryAdminAllSharedLinksArgs {
@@ -2633,6 +2684,13 @@ export interface ReplyObjectType {
 export interface ReplyUpdateInput {
   content: Scalars['JSONObject']['input'];
   id: Scalars['ID']['input'];
+}
+
+export interface RequestAccessInput {
+  email: Scalars['String']['input'];
+  name: Scalars['String']['input'];
+  reason?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
 }
 
 export interface ResponseTooLargeErrorDataType {
@@ -3009,6 +3067,8 @@ export interface UpdateWorkspaceCalendarsInput {
 }
 
 export interface UpdateWorkspaceInput {
+  /** The workspace is listed in the public form to request access */
+  enableAccessRequests?: InputMaybe<Scalars['Boolean']['input']>;
   /** Enable AI */
   enableAi?: InputMaybe<Scalars['Boolean']['input']>;
   /** Enable doc embedding */
@@ -3423,6 +3483,8 @@ export interface WorkspaceType {
   doc: DocType;
   docs: PaginatedDocType;
   embedding: CopilotWorkspaceConfig;
+  /** The workspace is listed in the public form to request access */
+  enableAccessRequests: Scalars['Boolean']['output'];
   /** Enable AI */
   enableAi: Scalars['Boolean']['output'];
   /** Enable doc embedding */
@@ -3546,6 +3608,97 @@ export interface TokenType {
   sessionToken: Maybe<Scalars['String']['output']>;
   token: Scalars['String']['output'];
 }
+
+export type AccessRequestWorkspacesQueryVariables = Exact<{
+  [key: string]: never;
+}>;
+
+export type AccessRequestWorkspacesQuery = {
+  __typename?: 'Query';
+  accessRequestWorkspaces: Array<{
+    __typename?: 'AccessRequestWorkspaceType';
+    id: string;
+    name: string;
+  }>;
+};
+
+export type AccessRequestsQueryVariables = Exact<{
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<
+    Array<Scalars['String']['input']> | Scalars['String']['input']
+  >;
+}>;
+
+export type AccessRequestsQuery = {
+  __typename?: 'Query';
+  accessRequests: Array<{
+    __typename?: 'AccessRequestType';
+    id: string;
+    workspaceId: string;
+    workspaceName: string;
+    email: string;
+    name: string;
+    reason: string | null;
+    status: string;
+    createdAt: string;
+    decidedAt: string | null;
+  }>;
+};
+
+export type ApproveAccessRequestMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type ApproveAccessRequestMutation = {
+  __typename?: 'Mutation';
+  approveAccessRequest: boolean;
+};
+
+export type DeclineAccessRequestMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type DeclineAccessRequestMutation = {
+  __typename?: 'Mutation';
+  declineAccessRequest: boolean;
+};
+
+export type RequestAccessMutationVariables = Exact<{
+  input: RequestAccessInput;
+}>;
+
+export type RequestAccessMutation = {
+  __typename?: 'Mutation';
+  requestAccess: boolean;
+};
+
+export type ResendAccessRequestMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type ResendAccessRequestMutation = {
+  __typename?: 'Mutation';
+  resendAccessRequest: boolean;
+};
+
+export type GetWorkspaceAccessRequestsConfigQueryVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type GetWorkspaceAccessRequestsConfigQuery = {
+  __typename?: 'Query';
+  workspace: { __typename?: 'WorkspaceType'; enableAccessRequests: boolean };
+};
+
+export type SetEnableAccessRequestsMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  enableAccessRequests: Scalars['Boolean']['input'];
+}>;
+
+export type SetEnableAccessRequestsMutation = {
+  __typename?: 'Mutation';
+  updateWorkspace: { __typename?: 'WorkspaceType'; id: string };
+};
 
 export type AdminAllSharedLinksQueryVariables = Exact<{
   pagination: PaginationInput;
@@ -7358,6 +7511,21 @@ export type GrantWorkspaceTeamMemberMutation = {
 
 export type Queries =
   | {
+      name: 'accessRequestWorkspacesQuery';
+      variables: AccessRequestWorkspacesQueryVariables;
+      response: AccessRequestWorkspacesQuery;
+    }
+  | {
+      name: 'accessRequestsQuery';
+      variables: AccessRequestsQueryVariables;
+      response: AccessRequestsQuery;
+    }
+  | {
+      name: 'getWorkspaceAccessRequestsConfigQuery';
+      variables: GetWorkspaceAccessRequestsConfigQueryVariables;
+      response: GetWorkspaceAccessRequestsConfigQuery;
+    }
+  | {
       name: 'adminAllSharedLinksQuery';
       variables: AdminAllSharedLinksQueryVariables;
       response: AdminAllSharedLinksQuery;
@@ -7709,6 +7877,31 @@ export type Queries =
     };
 
 export type Mutations =
+  | {
+      name: 'approveAccessRequestMutation';
+      variables: ApproveAccessRequestMutationVariables;
+      response: ApproveAccessRequestMutation;
+    }
+  | {
+      name: 'declineAccessRequestMutation';
+      variables: DeclineAccessRequestMutationVariables;
+      response: DeclineAccessRequestMutation;
+    }
+  | {
+      name: 'requestAccessMutation';
+      variables: RequestAccessMutationVariables;
+      response: RequestAccessMutation;
+    }
+  | {
+      name: 'resendAccessRequestMutation';
+      variables: ResendAccessRequestMutationVariables;
+      response: ResendAccessRequestMutation;
+    }
+  | {
+      name: 'setEnableAccessRequestsMutation';
+      variables: SetEnableAccessRequestsMutationVariables;
+      response: SetEnableAccessRequestsMutation;
+    }
   | {
       name: 'adminUpdateWorkspaceMutation';
       variables: AdminUpdateWorkspaceMutationVariables;

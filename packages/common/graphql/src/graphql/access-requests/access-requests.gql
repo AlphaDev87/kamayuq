@@ -1,0 +1,13 @@
+query accessRequests($workspaceId: String, $status: [String!]) {
+  accessRequests(workspaceId: $workspaceId, status: $status) {
+    id
+    workspaceId
+    workspaceName
+    email
+    name
+    reason
+    status
+    createdAt
+    decidedAt
+  }
+}

@@ -132,6 +132,87 @@ export const passwordLimitsFragment = `fragment PasswordLimits on PasswordLimits
   minLength
   maxLength
 }`;
+export const accessRequestWorkspacesQuery = {
+  id: 'accessRequestWorkspacesQuery' as const,
+  op: 'accessRequestWorkspaces',
+  query: `query accessRequestWorkspaces {
+  accessRequestWorkspaces {
+    id
+    name
+  }
+}`,
+};
+
+export const accessRequestsQuery = {
+  id: 'accessRequestsQuery' as const,
+  op: 'accessRequests',
+  query: `query accessRequests($workspaceId: String, $status: [String!]) {
+  accessRequests(workspaceId: $workspaceId, status: $status) {
+    id
+    workspaceId
+    workspaceName
+    email
+    name
+    reason
+    status
+    createdAt
+    decidedAt
+  }
+}`,
+};
+
+export const approveAccessRequestMutation = {
+  id: 'approveAccessRequestMutation' as const,
+  op: 'approveAccessRequest',
+  query: `mutation approveAccessRequest($id: String!) {
+  approveAccessRequest(id: $id)
+}`,
+};
+
+export const declineAccessRequestMutation = {
+  id: 'declineAccessRequestMutation' as const,
+  op: 'declineAccessRequest',
+  query: `mutation declineAccessRequest($id: String!) {
+  declineAccessRequest(id: $id)
+}`,
+};
+
+export const requestAccessMutation = {
+  id: 'requestAccessMutation' as const,
+  op: 'requestAccess',
+  query: `mutation requestAccess($input: RequestAccessInput!) {
+  requestAccess(input: $input)
+}`,
+};
+
+export const resendAccessRequestMutation = {
+  id: 'resendAccessRequestMutation' as const,
+  op: 'resendAccessRequest',
+  query: `mutation resendAccessRequest($id: String!) {
+  resendAccessRequest(id: $id)
+}`,
+};
+
+export const getWorkspaceAccessRequestsConfigQuery = {
+  id: 'getWorkspaceAccessRequestsConfigQuery' as const,
+  op: 'getWorkspaceAccessRequestsConfig',
+  query: `query getWorkspaceAccessRequestsConfig($id: String!) {
+  workspace(id: $id) {
+    enableAccessRequests
+  }
+}`,
+};
+
+export const setEnableAccessRequestsMutation = {
+  id: 'setEnableAccessRequestsMutation' as const,
+  op: 'setEnableAccessRequests',
+  query: `mutation setEnableAccessRequests($id: ID!, $enableAccessRequests: Boolean!) {
+  updateWorkspace(input: {id: $id, enableAccessRequests: $enableAccessRequests}) {
+    id
+  }
+}`,
+};
+
 export const adminAllSharedLinksQuery = {
   id: 'adminAllSharedLinksQuery' as const,
   op: 'adminAllSharedLinks',

@@ -2,6 +2,25 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type AccessRequestType {
+  createdAt: DateTime!
+  decidedAt: DateTime
+  email: String!
+  id: ID!
+  name: String!
+  reason: String
+
+  """pending, approved, completed or declined"""
+  status: String!
+  workspaceId: String!
+  workspaceName: String!
+}
+
+type AccessRequestWorkspaceType {
+  id: ID!
+  name: String!
+}
+
 type AdminAllSharedLink {
   docId: String!
   docUpdatedAt: DateTime
@@ -1498,6 +1517,7 @@ type Mutation {
 
   """Update workspace flags for admin"""
   adminUpdateWorkspace(input: AdminUpdateWorkspaceInput!): AdminWorkspace
+  approveAccessRequest(id: String!): Boolean!
   approveMember(userId: String!, workspaceId: String!): Boolean!
 
   """Ban an user"""
@@ -1533,6 +1553,7 @@ type Mutation {
   createWorkspace(init: Upload): WorkspaceType!
   createWorkspaceByokLocalLease(input: CreateWorkspaceByokLocalLeaseInput!): CreateWorkspaceByokLocalLeaseResultType!
   createWorkspaceByokProfile(input: CreateWorkspaceByokProfileInput!): WorkspaceByokProfileType!
+  declineAccessRequest(id: String!): Boolean!
   deleteAccount: DeleteAccount!
   deleteAuthSigningKey(id: String!): [AuthSigningKeyType!]!
   deleteBlob(hash: String @deprecated(reason: "use parameter [key]"), key: String, permanently: Boolean! = false, workspaceId: String!): Boolean!
@@ -1589,6 +1610,14 @@ type Mutation {
   removeWorkspaceArtifact(artifactId: String!, workspaceId: String!): Boolean!
   reorderWorkspaceByokProfiles(input: ReorderWorkspaceByokProfilesInput!): [WorkspaceByokProfileType!]!
   replaceWorkspaceByokProfile(input: ReplaceWorkspaceByokProfileInput!): WorkspaceByokProfileType!
+
+  """
+  Ask for access to a workspace. Always answers the same, so it does not reveal who has an account.
+  """
+  requestAccess(input: RequestAccessInput!): Boolean!
+
+  """Send again the link to choose a password (a new one)"""
+  resendAccessRequest(id: String!): Boolean!
 
   """Resolve a comment or not"""
   resolveComment(input: CommentResolveInput!): Boolean!
@@ -1868,6 +1897,14 @@ type PublicUserType {
 }
 
 type Query {
+  """Workspaces that accept access requests"""
+  accessRequestWorkspaces: [AccessRequestWorkspaceType!]!
+
+  """
+  Access requests of a workspace (owners and admins), or of every workspace (server admins)
+  """
+  accessRequests(status: [String!], workspaceId: String): [AccessRequestType!]!
+
   """List all shared links across workspaces for admin panel"""
   adminAllSharedLinks(filter: AdminAllSharedLinksFilterInput, pagination: PaginationInput!): PaginatedAdminAllSharedLink!
 
@@ -2020,6 +2057,13 @@ type ReplyObjectType {
 input ReplyUpdateInput {
   content: JSONObject!
   id: ID!
+}
+
+input RequestAccessInput {
+  email: String!
+  name: String!
+  reason: String
+  workspaceId: String!
 }
 
 type ResponseTooLargeErrorDataType {
@@ -2381,6 +2425,9 @@ input UpdateWorkspaceCalendarsInput {
 }
 
 input UpdateWorkspaceInput {
+  """The workspace is listed in the public form to request access"""
+  enableAccessRequests: Boolean
+
   """Enable AI"""
   enableAi: Boolean
 
@@ -2771,6 +2818,9 @@ type WorkspaceType {
   doc(docId: String!): DocType!
   docs(pagination: PaginationInput!): PaginatedDocType!
   embedding: CopilotWorkspaceConfig!
+
+  """The workspace is listed in the public form to request access"""
+  enableAccessRequests: Boolean!
 
   """Enable AI"""
   enableAi: Boolean!

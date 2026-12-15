@@ -1,0 +1,3 @@
+mutation requestAccess($input: RequestAccessInput!) {
+  requestAccess(input: $input)
+}

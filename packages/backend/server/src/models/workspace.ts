@@ -69,6 +69,7 @@ export type UpdateWorkspaceInput = Pick<
   Partial<WorkspaceRecord>,
   | 'enableAi'
   | 'enableDocEmbedding'
+  | 'enableAccessRequests'
   | 'name'
   | 'avatarKey'
   | 'indexed'

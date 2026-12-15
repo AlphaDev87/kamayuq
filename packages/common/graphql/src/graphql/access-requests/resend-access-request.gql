@@ -1,0 +1,3 @@
+mutation resendAccessRequest($id: String!) {
+  resendAccessRequest(id: $id)
+}

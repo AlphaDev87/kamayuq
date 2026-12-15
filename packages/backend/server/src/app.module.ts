@@ -27,6 +27,7 @@ import { PrismaModule } from './base/prisma';
 import { RedisModule } from './base/redis';
 import { RateLimiterModule } from './base/throttler';
 import { WebSocketModule } from './base/websocket';
+import { AccessRequestModule } from './core/access-requests';
 import { AuthModule } from './core/auth';
 import { BackendRuntimeModule } from './core/backend-runtime';
 import { CommentModule } from './core/comment';
@@ -198,7 +199,8 @@ export function buildAppModule(env: Env) {
       OAuthModule,
       CalendarModule,
       CommentModule,
-      QueueDashboardModule
+      QueueDashboardModule,
+      AccessRequestModule
     )
     // doc service and front service
     .useIf(() => env.flavors.doc || env.flavors.front, DocServiceModule)

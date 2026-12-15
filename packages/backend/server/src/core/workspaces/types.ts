@@ -88,6 +88,12 @@ export class WorkspaceType extends WorkspaceFeatureType {
   @Field({ description: 'Enable doc embedding' })
   enableDocEmbedding!: boolean;
 
+  // Kamayuq (#35)
+  @Field({
+    description: 'The workspace is listed in the public form to request access',
+  })
+  enableAccessRequests!: boolean;
+
   @Field(() => [InviteUserType], {
     description: 'Members of workspace',
   })
@@ -139,6 +145,7 @@ export class UpdateWorkspaceInput extends PickType(
     'enableSharing',
     'enableUrlPreview',
     'enableDocEmbedding',
+    'enableAccessRequests',
   ],
   InputType
 ) {

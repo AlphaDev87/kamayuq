@@ -175,16 +175,18 @@ model MagicLinkOtp {
 
 model Workspace {
   // NOTE: manually set this column type to identity in migration file
-  sid                 Int      @unique @default(autoincrement())
-  id                  String   @id @default(uuid()) @db.VarChar
-  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  sid                  Int      @unique @default(autoincrement())
+  id                   String   @id @default(uuid()) @db.VarChar
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   // workspace level feature flags
-  enableAi            Boolean  @default(true) @map("enable_ai")
-  enableDocEmbedding  Boolean  @default(true) @map("enable_doc_embedding")
-  name                String?  @db.VarChar
-  avatarKey           String?  @map("avatar_key") @db.VarChar
-  indexed             Boolean  @default(false)
-  lastCheckEmbeddings DateTime @default("1970-01-01T00:00:00-00:00") @map("last_check_embeddings") @db.Timestamptz(3)
+  enableAi             Boolean  @default(true) @map("enable_ai")
+  enableDocEmbedding   Boolean  @default(true) @map("enable_doc_embedding")
+  /// kamayuq (#35): el espacio aparece en el formulario público de solicitud de acceso.
+  enableAccessRequests Boolean  @default(false) @map("enable_access_requests")
+  name                 String?  @db.VarChar
+  avatarKey            String?  @map("avatar_key") @db.VarChar
+  indexed              Boolean  @default(false)
+  lastCheckEmbeddings  DateTime @default("1970-01-01T00:00:00-00:00") @map("last_check_embeddings") @db.Timestamptz(3)
 
   features                   WorkspaceFeature[]
   docs                       WorkspaceDoc[]
@@ -192,7 +194,8 @@ model Workspace {
   ignoredDocs                AiWorkspaceIgnoredDocs[]
   byokConfigs                AiWorkspaceByokConfig[]
   aiUsageEvents              AiUsageEvent[]
-  aiToolChanges           AiToolChange[]
+  aiToolChanges              AiToolChange[]
+  accessRequests             AccessRequest[]
   comments                   Comment[]
   commentAttachments         CommentAttachment[]
   workspaceCalendars         WorkspaceCalendar[]
@@ -946,6 +949,31 @@ model AiToolChange {
   @@index([userId, createdAt])
   @@index([sessionId])
   @@map("ai_tool_changes")
+}
+
+/// kamayuq (#35): solicitudes de acceso de personas sin cuenta. La cuenta se
+/// crea recién al aprobar. Estados: pending → approved → completed (creó la
+/// contraseña), o pending → declined.
+model AccessRequest {
+  id          String    @id @default(uuid()) @db.VarChar
+  workspaceId String    @map("workspace_id") @db.VarChar
+  email       String    @db.VarChar
+  name        String    @db.VarChar
+  reason      String?   @db.VarChar
+  status      String    @db.VarChar
+  /// La cuenta creada (o la que ya existía) al aprobar.
+  userId      String?   @map("user_id") @db.VarChar
+  decidedBy   String?   @map("decided_by") @db.VarChar
+  decidedAt   DateTime? @map("decided_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, status, createdAt])
+  @@index([email])
+  @@index([userId])
+  @@map("access_requests")
 }
 
 enum AiJobStatus {
