@@ -22,6 +22,7 @@ import {
   searchPieces,
   splitMentions,
 } from './mentions';
+import { explorerIconDocId } from './organize';
 import {
   appendDocContent,
   findRootDocPage,
@@ -470,6 +471,35 @@ export class DocWriter {
     return await this.editYDoc(
       workspaceId,
       foldersDocId(workspaceId),
+      edit,
+      editorId,
+      true
+    );
+  }
+
+  /** El documento raíz del espacio (páginas, etiquetas y colecciones). */
+  async readWorkspaceRoot(workspaceId: string) {
+    return await this.loadYDoc(workspaceId, workspaceId);
+  }
+
+  /** Edita el documento raíz con las funciones de `organize.ts`. */
+  async editWorkspaceRoot<T>(
+    workspaceId: string,
+    edit: (doc: Y.Doc) => T,
+    editorId?: string
+  ): Promise<T> {
+    return await this.editYDoc(workspaceId, workspaceId, edit, editorId);
+  }
+
+  /** Edita los íconos de la barra lateral con las funciones de `organize.ts`. */
+  async editExplorerIcons<T>(
+    workspaceId: string,
+    edit: (doc: Y.Doc) => T,
+    editorId?: string
+  ): Promise<T> {
+    return await this.editYDoc(
+      workspaceId,
+      explorerIconDocId(workspaceId),
       edit,
       editorId,
       true

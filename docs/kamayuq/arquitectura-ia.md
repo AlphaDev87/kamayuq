@@ -153,7 +153,25 @@ Solo se listan y se agregan páginas que la persona puede ver y que no están en
 
 **Enlaces en las respuestas.** La IA enlaza páginas con `[Título](doc:<id>)`, tanto en documentos como en el chat. En el chat (`components/text-renderer.ts`, `linkPagesInAnswer`), esos enlaces se convierten en la URL de la página dentro del espacio actual, y `docLinkBaseURLMiddleware` los vuelve menciones. Antes eran enlaces relativos que llevaban a `/chat`. La respuesta se arma en un espacio aparte que no conoce las páginas reales, así que `registerLinkedPages` les crea una ficha ahí; sin ella, la mención se pinta tachada como página borrada. El título visible sale de la página real. El clic se engancha a cada editor nuevo de la respuesta y abre la página en vista previa. La mención (ícono y título) la dibuja React con `reactToLit`: `useAISpecs` devuelve esos portales y el panel lateral y la página `/chat` los montan; antes se descartaban y la mención quedaba vacía. Si la persona pide un enlace, la IA responde con la mención; el prompt le prohíbe inventar limitaciones de la interfaz o dar rutas sueltas.
 
-Siguientes etapas: organización (propiedades, colecciones, etiquetas) y registro de cada cambio de la IA.
+**Colecciones, etiquetas e íconos** (`plugins/copilot/tools/organize.ts`, lógica en `core/doc/organize.ts`). Se guardan con el formato de la app:
+
+- Etiquetas: en el documento raíz, `meta.properties.tags.options` (`id`, `value`, `color`, fechas). Cada página de `meta.pages` guarda en `tags` los ids de sus etiquetas.
+- Colecciones: en el documento raíz, `setting.collections`, con `id`, `name`, `rules` y `allowList` (las páginas agregadas a mano). La IA no toca las reglas: `collection_list` avisa con `has_rules` si la colección también suma páginas por filtros.
+- Íconos: en `db$<espacio>$explorerIcon`, el registro `doc:<id>` con `{ type: 'emoji', unicode }`, como el selector de íconos de la app.
+
+| Herramienta         | Qué hace                                                                   | Permiso                                        |
+| ------------------- | -------------------------------------------------------------------------- | ---------------------------------------------- |
+| `tag_list`          | Etiquetas con su color y sus páginas                                       | `Workspace.Organize.Read`                      |
+| `doc_tags_update`   | Agrega y saca etiquetas de una página, por nombre; crea las que no existen | `Doc.Update` de la página                      |
+| `doc_icon_update`   | Pone un emoji como ícono de la página, o se lo saca                        | `Doc.Update` de la página                      |
+| `collection_list`   | Colecciones con sus páginas                                                | `Workspace.Organize.Read`                      |
+| `collection_create` | Crea una colección, opcionalmente con páginas                              | `Workspace.Sync` (+ `Doc.Read` de las páginas) |
+| `collection_update` | Renombra la colección, agrega y saca páginas                               | `Workspace.Sync` (+ `Doc.Read`)                |
+| `collection_delete` | Borra la colección; las páginas no se tocan                                | `Workspace.Sync`                               |
+
+Sacarle una etiqueta a una página no la borra del espacio. Una etiqueta se busca por nombre sin distinguir mayúsculas; si no existe, se crea con el color pedido o con uno al azar. El título de la página se sigue cambiando con `doc_update_meta`.
+
+Siguiente etapa: registro de cada cambio de la IA.
 
 ## Reglas e instrucciones
 

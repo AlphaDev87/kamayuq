@@ -30,6 +30,10 @@ import {
   createArtifactReadTool,
   createArtifactSearchTool,
   createCodeArtifactTool,
+  createCollectionCreateTool,
+  createCollectionDeleteTool,
+  createCollectionListTool,
+  createCollectionUpdateTool,
   createConversationSummaryTool,
   createDatabaseColumnAddTool,
   createDatabaseColumnDeleteTool,
@@ -46,11 +50,13 @@ import {
   createDocComposeTool,
   createDocCreateTool,
   createDocEditTextTool,
+  createDocIconUpdateTool,
   createDocListRecentTool,
   createDocMoveTool,
   createDocReadTool,
   createDocRestoreTool,
   createDocSearchTool,
+  createDocTagsUpdateTool,
   createDocTrashTool,
   createDocUpdateMetaTool,
   createDocUpdateTool,
@@ -65,6 +71,7 @@ import {
   createFrontendSelectionTool,
   createFrontendSnapshotTool,
   createSectionEditTool,
+  createTagListTool,
 } from '../tools';
 import { PromptRuntime } from './prompt-runtime';
 
@@ -287,6 +294,25 @@ export class ToolRuntime {
           );
           tools.doc_list_recent = createDocListRecentTool(
             organize.recent.bind(null, options)
+          );
+          tools.tag_list = createTagListTool(organize.tags.bind(null, options));
+          tools.doc_tags_update = createDocTagsUpdateTool(
+            organize.tagDoc.bind(null, options)
+          );
+          tools.doc_icon_update = createDocIconUpdateTool(
+            organize.setIcon.bind(null, options)
+          );
+          tools.collection_list = createCollectionListTool(
+            organize.collections.bind(null, options)
+          );
+          tools.collection_create = createCollectionCreateTool(
+            organize.createCollection.bind(null, options)
+          );
+          tools.collection_update = createCollectionUpdateTool(
+            organize.updateCollection.bind(null, options)
+          );
+          tools.collection_delete = createCollectionDeleteTool(
+            organize.deleteCollection.bind(null, options)
           );
           break;
         }
