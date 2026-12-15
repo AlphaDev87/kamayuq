@@ -178,6 +178,14 @@ Sacarle una etiqueta a una página no la borra del espacio. Una etiqueta se busc
 - **Instrucciones base:** fijas en el prompt del chat. Dicen lo que la IA puede hacer técnicamente y no se pueden pisar.
 - **Reglas de la organización:** texto libre que se edita en el **panel de admin**, no en una página del espacio de trabajo. Se agrega después de las instrucciones base y se aplica al chat, a las acciones sobre selección y a los borradores.
 
+### Cómo funcionan las reglas (#38)
+
+- Se guardan en `copilot.rules` (admin → Settings → AI → "AI rules"), con un tope de 8000 caracteres. Es un ajuste definido en TypeScript (`plugins/copilot/config.ts`), como `exa`. El runtime nativo ignora las claves que no conoce.
+- `PromptService` (`finish` y `renderSession`) las suma al final del **mensaje de sistema**, dentro de `<organization_rules>` y con una frase que da prioridad a las instrucciones anteriores. Se leen en cada pedido, así que un cambio vale desde el siguiente, sin desplegar.
+- No se aplican a las tareas internas ni a las de formato fijo (`PROMPTS_WITHOUT_RULES` en `prompt/rules.ts`): transcripción, resumen estructurado de reuniones, título de la conversación y resumen del historial. Los prompts de imagen no tienen mensaje de sistema y tampoco las reciben.
+- Test: `__tests__/copilot/ai-rules.spec.ts`.
+- Más adelante: reglas por espacio de trabajo o por rol, sumadas a las generales.
+
 ## Acciones de la IA
 
 - Las herramientas internas corren en el ciclo de herramientas del servidor (`runtime/tool-runtime.ts`), sobre `DocWriter` y los servicios de documentos y bases de datos. No usan MCP.

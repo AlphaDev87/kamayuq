@@ -1180,6 +1180,11 @@
             "key": ""
           }
         },
+        "rules": {
+          "type": "string",
+          "description": "Rules for the AI written by the administrators (tone, language, vocabulary, what to prioritize and what to avoid). They are added after the built-in instructions, which take precedence.\n@default \"\"",
+          "default": ""
+        },
         "storage": {
           "type": "object",
           "description": "The config for the storage provider.\n@default {\"provider\":\"fs\",\"bucket\":\"copilot\",\"config\":{\"path\":\"~/.affine/storage\"}}",

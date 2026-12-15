@@ -1,4 +1,5 @@
 import serverNativeModule from '@affine/server-native';
+import { z } from 'zod';
 
 import {
   defineNativeModuleConfig,
@@ -6,6 +7,9 @@ import {
   StorageProviderConfig,
 } from '../../base';
 import { CopilotProviderType } from './providers/types';
+
+/** Kamayuq (#38): tope de largo de las reglas de la IA. */
+export const AI_RULES_MAX_LENGTH = 8000;
 
 export type ProviderSpecificConfig = Record<string, unknown>;
 
@@ -73,6 +77,8 @@ declare global {
       exa: ConfigItem<{
         key: string;
       }>;
+      /** Kamayuq (#38): reglas de la organización que se suman al prompt. */
+      rules: ConfigItem<string>;
       storage: ConfigItem<StorageProviderConfig>;
       providers: {
         profiles: ConfigItem<CopilotProviderProfile[]>;
@@ -102,6 +108,11 @@ defineNativeModuleConfig(
       default: {
         key: '',
       },
+    },
+    rules: {
+      desc: 'Rules for the AI written by the administrators (tone, language, vocabulary, what to prioritize and what to avoid). They are added after the built-in instructions, which take precedence.',
+      default: '',
+      shape: z.string().max(AI_RULES_MAX_LENGTH),
     },
     storage: {
       desc: 'The config for the storage provider.',
