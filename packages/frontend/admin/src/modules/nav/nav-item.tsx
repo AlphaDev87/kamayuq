@@ -7,6 +7,8 @@ interface NavItemProps {
   to: string;
   isActive?: boolean;
   isCollapsed?: boolean;
+  /** Globito con un número (kamayuq #73); no se muestra en 0. */
+  badge?: number;
 }
 
 const navItemBaseClass =
@@ -16,7 +18,26 @@ const navItemStateClass =
 const navItemActiveClass =
   'bg-sidebar-active text-sidebar-foreground shadow-sm';
 
-export const NavItem = ({ icon, label, to, isCollapsed }: NavItemProps) => {
+const Badge = ({ count, floating }: { count?: number; floating?: boolean }) =>
+  count ? (
+    <span
+      data-testid="nav-badge"
+      className={cn(
+        'flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-semibold leading-none text-white',
+        floating ? 'absolute -right-1 -top-1' : 'ml-auto'
+      )}
+    >
+      {count > 99 ? '99+' : count}
+    </span>
+  ) : null;
+
+export const NavItem = ({
+  icon,
+  label,
+  to,
+  isCollapsed,
+  badge,
+}: NavItemProps) => {
   const className = ({ isActive }: { isActive: boolean }) =>
     cn(
       navItemBaseClass,
@@ -27,8 +48,13 @@ export const NavItem = ({ icon, label, to, isCollapsed }: NavItemProps) => {
 
   if (isCollapsed) {
     return (
-      <NavLink to={to} className={className}>
+      <NavLink
+        to={to}
+        className={args => cn(className(args), 'relative')}
+        aria-label={label}
+      >
         {icon}
+        <Badge count={badge} floating />
       </NavLink>
     );
   }
@@ -37,6 +63,7 @@ export const NavItem = ({ icon, label, to, isCollapsed }: NavItemProps) => {
     <NavLink to={to} className={className}>
       <span className="flex items-center p-0.5">{icon}</span>
       <span className="truncate">{label}</span>
+      <Badge count={badge} />
     </NavLink>
   );
 };

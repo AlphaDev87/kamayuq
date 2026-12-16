@@ -17,9 +17,19 @@ export class NotificationCountService extends Service {
     private readonly nbstoreService: NbstoreService
   ) {
     super();
+    // Kamayuq (#73): al arrancar, la sesión suele seguir cargando y los
+    // eventos de arriba llegan con loggedIn en false. Sin esto, el contador
+    // quedaba en 0 hasta que la ventana volvía a tomar foco.
+    const sub = this.loggedIn$.subscribe(loggedIn => {
+      if (loggedIn !== this.subscribedAs) {
+        this.handleAccountChanged();
+      }
+    });
+    this.disposables.push(() => sub.unsubscribe());
   }
 
   loggedIn$ = this.authService.session.status$.map(v => v === 'authenticated');
+  private subscribedAs?: boolean;
 
   readonly count$ = LiveData.from(this.store.watchNotificationCountCache(), 0);
   readonly isLoading$ = new LiveData(false);
@@ -69,6 +79,7 @@ export class NotificationCountService extends Service {
   }
 
   private subscribe() {
+    this.subscribedAs = this.loggedIn$.value;
     if (!this.loggedIn$.value) {
       this.liveQuery.stop();
       this.setCount(0);

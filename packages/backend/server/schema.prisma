@@ -1066,6 +1066,8 @@ enum NotificationType {
   InvitationReviewDeclined
   Comment
   CommentMention
+  // kamayuq (#73): llegó una solicitud de acceso para revisar.
+  AccessRequestReview
 }
 
 enum NotificationLevel {

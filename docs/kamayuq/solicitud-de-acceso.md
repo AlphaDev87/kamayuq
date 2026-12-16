@@ -29,9 +29,17 @@ Estados: `pending` → `approved` → `completed`, o `pending` → `declined`. C
 - **Configuración del espacio → Miembros** (dueños y administradores): interruptor para recibir solicitudes y lista de las pendientes y aprobadas, con Aprobar, Rechazar y Reenviar enlace. El aviso por mail abre esta sección.
 - **Panel de admin → Access requests** (`/admin/access-requests`): todas las solicitudes del servidor, con filtro Abiertas / Pendientes / Todas.
 
+## Aviso en vivo (#73)
+
+- **Campana de la app**: cada revisor con cuenta recibe, además del mail, una notificación "X pidió acceso a Y" (tipo `AccessRequestReview`). El globito se actualiza en vivo por el websocket. Al tocarla se abre Configuración → Miembros → Solicitudes de acceso; si quien la recibe es admin del servidor y no administra el espacio, se abre el panel de admin.
+- **Al decidir**: cuando alguien aprueba o rechaza, los avisos de los demás revisores quedan leídos y sus globitos bajan.
+- **Miembros**: la lista se vuelve a pedir cada vez que cambia el contador de la campana, así que una solicitud nueva aparece sin recargar.
+- **Admin**: el ítem "Access requests" muestra cuántas hay pendientes. La lista y el contador se refrescan cada 30 segundos, y al momento después de aprobar o rechazar.
+- **Arreglo de paso**: el contador de la campana no se suscribía si la sesión terminaba de cargar después de arrancar la app, y quedaba en 0 hasta que la ventana volvía a tomar foco (`modules/notification/services/count.ts`). Afectaba a todas las notificaciones, no solo a estas.
+
 ## Piezas
 
-- Tabla `access_requests` y columna `workspaces.enable_access_requests` (migración `20261216000000_kamayuq_access_requests`).
+- Tabla `access_requests` y columna `workspaces.enable_access_requests` (migración `20261216000000_kamayuq_access_requests`). Tipo de notificación `AccessRequestReview` (migración `20261217000000_kamayuq_access_request_notifications`).
 - `packages/backend/server/src/core/access-requests/`: servicio y resolver GraphQL.
 - Mails en `packages/backend/server/src/mails/access/`: recibida, aviso a quienes aprueban, aprobada, rechazada y "ya tienes acceso".
 - Operaciones del cliente en `packages/common/graphql/src/graphql/access-requests/`.

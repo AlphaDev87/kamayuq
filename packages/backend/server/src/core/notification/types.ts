@@ -133,6 +133,22 @@ export class InvitationReviewApprovedNotificationBodyType
 @ObjectType()
 export class InvitationReviewDeclinedNotificationBodyType extends BaseNotificationBodyType {}
 
+// kamayuq (#73)
+@ObjectType()
+export class AccessRequestReviewNotificationBodyType extends BaseNotificationBodyType {
+  @Field(() => ID)
+  accessRequestId!: string;
+
+  @Field({ description: 'Name of the person asking for access' })
+  name!: string;
+
+  @Field({ description: 'Email of the person asking for access' })
+  email!: string;
+
+  @Field({ description: 'Where to review it: workspace or admin' })
+  target!: string;
+}
+
 export const UnionNotificationBodyType = createUnionType({
   name: 'UnionNotificationBodyType',
   types: () =>
@@ -144,6 +160,7 @@ export const UnionNotificationBodyType = createUnionType({
       InvitationReviewRequestNotificationBodyType,
       InvitationReviewApprovedNotificationBodyType,
       InvitationReviewDeclinedNotificationBodyType,
+      AccessRequestReviewNotificationBodyType,
     ] as const,
 });
 

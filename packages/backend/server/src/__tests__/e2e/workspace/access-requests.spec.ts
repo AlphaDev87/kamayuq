@@ -242,3 +242,54 @@ e2e('a member who asks again is told they already have access', async t => {
   });
   t.is(accessRequests.length, 0);
 });
+
+// Kamayuq (#73): aviso en la campana para quienes revisan.
+e2e('reviewers get an in-app notice that closes once decided', async t => {
+  const admin = await app.create(Mockers.User, { feature: 'administrator' });
+  const { owner, workspace } = await openWorkspace();
+  const email = faker.internet.email().toLowerCase();
+  await ask(workspace.id, email, 'Luz Gómez');
+
+  const models = app.get(Models);
+  const unread = async (userId: string) =>
+    (await models.notification.findManyByUserId(userId)).filter(
+      n => n.type === 'AccessRequestReview'
+    );
+
+  const [ownerNotice] = await unread(owner.id);
+  t.truthy(ownerNotice, 'the owner is notified');
+  t.like(ownerNotice.body, {
+    workspaceId: workspace.id,
+    name: 'Luz Gómez',
+    email,
+    target: 'workspace',
+  });
+  const adminNotice = (await unread(admin.id)).find(
+    n => (n.body as { workspaceId: string }).workspaceId === workspace.id
+  );
+  t.like(
+    adminNotice?.body,
+    { target: 'admin' },
+    'server admins review it in the admin panel'
+  );
+
+  await app.login(owner);
+  const { accessRequests } = await app.gql({
+    query: accessRequestsQuery,
+    variables: { workspaceId: workspace.id },
+  });
+  await app.gql({
+    query: declineAccessRequestMutation,
+    variables: { id: accessRequests[0].id },
+  });
+
+  t.is((await unread(owner.id)).length, 0, 'decided: no longer pending');
+  t.falsy(
+    (await unread(admin.id)).find(
+      n =>
+        (n.body as { accessRequestId: string }).accessRequestId ===
+        accessRequests[0].id
+    ),
+    'the other reviewers see it as read too'
+  );
+});

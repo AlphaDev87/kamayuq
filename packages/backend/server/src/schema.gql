@@ -2,6 +2,28 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type AccessRequestReviewNotificationBodyType {
+  accessRequestId: ID!
+
+  """
+  The user who created the notification, maybe null when user is deleted or sent by system
+  """
+  createdByUser: PublicUserType
+
+  """Email of the person asking for access"""
+  email: String!
+
+  """Name of the person asking for access"""
+  name: String!
+
+  """Where to review it: workspace or admin"""
+  target: String!
+
+  """The type of the notification"""
+  type: NotificationType!
+  workspace: NotificationWorkspaceType
+}
+
 type AccessRequestType {
   createdAt: DateTime!
   decidedAt: DateTime
@@ -1744,6 +1766,7 @@ type NotificationObjectTypeEdge {
 
 """Notification type"""
 enum NotificationType {
+  AccessRequestReview
   Comment
   CommentMention
   Invitation
@@ -2353,7 +2376,7 @@ type TranscriptionSourceAudioType {
   sampleRate: Int
 }
 
-union UnionNotificationBodyType = InvitationAcceptedNotificationBodyType | InvitationBlockedNotificationBodyType | InvitationNotificationBodyType | InvitationReviewApprovedNotificationBodyType | InvitationReviewDeclinedNotificationBodyType | InvitationReviewRequestNotificationBodyType | MentionNotificationBodyType
+union UnionNotificationBodyType = AccessRequestReviewNotificationBodyType | InvitationAcceptedNotificationBodyType | InvitationBlockedNotificationBodyType | InvitationNotificationBodyType | InvitationReviewApprovedNotificationBodyType | InvitationReviewDeclinedNotificationBodyType | InvitationReviewRequestNotificationBodyType | MentionNotificationBodyType
 
 type UnknownOauthProviderDataType {
   name: String!
