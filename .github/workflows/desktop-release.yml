@@ -1,0 +1,228 @@
+# Publicar la app de escritorio de Kamayuq (#78).
+#
+# Se corre a mano desde Actions con el número de versión. Compila Mac (arm64 y
+# x64), Windows x64 y Linux x64 sin firmar (ver
+# docs/kamayuq/evaluacion-escritorio.md) y publica un Release en este repo con
+# los instaladores y los latest*.yml que lee el actualizador de la app.
+#
+# Una versión de prueba contra staging se publica como pre-release: la app
+# estable ignora los pre-releases al buscar actualizaciones.
+name: Publicar app de escritorio
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versión (semver, mayor que la última publicada; por ejemplo 1.0.0)'
+        required: true
+        type: string
+      server-url:
+        description: 'Servidor al que se conecta la app'
+        required: true
+        default: 'https://kamayuq.com.ar'
+        type: string
+      prerelease:
+        description: 'Publicar como pre-release (versiones de prueba, por ejemplo contra staging)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+
+env:
+  BUILD_TYPE: stable
+  RELEASE_VERSION: ${{ inputs.version }}
+  KAMAYUQ_SERVER_URL: ${{ inputs.server-url }}
+  DEBUG: 'napi:*'
+  MACOSX_DEPLOYMENT_TARGET: '12.0'
+
+jobs:
+  check:
+    name: Revisar la versión
+    runs-on: ubuntu-latest
+    steps:
+      - name: Versión semver y tag libre
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! echo "$RELEASE_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+            echo "::error::La versión '$RELEASE_VERSION' no es semver (por ejemplo 1.0.0)"
+            exit 1
+          fi
+          if gh release view "v$RELEASE_VERSION" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::error::Ya existe el release v$RELEASE_VERSION"
+            exit 1
+          fi
+
+  web:
+    name: Web de la app
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fijar la versión
+        run: |
+          for p in packages/frontend/apps/electron packages/frontend/apps/electron-renderer; do
+            jq ".version = \"$RELEASE_VERSION\"" "$p/package.json" > tmp.json && mv tmp.json "$p/package.json"
+          done
+      - name: Setup Node.js
+        uses: ./.github/actions/setup-node
+        with:
+          electron-install: false
+      - name: Compilar la web
+        run: yarn affine @affine/electron generate-assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-web
+          path: packages/frontend/apps/electron/resources/web-static
+
+  build:
+    name: ${{ matrix.spec.name }}
+    needs: web
+    strategy:
+      fail-fast: false
+      matrix:
+        spec:
+          - name: macOS arm64
+            runner: macos-latest
+            platform: darwin
+            arch: arm64
+            target: aarch64-apple-darwin
+            os: macos
+          - name: macOS x64
+            runner: macos-latest
+            platform: darwin
+            arch: x64
+            target: x86_64-apple-darwin
+            os: macos
+          - name: Windows x64
+            runner: windows-latest
+            platform: win32
+            arch: x64
+            target: x86_64-pc-windows-msvc
+            os: windows
+          - name: Linux x64
+            runner: ubuntu-latest
+            platform: linux
+            arch: x64
+            target: x86_64-unknown-linux-gnu
+            os: linux
+    runs-on: ${{ matrix.spec.runner }}
+    env:
+      SKIP_GENERATE_ASSETS: 1
+      SKIP_WEB_BUILD: 1
+      NODE_OPTIONS: --max-old-space-size=14384
+      OUT: kamayuq-${{ inputs.version }}-stable-${{ matrix.spec.os }}-${{ matrix.spec.arch }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fijar la versión
+        shell: bash
+        run: |
+          for p in packages/frontend/apps/electron packages/frontend/apps/electron-renderer; do
+            jq ".version = \"$RELEASE_VERSION\"" "$p/package.json" > tmp.json && mv tmp.json "$p/package.json"
+          done
+      - name: Setup Node.js
+        timeout-minutes: 15
+        uses: ./.github/actions/setup-node
+        with:
+          extra-flags: workspaces focus @affine/electron @affine/monorepo @affine/nbstore @toeverything/infra
+          hard-link-nm: false
+          nmHoistingLimits: workspaces
+        env:
+          npm_config_arch: ${{ matrix.spec.arch }}
+      - name: Compilar el módulo nativo
+        uses: ./.github/actions/build-rust
+        with:
+          target: ${{ matrix.spec.target }}
+          package: '@affine/native'
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-web
+          path: packages/frontend/apps/electron/resources/web-static
+      - name: Compilar el proceso principal
+        run: yarn affine @affine/electron build
+        env:
+          NODE_ENV: production
+      - name: Dependencias de Linux
+        if: matrix.spec.os == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y libfuse2 elfutils fakeroot dpkg
+
+      - name: Empaquetar (Mac y Linux)
+        if: matrix.spec.os != 'windows'
+        run: yarn affine @affine/electron make --platform=${{ matrix.spec.platform }} --arch=${{ matrix.spec.arch }}
+      - name: Empaquetar (Windows)
+        if: matrix.spec.os == 'windows'
+        run: |
+          yarn affine @affine/electron package --platform=${{ matrix.spec.platform }} --arch=${{ matrix.spec.arch }}
+          yarn affine @affine/electron make-nsis --platform=${{ matrix.spec.platform }} --arch=${{ matrix.spec.arch }}
+
+      - name: Juntar los instaladores
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p builds
+          M=packages/frontend/apps/electron/out/stable/make
+          case "${{ matrix.spec.os }}" in
+            macos)
+              mv $M/*.dmg "builds/$OUT.dmg"
+              mv $M/zip/darwin/${{ matrix.spec.arch }}/*.zip "builds/$OUT.zip"
+              ;;
+            linux)
+              mv $M/zip/linux/${{ matrix.spec.arch }}/*.zip "builds/$OUT.zip"
+              mv $M/AppImage/${{ matrix.spec.arch }}/*.AppImage "builds/$OUT.appimage"
+              mv $M/deb/${{ matrix.spec.arch }}/*.deb "builds/$OUT.deb"
+              ;;
+            windows)
+              mv $M/nsis.windows/${{ matrix.spec.arch }}/*.exe "builds/$OUT.nsis.exe"
+              ;;
+          esac
+          ls -la builds
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.spec.os }}-${{ matrix.spec.arch }}
+          path: builds
+
+  release:
+    name: Publicar el release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*-*
+          path: release
+          merge-multiple: true
+      - name: Generar latest.yml
+        run: node ./scripts/generate-release-yml.mjs
+      - name: Crear el release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          ls -la release
+          cat > notes.md <<EOF
+          App de escritorio de Kamayuq $RELEASE_VERSION, conectada a $KAMAYUQ_SERVER_URL.
+
+          | Sistema | Archivo |
+          | --- | --- |
+          | Mac con chip Apple (M1 o posterior) | \`kamayuq-$RELEASE_VERSION-stable-macos-arm64.dmg\` |
+          | Mac con procesador Intel | \`kamayuq-$RELEASE_VERSION-stable-macos-x64.dmg\` |
+          | Windows | \`kamayuq-$RELEASE_VERSION-stable-windows-x64.nsis.exe\` |
+          | Linux | \`kamayuq-$RELEASE_VERSION-stable-linux-x64.appimage\` o \`.deb\` |
+
+          La app no está firmada: la primera vez Mac y Windows muestran un aviso de seguridad. Cómo instalarla: [instructivo](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/kamayuq/instalar-app-escritorio.md).
+          EOF
+          flags=()
+          if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
+          gh release create "v$RELEASE_VERSION" release/* \
+            -R "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Kamayuq $RELEASE_VERSION" \
+            --notes-file notes.md \
+            "${flags[@]}"
