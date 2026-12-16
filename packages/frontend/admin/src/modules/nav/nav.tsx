@@ -8,6 +8,7 @@ import {
   UserPlusIcon,
 } from 'lucide-react';
 
+import { usePendingAccessRequests } from '../access-requests/hooks';
 import { NavItem } from './nav-item';
 import { ServerVersion } from './server-version';
 import { SettingsItem } from './settings-item';
@@ -18,6 +19,7 @@ interface NavProps {
 }
 
 export function Nav({ isCollapsed = false }: NavProps) {
+  const pendingAccessRequests = usePendingAccessRequests();
   return (
     <div
       className={cn(
@@ -65,6 +67,7 @@ export function Nav({ isCollapsed = false }: NavProps) {
           icon={<UserPlusIcon size={18} />}
           label="Access requests"
           isCollapsed={isCollapsed}
+          badge={pendingAccessRequests}
         />
         <SettingsItem isCollapsed={isCollapsed} />
         <NavItem

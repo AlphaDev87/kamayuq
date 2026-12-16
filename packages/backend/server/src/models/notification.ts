@@ -122,11 +122,36 @@ export const CommentMentionNotificationCreateSchema =
     body: CommentNotificationBodySchema,
   });
 
+// kamayuq (#73): una solicitud de acceso para revisar. Quien la manda no tiene
+// cuenta, así que no hay createdByUserId: van su nombre y su correo.
+export const AccessRequestReviewNotificationBodySchema = z.object({
+  workspaceId: IdSchema,
+  accessRequestId: IdSchema,
+  name: z.string().trim().max(100),
+  email: z.string().trim().max(200),
+  // Dónde se revisa: la configuración del espacio o el panel de admin.
+  target: z.enum(['workspace', 'admin']),
+});
+
+export type AccessRequestReviewNotificationBody = z.infer<
+  typeof AccessRequestReviewNotificationBodySchema
+>;
+
+export const AccessRequestReviewNotificationCreateSchema =
+  BaseNotificationCreateSchema.extend({
+    body: AccessRequestReviewNotificationBodySchema,
+  });
+
+export type AccessRequestReviewNotificationCreate = z.input<
+  typeof AccessRequestReviewNotificationCreateSchema
+>;
+
 export type UnionNotificationBody =
   | MentionNotificationBody
   | InvitationNotificationBody
   | InvitationReviewDeclinedNotificationBody
-  | CommentNotificationBody;
+  | CommentNotificationBody
+  | AccessRequestReviewNotificationBody;
 
 // #endregion
 
@@ -144,11 +169,15 @@ export type InvitationReviewDeclinedNotification = Notification &
 export type CommentNotification = Notification &
   z.infer<typeof CommentNotificationCreateSchema>;
 
+export type AccessRequestReviewNotification = Notification &
+  z.infer<typeof AccessRequestReviewNotificationCreateSchema>;
+
 export type UnionNotification =
   | MentionNotification
   | InvitationNotification
   | InvitationReviewDeclinedNotification
-  | CommentNotification;
+  | CommentNotification
+  | AccessRequestReviewNotification;
 
 // #endregion
 
@@ -240,6 +269,47 @@ export class NotificationModel extends BaseModel {
       `Created ${type} notification ${row.id} to user ${data.userId} in workspace ${data.body.workspaceId}`
     );
     return row as CommentNotification;
+  }
+
+  // #endregion
+
+  // #region access request (kamayuq #73)
+
+  async createAccessRequestReview(
+    input: AccessRequestReviewNotificationCreate
+  ) {
+    const data = AccessRequestReviewNotificationCreateSchema.parse(input);
+    const type = NotificationType.AccessRequestReview;
+    const row = await this.create({
+      userId: data.userId,
+      level: data.level,
+      type,
+      body: data.body,
+    });
+    this.logger.debug(
+      `Created ${type} notification ${row.id} to user ${data.userId} in workspace ${data.body.workspaceId}`
+    );
+    return row as AccessRequestReviewNotification;
+  }
+
+  /**
+   * Marca como leídos los avisos de una solicitud ya decidida. Devuelve a
+   * quiénes les cambió el contador.
+   */
+  async readAccessRequestReviews(accessRequestId: string) {
+    const where = {
+      type: NotificationType.AccessRequestReview,
+      read: false,
+      body: { path: ['accessRequestId'], equals: accessRequestId },
+    };
+    const rows = await this.db.notification.findMany({
+      where,
+      distinct: ['userId'],
+      select: { userId: true },
+    });
+    if (!rows.length) return [];
+    await this.db.notification.updateMany({ where, data: { read: true } });
+    return rows.map(row => row.userId);
   }
 
   // #endregion

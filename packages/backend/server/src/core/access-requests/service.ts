@@ -25,6 +25,7 @@ import {
   WorkspaceRole,
 } from '../../models';
 import { Mailer } from '../mail';
+import { NotificationService } from '../notification/service';
 import { PermissionAccess } from '../permission';
 
 export const ACCESS_LINK_DAYS = 7;
@@ -63,7 +64,8 @@ export class AccessRequestService {
     private readonly models: Models,
     private readonly ac: PermissionAccess,
     private readonly mailer: Mailer,
-    private readonly url: URLHelper
+    private readonly url: URLHelper,
+    private readonly notifications: NotificationService
   ) {}
 
   /** Los espacios que aparecen en el formulario público. */
@@ -152,8 +154,12 @@ export class AccessRequestService {
     await this.notifyReviewers(request);
   }
 
-  /** Avisa a quienes pueden aprobar: admins del servidor y del espacio. */
+  /**
+   * Avisa a quienes pueden aprobar: admins del servidor y del espacio. A cada
+   * uno le llega un mail y, en la app, un aviso en la campana (#73).
+   */
   private async notifyReviewers(request: {
+    id: string;
     workspaceId: string;
     name: string;
     email: string;
@@ -185,7 +191,42 @@ export class AccessRequestService {
             : this.url.link('/admin/access-requests'),
         },
       });
+      await this.notifyInApp(request, to, workspaceReviewers.has(to));
     }
+  }
+
+  private async notifyInApp(
+    request: { id: string; workspaceId: string; name: string; email: string },
+    to: string,
+    isWorkspaceReviewer: boolean
+  ) {
+    try {
+      const user = await this.models.user.getUserByEmail(to);
+      if (!user) return;
+      await this.notifications.createAccessRequestReview({
+        userId: user.id,
+        body: {
+          workspaceId: request.workspaceId,
+          accessRequestId: request.id,
+          name: request.name,
+          email: request.email,
+          target: isWorkspaceReviewer ? 'workspace' : 'admin',
+        },
+      });
+    } catch (err) {
+      // El mail ya salió: un aviso que falla no frena la solicitud.
+      this.logger.error(
+        `Access request ${request.id} in-app notice failed`,
+        err
+      );
+    }
+  }
+
+  /** Ya decidida: los avisos pendientes de los revisores quedan leídos. */
+  private async closeNotices(id: string) {
+    await this.notifications.readAccessRequestReviews(id).catch(err => {
+      this.logger.error(`Access request ${id} notices not closed`, err);
+    });
   }
 
   // ------------------------------------------------------------- revisión
@@ -287,6 +328,7 @@ export class AccessRequestService {
         data: { userId: user.id, ...(done ? { status: 'completed' } : {}) },
       });
       await this.sendApproved({ ...request, userId: user.id }, done);
+      await this.closeNotices(id);
       this.logger.log(`Access request ${id} approved by ${reviewerId}`);
       return true;
     } catch (err) {
@@ -352,6 +394,7 @@ export class AccessRequestService {
         workspace: { $$workspaceId: request.workspaceId },
       },
     });
+    await this.closeNotices(id);
     this.logger.log(`Access request ${id} declined by ${reviewerId}`);
     return true;
   }
