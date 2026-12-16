@@ -81,18 +81,12 @@ test('target override is all-or-nothing and preserves opaque model ids', t => {
     'terra'
   );
 
+  // Kamayuq (#33): sin modelos de fábrica. El chat tiene selector, pero las
+  // opciones y el modelo por defecto salen de los proveedores de la
+  // organización (copilotRouteOptions), no del catálogo.
   const route = llmGetBuiltInRouteOptions('Chat With AFFiNE AI');
-  t.is(route?.standardDefaultTargetId, 'luna');
-  t.is(route?.premiumDefaultTargetId, 'luna');
-  t.deepEqual(
-    route?.choices.map(choice => [choice.id, choice.minimumTier]),
-    [
-      ['luna', 'Standard'],
-      ['terra', 'Premium'],
-      ['gemini', 'Premium'],
-      ['claude', 'Premium'],
-    ]
-  );
+  t.truthy(route);
+  t.falsy(route?.defaultTargetId);
 });
 
 test('caller supplied route policy facts are rejected', t => {

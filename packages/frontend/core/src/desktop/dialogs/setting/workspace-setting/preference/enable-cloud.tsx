@@ -5,8 +5,7 @@ import {
   type Workspace,
   WorkspaceService,
 } from '@affine/core/modules/workspace';
-import { UNTITLED_WORKSPACE_NAME } from '@affine/env/constant';
-import { useI18n } from '@affine/i18n';
+import { I18n, useI18n } from '@affine/i18n';
 import { useLiveData, useService } from '@toeverything/infra';
 import { useCallback } from 'react';
 
@@ -42,7 +41,7 @@ export const EnableCloudPanel = ({
   return (
     <SettingRow
       name={t['Workspace saved locally']({
-        name: name ?? UNTITLED_WORKSPACE_NAME,
+        name: name ?? I18n['Untitled'](),
       })}
       desc={t['Enable cloud hint']()}
       spreadCol={false}

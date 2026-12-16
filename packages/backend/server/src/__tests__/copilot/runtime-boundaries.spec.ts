@@ -1004,6 +1004,26 @@ test('action output projection preserves public SSE and assistant-turn contracts
       },
     ]
   );
+  // Kamayuq (#34): la página que crea la IA también se enlaza en la respuesta.
+  t.like(
+    collectDocumentFootnotes({
+      type: 'tool_result',
+      call_id: 'call-3',
+      name: 'doc_create',
+      arguments: {},
+      output: {
+        success: true,
+        docId: 'doc-2',
+        source: {
+          type: 'document',
+          workspace_id: 'workspace-1',
+          doc_id: 'doc-2',
+          title: 'Resumen',
+        },
+      },
+    })[0],
+    { doc_id: 'doc-2', title: 'Resumen' }
+  );
   t.deepEqual(
     collectAttachmentFootnotes({
       type: 'tool_result',

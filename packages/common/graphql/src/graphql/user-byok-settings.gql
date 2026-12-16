@@ -1,0 +1,15 @@
+#import "./fragments/byok-settings.gql"
+
+query userByokSettings($from: DateTime!, $to: DateTime!) {
+  currentUser {
+    id
+    byokSettings {
+      ...ByokSettings
+    }
+    byokUsage(from: $from, to: $to) {
+      date
+      featureKind
+      totalTokens
+    }
+  }
+}

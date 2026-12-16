@@ -1,5 +1,13 @@
 import { type ComponentType, createElement } from 'react';
 
+import {
+  AccessRequestApproved,
+  AccessRequestDeclined,
+  AccessRequestHasAccess,
+  AccessRequestReceived,
+  AccessRequestReview,
+} from './access';
+import AiProviderIncident from './admin/ai-provider-incident';
 import { LogoAttachment } from './components/logo';
 import { Comment, CommentMention, Mention } from './docs';
 import { render } from './render';
@@ -105,10 +113,41 @@ export const Renderers = {
   ),
   //#endregion
 
+  //#region Access requests (Kamayuq #35)
+  AccessRequestReceived: make(
+    AccessRequestReceived,
+    'Recibimos tu solicitud de acceso a Kamayuq'
+  ),
+  AccessRequestReview: make(
+    AccessRequestReview,
+    props => `Nueva solicitud de acceso: ${props.name}`
+  ),
+  AccessRequestApproved: make(
+    AccessRequestApproved,
+    'Aprobaron tu acceso a Kamayuq'
+  ),
+  AccessRequestDeclined: make(
+    AccessRequestDeclined,
+    'Sobre tu solicitud de acceso a Kamayuq'
+  ),
+  AccessRequestHasAccess: make(
+    AccessRequestHasAccess,
+    'Ya tienes acceso a Kamayuq'
+  ),
+  //#endregion
+
   //#region Doc
   Mention: make(Mention, 'Te mencionaron en Kamayuq'),
   Comment: make(Comment, 'Nuevo comentario en Kamayuq'),
   CommentMention: make(CommentMention, 'Te mencionaron en un comentario'),
+  //#endregion
+
+  //#region Admin
+  AiProviderIncident: make(AiProviderIncident, props =>
+    props.autoFixed
+      ? 'Kamayuq: la IA se corrigió sola'
+      : 'Kamayuq: la IA necesita una corrección'
+  ),
   //#endregion
 
   //#region Team (roles)

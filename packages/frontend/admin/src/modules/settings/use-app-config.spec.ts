@@ -190,4 +190,38 @@ describe('useAppConfig', () => {
 
     expect(result.current.isGroupDirty('storages')).toBe(true);
   });
+
+  // Kamayuq (#33): al borrar un proveedor de IA, no tiene que reaparecer después de guardar.
+  test('saveGroup replaces saved lists instead of merging them by position', async () => {
+    const profiles = [
+      { id: 'gemini-a', type: 'gemini', models: ['gemini-3.7-flash'] },
+      { id: 'openai-b', type: 'openai', models: ['gpt-4o-mini'] },
+    ];
+    mocked.setQueryState({
+      ...mocked.getQueryState(),
+      copilot: { providers: { profiles, tasks: { chat: 'gemini-3.7-flash' } } },
+    } as never);
+    const { result } = renderHook(() => useAppConfig());
+
+    act(() => {
+      result.current.update('copilot/providers.profiles', [profiles[1]]);
+      result.current.update('copilot/providers.tasks', {});
+    });
+    mocked.saveUpdatesMock.mockResolvedValue({
+      updateAppConfig: {
+        copilot: { providers: { profiles: [profiles[1]], tasks: {} } },
+      },
+    });
+    await act(async () => {
+      await result.current.saveGroup('copilot');
+    });
+
+    expect(result.current.patchedAppConfig.copilot.providers.profiles).toEqual([
+      profiles[1],
+    ]);
+    expect(result.current.patchedAppConfig.copilot.providers.tasks).toEqual({});
+    expect(
+      (mocked.getQueryState() as any).appConfig.copilot.providers.profiles
+    ).toEqual([profiles[1]]);
+  });
 });

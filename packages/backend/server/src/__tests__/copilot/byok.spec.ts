@@ -6,9 +6,15 @@ import ava from 'ava';
 
 import type { CurrentUser } from '../../core/auth';
 import { BackendRuntimeProvider } from '../../core/backend-runtime';
+import type { UserType } from '../../core/user';
 import type { WorkspaceType } from '../../core/workspaces';
 import { Models } from '../../models';
-import { WorkspaceByokResolver } from '../../plugins/copilot/byok/resolver';
+import {
+  OrganizationAiResolver,
+  PersonalByokResolver,
+  WorkspaceByokResolver,
+} from '../../plugins/copilot/byok/resolver';
+import { ByokProvider } from '../../plugins/copilot/byok/types';
 import { createTestingModule, type TestingModule } from '../utils';
 
 type Context = {
@@ -17,6 +23,7 @@ type Context = {
   models: Models;
   runtime: BackendRuntimeProvider;
   resolver: WorkspaceByokResolver;
+  personal: PersonalByokResolver;
 };
 
 const test = ava.serial as TestFn<Context>;
@@ -57,6 +64,7 @@ test.before(async t => {
   t.context.models = t.context.module.get(Models);
   t.context.runtime = t.context.module.get(BackendRuntimeProvider);
   t.context.resolver = t.context.module.get(WorkspaceByokResolver);
+  t.context.personal = t.context.module.get(PersonalByokResolver);
 });
 
 test.beforeEach(async t => {
@@ -98,7 +106,7 @@ test('native BYOK runtime owns multi-model profile CAS, ordering, and credential
   });
   const workspace = await t.context.models.workspace.create(user.id);
   const created = await t.context.runtime.createByokProfile({
-    workspaceId: workspace.id,
+    owner: { workspaceId: workspace.id },
     provider: 'openai',
     name: 'OpenAI',
     description: undefined,
@@ -136,7 +144,7 @@ test('native BYOK runtime owns multi-model profile CAS, ordering, and credential
     ],
   };
   const replaced = await t.context.runtime.replaceByokProfile({
-    workspaceId: workspace.id,
+    owner: { workspaceId: workspace.id },
     profileId: created.profileId,
     expectedRevision: created.revision,
     name: 'OpenAI models',
@@ -150,7 +158,7 @@ test('native BYOK runtime owns multi-model profile CAS, ordering, and credential
 
   const conflict = await t.throwsAsync(
     t.context.runtime.replaceByokProfile({
-      workspaceId: workspace.id,
+      owner: { workspaceId: workspace.id },
       profileId: created.profileId,
       expectedRevision: created.revision,
       name: 'stale update',
@@ -162,7 +170,7 @@ test('native BYOK runtime owns multi-model profile CAS, ordering, and credential
   t.regex(conflict.message, /byok_revision_conflict/);
 
   const rotated = await t.context.runtime.rotateByokCredential({
-    workspaceId: workspace.id,
+    owner: { workspaceId: workspace.id },
     profileId: created.profileId,
     expectedRevision: replaced.revision,
     credential: 'second-secret',
@@ -171,7 +179,7 @@ test('native BYOK runtime owns multi-model profile CAS, ordering, and credential
   t.is(rotated.profileId, created.profileId);
 
   const second = await t.context.runtime.createByokProfile({
-    workspaceId: workspace.id,
+    owner: { workspaceId: workspace.id },
     provider: 'openai',
     name: 'Fallback',
     credential: 'fallback-secret',
@@ -180,7 +188,7 @@ test('native BYOK runtime owns multi-model profile CAS, ordering, and credential
     actorUserId: user.id,
   });
   const reordered = await t.context.runtime.reorderByokProfiles({
-    workspaceId: workspace.id,
+    owner: { workspaceId: workspace.id },
     profiles: [
       { profileId: second.profileId, expectedRevision: second.revision },
       { profileId: created.profileId, expectedRevision: rotated.revision },
@@ -193,7 +201,7 @@ test('native BYOK runtime owns multi-model profile CAS, ordering, and credential
   );
   const reorderConflict = await t.throwsAsync(
     t.context.runtime.reorderByokProfiles({
-      workspaceId: workspace.id,
+      owner: { workspaceId: workspace.id },
       profiles: [
         { profileId: created.profileId, expectedRevision: rotated.revision },
         { profileId: second.profileId, expectedRevision: second.revision },
@@ -203,13 +211,16 @@ test('native BYOK runtime owns multi-model profile CAS, ordering, and credential
   );
   t.regex(reorderConflict.message, /byok_revision_conflict/);
   t.deepEqual(
-    (await t.context.runtime.listByokProfiles(workspace.id)).map(
-      profile => profile.sortOrder
-    ),
+    (
+      await t.context.runtime.listByokProfiles({ workspaceId: workspace.id })
+    ).map(profile => profile.sortOrder),
     [0, 1]
   );
   t.true(
-    await t.context.runtime.deleteByokProfile(workspace.id, created.profileId)
+    await t.context.runtime.deleteByokProfile(
+      { workspaceId: workspace.id },
+      created.profileId
+    )
   );
 });
 
@@ -233,4 +244,106 @@ test('native local lease requires explicit model declarations', async t => {
   });
   t.truthy(lease.leaseId);
   t.true(lease.expiresAtMs > Date.now());
+});
+
+function currentUser(user: {
+  id: string;
+  email: string;
+  avatarUrl: string | null;
+  name: string;
+  disabled: boolean;
+}): CurrentUser {
+  return {
+    id: user.id,
+    email: user.email,
+    avatarUrl: user.avatarUrl,
+    name: user.name,
+    disabled: user.disabled,
+    hasPassword: null,
+    emailVerified: true,
+  };
+}
+
+test('personal keys belong to one person and are separate from workspace keys', async t => {
+  const owner = await t.context.models.user.create({
+    email: `${randomUUID()}@affine.pro`,
+  });
+  const stranger = await t.context.models.user.create({
+    email: `${randomUUID()}@affine.pro`,
+  });
+  const workspace = await t.context.models.workspace.create(owner.id);
+
+  const created = await t.context.resolver.createWorkspaceByokProfile(
+    currentUser(owner),
+    {
+      provider: ByokProvider.openai,
+      name: 'Mi clave',
+      description: null,
+      credential: 'personal-secret',
+      definition,
+      enabled: true,
+    } as never
+  );
+  t.is(created.userId, owner.id);
+  t.is(created.workspaceId, null);
+
+  const mine = await t.context.personal.settings(currentUser(owner), {
+    id: owner.id,
+  } as UserType);
+  t.deepEqual(
+    mine.profiles.map(profile => profile.profileId),
+    [created.profileId]
+  );
+  t.is(mine.workspaceId, null);
+
+  // No aparece entre las claves del espacio de trabajo.
+  const shared = await t.context.resolver.settings(currentUser(owner), {
+    id: workspace.id,
+  } as WorkspaceType);
+  t.deepEqual(shared.profiles, []);
+
+  // Otra persona no la ve ni la puede borrar.
+  await t.throwsAsync(
+    t.context.personal.settings(currentUser(stranger), {
+      id: owner.id,
+    } as UserType)
+  );
+  const strangers = await t.context.personal.settings(currentUser(stranger), {
+    id: stranger.id,
+  } as UserType);
+  t.deepEqual(strangers.profiles, []);
+  t.false(
+    await t.context.resolver.deleteWorkspaceByokProfile(
+      currentUser(stranger),
+      created.profileId,
+      null
+    )
+  );
+  t.true(
+    await t.context.resolver.deleteWorkspaceByokProfile(
+      currentUser(owner),
+      created.profileId,
+      null
+    )
+  );
+});
+
+test('admin catalog lists models of every provider for the organization AI', async t => {
+  const catalog = t.context.module.get(OrganizationAiResolver).aiModelCatalog();
+  const providers = new Set(
+    catalog.providers.map(provider => provider.provider)
+  );
+  t.true(providers.has(ByokProvider.gemini));
+  t.true(providers.has(ByokProvider.openai));
+  const gemini = catalog.providers.find(
+    provider => provider.provider === ByokProvider.gemini
+  );
+  t.true((gemini?.models.length ?? 0) > 0);
+  t.true(
+    gemini!.models.some(model =>
+      model.capabilities.some(capability =>
+        capability.output.includes('embedding')
+      )
+    )
+  );
 });

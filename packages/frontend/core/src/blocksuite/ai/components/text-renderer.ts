@@ -7,6 +7,7 @@ import type { ColorScheme } from '@blocksuite/affine/model';
 import {
   codeBlockWrapMiddleware,
   defaultImageProxyMiddleware,
+  docLinkBaseURLMiddleware,
   ImageProxyService,
 } from '@blocksuite/affine/shared/adapters';
 import { unsafeCSSVarV2 } from '@blocksuite/affine/shared/theme';
@@ -31,7 +32,7 @@ import { property, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { keyed } from 'lit/directives/keyed.js';
 import React from 'react';
-import { filter } from 'rxjs/operators';
+import type { Subscription } from 'rxjs';
 
 import { markDownToDoc } from '../../utils';
 import type { AffineAIPanelState } from '../widgets/ai-panel/type';
@@ -77,6 +78,68 @@ const customHeadingStyles = css`
     }
   }
 `;
+
+// Kamayuq (#34): la IA enlaza páginas como `[Título](doc:<id>)`. En la
+// respuesta se convierten en la URL de la página dentro del espacio actual, y
+// `docLinkBaseURLMiddleware` las vuelve menciones: al hacer clic se abre la
+// página (ver `_subscribeDocLinkClicked`). Sin espacio en la URL quedan como
+// estaban.
+const DOC_LINK = /\]\(doc:([A-Za-z0-9_-]+)\)/g;
+
+function currentWorkspaceId() {
+  if (typeof window === 'undefined') return undefined;
+  return /\/workspace\/([^/?#]+)/.exec(window.location.pathname)?.[1];
+}
+
+export function linkPagesInAnswer(
+  answer: string,
+  workspaceId: string,
+  origin: string
+) {
+  return answer
+    .replace(
+      DOC_LINK,
+      (_, docId: string) => `](${origin}/workspace/${workspaceId}/${docId})`
+    )
+    .replaceAll(
+      `](/workspace/${workspaceId}/`,
+      `](${origin}/workspace/${workspaceId}/`
+    );
+}
+
+const MARKDOWN_LINK = /\[((?:\\.|[^\]\\\n])*)\]\(([^)\s]+)\)/g;
+const PAGE_ID = /^[A-Za-z0-9_-]+$/;
+
+// Páginas del espacio que enlaza una respuesta ya convertida, con el texto del
+// enlace como título provisorio.
+export function pagesLinkedIn(
+  answer: string,
+  workspaceId: string,
+  origin: string
+) {
+  const prefix = `${origin}/workspace/${workspaceId}/`;
+  const pages = new Map<string, string>();
+  for (const [, label, href] of answer.matchAll(MARKDOWN_LINK)) {
+    if (!href.startsWith(prefix)) continue;
+    const pageId = href.slice(prefix.length);
+    if (PAGE_ID.test(pageId) && !pages.has(pageId)) {
+      pages.set(pageId, label.replaceAll(/\\(.)/g, '$1'));
+    }
+  }
+  return pages;
+}
+
+// La respuesta vive en un espacio aparte que no conoce las páginas reales: sin
+// su ficha, cada mención se pinta tachada como página borrada. El título que se
+// ve sale igual de la página real (`DocDisplayMetaProvider`).
+export function registerLinkedPages(store: Store, pages: Map<string, string>) {
+  const meta = store.workspace.meta;
+  for (const [id, title] of pages) {
+    if (!meta.getDocMeta(id)) {
+      meta.addDocMeta({ id, title, tags: [], createDate: Date.now() });
+    }
+  }
+}
 
 export type TextRendererOptions = {
   customHeading?: boolean;
@@ -230,25 +293,28 @@ export class TextRenderer extends SignalWatcher(
 
   private _timer?: ReturnType<typeof setInterval> | null = null;
 
-  private readonly _subscribeDocLinkClicked = () => {
-    const refNodeSlots = this._host?.std.getOptional(RefNodeSlotsProvider);
+  private _docLinkSubscription: Subscription | null = null;
+
+  // Al hacer clic en una mención de la respuesta se abre la página. Se engancha
+  // a cada editor nuevo de la respuesta: el anterior se descarta en cada
+  // actualización y el primero recién existe después de convertir el markdown.
+  private readonly _subscribeDocLinkClicked = (host: EditorHost) => {
+    this._docLinkSubscription?.unsubscribe();
+    this._docLinkSubscription = null;
+    const refNodeSlots = host.std.getOptional(RefNodeSlotsProvider);
     if (!refNodeSlots) return;
-    this.disposables.add(
-      refNodeSlots.docLinkClicked
-        .pipe(
-          filter(
-            options => !!this._previewHost && options.host === this._previewHost
-          )
-        )
-        .subscribe(options => {
-          // Open the doc in center peek
-          this._host?.std
-            .getOptional(PeekViewProvider)
-            ?.peek({
-              docId: options.pageId,
-            })
-            .catch(console.error);
-        })
+    this._docLinkSubscription = refNodeSlots.docLinkClicked.subscribe(
+      ({ pageId }) => {
+        const peekView = host.std.getOptional(PeekViewProvider);
+        if (peekView) {
+          peekView.peek({ docId: pageId }).catch(console.error);
+          return;
+        }
+        const workspaceId = currentWorkspaceId();
+        if (workspaceId) {
+          window.location.assign(`/workspace/${workspaceId}/${pageId}`);
+        }
+      }
     );
   };
 
@@ -257,18 +323,29 @@ export class TextRenderer extends SignalWatcher(
       const latestAnswer = this._answers.pop();
       this._answers = [];
       if (latestAnswer) {
+        const workspaceId = currentWorkspaceId();
+        const answer = workspaceId
+          ? linkPagesInAnswer(latestAnswer, workspaceId, window.location.origin)
+          : latestAnswer;
         const middlewares = [
           defaultImageProxyMiddleware,
           codeBlockWrapMiddleware(true),
+          ...(workspaceId ? [docLinkBaseURLMiddleware(workspaceId)] : []),
           ...(this.options.additionalMiddlewares ?? []),
         ];
         markDownToDoc(
-          latestAnswer,
+          answer,
           middlewares,
           this.options.affineFeatureFlagService
         )
           .then(doc => {
             this.disposeDoc();
+            if (workspaceId) {
+              registerLinkedPages(
+                doc,
+                pagesLinkedIn(answer, workspaceId, window.location.origin)
+              );
+            }
             this._doc = doc.doc.getStore({
               query: this._query,
             });
@@ -277,6 +354,7 @@ export class TextRenderer extends SignalWatcher(
               extensions:
                 this.options.extensions ?? getCustomPageEditorBlockSpecs(),
             }).render();
+            this._subscribeDocLinkClicked(this._host);
             this.disposables.add(() => {
               doc.doc.removeStore({ query: this._query });
             });
@@ -306,10 +384,6 @@ export class TextRenderer extends SignalWatcher(
     }
   }
 
-  override firstUpdated() {
-    this._subscribeDocLinkClicked();
-  }
-
   private disposeDoc() {
     this._doc?.dispose();
   }
@@ -317,6 +391,8 @@ export class TextRenderer extends SignalWatcher(
   override disconnectedCallback() {
     super.disconnectedCallback();
     this._clearTimer();
+    this._docLinkSubscription?.unsubscribe();
+    this._docLinkSubscription = null;
     this.disposeDoc();
   }
 
@@ -380,9 +456,6 @@ export class TextRenderer extends SignalWatcher(
 
   @query('.text-renderer-container')
   private accessor _container!: HTMLDivElement;
-
-  @query('.text-renderer-container editor-host')
-  private accessor _previewHost: EditorHost | null = null;
 
   @property({ attribute: false })
   accessor answer!: string;

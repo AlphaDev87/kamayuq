@@ -88,3 +88,14 @@ export const skipSection = style({
 export const authInput = style({
   backgroundColor: cssVarV2.button.signinbutton.background,
 });
+
+// Kamayuq (#35): enlace para pedir acceso.
+export const requestAccess = style({
+  marginTop: '16px',
+  textAlign: 'center',
+  fontSize: cssVar('fontSm'),
+  color: cssVarV2('text/secondary'),
+});
+globalStyle(`${requestAccess} a`, {
+  color: cssVarV2('text/link'),
+});

@@ -6,8 +6,7 @@ import {
 import { useWorkspaceInfo } from '@affine/core/components/hooks/use-workspace-info';
 import { WorkspaceServerService } from '@affine/core/modules/cloud';
 import { WorkspaceService } from '@affine/core/modules/workspace';
-import { UNTITLED_WORKSPACE_NAME } from '@affine/env/constant';
-import { useI18n } from '@affine/i18n';
+import { I18n, useI18n } from '@affine/i18n';
 import { ArrowRightSmallIcon } from '@blocksuite/icons/rc';
 import { FrameworkScope, useService } from '@toeverything/infra';
 import { useCallback } from 'react';
@@ -45,7 +44,7 @@ export const WorkspaceSettingDetail = ({
     <FrameworkScope scope={server?.scope}>
       <SettingHeader
         title={t[`Workspace Settings with name`]({
-          name: workspaceInfo?.name ?? UNTITLED_WORKSPACE_NAME,
+          name: workspaceInfo?.name ?? I18n['Untitled'](),
         })}
         subtitle={t['com.affine.settings.workspace.description']()}
       />

@@ -44,7 +44,7 @@ const AcceptInvite = ({ inviteId: targetInviteId }: { inviteId: string }) => {
       return;
     }
     await workspacesService.list.waitForRevalidation();
-    jumpToPage(inviteInfo.workspace.id, 'all', RouteLogic.REPLACE);
+    jumpToPage(inviteInfo.workspace.id, 'home', RouteLogic.REPLACE);
   }, [inviteInfo, workspacesService, jumpToPage]);
 
   const onOpenAffine = useCallback(() => {

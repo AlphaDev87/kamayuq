@@ -106,6 +106,7 @@ export function collectDocumentFootnotes(event: EnrichedToolResultEvent) {
   if (
     ![
       'doc_read',
+      'doc_create',
       'doc_canvas_read',
       'doc_search',
       'frontend_read_selection',

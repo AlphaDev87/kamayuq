@@ -53,8 +53,8 @@ test('backend-runtime provider measures explicit typed methods', async t => {
   const routeInput = {
     slot: 'transcript.audio',
     access: {
-      routeAllowed: true,
-      managedTier: 'Standard' as const,
+      organization: true,
+      userByok: false,
       serverByok: true,
       localByok: false,
     },

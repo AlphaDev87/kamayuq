@@ -12,13 +12,12 @@ use sqlx::{PgPool, Row};
 use zeroize::Zeroizing;
 
 use super::{RuntimeError, RuntimeResult};
-use crate::llm::{Deployment, byok::ByokPolicy};
+use crate::llm::byok::ByokPolicy;
 
 pub(crate) struct BackendRuntimeConfig {
   pub(crate) database_url: String,
   pub(crate) invite_quota: InviteQuotaConfig,
   pub(crate) private_key: Arc<Zeroizing<String>>,
-  pub(crate) deployment: Deployment,
   pub(crate) copilot: CopilotRuntimeConfig,
 }
 
@@ -92,6 +91,9 @@ pub(crate) struct CopilotByokRuntimeConfig {
   pub(crate) allowed_providers: Vec<String>,
   pub(crate) allow_custom_endpoint: bool,
   pub(crate) allow_private_endpoint: bool,
+  /// Kamayuq (#33): claves de IA por espacio de trabajo. Apagado por defecto: la IA
+  /// usa la clave de la organización o las claves personales.
+  pub(crate) workspace_keys: bool,
 }
 
 impl Default for CopilotByokRuntimeConfig {
@@ -101,6 +103,7 @@ impl Default for CopilotByokRuntimeConfig {
       allowed_providers: default_allowed_providers(),
       allow_custom_endpoint: false,
       allow_private_endpoint: false,
+      workspace_keys: false,
     }
   }
 }
@@ -115,6 +118,8 @@ fn default_allowed_providers() -> Vec<String> {
 #[serde(rename_all = "camelCase", default)]
 pub(crate) struct CopilotProvidersRuntimeConfig {
   pub(crate) profiles: Vec<CopilotManagedProfileConfig>,
+  /// Kamayuq (#33): modelo de la organización para cada tarea (ver `route::TASKS`).
+  pub(crate) tasks: BTreeMap<String, String>,
 }
 
 #[derive(Clone, Deserialize)]
@@ -146,6 +151,7 @@ pub(crate) struct CopilotRuntimeConfigFile {
 #[serde(rename_all = "camelCase", default)]
 pub(super) struct CopilotProvidersRuntimeConfigFile {
   pub(super) profiles: Vec<CopilotManagedProfileConfigFile>,
+  pub(super) tasks: BTreeMap<String, String>,
 }
 
 #[derive(Clone, Deserialize, serde::Serialize, schemars::JsonSchema)]
@@ -263,6 +269,7 @@ impl TryFrom<CopilotRuntimeConfigFile> for CopilotRuntimeConfig {
           .into_iter()
           .map(TryInto::try_into)
           .collect::<RuntimeResult<_>>()?,
+        tasks: value.providers.tasks,
       },
     })
   }
@@ -323,7 +330,7 @@ impl Default for InviteQuotaConfig {
 
 impl BackendRuntimeConfig {
   pub(crate) fn byok_policy(&self) -> ByokPolicy {
-    ByokPolicy::from(self.deployment, &self.copilot.byok)
+    ByokPolicy::from(&self.copilot.byok)
   }
 
   pub(crate) fn from_config_source(private_key: Option<String>, source: &ConfigSource) -> RuntimeResult<Self> {
@@ -341,7 +348,6 @@ impl BackendRuntimeConfig {
           .or_else(|| app_config.crypto.as_ref().and_then(|crypto| crypto.private_key.clone()))
           .unwrap_or_default(),
       )),
-      deployment: deployment_from_env(),
       copilot: app_config
         .copilot
         .take()
@@ -378,7 +384,6 @@ impl BackendRuntimeConfig {
       private_key: db_private_key
         .map(|key| Arc::new(Zeroizing::new(key)))
         .unwrap_or_else(|| Arc::clone(&self.private_key)),
-      deployment: self.deployment,
       copilot: app_config
         .copilot
         .take()
@@ -407,6 +412,14 @@ pub(super) fn validate_copilot_config(config: &CopilotRuntimeConfig) -> RuntimeR
       return Err(RuntimeError::invalid_state(
         "copilot BYOK allowed providers must be supported and unique",
       ));
+    }
+  }
+  for (task, model) in &config.providers.tasks {
+    if !crate::llm::route::TASKS.contains(&task.as_str()) {
+      return Err(RuntimeError::invalid_state(format!("unknown copilot task: {task}")));
+    }
+    if model.trim().is_empty() {
+      return Err(RuntimeError::invalid_state("copilot task model must be non-empty"));
     }
   }
   let mut profile_ids = std::collections::HashSet::new();
@@ -438,14 +451,6 @@ pub(super) fn validate_copilot_config(config: &CopilotRuntimeConfig) -> RuntimeR
     }
   }
   Ok(())
-}
-
-fn deployment_from_env() -> Deployment {
-  if env::var("DEPLOYMENT_TYPE").as_deref() == Ok("selfhosted") {
-    Deployment::SelfHosted
-  } else {
-    Deployment::Cloud
-  }
 }
 
 #[derive(Default, Deserialize)]
@@ -585,6 +590,16 @@ fn default_mail_class_mapping() -> BTreeMap<String, String> {
     ("TeamWorkspaceExpireSoon", "workspace_lifecycle"),
     ("TeamWorkspaceExpired", "workspace_lifecycle"),
     ("TeamLicense", "billing_license"),
+    // Kamayuq (#35): solicitud de acceso. Las que dispara el formulario público
+    // (recibida, "ya tienes acceso") y la que trae el enlace de contraseña van
+    // como auth, con límite por IP de origen.
+    ("AccessRequestReceived", "auth"),
+    ("AccessRequestHasAccess", "auth"),
+    ("AccessRequestApproved", "auth"),
+    ("AccessRequestReview", "collaboration_notice"),
+    ("AccessRequestDeclined", "collaboration_notice"),
+    // Kamayuq (#33): aviso a los admins de rechazos del proveedor de IA.
+    ("AiProviderIncident", "collaboration_notice"),
   ]
   .into_iter()
   .map(|(mail_name, class)| (mail_name.to_string(), class.to_string()))
@@ -872,7 +887,6 @@ mod tests {
       database_url: "postgresql://active".to_string(),
       invite_quota: InviteQuotaConfig::default(),
       private_key: Arc::new(Zeroizing::new("active-private-key".to_string())),
-      deployment: Deployment::Cloud,
       copilot: CopilotRuntimeConfig::default(),
     };
     let empty = serde_json::Value::Object(Map::new());

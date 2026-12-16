@@ -203,6 +203,7 @@ function settings(
       allowedProviders: Object.values(ByokProvider),
       customEndpointMode,
       privateEndpointSupported: false,
+      workspaceKeys: true,
     },
     localStorageSupported: false,
     keys: [],

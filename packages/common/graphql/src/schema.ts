@@ -37,6 +37,26 @@ export interface Scalars {
   Upload: { input: File; output: File };
 }
 
+export interface AccessRequestType {
+  __typename?: 'AccessRequestType';
+  createdAt: Scalars['DateTime']['output'];
+  decidedAt: Maybe<Scalars['DateTime']['output']>;
+  email: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  reason: Maybe<Scalars['String']['output']>;
+  /** pending, approved, completed or declined */
+  status: Scalars['String']['output'];
+  workspaceId: Scalars['String']['output'];
+  workspaceName: Scalars['String']['output'];
+}
+
+export interface AccessRequestWorkspaceType {
+  __typename?: 'AccessRequestWorkspaceType';
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+}
+
 export interface AdminAllSharedLink {
   __typename?: 'AdminAllSharedLink';
   docId: Scalars['String']['output'];
@@ -285,6 +305,20 @@ export enum AiJobStatus {
   finished = 'finished',
   pending = 'pending',
   running = 'running',
+}
+
+export interface AiProviderIncidentType {
+  __typename?: 'AiProviderIncidentType';
+  autoFixed: Scalars['Boolean']['output'];
+  detail: Scalars['String']['output'];
+  field: Maybe<Scalars['String']['output']>;
+  id: Scalars['String']['output'];
+  /** schema_field_rejected (fixed automatically) or request_rejected */
+  kind: Scalars['String']['output'];
+  model: Maybe<Scalars['String']['output']>;
+  occurredAt: Scalars['DateTime']['output'];
+  provider: Scalars['String']['output'];
+  tool: Maybe<Scalars['String']['output']>;
 }
 
 export interface AlreadyInSpaceDataType {
@@ -715,10 +749,8 @@ export interface CopilotRouteOptions {
 
 export interface CopilotRouteTarget {
   __typename?: 'CopilotRouteTarget';
-  available: Scalars['Boolean']['output'];
   displayName: Scalars['String']['output'];
   id: Scalars['String']['output'];
-  minimumTier: Scalars['String']['output'];
 }
 
 export interface CopilotSessionType {
@@ -843,7 +875,8 @@ export interface CreateWorkspaceByokProfileInput {
   enabled: Scalars['Boolean']['input'];
   name: Scalars['String']['input'];
   provider: ByokProvider;
-  workspaceId: Scalars['String']['input'];
+  /** Sin espacio de trabajo: clave personal de quien hace el pedido */
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
 export interface CredentialsRequirementType {
@@ -1127,11 +1160,11 @@ export enum ErrorNames {
   COPILOT_FAILED_TO_GENERATE_EMBEDDING = 'COPILOT_FAILED_TO_GENERATE_EMBEDDING',
   COPILOT_FAILED_TO_GENERATE_TEXT = 'COPILOT_FAILED_TO_GENERATE_TEXT',
   COPILOT_MESSAGE_NOT_FOUND = 'COPILOT_MESSAGE_NOT_FOUND',
+  COPILOT_ORGANIZATION_AI_NOT_ALLOWED = 'COPILOT_ORGANIZATION_AI_NOT_ALLOWED',
   COPILOT_PROMPT_INVALID = 'COPILOT_PROMPT_INVALID',
   COPILOT_PROMPT_NOT_FOUND = 'COPILOT_PROMPT_NOT_FOUND',
   COPILOT_PROVIDER_NOT_SUPPORTED = 'COPILOT_PROVIDER_NOT_SUPPORTED',
   COPILOT_PROVIDER_SIDE_ERROR = 'COPILOT_PROVIDER_SIDE_ERROR',
-  COPILOT_QUOTA_EXCEEDED = 'COPILOT_QUOTA_EXCEEDED',
   COPILOT_SELECTED_SOURCES_FAILED = 'COPILOT_SELECTED_SOURCES_FAILED',
   COPILOT_SELECTED_SOURCES_LIMIT_EXCEEDED = 'COPILOT_SELECTED_SOURCES_LIMIT_EXCEEDED',
   COPILOT_SELECTED_SOURCES_PROCESSING = 'COPILOT_SELECTED_SOURCES_PROCESSING',
@@ -1266,6 +1299,7 @@ export interface ExpectToUpdateDocUserRoleDataType {
 
 export enum FeatureType {
   Admin = 'Admin',
+  OrganizationAi = 'OrganizationAi',
 }
 
 export interface ForkChatSessionInput {
@@ -1671,6 +1705,7 @@ export interface Mutation {
   addWorkspaceArtifact: CopilotWorkspaceArtifact;
   /** Update workspace flags for admin */
   adminUpdateWorkspace: Maybe<AdminWorkspace>;
+  approveAccessRequest: Scalars['Boolean']['output'];
   approveMember: Scalars['Boolean']['output'];
   /** Ban an user */
   banUser: UserType;
@@ -1701,6 +1736,7 @@ export interface Mutation {
   createWorkspace: WorkspaceType;
   createWorkspaceByokLocalLease: CreateWorkspaceByokLocalLeaseResultType;
   createWorkspaceByokProfile: WorkspaceByokProfileType;
+  declineAccessRequest: Scalars['Boolean']['output'];
   deleteAccount: DeleteAccount;
   deleteAuthSigningKey: Array<AuthSigningKeyType>;
   deleteBlob: Scalars['Boolean']['output'];
@@ -1741,6 +1777,10 @@ export interface Mutation {
   removeWorkspaceArtifact: Scalars['Boolean']['output'];
   reorderWorkspaceByokProfiles: Array<WorkspaceByokProfileType>;
   replaceWorkspaceByokProfile: WorkspaceByokProfileType;
+  /** Ask for access to a workspace. Always answers the same, so it does not reveal who has an account. */
+  requestAccess: Scalars['Boolean']['output'];
+  /** Send again the link to choose a password (a new one) */
+  resendAccessRequest: Scalars['Boolean']['output'];
   /** Resolve a comment or not */
   resolveComment: Scalars['Boolean']['output'];
   retryTranscriptTask: Maybe<TranscriptionResultType>;
@@ -1811,6 +1851,10 @@ export interface MutationAddWorkspaceArtifactArgs {
 
 export interface MutationAdminUpdateWorkspaceArgs {
   input: AdminUpdateWorkspaceInput;
+}
+
+export interface MutationApproveAccessRequestArgs {
+  id: Scalars['String']['input'];
 }
 
 export interface MutationApproveMemberArgs {
@@ -1901,6 +1945,10 @@ export interface MutationCreateWorkspaceByokProfileArgs {
   input: CreateWorkspaceByokProfileInput;
 }
 
+export interface MutationDeclineAccessRequestArgs {
+  id: Scalars['String']['input'];
+}
+
 export interface MutationDeleteAuthSigningKeyArgs {
   id: Scalars['String']['input'];
 }
@@ -1930,7 +1978,7 @@ export interface MutationDeleteWorkspaceArgs {
 
 export interface MutationDeleteWorkspaceByokProfileArgs {
   profileId: Scalars['ID']['input'];
-  workspaceId: Scalars['String']['input'];
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
 export interface MutationEnableUserArgs {
@@ -2017,6 +2065,14 @@ export interface MutationReorderWorkspaceByokProfilesArgs {
 
 export interface MutationReplaceWorkspaceByokProfileArgs {
   input: ReplaceWorkspaceByokProfileInput;
+}
+
+export interface MutationRequestAccessArgs {
+  input: RequestAccessInput;
+}
+
+export interface MutationResendAccessRequestArgs {
+  id: Scalars['String']['input'];
 }
 
 export interface MutationResolveCommentArgs {
@@ -2388,13 +2444,15 @@ export interface ProbeWorkspaceByokDraftInput {
   expectedRevision?: InputMaybe<Scalars['SafeInt']['input']>;
   profileId?: InputMaybe<Scalars['ID']['input']>;
   provider: ByokProvider;
-  workspaceId: Scalars['String']['input'];
+  /** Sin espacio de trabajo: clave personal de quien hace el pedido */
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
 export interface ProbeWorkspaceByokProfileInput {
   checks: Array<WorkspaceByokProbeCheckInput>;
   profileId: Scalars['ID']['input'];
-  workspaceId: Scalars['String']['input'];
+  /** Sin espacio de trabajo: clave personal de quien hace el pedido */
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
 /** The mode which the public doc default in */
@@ -2412,6 +2470,10 @@ export interface PublicUserType {
 
 export interface Query {
   __typename?: 'Query';
+  /** Workspaces that accept access requests */
+  accessRequestWorkspaces: Array<AccessRequestWorkspaceType>;
+  /** Access requests of a workspace (owners and admins), or of every workspace (server admins) */
+  accessRequests: Array<AccessRequestType>;
   /** List all shared links across workspaces for admin panel */
   adminAllSharedLinks: PaginatedAdminAllSharedLink;
   /** Get aggregated dashboard metrics for admin panel */
@@ -2424,6 +2486,10 @@ export interface Query {
   adminWorkspaces: Array<AdminWorkspace>;
   /** Workspaces count for admin */
   adminWorkspacesCount: Scalars['Int']['output'];
+  /** AI models that the organization providers can use */
+  aiModelCatalog: WorkspaceByokCatalogType;
+  /** Latest AI provider incidents (requests the provider rejected) */
+  aiProviderIncidents: Array<AiProviderIncidentType>;
   /** get the whole app configuration */
   appConfig: Scalars['JSONObject']['output'];
   authSigningKeys: Array<AuthSigningKeyType>;
@@ -2461,6 +2527,11 @@ export interface Query {
   workspaces: Array<WorkspaceType>;
 }
 
+export interface QueryAccessRequestsArgs {
+  status?: InputMaybe<Array<Scalars['String']['input']>>;
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
+}
+
 export interface QueryAdminAllSharedLinksArgs {
   filter?: InputMaybe<AdminAllSharedLinksFilterInput>;
   pagination: PaginationInput;
@@ -2484,6 +2555,10 @@ export interface QueryAdminWorkspacesArgs {
 
 export interface QueryAdminWorkspacesCountArgs {
   filter: ListWorkspaceInput;
+}
+
+export interface QueryAiProviderIncidentsArgs {
+  limit?: Scalars['SafeInt']['input'];
 }
 
 export interface QueryErrorArgs {
@@ -2567,7 +2642,8 @@ export interface RemoveAvatar {
 
 export interface ReorderWorkspaceByokProfilesInput {
   profiles: Array<WorkspaceByokProfileOrderInput>;
-  workspaceId: Scalars['String']['input'];
+  /** Sin espacio de trabajo: clave personal de quien hace el pedido */
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
 export interface ReplaceWorkspaceByokProfileInput {
@@ -2578,7 +2654,8 @@ export interface ReplaceWorkspaceByokProfileInput {
   expectedRevision: Scalars['SafeInt']['input'];
   name: Scalars['String']['input'];
   profileId: Scalars['ID']['input'];
-  workspaceId: Scalars['String']['input'];
+  /** Sin espacio de trabajo: clave personal de quien hace el pedido */
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
 export interface ReplyCreateInput {
@@ -2609,6 +2686,13 @@ export interface ReplyUpdateInput {
   id: Scalars['ID']['input'];
 }
 
+export interface RequestAccessInput {
+  email: Scalars['String']['input'];
+  name: Scalars['String']['input'];
+  reason?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
+}
+
 export interface ResponseTooLargeErrorDataType {
   __typename?: 'ResponseTooLargeErrorDataType';
   limitBytes: Scalars['Int']['output'];
@@ -2631,7 +2715,8 @@ export interface RotateWorkspaceByokCredentialInput {
   credential: Scalars['String']['input'];
   expectedRevision: Scalars['SafeInt']['input'];
   profileId: Scalars['ID']['input'];
-  workspaceId: Scalars['String']['input'];
+  /** Sin espacio de trabajo: clave personal de quien hace el pedido */
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
 }
 
 export interface RuntimeConfigNotFoundDataType {
@@ -2982,6 +3067,8 @@ export interface UpdateWorkspaceCalendarsInput {
 }
 
 export interface UpdateWorkspaceInput {
+  /** The workspace is listed in the public form to request access */
+  enableAccessRequests?: InputMaybe<Scalars['Boolean']['input']>;
   /** Enable AI */
   enableAi?: InputMaybe<Scalars['Boolean']['input']>;
   /** Enable doc embedding */
@@ -3042,6 +3129,10 @@ export interface UserType {
   __typename?: 'UserType';
   /** User avatar url */
   avatarUrl: Maybe<Scalars['String']['output']>;
+  /** Claves de IA personales */
+  byokSettings: WorkspaceByokSettingsType;
+  /** Uso de las claves de IA personales */
+  byokUsage: Array<WorkspaceByokUsagePointType>;
   calendarAccounts: Array<CalendarAccountObjectType>;
   copilot: Copilot;
   /**
@@ -3070,6 +3161,11 @@ export interface UserType {
   settings: UserSettingsType;
   /** @deprecated use auth session exchange instead */
   token: TokenType;
+}
+
+export interface UserTypeByokUsageArgs {
+  from: Scalars['DateTime']['input'];
+  to: Scalars['DateTime']['input'];
 }
 
 export interface UserTypeCopilotArgs {
@@ -3172,6 +3268,8 @@ export interface WorkspaceByokPolicyType {
   customEndpointMode: ByokCustomEndpointMode;
   enabled: Scalars['Boolean']['output'];
   privateEndpointSupported: Scalars['Boolean']['output'];
+  /** Whether workspace owners and admins may add AI keys for their workspace */
+  workspaceKeys: Scalars['Boolean']['output'];
 }
 
 export interface WorkspaceByokProbeCheckInput {
@@ -3220,8 +3318,11 @@ export interface WorkspaceByokProfileType {
   provider: ByokProvider;
   revision: Scalars['SafeInt']['output'];
   sortOrder: Scalars['SafeInt']['output'];
+  /** Persona dueña de la clave, si es personal */
+  userId: Maybe<Scalars['String']['output']>;
   validation: Maybe<WorkspaceByokValidationType>;
-  workspaceId: Scalars['String']['output'];
+  /** Espacio de trabajo dueño de la clave; vacío si es personal */
+  workspaceId: Maybe<Scalars['String']['output']>;
 }
 
 export interface WorkspaceByokSettingsType {
@@ -3229,7 +3330,7 @@ export interface WorkspaceByokSettingsType {
   catalog: WorkspaceByokCatalogType;
   policy: WorkspaceByokPolicyType;
   profiles: Array<WorkspaceByokProfileType>;
-  workspaceId: Scalars['String']['output'];
+  workspaceId: Maybe<Scalars['String']['output']>;
 }
 
 export interface WorkspaceByokUsagePointType {
@@ -3382,6 +3483,8 @@ export interface WorkspaceType {
   doc: DocType;
   docs: PaginatedDocType;
   embedding: CopilotWorkspaceConfig;
+  /** The workspace is listed in the public form to request access */
+  enableAccessRequests: Scalars['Boolean']['output'];
   /** Enable AI */
   enableAi: Scalars['Boolean']['output'];
   /** Enable doc embedding */
@@ -3505,6 +3608,97 @@ export interface TokenType {
   sessionToken: Maybe<Scalars['String']['output']>;
   token: Scalars['String']['output'];
 }
+
+export type AccessRequestWorkspacesQueryVariables = Exact<{
+  [key: string]: never;
+}>;
+
+export type AccessRequestWorkspacesQuery = {
+  __typename?: 'Query';
+  accessRequestWorkspaces: Array<{
+    __typename?: 'AccessRequestWorkspaceType';
+    id: string;
+    name: string;
+  }>;
+};
+
+export type AccessRequestsQueryVariables = Exact<{
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<
+    Array<Scalars['String']['input']> | Scalars['String']['input']
+  >;
+}>;
+
+export type AccessRequestsQuery = {
+  __typename?: 'Query';
+  accessRequests: Array<{
+    __typename?: 'AccessRequestType';
+    id: string;
+    workspaceId: string;
+    workspaceName: string;
+    email: string;
+    name: string;
+    reason: string | null;
+    status: string;
+    createdAt: string;
+    decidedAt: string | null;
+  }>;
+};
+
+export type ApproveAccessRequestMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type ApproveAccessRequestMutation = {
+  __typename?: 'Mutation';
+  approveAccessRequest: boolean;
+};
+
+export type DeclineAccessRequestMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type DeclineAccessRequestMutation = {
+  __typename?: 'Mutation';
+  declineAccessRequest: boolean;
+};
+
+export type RequestAccessMutationVariables = Exact<{
+  input: RequestAccessInput;
+}>;
+
+export type RequestAccessMutation = {
+  __typename?: 'Mutation';
+  requestAccess: boolean;
+};
+
+export type ResendAccessRequestMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type ResendAccessRequestMutation = {
+  __typename?: 'Mutation';
+  resendAccessRequest: boolean;
+};
+
+export type GetWorkspaceAccessRequestsConfigQueryVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type GetWorkspaceAccessRequestsConfigQuery = {
+  __typename?: 'Query';
+  workspace: { __typename?: 'WorkspaceType'; enableAccessRequests: boolean };
+};
+
+export type SetEnableAccessRequestsMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  enableAccessRequests: Scalars['Boolean']['input'];
+}>;
+
+export type SetEnableAccessRequestsMutation = {
+  __typename?: 'Mutation';
+  updateWorkspace: { __typename?: 'WorkspaceType'; id: string };
+};
 
 export type AdminAllSharedLinksQueryVariables = Exact<{
   pagination: PaginationInput;
@@ -3848,6 +4042,48 @@ export type AdminWorkspacesCountQuery = {
   adminWorkspacesCount: number;
 };
 
+export type AiModelCatalogQueryVariables = Exact<{ [key: string]: never }>;
+
+export type AiModelCatalogQuery = {
+  __typename?: 'Query';
+  aiModelCatalog: {
+    __typename?: 'WorkspaceByokCatalogType';
+    providers: Array<{
+      __typename?: 'WorkspaceByokCatalogProviderType';
+      provider: ByokProvider;
+      models: Array<{
+        __typename?: 'WorkspaceByokCatalogModelType';
+        modelId: string;
+        displayName: string;
+        recommended: boolean;
+        capabilities: Array<{
+          __typename?: 'WorkspaceByokCapabilityType';
+          input: Array<ByokModelInput>;
+          output: Array<ByokModelOutput>;
+        }>;
+      }>;
+    }>;
+  };
+};
+
+export type AiProviderIncidentsQueryVariables = Exact<{ [key: string]: never }>;
+
+export type AiProviderIncidentsQuery = {
+  __typename?: 'Query';
+  aiProviderIncidents: Array<{
+    __typename?: 'AiProviderIncidentType';
+    id: string;
+    provider: string;
+    model: string | null;
+    kind: string;
+    field: string | null;
+    tool: string | null;
+    autoFixed: boolean;
+    detail: string;
+    occurredAt: string;
+  }>;
+};
+
 export type AuthSigningKeysQueryVariables = Exact<{ [key: string]: never }>;
 
 export type AuthSigningKeysQuery = {
@@ -4179,6 +4415,23 @@ export type GetBlobUploadPartUrlQuery = {
       expiresAt: string | null;
     };
   };
+};
+
+export type ByokPolicyQueryVariables = Exact<{ [key: string]: never }>;
+
+export type ByokPolicyQuery = {
+  __typename?: 'Query';
+  currentUser: {
+    __typename?: 'UserType';
+    id: string;
+    byokSettings: {
+      __typename?: 'WorkspaceByokSettingsType';
+      policy: {
+        __typename?: 'WorkspaceByokPolicyType';
+        workspaceKeys: boolean;
+      };
+    };
+  } | null;
 };
 
 export type CalendarAccountsQueryVariables = Exact<{ [key: string]: never }>;
@@ -4923,8 +5176,6 @@ export type GetCopilotRouteOptionsQuery = {
           __typename?: 'CopilotRouteTarget';
           id: string;
           displayName: string;
-          minimumTier: string;
-          available: boolean;
         }>;
       } | null;
     };
@@ -5634,6 +5885,98 @@ export type GetDocRolePermissionsQuery = {
       };
     };
   };
+};
+
+export type ByokSettingsFragment = {
+  __typename?: 'WorkspaceByokSettingsType';
+  workspaceId: string | null;
+  policy: {
+    __typename?: 'WorkspaceByokPolicyType';
+    enabled: boolean;
+    allowedProviders: Array<ByokProvider>;
+    customEndpointMode: ByokCustomEndpointMode;
+    privateEndpointSupported: boolean;
+    workspaceKeys: boolean;
+  };
+  catalog: {
+    __typename?: 'WorkspaceByokCatalogType';
+    version: string;
+    providers: Array<{
+      __typename?: 'WorkspaceByokCatalogProviderType';
+      provider: ByokProvider;
+      models: Array<{
+        __typename?: 'WorkspaceByokCatalogModelType';
+        modelId: string;
+        displayName: string;
+        recommended: boolean;
+        capabilities: Array<{
+          __typename?: 'WorkspaceByokCapabilityType';
+          input: Array<ByokModelInput>;
+          output: Array<ByokModelOutput>;
+          features: Array<ByokModelFeature>;
+          attachmentKinds: Array<ByokAttachmentKind>;
+          attachmentSources: Array<ByokAttachmentSource>;
+        }>;
+      }>;
+    }>;
+  };
+  profiles: Array<{
+    __typename?: 'WorkspaceByokProfileType';
+    profileId: string;
+    provider: ByokProvider;
+    name: string;
+    description: string | null;
+    enabled: boolean;
+    sortOrder: number;
+    revision: number;
+    definition: {
+      __typename?: 'WorkspaceByokProfileDefinitionType';
+      endpoint: {
+        __typename?: 'WorkspaceByokEndpointType';
+        kind: ByokEndpointKind;
+        url: string | null;
+        dialect: ByokOpenAiDialect | null;
+      };
+      models: Array<{
+        __typename?: 'WorkspaceByokModelDeclarationType';
+        modelId: string;
+        enabled: boolean;
+        capabilities: Array<{
+          __typename?: 'WorkspaceByokCapabilityType';
+          input: Array<ByokModelInput>;
+          output: Array<ByokModelOutput>;
+          features: Array<ByokModelFeature>;
+          attachmentKinds: Array<ByokAttachmentKind>;
+          attachmentSources: Array<ByokAttachmentSource>;
+        }>;
+      }>;
+    };
+    validation: {
+      __typename?: 'WorkspaceByokValidationType';
+      definitionFingerprint: string;
+      credentialGeneration: number;
+      connection: {
+        __typename?: 'WorkspaceByokProbeStatusType';
+        kind: ByokProbeStatusKind;
+        testedAt: string | null;
+        errorKind: string | null;
+      };
+      models: Array<{
+        __typename?: 'WorkspaceByokModelProbeType';
+        modelId: string;
+        checks: Array<{
+          __typename?: 'WorkspaceByokModelProbeCheckType';
+          operation: ByokProbeOperation;
+          status: {
+            __typename?: 'WorkspaceByokProbeStatusType';
+            kind: ByokProbeStatusKind;
+            testedAt: string | null;
+            errorKind: string | null;
+          };
+        }>;
+      }>;
+    } | null;
+  }>;
 };
 
 export type CopilotChatHistoryFragment = {
@@ -6636,6 +6979,116 @@ export type UploadAvatarMutation = {
   };
 };
 
+export type UserByokSettingsQueryVariables = Exact<{
+  from: Scalars['DateTime']['input'];
+  to: Scalars['DateTime']['input'];
+}>;
+
+export type UserByokSettingsQuery = {
+  __typename?: 'Query';
+  currentUser: {
+    __typename?: 'UserType';
+    id: string;
+    byokSettings: {
+      __typename?: 'WorkspaceByokSettingsType';
+      workspaceId: string | null;
+      policy: {
+        __typename?: 'WorkspaceByokPolicyType';
+        enabled: boolean;
+        allowedProviders: Array<ByokProvider>;
+        customEndpointMode: ByokCustomEndpointMode;
+        privateEndpointSupported: boolean;
+        workspaceKeys: boolean;
+      };
+      catalog: {
+        __typename?: 'WorkspaceByokCatalogType';
+        version: string;
+        providers: Array<{
+          __typename?: 'WorkspaceByokCatalogProviderType';
+          provider: ByokProvider;
+          models: Array<{
+            __typename?: 'WorkspaceByokCatalogModelType';
+            modelId: string;
+            displayName: string;
+            recommended: boolean;
+            capabilities: Array<{
+              __typename?: 'WorkspaceByokCapabilityType';
+              input: Array<ByokModelInput>;
+              output: Array<ByokModelOutput>;
+              features: Array<ByokModelFeature>;
+              attachmentKinds: Array<ByokAttachmentKind>;
+              attachmentSources: Array<ByokAttachmentSource>;
+            }>;
+          }>;
+        }>;
+      };
+      profiles: Array<{
+        __typename?: 'WorkspaceByokProfileType';
+        profileId: string;
+        provider: ByokProvider;
+        name: string;
+        description: string | null;
+        enabled: boolean;
+        sortOrder: number;
+        revision: number;
+        definition: {
+          __typename?: 'WorkspaceByokProfileDefinitionType';
+          endpoint: {
+            __typename?: 'WorkspaceByokEndpointType';
+            kind: ByokEndpointKind;
+            url: string | null;
+            dialect: ByokOpenAiDialect | null;
+          };
+          models: Array<{
+            __typename?: 'WorkspaceByokModelDeclarationType';
+            modelId: string;
+            enabled: boolean;
+            capabilities: Array<{
+              __typename?: 'WorkspaceByokCapabilityType';
+              input: Array<ByokModelInput>;
+              output: Array<ByokModelOutput>;
+              features: Array<ByokModelFeature>;
+              attachmentKinds: Array<ByokAttachmentKind>;
+              attachmentSources: Array<ByokAttachmentSource>;
+            }>;
+          }>;
+        };
+        validation: {
+          __typename?: 'WorkspaceByokValidationType';
+          definitionFingerprint: string;
+          credentialGeneration: number;
+          connection: {
+            __typename?: 'WorkspaceByokProbeStatusType';
+            kind: ByokProbeStatusKind;
+            testedAt: string | null;
+            errorKind: string | null;
+          };
+          models: Array<{
+            __typename?: 'WorkspaceByokModelProbeType';
+            modelId: string;
+            checks: Array<{
+              __typename?: 'WorkspaceByokModelProbeCheckType';
+              operation: ByokProbeOperation;
+              status: {
+                __typename?: 'WorkspaceByokProbeStatusType';
+                kind: ByokProbeStatusKind;
+                testedAt: string | null;
+                errorKind: string | null;
+              };
+            }>;
+          }>;
+        } | null;
+      }>;
+    };
+    byokUsage: Array<{
+      __typename?: 'WorkspaceByokUsagePointType';
+      date: string;
+      featureKind: string;
+      totalTokens: number;
+    }>;
+  } | null;
+};
+
 export type VerifyEmailMutationVariables = Exact<{
   token: Scalars['String']['input'];
 }>;
@@ -6665,7 +7118,7 @@ export type WorkspaceBlobQuotaQuery = {
 };
 
 export type DeleteWorkspaceByokProfileMutationVariables = Exact<{
-  workspaceId: Scalars['String']['input'];
+  workspaceId?: InputMaybe<Scalars['String']['input']>;
   profileId: Scalars['ID']['input'];
 }>;
 
@@ -6816,13 +7269,14 @@ export type WorkspaceByokSettingsQuery = {
     id: string;
     byokSettings: {
       __typename?: 'WorkspaceByokSettingsType';
-      workspaceId: string;
+      workspaceId: string | null;
       policy: {
         __typename?: 'WorkspaceByokPolicyType';
         enabled: boolean;
         allowedProviders: Array<ByokProvider>;
         customEndpointMode: ByokCustomEndpointMode;
         privateEndpointSupported: boolean;
+        workspaceKeys: boolean;
       };
       catalog: {
         __typename?: 'WorkspaceByokCatalogType';
@@ -7057,6 +7511,21 @@ export type GrantWorkspaceTeamMemberMutation = {
 
 export type Queries =
   | {
+      name: 'accessRequestWorkspacesQuery';
+      variables: AccessRequestWorkspacesQueryVariables;
+      response: AccessRequestWorkspacesQuery;
+    }
+  | {
+      name: 'accessRequestsQuery';
+      variables: AccessRequestsQueryVariables;
+      response: AccessRequestsQuery;
+    }
+  | {
+      name: 'getWorkspaceAccessRequestsConfigQuery';
+      variables: GetWorkspaceAccessRequestsConfigQueryVariables;
+      response: GetWorkspaceAccessRequestsConfigQuery;
+    }
+  | {
       name: 'adminAllSharedLinksQuery';
       variables: AdminAllSharedLinksQueryVariables;
       response: AdminAllSharedLinksQuery;
@@ -7092,6 +7561,16 @@ export type Queries =
       response: AdminWorkspacesCountQuery;
     }
   | {
+      name: 'aiModelCatalogQuery';
+      variables: AiModelCatalogQueryVariables;
+      response: AiModelCatalogQuery;
+    }
+  | {
+      name: 'aiProviderIncidentsQuery';
+      variables: AiProviderIncidentsQueryVariables;
+      response: AiProviderIncidentsQuery;
+    }
+  | {
       name: 'authSigningKeysQuery';
       variables: AuthSigningKeysQueryVariables;
       response: AuthSigningKeysQuery;
@@ -7125,6 +7604,11 @@ export type Queries =
       name: 'getBlobUploadPartUrlQuery';
       variables: GetBlobUploadPartUrlQueryVariables;
       response: GetBlobUploadPartUrlQuery;
+    }
+  | {
+      name: 'byokPolicyQuery';
+      variables: ByokPolicyQueryVariables;
+      response: ByokPolicyQuery;
     }
   | {
       name: 'calendarAccountsQuery';
@@ -7372,6 +7856,11 @@ export type Queries =
       response: ServerConfigQuery;
     }
   | {
+      name: 'userByokSettingsQuery';
+      variables: UserByokSettingsQueryVariables;
+      response: UserByokSettingsQuery;
+    }
+  | {
       name: 'workspaceBlobQuotaQuery';
       variables: WorkspaceBlobQuotaQueryVariables;
       response: WorkspaceBlobQuotaQuery;
@@ -7388,6 +7877,31 @@ export type Queries =
     };
 
 export type Mutations =
+  | {
+      name: 'approveAccessRequestMutation';
+      variables: ApproveAccessRequestMutationVariables;
+      response: ApproveAccessRequestMutation;
+    }
+  | {
+      name: 'declineAccessRequestMutation';
+      variables: DeclineAccessRequestMutationVariables;
+      response: DeclineAccessRequestMutation;
+    }
+  | {
+      name: 'requestAccessMutation';
+      variables: RequestAccessMutationVariables;
+      response: RequestAccessMutation;
+    }
+  | {
+      name: 'resendAccessRequestMutation';
+      variables: ResendAccessRequestMutationVariables;
+      response: ResendAccessRequestMutation;
+    }
+  | {
+      name: 'setEnableAccessRequestsMutation';
+      variables: SetEnableAccessRequestsMutationVariables;
+      response: SetEnableAccessRequestsMutation;
+    }
   | {
       name: 'adminUpdateWorkspaceMutation';
       variables: AdminUpdateWorkspaceMutationVariables;

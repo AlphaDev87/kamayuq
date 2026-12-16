@@ -1,10 +1,7 @@
+use std::collections::BTreeMap;
+
 use llm_adapter::capability::{
   AttachmentKind, AttachmentSource, ModelFeature, ModelInput, ModelOutput, ModelRequirements,
-};
-
-use crate::llm::{
-  prompt_catalog::{built_in_managed_target, built_in_managed_targets},
-  route::CopilotManagedTier,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -24,49 +21,41 @@ pub(crate) struct CatalogSlot {
   pub(crate) requirements: ModelRequirements,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(crate) enum QuotaPolicy {
-  Metered,
-  Internal,
-  System,
+/// Kamayuq (#33): tareas para las que el admin elige el modelo de la organización.
+pub(crate) const TASKS: [&str; 7] = [
+  "chat",
+  "text",
+  "structured",
+  "image",
+  "embedding",
+  "rerank",
+  "transcription",
+];
+
+/// Tarea a la que pertenece un pedido: por lo que necesita (audio → transcripción)
+/// y, si no, por su slot.
+pub(crate) fn task_for_slot(slot: &CatalogSlot) -> Option<&'static str> {
+  let requirements = &slot.requirements;
+  if requirements.input.contains(&ModelInput::Audio) || requirements.attachment_kinds.contains(&AttachmentKind::Audio) {
+    return Some("transcription");
+  }
+  Some(match slot.id {
+    "chat.default" => "chat",
+    "prompt.text" => "text",
+    "chat.structured" | "prompt.structured" | "action.mindmap.generate" | "action.slides.outline" => "structured",
+    "image.generate" | "action.image.filter.anime" => "image",
+    "index.embedding" => "embedding",
+    "search.rerank" => "rerank",
+    "transcript.audio" => "transcription",
+    _ => return None,
+  })
 }
 
-pub(crate) fn quota_policy(slot: &CatalogSlot, built_in_route_id: Option<&str>) -> QuotaPolicy {
-  if matches!(slot.id, "index.embedding" | "search.rerank") {
-    QuotaPolicy::System
-  } else if built_in_route_id == Some("Summary as title") {
-    QuotaPolicy::Internal
-  } else {
-    QuotaPolicy::Metered
-  }
-}
-
-pub(crate) fn managed_targets(
-  slot: &CatalogSlot,
-  built_in_route_id: Option<&str>,
-  managed_tier: CopilotManagedTier,
-) -> Option<Vec<String>> {
-  if let Some(route_id) = built_in_route_id {
-    return built_in_managed_targets(route_id, managed_tier == CopilotManagedTier::Premium).map(<[String]>::to_vec);
-  }
-  match slot.id {
-    "index.embedding" => Some(vec!["gemini-embedding-001".to_string()]),
-    "search.rerank" => Some(vec!["gpt-4o-mini".to_string()]),
-    _ => None,
-  }
-}
-
-pub(crate) fn managed_selected_target(
-  built_in_route_id: Option<&str>,
-  target_id: &str,
-  managed_tier: CopilotManagedTier,
-) -> Option<String> {
-  built_in_managed_target(
-    built_in_route_id?,
-    target_id,
-    managed_tier == CopilotManagedTier::Premium,
-  )
-  .map(|target| target.model_id.clone())
+/// Kamayuq (#33): modelo que el admin eligió para la tarea de este pedido, si
+/// eligió uno. Si no ("Automático"), se usa el primer modelo activo de la
+/// organización que sirva para el pedido. Ya no hay modelos de fábrica.
+pub(crate) fn task_model<'a>(slot: &CatalogSlot, tasks: &'a BTreeMap<String, String>) -> Option<&'a str> {
+  task_for_slot(slot).and_then(|task| tasks.get(task)).map(String::as_str)
 }
 
 pub(crate) fn slot(id: &str) -> Option<CatalogSlot> {
@@ -231,48 +220,20 @@ mod tests {
   }
 
   #[test]
-  fn managed_routes_are_built_in_by_prompt_or_system_slot() {
-    let prompt_slot = slot("prompt.text").unwrap();
+  fn task_model_is_the_admin_choice_for_the_task() {
+    let tasks = BTreeMap::from([
+      ("text".to_string(), "gemini-3.7-flash".to_string()),
+      ("transcription".to_string(), "gemini-3.7-pro".to_string()),
+    ]);
     assert_eq!(
-      managed_targets(&prompt_slot, Some("Summary as title"), CopilotManagedTier::Standard).unwrap(),
-      ["gpt-5.6-luna"]
+      task_model(&slot("prompt.text").unwrap(), &tasks),
+      Some("gemini-3.7-flash")
     );
-    assert!(
-      managed_targets(
-        &prompt_slot,
-        Some("workflow:presentation"),
-        CopilotManagedTier::Standard
-      )
-      .is_none()
-    );
-    assert_eq!(
-      managed_targets(
-        &prompt_slot,
-        Some("Transcript audio structured"),
-        CopilotManagedTier::Premium
-      )
-      .unwrap(),
-      ["gemini-3.7-flash"]
-    );
-    assert_eq!(
-      managed_targets(&slot("index.embedding").unwrap(), None, CopilotManagedTier::Standard).unwrap(),
-      ["gemini-embedding-001"]
-    );
-    assert_eq!(
-      managed_targets(&slot("search.rerank").unwrap(), None, CopilotManagedTier::Standard).unwrap(),
-      ["gpt-4o-mini"]
-    );
-    assert!(matches!(
-      quota_policy(&prompt_slot, Some("Summary as title")),
-      QuotaPolicy::Internal
-    ));
-    assert!(matches!(
-      quota_policy(&prompt_slot, Some("Chat With AFFiNE AI")),
-      QuotaPolicy::Metered
-    ));
-    assert!(matches!(
-      quota_policy(&slot("index.embedding").unwrap(), None),
-      QuotaPolicy::System
-    ));
+    // Sin elección del admin: Automático.
+    assert_eq!(task_model(&slot("chat.default").unwrap(), &tasks), None);
+    // Un pedido con audio es una transcripción, aunque llegue por otro slot.
+    let audio = slot("transcript.audio").unwrap();
+    assert_eq!(task_for_slot(&audio), Some("transcription"));
+    assert_eq!(task_model(&audio, &tasks), Some("gemini-3.7-pro"));
   }
 }

@@ -1,0 +1,12 @@
+# Kamayuq (#33): solo la marca de claves por espacio de trabajo, para decidir
+# si se muestra esa pantalla.
+query byokPolicy {
+  currentUser {
+    id
+    byokSettings {
+      policy {
+        workspaceKeys
+      }
+    }
+  }
+}

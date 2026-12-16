@@ -16,7 +16,6 @@ describe('AIModelService', () => {
                 {
                   id: 'model-a',
                   displayName: 'Model A',
-                  available: true,
                 },
               ],
             },

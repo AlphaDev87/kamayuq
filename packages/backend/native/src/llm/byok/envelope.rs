@@ -98,6 +98,13 @@ pub(crate) fn server_aad(workspace_id: &str, profile_id: &str, provider: &str, e
     .into_bytes()
 }
 
+/// Clave personal: atada a la persona, no a un espacio de trabajo.
+pub(crate) fn user_aad(user_id: &str, profile_id: &str, provider: &str, endpoint_identity: &str) -> Vec<u8> {
+  ["user", user_id, profile_id, provider, endpoint_identity]
+    .join("\0")
+    .into_bytes()
+}
+
 pub(crate) fn local_aad(
   workspace_id: &str,
   user_id: &str,

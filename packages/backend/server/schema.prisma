@@ -51,6 +51,7 @@ model User {
   workspaceCalendars          WorkspaceCalendar[]
   workspaceMemberLastAccesses WorkspaceMemberLastAccess[]
   quotaState                  EffectiveUserQuotaState?
+  byokConfigs                 AiWorkspaceByokConfig[]
 
   @@index([email])
   @@map("users")
@@ -174,16 +175,18 @@ model MagicLinkOtp {
 
 model Workspace {
   // NOTE: manually set this column type to identity in migration file
-  sid                 Int      @unique @default(autoincrement())
-  id                  String   @id @default(uuid()) @db.VarChar
-  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  sid                  Int      @unique @default(autoincrement())
+  id                   String   @id @default(uuid()) @db.VarChar
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   // workspace level feature flags
-  enableAi            Boolean  @default(true) @map("enable_ai")
-  enableDocEmbedding  Boolean  @default(true) @map("enable_doc_embedding")
-  name                String?  @db.VarChar
-  avatarKey           String?  @map("avatar_key") @db.VarChar
-  indexed             Boolean  @default(false)
-  lastCheckEmbeddings DateTime @default("1970-01-01T00:00:00-00:00") @map("last_check_embeddings") @db.Timestamptz(3)
+  enableAi             Boolean  @default(true) @map("enable_ai")
+  enableDocEmbedding   Boolean  @default(true) @map("enable_doc_embedding")
+  /// kamayuq (#35): el espacio aparece en el formulario público de solicitud de acceso.
+  enableAccessRequests Boolean  @default(false) @map("enable_access_requests")
+  name                 String?  @db.VarChar
+  avatarKey            String?  @map("avatar_key") @db.VarChar
+  indexed              Boolean  @default(false)
+  lastCheckEmbeddings  DateTime @default("1970-01-01T00:00:00-00:00") @map("last_check_embeddings") @db.Timestamptz(3)
 
   features                   WorkspaceFeature[]
   docs                       WorkspaceDoc[]
@@ -191,6 +194,8 @@ model Workspace {
   ignoredDocs                AiWorkspaceIgnoredDocs[]
   byokConfigs                AiWorkspaceByokConfig[]
   aiUsageEvents              AiUsageEvent[]
+  aiToolChanges              AiToolChange[]
+  accessRequests             AccessRequest[]
   comments                   Comment[]
   commentAttachments         CommentAttachment[]
   workspaceCalendars         WorkspaceCalendar[]
@@ -837,9 +842,12 @@ model AiWorkspaceIgnoredDocs {
   @@map("ai_workspace_ignored_docs")
 }
 
+// Claves de IA propias (BYOK). Cada fila tiene un solo dueño: un espacio de
+// trabajo o una persona (clave personal).
 model AiWorkspaceByokConfig {
   id                   String    @id @default(uuid()) @db.VarChar
-  workspaceId          String    @map("workspace_id") @db.VarChar
+  workspaceId          String?   @map("workspace_id") @db.VarChar
+  userId               String?   @map("user_id") @db.VarChar
   provider             String    @db.VarChar
   name                 String    @db.VarChar
   description          String?   @db.VarChar
@@ -858,11 +866,14 @@ model AiWorkspaceByokConfig {
   createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspace Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([workspaceId, provider, name])
+  @@unique([userId, provider, name])
   @@index([workspaceId])
   @@index([workspaceId, provider, enabled, sortOrder])
+  @@index([userId, provider, enabled, sortOrder])
   @@map("ai_workspace_byok_configs")
 }
 
@@ -889,8 +900,80 @@ model AiUsageEvent {
   @@index([workspaceId, createdAt])
   @@index([workspaceId, providerSource, createdAt])
   @@index([featureKind, createdAt])
-  @@index([userId, providerSource, featureKind, billingUnitId], map: "ai_usage_events_quota_exempt_idx")
+  @@index([userId, providerSource, createdAt])
   @@map("ai_usage_events")
+}
+
+/// kamayuq (#33): rechazos del proveedor de IA (por ejemplo, Gemini deja de
+/// aceptar un campo de esquema). Los `schema_field_rejected` se corrigen solos
+/// y su campo se quita de ahí en más en todos los pedidos.
+model AiProviderIncident {
+  id         String   @id @default(uuid()) @db.VarChar
+  provider   String   @db.VarChar
+  model      String?  @db.VarChar
+  kind       String   @db.VarChar
+  field      String?  @db.VarChar
+  tool       String?  @db.VarChar
+  autoFixed  Boolean  @map("auto_fixed")
+  detail     String
+  occurredAt DateTime @map("occurred_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([occurredAt])
+  @@index([provider, kind])
+  @@map("ai_provider_incidents")
+}
+
+/// kamayuq (#34): registro de cada cambio que hizo la IA en un espacio de
+/// trabajo: quién lo pidió, qué herramienta corrió, sobre qué, el resultado y
+/// cuánto tardó. No guarda texto. Los tokens de cada pedido están en
+/// `ai_usage_events`, con la misma sesión.
+model AiToolChange {
+  id          String   @id @default(uuid()) @db.VarChar
+  workspaceId String   @map("workspace_id") @db.VarChar
+  userId      String   @map("user_id") @db.VarChar
+  sessionId   String?  @map("session_id") @db.VarChar
+  tool        String   @db.VarChar
+  /// La página, carpeta o colección sobre la que actuó, si la herramienta la nombra.
+  targetId    String?  @map("target_id") @db.VarChar
+  /// success o error
+  status      String   @db.VarChar
+  /// Tipo de error (por ejemplo "Tag Update Failed"), sin el mensaje.
+  error       String?  @db.VarChar
+  durationMs  Int      @map("duration_ms")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt])
+  @@index([userId, createdAt])
+  @@index([sessionId])
+  @@map("ai_tool_changes")
+}
+
+/// kamayuq (#35): solicitudes de acceso de personas sin cuenta. La cuenta se
+/// crea recién al aprobar. Estados: pending → approved → completed (creó la
+/// contraseña), o pending → declined.
+model AccessRequest {
+  id          String    @id @default(uuid()) @db.VarChar
+  workspaceId String    @map("workspace_id") @db.VarChar
+  email       String    @db.VarChar
+  name        String    @db.VarChar
+  reason      String?   @db.VarChar
+  status      String    @db.VarChar
+  /// La cuenta creada (o la que ya existía) al aprobar.
+  userId      String?   @map("user_id") @db.VarChar
+  decidedBy   String?   @map("decided_by") @db.VarChar
+  decidedAt   DateTime? @map("decided_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, status, createdAt])
+  @@index([email])
+  @@index([userId])
+  @@map("access_requests")
 }
 
 enum AiJobStatus {

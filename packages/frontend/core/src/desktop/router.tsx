@@ -124,6 +124,12 @@ export const topLevelRoutes = [
         lazy: () =>
           import(/* webpackChunkName: "auth" */ './pages/auth/sign-in'),
       },
+      // Kamayuq (#35): formulario público para pedir acceso.
+      {
+        path: '/request-access',
+        lazy: () =>
+          import(/* webpackChunkName: "auth" */ './pages/auth/request-access'),
+      },
       {
         path: '/magic-link',
         lazy: () =>

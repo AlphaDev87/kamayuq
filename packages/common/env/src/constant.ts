@@ -9,9 +9,6 @@ declare global {
   };
 }
 
-export const DEFAULT_WORKSPACE_NAME = 'Demo Workspace';
-export const UNTITLED_WORKSPACE_NAME = 'Untitled';
-
 export const DEFAULT_SORT_KEY = 'updatedDate';
 export const MessageCode = {
   loginError: 0,

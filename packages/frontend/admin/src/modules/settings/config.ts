@@ -2,9 +2,15 @@ import { upperFirst } from 'lodash-es';
 import type { ComponentType } from 'react';
 
 import CONFIG_DESCRIPTORS from '../../config.json';
+import { AiRulesInput } from './ai-rules';
 import type { ConfigInputProps } from './config-input-row';
+import { AiProviderIncidents } from './operations/ai-provider-incidents';
 import { AuthSigningKeys } from './operations/auth-signing-keys';
 import { SendTestEmail } from './operations/send-test-email';
+import {
+  OrganizationAiProvidersInput,
+  OrganizationAiTasksInput,
+} from './organization-ai';
 export type ConfigType = 'String' | 'Number' | 'Boolean' | 'JSON' | 'Enum';
 
 type ConfigDescriptor = {
@@ -147,21 +153,43 @@ export const KNOWN_CONFIG_GROUPS = [
     fields: ['providers.google', 'providers.github', 'providers.oidc'],
   } as ConfigGroup<'oauth'>,
   {
-    name: 'AI BYOK',
+    // Kamayuq (#33): IA de la organización, claves personales y por espacio de trabajo.
+    name: 'AI',
     module: 'copilot',
     fields: [
       {
         key: 'enabled',
-        desc: 'Enable AI features. Workspace owners configure provider keys in Workspace Settings → Integrations → AI BYOK.',
+        desc: 'Enable AI features.',
       },
-      'byok.enabled',
+      {
+        key: 'providers.profiles',
+        desc: 'Organization providers. Administrators and accounts with “Uses organization AI” use these keys. Background tasks (search indexing, conversation titles) always use them.',
+        input: OrganizationAiProvidersInput,
+      },
+      {
+        key: 'providers.tasks',
+        desc: 'Model for each task. “Automatic” uses the first enabled model that fits the task, in the order of the providers above.',
+        input: OrganizationAiTasksInput,
+      },
+      {
+        // Kamayuq (#38)
+        key: 'rules',
+        desc: 'AI rules. Tone, language, vocabulary, what to prioritize and what to avoid. They apply to the chat, actions on selected text and drafts, from the next request on. The built-in instructions (what the AI can do, tools, safety) always take precedence.',
+        input: AiRulesInput,
+      },
+      {
+        key: 'byok.enabled',
+        desc: 'Allow people to use their own AI keys (Settings → My AI keys).',
+      },
+      'byok.workspaceKeys',
       'byok.allowedProviders',
       'byok.allowCustomEndpoint',
       {
         key: 'byok.allowPrivateEndpoint',
-        desc: 'Allow workspace owners and admins to connect BYOK providers on private network endpoints. Only enable this for trusted workspaces.',
+        desc: 'Allow own AI keys on private network endpoints. Only enable this for trusted users.',
       },
     ],
+    operations: [AiProviderIncidents],
   } as ConfigGroup<'copilot'>,
 ];
 

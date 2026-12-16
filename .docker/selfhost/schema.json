@@ -209,6 +209,11 @@
           "description": "Whether request abuse source facts should trust Cloudflare headers from the origin edge.\n@default false",
           "default": false
         },
+        "inviteQuotaEnabled": {
+          "type": "boolean",
+          "description": "kamayuq: interruptor general del anti-abuso de invitaciones. En false no se evalúa ni registra nada (para registrar sin bloquear usar inviteQuotaShadowMode).\n@default true\n@environment `AFFINE_INVITE_QUOTA_ENABLED`",
+          "default": true
+        },
         "inviteQuotaShadowMode": {
           "type": "boolean",
           "description": "Whether workspace invite quota should record would-block decisions without rejecting requests or executing abuse actions.\n@default false",
@@ -303,8 +308,8 @@
         },
         "SMTP.sender": {
           "type": "string",
-          "description": "Sender of all the emails (e.g. \"AFFiNE Self Hosted &lt;noreply@example.com&gt;\")\n@default \"AFFiNE Self Hosted <noreply@example.com>\"\n@environment `MAILER_SENDER`",
-          "default": "AFFiNE Self Hosted <noreply@example.com>"
+          "description": "Sender of all the emails (e.g. \"Kamayuq &lt;noreply@example.com&gt;\")\n@default \"Kamayuq <noreply@example.com>\"\n@environment `MAILER_SENDER`",
+          "default": "Kamayuq <noreply@example.com>"
         },
         "SMTP.ignoreTLS": {
           "type": "boolean",
@@ -358,7 +363,7 @@
         },
         "fallbackSMTP.sender": {
           "type": "string",
-          "description": "Sender of all the emails (e.g. \"AFFiNE Self Hosted &lt;noreply@example.com&gt;\")\n@default \"\"",
+          "description": "Sender of all the emails (e.g. \"Kamayuq &lt;noreply@example.com&gt;\")\n@default \"\"",
           "default": ""
         },
         "fallbackSMTP.ignoreTLS": {
@@ -381,6 +386,27 @@
           "type": "number",
           "description": "The minimum time interval in milliseconds of creating a new history snapshot when doc get updated.\n@default 600000",
           "default": 600000
+        }
+      }
+    },
+    "quota": {
+      "type": "object",
+      "description": "Configuration for quota module",
+      "properties": {
+        "blobLimit": {
+          "type": "number",
+          "description": "Tamaño máximo de un archivo adjunto, en bytes.\n@default 524288000\n@environment `AFFINE_QUOTA_BLOB_LIMIT`",
+          "default": 524288000
+        },
+        "storageQuota": {
+          "type": "number",
+          "description": "Almacenamiento máximo por workspace, en bytes.\n@default 107374182400\n@environment `AFFINE_QUOTA_STORAGE`",
+          "default": 107374182400
+        },
+        "historyPeriod": {
+          "type": "number",
+          "description": "Cuánto tiempo se guarda el historial de versiones de un documento, en segundos.\n@default 2592000\n@environment `AFFINE_QUOTA_HISTORY_PERIOD`",
+          "default": 2592000
         }
       }
     },
@@ -921,11 +947,11 @@
       "properties": {
         "name": {
           "type": "string",
-          "description": "A recognizable name for the server. Will be shown when connected with AFFiNE Desktop.\n@default undefined"
+          "description": "A recognizable name for the server. Will be shown when connected with Kamayuq Desktop.\n@default undefined"
         },
         "externalUrl": {
           "type": "string",
-          "description": "Base url of AFFiNE server, used for generating external urls.\nDefault to be `[server.protocol]://[server.host][:server.port]` if not specified.\n    \n@default \"\"\n@environment `AFFINE_SERVER_EXTERNAL_URL`",
+          "description": "Base url of Kamayuq server, used for generating external urls.\nDefault to be `[server.protocol]://[server.host][:server.port]` if not specified.\n    \n@default \"\"\n@environment `AFFINE_SERVER_EXTERNAL_URL`",
           "default": ""
         },
         "https": {
@@ -979,45 +1005,6 @@
           "type": "string",
           "description": "The endpoint of the doc service.\n@default \"\"\n@environment `DOC_SERVICE_ENDPOINT`",
           "default": ""
-        }
-      }
-    },
-    "telemetry": {
-      "type": "object",
-      "description": "Configuration for telemetry module",
-      "properties": {
-        "allowedOrigin": {
-          "type": "array",
-          "description": "Allowed origins for telemetry collection.\n@default [\"localhost\",\"127.0.0.1\"]",
-          "default": [
-            "localhost",
-            "127.0.0.1"
-          ]
-        },
-        "ga4.measurementId": {
-          "type": "string",
-          "description": "GA4 Measurement ID for Measurement Protocol.\n@default \"\"\n@environment `GA4_MEASUREMENT_ID`",
-          "default": ""
-        },
-        "ga4.apiSecret": {
-          "type": "string",
-          "description": "GA4 API secret for Measurement Protocol.\n@default \"\"\n@environment `GA4_API_SECRET`",
-          "default": ""
-        },
-        "dedupe.ttlHours": {
-          "type": "number",
-          "description": "Telemetry dedupe TTL in hours.\n@default 24",
-          "default": 24
-        },
-        "dedupe.maxEntries": {
-          "type": "number",
-          "description": "Telemetry dedupe max entries.\n@default 100000",
-          "default": 100000
-        },
-        "batch.maxEvents": {
-          "type": "number",
-          "description": "Max events per telemetry batch.\n@default 25",
-          "default": 25
         }
       }
     },
@@ -1192,6 +1179,11 @@
           "default": {
             "key": ""
           }
+        },
+        "rules": {
+          "type": "string",
+          "description": "Rules for the AI written by the administrators (tone, language, vocabulary, what to prioritize and what to avoid). They are added after the built-in instructions, which take precedence.\n@default \"\"",
+          "default": ""
         },
         "storage": {
           "type": "object",
@@ -1481,6 +1473,216 @@
           "$schema": "http://json-schema.org/draft-07/schema#",
           "title": "boolean",
           "default": false
+        },
+        "byok.workspaceKeys": {
+          "type": "boolean",
+          "description": "Allow workspace owners and admins to add AI provider keys for their workspace. Personal keys are always available.\n@default false",
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "title": "boolean",
+          "default": false
+        },
+        "providers.profiles": {
+          "type": "array",
+          "description": "The organization's AI providers: the key and the models everyone with organization AI access uses.\n@default []",
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "definitions": {
+            "CopilotManagedProfileConfigFile": {
+              "properties": {
+                "config": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "displayName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "enabled": {
+                  "default": true,
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "middleware": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/CopilotProviderMiddlewareConfigFile"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "models": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "priority": {
+                  "format": "double",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "type": {
+                  "$ref": "#/definitions/CopilotManagedProvider"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "config"
+              ],
+              "type": "object"
+            },
+            "CopilotManagedProvider": {
+              "enum": [
+                "anthropic",
+                "anthropicVertex",
+                "cloudflareWorkersAi",
+                "fal",
+                "gemini",
+                "geminiVertex",
+                "openai"
+              ],
+              "type": "string"
+            },
+            "CopilotNodeMiddlewareConfigFile": {
+              "properties": {
+                "text": {
+                  "items": {
+                    "$ref": "#/definitions/CopilotNodeTextMiddleware"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "CopilotNodeTextMiddleware": {
+              "enum": [
+                "citation_footnote",
+                "callout",
+                "thinking_format"
+              ],
+              "type": "string"
+            },
+            "CopilotProviderMiddlewareConfigFile": {
+              "properties": {
+                "node": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/CopilotNodeMiddlewareConfigFile"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "rust": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/CopilotRustMiddlewareConfigFile"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "CopilotRustMiddlewareConfigFile": {
+              "properties": {
+                "request": {
+                  "items": {
+                    "$ref": "#/definitions/CopilotRustRequestMiddleware"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "stream": {
+                  "items": {
+                    "$ref": "#/definitions/CopilotRustStreamMiddleware"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "CopilotRustRequestMiddleware": {
+              "enum": [
+                "normalize_messages",
+                "clamp_max_tokens",
+                "tool_schema_rewrite",
+                "openai_request_compat",
+                "omit_tool_choice"
+              ],
+              "type": "string"
+            },
+            "CopilotRustStreamMiddleware": {
+              "enum": [
+                "stream_event_normalize",
+                "citation_indexing"
+              ],
+              "type": "string"
+            }
+          },
+          "items": {
+            "$ref": "#/definitions/CopilotManagedProfileConfigFile"
+          },
+          "title": "Array_of_CopilotManagedProfileConfigFile",
+          "default": []
+        },
+        "providers.tasks": {
+          "type": "object",
+          "description": "The organization model for each AI task. Tasks without a model use the built-in defaults.\n@default {}",
+          "additionalProperties": false,
+          "properties": {
+            "chat": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "embedding": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "image": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "rerank": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "structured": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "text": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "transcription": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "default": {}
         }
       }
     },
@@ -1614,42 +1816,6 @@
           "default": {
             "clientId": "",
             "clientSecret": ""
-          }
-        }
-      }
-    },
-    "payment": {
-      "type": "object",
-      "description": "Configuration for payment module",
-      "properties": {
-        "enabled": {
-          "type": "boolean",
-          "description": "Whether enable payment plugin\n@default false",
-          "default": false
-        },
-        "showLifetimePrice": {
-          "type": "boolean",
-          "description": "Whether enable lifetime price and allow user to pay for it.\n@default true",
-          "default": true
-        },
-        "stripe": {
-          "type": "object",
-          "description": "Stripe sdk options and credentials\n@default {\"apiKey\":\"\",\"webhookKey\":\"\"}\n@link https://docs.stripe.com/api",
-          "default": {
-            "apiKey": "",
-            "webhookKey": ""
-          }
-        },
-        "revenuecat": {
-          "type": "object",
-          "description": "RevenueCat integration configs\n@default {\"enabled\":false,\"apiKey\":\"\",\"projectId\":\"\",\"webhookAuth\":\"\",\"environment\":\"production\",\"productMap\":{}}\n@link https://www.revenuecat.com/docs/",
-          "default": {
-            "enabled": false,
-            "apiKey": "",
-            "projectId": "",
-            "webhookAuth": "",
-            "environment": "production",
-            "productMap": {}
           }
         }
       }

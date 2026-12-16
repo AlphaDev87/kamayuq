@@ -1,17 +1,19 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { Config } from '../../../base';
 import type { PromptMessage, PromptParams } from '../providers/types';
 import {
   getBuiltInPromptSpecNative,
   renderBuiltInPromptNative,
   renderBuiltInPromptSessionNative,
 } from './native-contract';
+import { withOrganizationRules } from './rules';
 import type { PromptSpec, ResolvedPrompt } from './spec';
 
 @Injectable()
 export class PromptService {
   protected readonly logger = new Logger(PromptService.name);
-  constructor() {
+  constructor(private readonly config: Config) {
     this.logger.log('Using native built-in prompt catalog.');
   }
 
@@ -33,7 +35,7 @@ export class PromptService {
     });
 
     this.logWarnings(rendered.warnings, sessionId);
-    return rendered.messages;
+    return this.applyRules(prompt.name, rendered.messages);
   }
 
   renderSession(
@@ -49,7 +51,12 @@ export class PromptService {
     });
 
     this.logWarnings(rendered.warnings, sessionId);
-    return rendered.messages;
+    return this.applyRules(prompt.name, rendered.messages);
+  }
+
+  /** Kamayuq (#38): reglas de la organización, leídas en cada pedido. */
+  private applyRules(name: string, messages: PromptMessage[]) {
+    return withOrganizationRules(name, messages, this.config.copilot.rules);
   }
 
   protected lookupBuiltInPromptSpec(name: string): PromptSpec | null {

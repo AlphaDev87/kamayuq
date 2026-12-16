@@ -10,6 +10,11 @@ export declare class BackendRuntime {
   renewCoordinationLease(key: string, owner: string, fencingToken: bigint | number, ttlMs: number): Promise<boolean>
   executeCopilotStream(input: CopilotExecuteInput, maxSteps: number, callback: ((err: Error | null, arg: string) => void), toolCallback: ((err: Error | null, arg: string) => Promise<string>)): Promise<CopilotStreamHandle>
   executeCopilot(input: CopilotExecuteInput): Promise<string>
+  /**
+   * Modelos que se pueden elegir para una ruta integrada: solo los que
+   * algún perfil de la organización tiene configurados y activos.
+   */
+  copilotRouteOptions(routeId: string): BuiltInRouteOptions | null
   assertCopilotRoute(input: CopilotRouteCheckInput): Promise<void>
   /**
    * Merge pending doc updates with y-octo and persist the merged snapshot.
@@ -78,14 +83,14 @@ export declare class BackendRuntime {
   readEmbeddingSourceContent(input: ReadEmbeddingSourceContentInput): Promise<RuntimeEmbeddingSourceContent>
   matchEmbeddingCandidates(input: MatchEmbeddingCandidatesInput): Promise<Array<RuntimeEmbeddingCandidate>>
   cancelEmbeddingCandidateRequest(requestId: string): Promise<void>
-  listByokProfiles(workspaceId: string): Promise<Array<ByokProfileOutput>>
+  listByokProfiles(owner: ByokOwnerInput): Promise<Array<ByokProfileOutput>>
   getByokPolicy(): ByokPolicyOutput
   createByokProfile(input: CreateByokProfileInput): Promise<ByokProfileOutput>
   replaceByokProfile(input: ReplaceByokProfileInput): Promise<ByokProfileOutput>
   rotateByokCredential(input: RotateByokCredentialInput): Promise<ByokProfileOutput>
   probeByokProfile(input: ProbeByokProfileInput): Promise<ByokProbeResultOutput>
   probeByokDraft(input: ProbeByokDraftInput): Promise<ByokProbeResultOutput>
-  deleteByokProfile(workspaceId: string, profileId: string): Promise<boolean>
+  deleteByokProfile(owner: ByokOwnerInput, profileId: string): Promise<boolean>
   reorderByokProfiles(input: ReorderByokProfilesInput): Promise<Array<ByokProfileOutput>>
   createByokLocalLease(input: CreateByokLocalLeaseInput): Promise<ByokLocalLeaseOutput>
 }
@@ -146,6 +151,23 @@ export declare class Tokenizer {
  */
 export declare function addDocToRootDoc(rootDocBin: Buffer, docId: string, title?: string | undefined | null): Buffer
 
+export interface AiProviderIncident {
+  provider: string
+  model?: string
+  /**
+   * `schema_field_rejected` (se corrigió solo) o `request_rejected` (hay que
+   * corregir el código).
+   */
+  kind: string
+  field?: string
+  tool?: string
+  autoFixed: boolean
+  /** Respuesta del proveedor, recortada. */
+  detail: string
+  /** Milisegundos desde 1970. */
+  occurredAt: number
+}
+
 export interface AppConfigDescriptor {
   key: string
   description: string
@@ -189,11 +211,7 @@ export declare function buildPublicRootDoc(rootDocBin: Buffer, docMetas: Array<P
 export interface BuiltInManagedTarget {
   id: string
   displayName: string
-  minimumTier: BuiltInManagedTargetTier
 }
-
-export type BuiltInManagedTargetTier =  'Standard'|
-'Premium';
 
 export interface BuiltInPromptRenderContract {
   name: string
@@ -217,8 +235,7 @@ export interface BuiltInPromptSpec {
 
 export interface BuiltInRouteOptions {
   routeId: string
-  standardDefaultTargetId?: string
-  premiumDefaultTargetId?: string
+  defaultTargetId?: string
   choices: Array<BuiltInManagedTarget>
 }
 
@@ -274,11 +291,22 @@ export interface ByokModelProbeOutput {
   checks: Array<ByokModelProbeCheckOutput>
 }
 
+/**
+ * Dueño de una clave: un espacio de trabajo o una persona (clave personal).
+ * Exactamente uno de los dos.
+ */
+export interface ByokOwnerInput {
+  workspaceId?: string
+  userId?: string
+}
+
 export interface ByokPolicyOutput {
   enabled: boolean
   allowedProviders: Array<string>
   customEndpointMode: string
   privateEndpointSupported: boolean
+  /** Kamayuq (#33): si se pueden usar claves por espacio de trabajo. */
+  workspaceKeys: boolean
 }
 
 export interface ByokProbeCheckInput {
@@ -311,7 +339,8 @@ export interface ByokProfileOrderInput {
 
 export interface ByokProfileOutput {
   profileId: string
-  workspaceId: string
+  workspaceId?: string
+  userId?: string
   provider: string
   name: string
   description?: string
@@ -429,8 +458,10 @@ export interface CoordinationLeaseGrant {
 }
 
 export interface CopilotAccessProjection {
-  routeAllowed: boolean
-  managedTier: CopilotManagedTier
+  /** Puede usar los perfiles de la organización (clave del servidor). */
+  organization: boolean
+  /** Puede usar sus claves personales. */
+  userByok: boolean
   serverByok: boolean
   localByok: boolean
 }
@@ -448,9 +479,6 @@ export interface CopilotExecuteInput {
   targetOverride?: CopilotTargetOverrideInput
   request: unknown
 }
-
-export type CopilotManagedTier =  'Standard'|
-'Premium';
 
 export interface CopilotRouteCheckInput {
   slot: string
@@ -486,7 +514,7 @@ export interface CreateByokLocalLeaseProviderInput {
 }
 
 export interface CreateByokProfileInput {
-  workspaceId: string
+  owner: ByokOwnerInput
   provider: string
   name: string
   description?: string
@@ -692,6 +720,12 @@ export interface LlmRerankRequestContract {
 
 export declare function llmResolveModelRegistryVariant(request: ModelRegistryResolveRequest): ModelRegistryResolveResponse
 
+/**
+ * Campos que Gemini rechazó alguna vez. El servidor la carga desde la base al
+ * arrancar.
+ */
+export declare function llmSetGeminiRejectedFields(fields: Array<string>): void
+
 export interface LlmStructuredRequestContract {
   model: string
   messages: Array<LlmCoreMessage>
@@ -703,6 +737,9 @@ export interface LlmStructuredRequestContract {
   responseMimeType?: string
   middleware?: any
 }
+
+/** Devuelve y vacía la cola de incidentes. */
+export declare function llmTakeAiProviderIncidents(): Array<AiProviderIncident>
 
 export declare function llmValidateContract(name: string, value: any): any
 
@@ -893,7 +930,7 @@ export declare function permissionActionRoleMatrixV1(): any
 export declare function permissionActionRoleMatrixV1Json(): string
 
 export interface ProbeByokDraftInput {
-  workspaceId: string
+  owner: ByokOwnerInput
   provider: string
   credential?: string
   profileId?: string
@@ -903,7 +940,7 @@ export interface ProbeByokDraftInput {
 }
 
 export interface ProbeByokProfileInput {
-  workspaceId: string
+  owner: ByokOwnerInput
   profileId: string
   checks: Array<ByokProbeCheckInput>
 }
@@ -1030,13 +1067,13 @@ export interface RemoteMimeTypeRequest {
 }
 
 export interface ReorderByokProfilesInput {
-  workspaceId: string
+  owner: ByokOwnerInput
   profiles: Array<ByokProfileOrderInput>
   actorUserId: string
 }
 
 export interface ReplaceByokProfileInput {
-  workspaceId: string
+  owner: ByokOwnerInput
   profileId: string
   expectedRevision: number
   name: string
@@ -1053,7 +1090,7 @@ export interface RerankCandidate {
 }
 
 export interface RotateByokCredentialInput {
-  workspaceId: string
+  owner: ByokOwnerInput
   profileId: string
   expectedRevision: number
   credential: string

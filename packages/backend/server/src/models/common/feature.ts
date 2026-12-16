@@ -16,13 +16,16 @@ export enum FeatureType {
 
 export enum Feature {
   Admin = 'administrator',
+  // Puede usar la IA con la clave de la organización (además de los admins).
+  OrganizationAi = 'organization_ai',
 }
 
 export const FeaturesShapes = {
   administrator: z.object({}),
+  organization_ai: z.object({}),
 };
 
-export type UserFeatureName = 'administrator';
+export type UserFeatureName = 'administrator' | 'organization_ai';
 export type FeatureName = UserFeatureName;
 export type FeatureConfig<T extends FeatureName> = z.infer<
   (typeof FeaturesShapes)[T]
@@ -30,6 +33,10 @@ export type FeatureConfig<T extends FeatureName> = z.infer<
 
 export const FeatureConfigs = {
   administrator: {
+    type: FeatureType.Feature,
+    configs: {},
+  },
+  organization_ai: {
     type: FeatureType.Feature,
     configs: {},
   },

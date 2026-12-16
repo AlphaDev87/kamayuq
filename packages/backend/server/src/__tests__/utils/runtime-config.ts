@@ -29,6 +29,9 @@ export async function createTestRuntimeConfig(databaseUrl: string) {
       copilot: {
         enabled: true,
         storage: storage('copilot'),
+        // Kamayuq (#33): las claves por espacio de trabajo vienen apagadas; los
+        // tests de BYOK las usan. El rechazo con la marca apagada se prueba en Rust.
+        byok: { workspaceKeys: true },
       },
     })
   );

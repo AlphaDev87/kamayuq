@@ -84,35 +84,4 @@ export class CopilotActionRunModel extends BaseModel {
     const row = await this.db.aiActionRun.findUnique({ where: { id } });
     return row ?? null;
   }
-
-  async countSucceededByUser(userId: string) {
-    return await this.db.aiActionRun.count({
-      where: {
-        userId,
-        status: 'succeeded',
-        NOT: {
-          actionId: {
-            startsWith: 'transcript.audio.',
-          },
-        },
-      },
-    });
-  }
-
-  async countLegacyPromptActionSessionsWithoutRun(userId: string) {
-    return await this.db.aiSession.count({
-      where: {
-        userId,
-        promptAction: {
-          not: null,
-        },
-        NOT: {
-          promptAction: '',
-        },
-        actionRuns: {
-          none: {},
-        },
-      },
-    });
-  }
 }

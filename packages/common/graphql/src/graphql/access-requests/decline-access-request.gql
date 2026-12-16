@@ -1,0 +1,3 @@
+mutation declineAccessRequest($id: String!) {
+  declineAccessRequest(id: $id)
+}

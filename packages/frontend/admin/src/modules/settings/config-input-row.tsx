@@ -8,9 +8,25 @@ import {
 } from '@affine/admin/components/ui/select';
 import { Switch } from '@affine/admin/components/ui/switch';
 import { cn } from '@affine/admin/utils';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  type ComponentType,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 
 import { Textarea } from '../../components/ui/textarea';
+
+/** Props de un campo con editor propio (por ejemplo, los proveedores de IA). */
+export type CustomConfigInputProps = {
+  defaultValue: any;
+  onChange: (value?: any) => void;
+  error?: string;
+  onValidationChange?: (error?: string) => void;
+  /** Config del módulo con los cambios sin guardar, para campos que dependen de otros. */
+  moduleConfig?: Record<string, any>;
+};
 
 export type ConfigInputProps = {
   field: string;
@@ -19,6 +35,9 @@ export type ConfigInputProps = {
   onChange: (field: string, value: any) => void;
   error?: string;
   onErrorChange?: (field: string, error?: string) => void;
+  /** Editor propio en lugar del genérico del tipo. */
+  input?: ComponentType<CustomConfigInputProps>;
+  moduleConfig?: Record<string, any>;
 } & (
   | {
       type: 'String' | 'Number' | 'Boolean' | 'JSON';
@@ -155,9 +174,10 @@ export const ConfigRow = ({
   onChange,
   error,
   onErrorChange,
+  input,
   ...props
 }: ConfigInputProps) => {
-  const Input = Inputs[type] ?? Inputs.JSON;
+  const Input = input ?? Inputs[type] ?? Inputs.JSON;
   const [validationError, setValidationError] = useState<string>();
 
   const onValueChange = useCallback(

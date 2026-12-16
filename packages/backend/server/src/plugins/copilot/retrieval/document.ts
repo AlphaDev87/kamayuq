@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { Config, SearchProviderNotFound } from '../../../base';
 import { PermissionAccess } from '../../../core/permission';
@@ -69,6 +69,8 @@ function hasVectorProjectionMetadata(hit: DocChunkSimilarity) {
 
 @Injectable()
 export class DocumentRetrievalService {
+  private readonly logger = new Logger(DocumentRetrievalService.name);
+
   constructor(
     private readonly config: Config,
     private readonly ac: PermissionAccess,
@@ -137,6 +139,7 @@ export class DocumentRetrievalService {
       ? await this.readable(userId, workspaceId, vectorScoped)
       : [];
     let vector = null;
+    let rerankError: unknown;
     if (vectorResult !== null) {
       try {
         vector = await this.context.rerankWorkspaceDocs(
@@ -146,7 +149,8 @@ export class DocumentRetrievalService {
           Math.max(limit * 3, 20),
           routeContext
         );
-      } catch {
+      } catch (error) {
+        rerankError = error;
         vector = null;
       }
     }
@@ -202,6 +206,21 @@ export class DocumentRetrievalService {
       );
     });
     if (lexicalResult === null && vector === null) {
+      // Kamayuq: dejar en el log por qué falló cada vía; si no, solo se ve
+      // SEARCH_UNAVAILABLE y no hay cómo saber la causa.
+      const message = (error: unknown) =>
+        error instanceof Error ? error.message : String(error);
+      const reason = (attempt: PromiseSettledResult<unknown>, off: boolean) =>
+        off
+          ? 'disabled'
+          : attempt.status === 'rejected'
+            ? message(attempt.reason)
+            : rerankError
+              ? `rerank: ${message(rerankError)}`
+              : 'no results';
+      this.logger.warn(
+        `Document search unavailable: lexical=${reason(lexicalAttempt, !this.config.indexer.enabled)} vector=${reason(vectorAttempt, !this.context.canEmbedding)}`
+      );
       throw new Error('SEARCH_UNAVAILABLE');
     }
 

@@ -208,6 +208,10 @@ export function useAFFiNEI18N(): {
       */
     ["Quick Export Description"](): string;
     /**
+      * `Export`
+      */
+    Export(): string;
+    /**
       * `Export failed`
       */
     ["Export failed"](): string;
@@ -297,6 +301,136 @@ export function useAFFiNEI18N(): {
       * `Invited members will collaborate with you in current workspace`
       */
     ["Invite Members Message"](): string;
+    /**
+      * `Approve`
+      */
+    ["com.affine.access-request.approve"](): string;
+    /**
+      * `{{name}} can now choose a password and get in.`
+      */
+    ["com.affine.access-request.approve.done"](options: {
+        readonly name: string;
+    }): string;
+    /**
+      * `Decline`
+      */
+    ["com.affine.access-request.decline"](): string;
+    /**
+      * `Request from {{name}} declined.`
+      */
+    ["com.affine.access-request.decline.done"](options: {
+        readonly name: string;
+    }): string;
+    /**
+      * `Could not complete the action`
+      */
+    ["com.affine.access-request.error"](): string;
+    /**
+      * `Back to sign in`
+      */
+    ["com.affine.access-request.form.back"](): string;
+    /**
+      * `No workspace is accepting access requests right now. Ask an owner to invite you.`
+      */
+    ["com.affine.access-request.form.closed"](): string;
+    /**
+      * `Enter a valid email.`
+      */
+    ["com.affine.access-request.form.error.email"](): string;
+    /**
+      * `The request could not be sent. Try again.`
+      */
+    ["com.affine.access-request.form.error.generic"](): string;
+    /**
+      * `Enter your name.`
+      */
+    ["com.affine.access-request.form.error.name"](): string;
+    /**
+      * `Choose a workspace.`
+      */
+    ["com.affine.access-request.form.error.workspace"](): string;
+    /**
+      * `Full name`
+      */
+    ["com.affine.access-request.form.name"](): string;
+    /**
+      * `Why do you need access? (optional)`
+      */
+    ["com.affine.access-request.form.reason"](): string;
+    /**
+      * `You are requesting access to {{workspace}}.`
+      */
+    ["com.affine.access-request.form.single"](options: {
+        readonly workspace: string;
+    }): string;
+    /**
+      * `Send request`
+      */
+    ["com.affine.access-request.form.submit"](): string;
+    /**
+      * `An owner or admin will review your request and email you.`
+      */
+    ["com.affine.access-request.form.subtitle"](): string;
+    /**
+      * `Request access`
+      */
+    ["com.affine.access-request.form.title"](): string;
+    /**
+      * `Workspace`
+      */
+    ["com.affine.access-request.form.workspace"](): string;
+    /**
+      * `Choose a workspace`
+      */
+    ["com.affine.access-request.form.workspace.placeholder"](): string;
+    /**
+      * `Resend link`
+      */
+    ["com.affine.access-request.resend"](): string;
+    /**
+      * `Link sent again to {{name}}.`
+      */
+    ["com.affine.access-request.resend.done"](options: {
+        readonly name: string;
+    }): string;
+    /**
+      * `We will email you when it is reviewed. If it is approved, the email brings a link to choose your password.`
+      */
+    ["com.affine.access-request.sent.description"](): string;
+    /**
+      * `If you do not see it, check your spam folder.`
+      */
+    ["com.affine.access-request.sent.spam"](): string;
+    /**
+      * `Request sent`
+      */
+    ["com.affine.access-request.sent.title"](): string;
+    /**
+      * `Let people without an account request access to this workspace from the sign-in page. Owners and admins approve each request.`
+      */
+    ["com.affine.access-request.settings.description"](): string;
+    /**
+      * `Access requests`
+      */
+    ["com.affine.access-request.settings.title"](): string;
+    /**
+      * `Don't have an account?`
+      */
+    ["com.affine.access-request.sign-in.hint"](): string;
+    /**
+      * `Request access`
+      */
+    ["com.affine.access-request.sign-in.link"](): string;
+    /**
+      * `Approved, waiting for the password`
+      */
+    ["com.affine.access-request.status.approved"](): string;
+    /**
+      * `Requested {{date}}`
+      */
+    ["com.affine.access-request.status.pending"](options: {
+        readonly date: string;
+    }): string;
     /**
       * `Insufficient team seat`
       */
@@ -2885,6 +3019,10 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.page-properties.property.hide-when-empty"](): string;
     /**
+      * `Multi-select`
+      */
+    ["com.affine.page-properties.property.multi-select"](): string;
+    /**
       * `Number`
       */
     ["com.affine.page-properties.property.number"](): string;
@@ -4608,9 +4746,13 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.byok.subtitle"](): string;
     /**
-      * `Use workspace provider keys before Chasqui's plan routes.`
+      * `Workspace keys are used before the organization's AI. Your personal keys go first.`
       */
     ["com.affine.settings.workspace.byok.header"](): string;
+    /**
+      * `The server admin turned off workspace AI keys. Add your own in Settings → My AI keys.`
+      */
+    ["com.affine.settings.workspace.byok.disabled"](): string;
     /**
       * `BYOK requires Pro, Team, or Believer`
       */
@@ -4635,6 +4777,26 @@ export function useAFFiNEI18N(): {
       * `Add a key to create the first route for this workspace. Provider rows are not shown until a key exists.`
       */
     ["com.affine.settings.workspace.byok.empty.description"](): string;
+    /**
+      * `My AI keys`
+      */
+    ["com.affine.settings.workspace.byok.personal.title"](): string;
+    /**
+      * `Your own provider keys. They are used before the workspace and organization keys, only for your requests.`
+      */
+    ["com.affine.settings.workspace.byok.personal.header"](): string;
+    /**
+      * `List order controls fallback.`
+      */
+    ["com.affine.settings.workspace.byok.personal.keys.description"](): string;
+    /**
+      * `Add a key to use AI with your own provider account. Only you can see or use it.`
+      */
+    ["com.affine.settings.workspace.byok.personal.empty.description"](): string;
+    /**
+      * `My AI keys`
+      */
+    ["com.affine.settings.workspace.byok.personal.tab"](): string;
     /**
       * `Local`
       */
@@ -5861,6 +6023,26 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.themeSettings.auto"](): string;
     /**
+      * `now`
+      */
+    ["com.affine.time.now"](): string;
+    /**
+      * `this month`
+      */
+    ["com.affine.time.this-mouth"](): string;
+    /**
+      * `this week`
+      */
+    ["com.affine.time.this-week"](): string;
+    /**
+      * `this year`
+      */
+    ["com.affine.time.this-year"](): string;
+    /**
+      * `today`
+      */
+    ["com.affine.time.today"](): string;
+    /**
       * `Added to favorites`
       */
     ["com.affine.toastMessage.addedFavorites"](): string;
@@ -6018,6 +6200,22 @@ export function useAFFiNEI18N(): {
       * `Local workspaces`
       */
     ["com.affine.workspace.local"](): string;
+    /**
+      * `My workspace`
+      */
+    ["com.affine.workspace.local.default-name"](): string;
+    /**
+      * `Set as home page`
+      */
+    ["com.affine.home-doc.set"](): string;
+    /**
+      * `Remove as home page`
+      */
+    ["com.affine.home-doc.unset"](): string;
+    /**
+      * `This page opens when anyone enters the workspace`
+      */
+    ["com.affine.home-doc.set.success"](): string;
     /**
       * `Import workspace`
       */
@@ -6456,6 +6654,10 @@ export function useAFFiNEI18N(): {
     ["com.affine.editor.at-menu.access-needed-message"](options: {
         readonly username: string;
     }): string;
+    /**
+      * `Bi-directional links`
+      */
+    ["com.affine.editor.bi-directional-link-panel.title"](): string;
     /**
       * `Show`
       */
@@ -8012,9 +8214,9 @@ export function useAFFiNEI18N(): {
       */
     ["error.MEMBER_QUOTA_EXCEEDED"](): string;
     /**
-      * `You have reached the limit of actions in this workspace, please upgrade your plan.`
+      * `You are not allowed to use the organization AI. Ask an administrator for access or add your own API key.`
       */
-    ["error.COPILOT_QUOTA_EXCEEDED"](): string;
+    ["error.COPILOT_ORGANIZATION_AI_NOT_ALLOWED"](): string;
     /**
       * `Runtime config {{key}} not found.`
       */

@@ -23,7 +23,8 @@ export enum ByokKeyTestStatus {
 export enum ByokProviderSource {
   Server = 'byok_server',
   Local = 'byok_local',
-  AffinePlan = 'affine_plan',
+  Personal = 'byok_personal',
+  Organization = 'organization',
 }
 
 export enum ByokEndpointKind {

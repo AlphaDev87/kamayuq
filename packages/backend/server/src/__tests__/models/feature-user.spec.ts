@@ -1,6 +1,7 @@
 import { User } from '@prisma/client';
 import ava, { TestFn } from 'ava';
 
+import { FeatureService } from '../../core/features';
 import { AdminFeatureManagementResolver } from '../../core/features/resolver';
 import { AvailableUserFeatureConfig } from '../../core/features/types';
 import {
@@ -15,6 +16,7 @@ interface Context {
   module: TestingModule;
   model: UserFeatureModel;
   resolver: AdminFeatureManagementResolver;
+  features: FeatureService;
   u1: User;
 }
 
@@ -24,6 +26,7 @@ test.before(async t => {
   const module = await createTestingModule({});
   t.context.model = module.get(UserFeatureModel);
   t.context.resolver = module.get(AdminFeatureManagementResolver);
+  t.context.features = module.get(FeatureService);
   t.context.module = module;
 });
 
@@ -39,10 +42,25 @@ test.after(async t => {
   await t.context.module.close();
 });
 
-test('only administrator is a configurable user feature', t => {
+test('administrator and organization AI are configurable user features', t => {
   const config = new AvailableUserFeatureConfig();
-  t.deepEqual([...config.availableUserFeatures()], [Feature.Admin]);
-  t.deepEqual([...config.configurableUserFeatures()], [Feature.Admin]);
+  const expected = [Feature.Admin, Feature.OrganizationAi];
+  t.deepEqual([...config.availableUserFeatures()], expected);
+  t.deepEqual([...config.configurableUserFeatures()], expected);
+});
+
+test('organization AI is for admins and people with the flag', async t => {
+  const { features, model, u1 } = t.context;
+  t.false(await features.canUseOrganizationAi(u1.id));
+
+  await model.add(u1.id, Feature.OrganizationAi, 'test');
+  t.true(await features.canUseOrganizationAi(u1.id));
+
+  await model.remove(u1.id, Feature.OrganizationAi);
+  t.false(await features.canUseOrganizationAi(u1.id));
+
+  await model.add(u1.id, Feature.Admin, 'test');
+  t.true(await features.canUseOrganizationAi(u1.id));
 });
 
 test('should get null if user feature not found', async t => {

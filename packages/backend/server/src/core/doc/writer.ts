@@ -1,5 +1,6 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { nanoid } from 'nanoid';
+import * as Y from 'yjs';
 
 import { EventBus } from '../../base';
 import {
@@ -11,6 +12,28 @@ import {
   updateRootDocMetaTitle,
 } from '../../native';
 import { PgWorkspaceDocStorageAdapter } from './adapters/workspace';
+import { mentionedPagesIn, readDatabases } from './database';
+import { foldersDocId, readFolders } from './folders';
+import {
+  convertPageLinks,
+  linkedPageIds,
+  missingPages,
+  missingPagesMessage,
+  searchPieces,
+  splitMentions,
+} from './mentions';
+import { explorerIconDocId } from './organize';
+import {
+  appendDocContent,
+  findRootDocPage,
+  linkChildDoc,
+  listRootDocPages,
+  replaceUniqueText,
+  rewriteBlockers,
+  type RootDocPage,
+  setPageTrash,
+  unlinkChildDoc,
+} from './yjs-edit';
 
 export interface CreateDocResult {
   docId: string;
@@ -19,6 +42,12 @@ export interface CreateDocResult {
 export interface UpdateDocResult {
   success: boolean;
 }
+
+/**
+ * Kamayuq (#34): si quien escribe puede mencionar una página (verla). Sin esta
+ * función, alcanza con que la página exista y no esté en la papelera.
+ */
+export type CanMention = (pageId: string) => Promise<boolean>;
 
 declare global {
   interface Events {
@@ -55,7 +84,8 @@ export class DocWriter {
     workspaceId: string,
     title: string,
     markdown: string,
-    editorId?: string
+    editorId?: string,
+    canMention?: CanMention
   ): Promise<CreateDocResult> {
     // Fetch workspace root doc first - reject if not found
     // The root doc (docId = workspaceId) contains meta.pages array
@@ -81,7 +111,12 @@ export class DocWriter {
     );
 
     // Convert markdown to y-octo binary using the provided title
-    const binary = createDocWithMarkdown(title, markdown, docId);
+    const binary = await this.withMentions(
+      workspaceId,
+      docId,
+      createDocWithMarkdown(title, markdown, docId),
+      canMention
+    );
 
     // Prepare root doc update to register the new document
     const rootDocUpdate = addDocToRootDoc(rootDocBin, docId, title);
@@ -150,7 +185,8 @@ export class DocWriter {
     workspaceId: string,
     docId: string,
     markdown: string,
-    editorId?: string
+    editorId?: string,
+    canMention?: CanMention
   ): Promise<UpdateDocResult> {
     this.logger.debug(
       `Updating doc ${docId} in workspace ${workspaceId} from markdown`
@@ -171,7 +207,13 @@ export class DocWriter {
           existingDoc.bin.byteOffset,
           existingDoc.bin.byteLength
         );
-    const delta = updateDocWithMarkdown(existingBinary, markdown, docId);
+    const delta = await this.withMentions(
+      workspaceId,
+      docId,
+      updateDocWithMarkdown(existingBinary, markdown, docId),
+      canMention,
+      existingBinary
+    );
 
     // Push only the delta changes
     const timestamp = await this.storage.pushDocUpdates(
@@ -288,6 +330,310 @@ export class DocWriter {
     );
 
     return { success: true };
+  }
+
+  // Kamayuq (#34): ediciones que usa la IA para escribir en el espacio de
+  // trabajo. Cada una carga el documento, lo edita con `yjs-edit.ts` y publica
+  // solo el cambio, como `updateDoc`.
+
+  /** La página en el documento raíz (título y si está en la papelera). */
+  async getDocPage(
+    workspaceId: string,
+    docId: string
+  ): Promise<RootDocPage | undefined> {
+    const root = await this.loadYDoc(workspaceId, workspaceId);
+    return findRootDocPage(root, docId);
+  }
+
+  /**
+   * Lo que una reescritura completa (`updateDoc`) no conservaría de la página;
+   * vacío si se puede reescribir sin perder nada.
+   */
+  async getRewriteBlockers(workspaceId: string, docId: string) {
+    return rewriteBlockers(await this.loadYDoc(workspaceId, docId));
+  }
+
+  /** Manda la página a la papelera (`true`) o la recupera (`false`). */
+  async setDocTrash(
+    workspaceId: string,
+    docId: string,
+    inTrash: boolean,
+    editorId?: string
+  ) {
+    return await this.editYDoc(
+      workspaceId,
+      workspaceId,
+      doc => setPageTrash(doc, docId, inTrash),
+      editorId
+    );
+  }
+
+  /** Pone `childId` como subpágina de `parentId` (tarjeta al final). */
+  async linkDoc(
+    workspaceId: string,
+    parentId: string,
+    childId: string,
+    editorId?: string
+  ) {
+    return await this.editYDoc(
+      workspaceId,
+      parentId,
+      doc => linkChildDoc(doc, childId),
+      editorId
+    );
+  }
+
+  /** Saca a `childId` de las subpáginas de `parentId`. */
+  async unlinkDoc(
+    workspaceId: string,
+    parentId: string,
+    childId: string,
+    editorId?: string
+  ) {
+    return await this.editYDoc(
+      workspaceId,
+      parentId,
+      doc => unlinkChildDoc(doc, childId),
+      editorId
+    );
+  }
+
+  /** Reemplaza un fragmento que aparece una sola vez en el documento. */
+  async replaceDocText(
+    workspaceId: string,
+    docId: string,
+    search: string,
+    replacement: string,
+    editorId?: string,
+    canMention?: CanMention
+  ) {
+    const pieces = splitMentions(replacement, workspaceId);
+    await this.assertMentionable(
+      workspaceId,
+      pieces.flatMap(piece =>
+        typeof piece === 'string' ? [] : [piece.pageId]
+      ),
+      canMention
+    );
+    return await this.editYDoc(
+      workspaceId,
+      docId,
+      doc => replaceUniqueText(doc, searchPieces(search, workspaceId), pieces),
+      editorId
+    );
+  }
+
+  /** Agrega Markdown al final del documento sin tocar lo que ya tiene. */
+  async appendDocMarkdown(
+    workspaceId: string,
+    docId: string,
+    markdown: string,
+    editorId?: string,
+    canMention?: CanMention
+  ) {
+    const source = new Y.Doc();
+    Y.applyUpdate(source, createDocWithMarkdown('', markdown, nanoid()));
+    await this.assertMentionable(
+      workspaceId,
+      linkedPageIds(source, workspaceId),
+      canMention
+    );
+    convertPageLinks(source, workspaceId);
+    return await this.editYDoc(
+      workspaceId,
+      docId,
+      doc => appendDocContent(doc, source),
+      editorId
+    );
+  }
+
+  /** Las páginas del espacio de trabajo (título y si están en la papelera). */
+  async listPages(workspaceId: string) {
+    return listRootDocPages(await this.loadYDoc(workspaceId, workspaceId));
+  }
+
+  /** Las carpetas de la barra lateral; vacío si el espacio no tiene ninguna. */
+  async readFolders(workspaceId: string) {
+    const doc = await this.loadYDoc(
+      workspaceId,
+      foldersDocId(workspaceId),
+      true
+    );
+    return readFolders(doc);
+  }
+
+  /** Edita las carpetas con las funciones de `folders.ts`. */
+  async editFolders<T>(
+    workspaceId: string,
+    edit: (doc: Y.Doc) => T,
+    editorId?: string
+  ): Promise<T> {
+    return await this.editYDoc(
+      workspaceId,
+      foldersDocId(workspaceId),
+      edit,
+      editorId,
+      true
+    );
+  }
+
+  /** El documento raíz del espacio (páginas, etiquetas y colecciones). */
+  async readWorkspaceRoot(workspaceId: string) {
+    return await this.loadYDoc(workspaceId, workspaceId);
+  }
+
+  /** Edita el documento raíz con las funciones de `organize.ts`. */
+  async editWorkspaceRoot<T>(
+    workspaceId: string,
+    edit: (doc: Y.Doc) => T,
+    editorId?: string
+  ): Promise<T> {
+    return await this.editYDoc(workspaceId, workspaceId, edit, editorId);
+  }
+
+  /** Edita los íconos de la barra lateral con las funciones de `organize.ts`. */
+  async editExplorerIcons<T>(
+    workspaceId: string,
+    edit: (doc: Y.Doc) => T,
+    editorId?: string
+  ): Promise<T> {
+    return await this.editYDoc(
+      workspaceId,
+      explorerIconDocId(workspaceId),
+      edit,
+      editorId,
+      true
+    );
+  }
+
+  /** Las bases de datos del documento, con sus filas. */
+  async readDatabases(workspaceId: string, docId: string, maxRows?: number) {
+    const doc = await this.loadYDoc(workspaceId, docId);
+    const pages = listRootDocPages(
+      await this.loadYDoc(workspaceId, workspaceId)
+    );
+    return readDatabases(
+      doc,
+      new Map(pages.map(page => [page.id, page.title])),
+      maxRows
+    );
+  }
+
+  /**
+   * Edita las bases de datos de un documento con las funciones de
+   * `database.ts`. `values` son los textos que se escriben: si mencionan
+   * páginas, se validan antes. Si la edición falla no se publica nada.
+   */
+  async editDatabase<T>(
+    workspaceId: string,
+    docId: string,
+    values: Array<string | null>,
+    edit: (doc: Y.Doc) => T,
+    editorId?: string,
+    canMention?: CanMention
+  ): Promise<T> {
+    await this.assertMentionable(
+      workspaceId,
+      mentionedPagesIn(values, workspaceId),
+      canMention
+    );
+    return await this.editYDoc(workspaceId, docId, edit, editorId);
+  }
+
+  /**
+   * Falla, sin cambiar nada, si alguna página mencionada no existe, está en la
+   * papelera o quien escribe no la puede ver.
+   */
+  private async assertMentionable(
+    workspaceId: string,
+    pageIds: string[],
+    canMention?: CanMention
+  ) {
+    if (!pageIds.length) return;
+    const pages = listRootDocPages(
+      await this.loadYDoc(workspaceId, workspaceId)
+    );
+    const missing = missingPages(pageIds, pages, workspaceId);
+    for (const pageId of pageIds) {
+      if (missing.includes(pageId) || !canMention) continue;
+      if (!(await canMention(pageId))) missing.push(pageId);
+    }
+    if (missing.length) throw new Error(missingPagesMessage(missing));
+  }
+
+  /**
+   * Convierte en menciones los enlaces a páginas de una actualización armada
+   * desde markdown. `base` es el documento al que se aplica (vacío al crear);
+   * devuelve la actualización a publicar.
+   */
+  private async withMentions(
+    workspaceId: string,
+    docId: string,
+    update: Uint8Array,
+    canMention?: CanMention,
+    base?: Uint8Array
+  ): Promise<Uint8Array> {
+    const doc = new Y.Doc({ guid: docId });
+    if (base) Y.applyUpdate(doc, base);
+    const before = Y.encodeStateVector(doc);
+    Y.applyUpdate(doc, update);
+    const pageIds = linkedPageIds(doc, workspaceId);
+    if (!pageIds.length) return update;
+    await this.assertMentionable(workspaceId, pageIds, canMention);
+    convertPageLinks(doc, workspaceId);
+    return Buffer.from(Y.encodeStateAsUpdate(doc, before));
+  }
+
+  private async loadYDoc(
+    workspaceId: string,
+    docId: string,
+    allowMissing = false
+  ) {
+    const stored = await this.storage.getDoc(workspaceId, docId);
+    if (!stored?.bin && !allowMissing) {
+      throw new NotFoundException(`Document ${docId} not found`);
+    }
+    const doc = new Y.Doc({ guid: docId });
+    if (stored?.bin) Y.applyUpdate(doc, stored.bin);
+    return doc;
+  }
+
+  private async editYDoc<T>(
+    workspaceId: string,
+    docId: string,
+    edit: (doc: Y.Doc) => T,
+    editorId?: string,
+    allowMissing = false
+  ): Promise<T> {
+    const doc = await this.loadYDoc(workspaceId, docId, allowMissing);
+    const before = Y.encodeStateVector(doc);
+    const result = edit(doc);
+    const delta = Y.encodeStateAsUpdate(doc, before);
+    // Una actualización vacía ocupa 2 bytes: no hubo cambios.
+    if (delta.byteLength <= 2) return result;
+
+    const timestamp = await this.storage.pushDocUpdates(
+      workspaceId,
+      docId,
+      [delta],
+      editorId
+    );
+    this.emitDocUpdatesPushed({
+      spaceId: workspaceId,
+      docId,
+      updates: [delta],
+      timestamp,
+      editor: editorId,
+    });
+    if (docId !== workspaceId) {
+      await this.updateDocProperties(
+        workspaceId,
+        docId,
+        { updatedBy: editorId },
+        editorId
+      );
+    }
+    return result;
   }
 
   private emitDocUpdatesPushed(payload: {

@@ -86,6 +86,14 @@ export const PromptToolsSchema = z
     'docCreate',
     'docUpdate',
     'docUpdateMeta',
+    // Kamayuq (#34): editar texto, anidar páginas y papelera.
+    'docEditText',
+    'docMove',
+    'docTrash',
+    // Kamayuq (#34): bases de datos.
+    'dbRead',
+    'dbWrite',
+    'organize',
     'frontendGetEditorState',
     'frontendReadSelection',
     'frontendReadNodes',
@@ -273,7 +281,6 @@ const CopilotProviderOptionsSchema = z.object({
   actionId: z.string().optional(),
   builtInRouteId: z.string().optional(),
   managedTargetId: z.string().optional(),
-  quotaBackedRoutesAllowed: z.boolean().optional(),
   featureKind: z
     .enum([
       'chat',

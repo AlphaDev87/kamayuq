@@ -1,5 +1,6 @@
 mod context;
 mod dispatch;
+mod gemini_schema;
 mod stream;
 
 use std::{
@@ -18,13 +19,16 @@ use super::{BackendRuntime, RuntimeError, RuntimeResult, to_napi_error};
 use crate::{
   llm::{
     CopilotExecuteInput, CopilotRouteCheckInput,
+    prompt_catalog::{BuiltInManagedTarget, BuiltInRouteOptions},
     route::{self, AuthorizedProviderProfile, AuthorizedTargetRef, CredentialRef},
   },
-  runtime::{BackendRuntimeConfig, CopilotManagedProfileConfig},
+  runtime::{BackendRuntimeConfig, CopilotManagedProfileConfig, CopilotRuntimeConfig},
 };
 
 pub(super) type ManagedTokenProviderCache = RwLock<HashMap<String, Arc<OnceCell<Arc<dyn TokenProvider>>>>>;
 pub(super) const COPILOT_REQUEST_TIMEOUT: Duration = Duration::from_secs(30 * 60);
+/// Textos por pedido de embeddings: el máximo que acepta Gemini.
+const EMBEDDING_BATCH_SIZE: usize = 100;
 
 struct AuthorizedCopilotRoute {
   config: std::sync::Arc<BackendRuntimeConfig>,
@@ -75,9 +79,10 @@ impl BackgroundEmbeddingProvider {
       return Err(RuntimeError::invalid_state("copilot_disabled"));
     }
     let slot = route::slot("index.embedding").expect("embedding route slot must exist");
+    // Las tareas de fondo siempre usan la clave de la organización.
     let access = crate::llm::CopilotAccessProjection {
-      route_allowed: true,
-      managed_tier: route::CopilotManagedTier::Standard,
+      organization: true,
+      user_byok: false,
       server_byok: true,
       local_byok: false,
     };
@@ -86,7 +91,6 @@ impl BackgroundEmbeddingProvider {
       &config,
       context::ProfileLoadInput {
         slot: &slot,
-        built_in_route_id: None,
         workspace_id: Some(workspace_id),
         user_id: None,
         local_lease_id: None,
@@ -97,9 +101,8 @@ impl BackgroundEmbeddingProvider {
     .await?;
     let candidates = match route::decide(route::RoutePolicyInput {
       slot: &slot,
-      deployment: config.deployment,
       byok_enabled: config.copilot.byok.enabled,
-      access_available: true,
+      organization_allowed: true,
       profiles: &profiles,
       target_override: None,
       target_override_managed: false,
@@ -130,11 +133,19 @@ impl BackgroundEmbeddingProvider {
     inputs: Vec<String>,
     task_type: &str,
   ) -> RuntimeResult<Vec<Vec<f32>>> {
-    let authorized = self.route(workspace_id).await?;
+    // Kamayuq: la consulta tiene que usar el mismo modelo que el índice. Con
+    // varios modelos de embeddings habilitados, "Automático" puede poner primero
+    // otro (por ejemplo, uno recién habilitado); se usa el que coincide con el
+    // índice, y solo ese, para no mezclar vectores de modelos distintos.
+    let mut authorized = self.route(workspace_id).await?;
+    let matching = (0..authorized.candidates.len())
+      .find(|index| {
+        target_for_candidate(&authorized, *index).is_ok_and(|target| target.fingerprint == expected_fingerprint)
+      })
+      .ok_or_else(|| RuntimeError::invalid_state("embedding_space_changed"))?;
+    let chosen = authorized.candidates.swap_remove(matching);
+    authorized.candidates = vec![chosen];
     let target = target_from_route(&authorized)?;
-    if target.fingerprint != expected_fingerprint {
-      return Err(RuntimeError::invalid_state("embedding_space_changed"));
-    }
     let managed_credentials = resolve_managed_credentials(
       &authorized.config,
       &authorized.profiles,
@@ -142,18 +153,29 @@ impl BackgroundEmbeddingProvider {
       &self.managed_token_providers,
     )
     .await?;
-    let request = llm_adapter::router::ExecutableRequest::Embedding(llm_adapter::core::EmbeddingRequest {
-      model: target.model_id,
-      inputs,
-      dimensions: Some(1024),
-      task_type: Some(task_type.to_string()),
-    });
     let config = authorized.config;
     let slot = authorized.slot;
     let profiles = authorized.profiles;
     let candidates = authorized.candidates;
+    let task_type = task_type.to_string();
     tokio::task::spawn_blocking(move || {
-      dispatch::execute_embeddings(config, slot, request, profiles, candidates, managed_credentials)
+      // Kamayuq (#33, etapa 5): de a lotes. Gemini acepta hasta 100 textos por pedido.
+      let mut vectors = Vec::with_capacity(inputs.len());
+      for batch in inputs.chunks(EMBEDDING_BATCH_SIZE) {
+        let request = llm_adapter::router::ExecutableRequest::Embedding(llm_adapter::core::EmbeddingRequest {
+          model: target.model_id.clone(),
+          inputs: batch.to_vec(),
+          dimensions: Some(1024),
+          task_type: Some(task_type.clone()),
+        });
+        let batch_vectors =
+          dispatch::execute_embeddings(&config, &slot, request, &profiles, &candidates, &managed_credentials)?;
+        if batch_vectors.len() != batch.len() {
+          return Err(RuntimeError::invalid_state("embedding_count_mismatch"));
+        }
+        vectors.extend(batch_vectors);
+      }
+      Ok(vectors)
     })
     .await
     .map_err(|error| RuntimeError::invalid_state(format!("embedding execution task failed: {error}")))?
@@ -161,9 +183,13 @@ impl BackgroundEmbeddingProvider {
 }
 
 fn target_from_route(authorized: &AuthorizedCopilotRoute) -> RuntimeResult<EmbeddingTarget> {
+  target_for_candidate(authorized, 0)
+}
+
+fn target_for_candidate(authorized: &AuthorizedCopilotRoute, index: usize) -> RuntimeResult<EmbeddingTarget> {
   let candidate = authorized
     .candidates
-    .first()
+    .get(index)
     .ok_or_else(|| RuntimeError::invalid_state("embedding_route_unavailable"))?;
   let profile = authorized
     .profiles
@@ -176,7 +202,9 @@ fn target_from_route(authorized: &AuthorizedCopilotRoute) -> RuntimeResult<Embed
   let route_source = match profile.source {
     route::ProfileSource::Server => "byok",
     route::ProfileSource::Managed => "managed",
-    route::ProfileSource::Local => return Err(RuntimeError::invalid_state("embedding_route_unavailable")),
+    route::ProfileSource::Local | route::ProfileSource::Personal => {
+      return Err(RuntimeError::invalid_state("embedding_route_unavailable"));
+    }
   };
   let endpoint_fingerprint = hex::encode(Sha256::digest(format!("{:?}", profile.endpoint).as_bytes()));
   let identity = format!(
@@ -207,6 +235,17 @@ impl BackendRuntime {
   #[napi]
   pub async fn execute_copilot(&self, input: CopilotExecuteInput) -> napi::Result<String> {
     self.execute_copilot_inner(input).await.map_err(to_napi_error)
+  }
+
+  /// Modelos que se pueden elegir para una ruta integrada: solo los que
+  /// algún perfil de la organización tiene configurados y activos.
+  #[napi]
+  pub fn copilot_route_options(&self, route_id: String) -> napi::Result<Option<BuiltInRouteOptions>> {
+    let config = self.config().map_err(to_napi_error)?;
+    Ok(
+      crate::llm::llm_get_built_in_route_options(route_id)
+        .map(|options| configured_route_options(options, &config.copilot)),
+    )
   }
 
   #[napi]
@@ -294,27 +333,36 @@ impl BackendRuntime {
     if !config.copilot.enabled {
       return Err(RuntimeError::invalid_state("copilot_disabled"));
     }
+    // Kamayuq (#33): el modelo elegido en el selector del chat es el id del
+    // modelo. Si ya no está activo en la organización (o es un id viejo del
+    // catálogo de fábrica, como "luna"), se ignora y se usa Automático.
+    let managed_target_id = input
+      .managed_target_id
+      .as_deref()
+      .filter(|model_id| context::organization_has_model(&config.copilot, model_id));
     let profiles = context::load_profiles(
       &self.pool().await?,
       &config,
       context::ProfileLoadInput {
         slot: &slot,
-        built_in_route_id: input.built_in_route_id.as_deref(),
         workspace_id: input.workspace_id.as_deref(),
         user_id: input.user_id.as_deref(),
         local_lease_id: input.local_lease_id.as_deref(),
         access: &input.access,
-        managed_target_id: input.managed_target_id.as_deref(),
+        managed_target_id,
       },
     )
     .await?;
-    if input.managed_target_id.is_some() && input.target_override.is_some() {
+    if managed_target_id.is_some() && input.target_override.is_some() {
       return Err(RuntimeError::invalid_input("multiple_target_selections"));
     }
-    let target_override = if let Some(target_id) = input.managed_target_id.as_deref() {
-      let model_id =
-        route::managed_selected_target(input.built_in_route_id.as_deref(), target_id, input.access.managed_tier)
-          .ok_or_else(|| RuntimeError::invalid_input("managed_target_unavailable"))?;
+    if managed_target_id.is_some() && !input.access.organization {
+      return Err(RuntimeError::invalid_input(reason_name(
+        route::RouteDecisionReason::OrganizationNotAllowed,
+      )));
+    }
+    let target_override = if let Some(model_id) = managed_target_id {
+      let model_id = model_id.to_string();
       let profile = profiles
         .iter()
         .find(|profile| {
@@ -334,13 +382,11 @@ impl BackendRuntime {
     };
     let candidates = match route::decide(route::RoutePolicyInput {
       slot: &slot,
-      deployment: config.deployment,
       byok_enabled: config.copilot.byok.enabled,
-      access_available: input.access.route_allowed
-        || route::quota_policy(&slot, input.built_in_route_id.as_deref()) != route::QuotaPolicy::Metered,
+      organization_allowed: input.access.organization,
       profiles: &profiles,
       target_override: target_override.as_ref(),
-      target_override_managed: input.managed_target_id.is_some(),
+      target_override_managed: managed_target_id.is_some(),
     }) {
       route::RouteDecision::Ready(candidates) => candidates,
       route::RouteDecision::Denied(reason) => {
@@ -356,6 +402,42 @@ impl BackendRuntime {
       profiles,
       candidates,
     })
+  }
+}
+
+/// Kamayuq (#33): opciones del selector de modelos del chat. Son los modelos
+/// activos de la organización que sirven para chatear, en el orden del admin.
+/// Por defecto, el que el admin eligió para el chat o, si no eligió, el primero.
+/// Del catálogo de fábrica solo queda saber qué rutas tienen selector.
+fn configured_route_options(options: BuiltInRouteOptions, config: &CopilotRuntimeConfig) -> BuiltInRouteOptions {
+  let chat = route::slot("chat.default").expect("chat slot must exist");
+  let names = crate::llm::byok_catalog()
+    .providers
+    .into_iter()
+    .flat_map(|provider| provider.models)
+    .map(|model| (model.model_id, model.display_name))
+    .collect::<HashMap<_, _>>();
+  let mut choices: Vec<BuiltInManagedTarget> = Vec::new();
+  for profile in config.providers.profiles.iter().filter(|profile| profile.enabled) {
+    for model_id in &profile.models {
+      let serves_chat = llm_adapter::capability::provider_default_capability_upper_bound(&profile.provider, model_id)
+        .is_some_and(|capabilities| llm_adapter::capability::declared_model_matches(&capabilities, &chat.requirements));
+      if serves_chat && !choices.iter().any(|choice| &choice.id == model_id) {
+        choices.push(BuiltInManagedTarget {
+          id: model_id.clone(),
+          display_name: names.get(model_id).cloned().unwrap_or_else(|| model_id.clone()),
+        });
+      }
+    }
+  }
+  let default_target_id = route::task_model(&chat, &config.providers.tasks)
+    .filter(|model_id| choices.iter().any(|choice| choice.id == *model_id))
+    .map(str::to_string)
+    .or_else(|| choices.first().map(|choice| choice.id.clone()));
+  BuiltInRouteOptions {
+    route_id: options.route_id,
+    default_target_id,
+    choices,
   }
 }
 
@@ -417,9 +499,64 @@ async fn managed_token_provider(
 fn reason_name(reason: route::RouteDecisionReason) -> &'static str {
   match reason {
     route::RouteDecisionReason::ByokDisabled => "byok_disabled",
-    route::RouteDecisionReason::AccessUnavailable => "access_unavailable",
+    route::RouteDecisionReason::OrganizationNotAllowed => "organization_ai_not_allowed",
     route::RouteDecisionReason::ExplicitTargetUnavailable => "target_unavailable",
     route::RouteDecisionReason::NoCompatibleTarget => "no_compatible_target",
     route::RouteDecisionReason::ManagedPresetUnavailable => "managed_preset_unavailable",
+  }
+}
+
+#[cfg(test)]
+mod route_options_tests {
+  use super::*;
+
+  fn config(enabled: bool, models: &[&str], chat: Option<&str>) -> CopilotRuntimeConfig {
+    let mut config = CopilotRuntimeConfig::default();
+    config.providers.profiles = vec![CopilotManagedProfileConfig {
+      id: "org".to_string(),
+      provider: "gemini".to_string(),
+      enabled,
+      models: models.iter().map(|model| model.to_string()).collect(),
+      config: serde_json::json!({}),
+    }];
+    if let Some(chat) = chat {
+      config.providers.tasks.insert("chat".to_string(), chat.to_string());
+    }
+    config
+  }
+
+  fn chat_options(config: &CopilotRuntimeConfig) -> BuiltInRouteOptions {
+    let options = crate::llm::llm_get_built_in_route_options("Chat With AFFiNE AI".to_string()).unwrap();
+    configured_route_options(options, config)
+  }
+
+  fn ids(options: &BuiltInRouteOptions) -> Vec<&str> {
+    options.choices.iter().map(|choice| choice.id.as_str()).collect()
+  }
+
+  #[test]
+  fn lists_the_organization_chat_models_in_admin_order() {
+    // Los modelos de embeddings no sirven para chatear y no aparecen.
+    let options = chat_options(&config(
+      true,
+      &["gemini-3.7-flash", "gemini-embedding-001", "gemini-2.5-pro"],
+      None,
+    ));
+    assert_eq!(ids(&options), ["gemini-3.7-flash", "gemini-2.5-pro"]);
+    // Automático: el primero.
+    assert_eq!(options.default_target_id.as_deref(), Some("gemini-3.7-flash"));
+    assert!(options.choices[0].display_name.contains("Gemini"));
+
+    // Con un modelo elegido para el chat, ese es el de por defecto.
+    let options = chat_options(&config(
+      true,
+      &["gemini-3.7-flash", "gemini-2.5-pro"],
+      Some("gemini-2.5-pro"),
+    ));
+    assert_eq!(options.default_target_id.as_deref(), Some("gemini-2.5-pro"));
+
+    let options = chat_options(&config(false, &["gemini-3.7-flash"], None));
+    assert!(options.choices.is_empty());
+    assert_eq!(options.default_target_id, None);
   }
 }

@@ -3,14 +3,19 @@ import {
   SettingHeader,
   SettingWrapper,
 } from '@affine/component/setting-components';
-import { WorkspaceServerService } from '@affine/core/modules/cloud';
+import {
+  GraphQLService,
+  WorkspaceServerService,
+} from '@affine/core/modules/cloud';
 import { WorkspaceService } from '@affine/core/modules/workspace';
 import {
+  byokPolicyQuery,
+  type ByokSettingsFragment,
   deleteWorkspaceByokProfileMutation,
-  type GraphQLQuery,
   probeWorkspaceByokProfileMutation,
   reorderWorkspaceByokProfilesMutation,
-  workspaceByokSettingsQuery as byokSettingsQuery,
+  userByokSettingsQuery,
+  workspaceByokSettingsQuery,
 } from '@affine/graphql';
 import { useI18n } from '@affine/i18n';
 import { useService } from '@toeverything/infra';
@@ -34,10 +39,100 @@ import type { ByokKey, ByokSettings, ByokUsagePoint, GqlFn } from './types';
 import { ByokStorage } from './types';
 import { UsagePanel } from './usage';
 
+/** Claves de IA del espacio de trabajo (dueños y administradores). */
+// Textos que cambian en la pantalla de claves personales.
+const PERSONAL_TEXT = new Set([
+  'title',
+  'header',
+  'keys.description',
+  'empty.description',
+]);
+
+/**
+ * Kamayuq (#33): si el servidor permite claves por espacio de trabajo
+ * (`copilot.byok.workspaceKeys`). Mientras no se sabe, devuelve `false`, así la
+ * pantalla no aparece y desaparece.
+ */
+export function useWorkspaceKeysEnabled() {
+  const server = useService(WorkspaceServerService).server;
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    if (!server) return;
+    let cancelled = false;
+    server
+      .gql({ query: byokPolicyQuery })
+      .then(data => {
+        if (!cancelled)
+          setEnabled(!!data.currentUser?.byokSettings.policy.workspaceKeys);
+      })
+      .catch(() => {
+        if (!cancelled) setEnabled(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [server]);
+  return enabled;
+}
+
 export const WorkspaceByokSetting = () => {
-  const t = useI18n();
   const workspace = useService(WorkspaceService).workspace;
-  const workspaceServer = useService(WorkspaceServerService);
+  const server = useService(WorkspaceServerService).server;
+  return (
+    <ByokSetting
+      workspaceId={workspace.id}
+      gql={server?.gql as GqlFn | undefined}
+    />
+  );
+};
+
+/** Claves de IA personales: siempre disponibles para cualquier persona. */
+export const PersonalByokSetting = () => {
+  const graphql = useService(GraphQLService);
+  return <ByokSetting gql={graphql.gql as GqlFn} />;
+};
+
+async function loadServerSettings(
+  gql: GqlFn,
+  workspaceId: string | undefined,
+  from: Date,
+  to: Date
+): Promise<{ settings: ByokSettingsFragment; usage: ByokUsagePoint[] }> {
+  const range = { from: from.toISOString(), to: to.toISOString() };
+  if (workspaceId) {
+    const data = await gql({
+      query: workspaceByokSettingsQuery,
+      variables: { id: workspaceId, ...range },
+    });
+    return {
+      settings: data.workspace.byokSettings,
+      usage: data.workspace.byokUsage,
+    };
+  }
+  const data = await gql({ query: userByokSettingsQuery, variables: range });
+  if (!data.currentUser) throw new Error('Not signed in');
+  return {
+    settings: data.currentUser.byokSettings,
+    usage: data.currentUser.byokUsage,
+  };
+}
+
+/**
+ * Lista, prueba, ordena y borra claves de IA. Con `workspaceId` son las del
+ * espacio de trabajo (más las locales del escritorio); sin él, las
+ * personales de quien está usando la app.
+ */
+const ByokSetting = ({
+  workspaceId,
+  gql,
+}: {
+  workspaceId?: string;
+  gql?: GqlFn;
+}) => {
+  const t = useI18n();
+  const personal = !workspaceId;
+  const text = (key: string) =>
+    byokT(t, personal && PERSONAL_TEXT.has(key) ? `personal.${key}` : key);
   const [settings, setSettings] = useState<ByokSettings | null>(null);
   const [usage, setUsage] = useState<ByokUsagePoint[]>([]);
   const [localKeys, setLocalKeys] = useState<ByokKey[]>([]);
@@ -50,25 +145,20 @@ export const WorkspaceByokSetting = () => {
   } | null>(null);
 
   const load = useCallback(async () => {
-    if (!workspaceServer.server) {
+    if (!gql) {
       return;
     }
     const to = new Date();
     const from = new Date(to.getTime() - 30 * 24 * 60 * 60 * 1000);
-    const gql = workspaceServer.server.gql as GqlFn;
-    const data = await gql({
-      query: byokSettingsQuery,
-      variables: {
-        id: workspace.id,
-        from: from.toISOString(),
-        to: to.toISOString(),
-      },
-    });
-    const [localStorageSupported, nextLocalKeys] = await Promise.all([
-      localByokStorageSupported(),
-      readLocalKeys(workspace.id),
-    ]);
-    const serverKeys = data.workspace.byokSettings.profiles.map(profile => {
+    const data = await loadServerSettings(gql, workspaceId, from, to);
+    // Las claves locales del escritorio son siempre de un espacio de trabajo.
+    const [localStorageSupported, nextLocalKeys] = workspaceId
+      ? await Promise.all([
+          localByokStorageSupported(),
+          readLocalKeys(workspaceId),
+        ])
+      : [false, []];
+    const serverKeys = data.settings.profiles.map(profile => {
       const key: ByokKey = {
         id: profile.profileId,
         provider: profile.provider,
@@ -87,13 +177,13 @@ export const WorkspaceByokSetting = () => {
       return key;
     });
     setSettings({
-      ...data.workspace.byokSettings,
+      ...data.settings,
       keys: serverKeys,
       localStorageSupported,
     });
-    setUsage(data.workspace.byokUsage);
+    setUsage(data.usage);
     setLocalKeys(nextLocalKeys);
-  }, [workspace.id, workspaceServer.server]);
+  }, [gql, workspaceId]);
 
   useEffect(() => {
     load().catch(error => {
@@ -127,19 +217,18 @@ export const WorkspaceByokSetting = () => {
       return;
     }
     const deletions: Promise<unknown>[] = [];
-    if (workspaceServer.server) {
-      const gql = workspaceServer.server.gql as GqlFn;
+    if (gql) {
       deletions.push(
         ...settings.keys.map(key =>
           gql({
             query: deleteWorkspaceByokProfileMutation,
-            variables: { workspaceId: workspace.id, profileId: key.id },
+            variables: { workspaceId, profileId: key.id },
           })
         )
       );
     }
-    if (settings.localStorageSupported) {
-      deletions.push(clearLocalKeys(workspace.id));
+    if (workspaceId && settings.localStorageSupported) {
+      deletions.push(clearLocalKeys(workspaceId));
     }
     const results = await Promise.allSettled(deletions);
     await load();
@@ -150,42 +239,37 @@ export const WorkspaceByokSetting = () => {
     ) {
       throw new Error('Some BYOK profiles could not be deleted');
     }
-  }, [load, settings, workspace.id, workspaceServer.server]);
+  }, [gql, load, settings, workspaceId]);
 
   const deleteKey = useCallback(
     async (key: ByokKey) => {
       if (key.storage === ByokStorage.local) {
-        await deleteLocalKey(workspace.id, key.id);
-        setLocalKeys(await readLocalKeys(workspace.id));
+        if (!workspaceId) return;
+        await deleteLocalKey(workspaceId, key.id);
+        setLocalKeys(await readLocalKeys(workspaceId));
         return;
       }
-      const gql = workspaceServer.server?.gql as
-        | ((input: {
-            query: GraphQLQuery;
-            variables?: Record<string, unknown>;
-          }) => Promise<unknown>)
-        | undefined;
       await gql?.({
         query: deleteWorkspaceByokProfileMutation,
-        variables: { workspaceId: workspace.id, profileId: key.id },
+        variables: { workspaceId, profileId: key.id },
       });
       await load();
     },
-    [load, workspace.id, workspaceServer.server]
+    [gql, load, workspaceId]
   );
 
   const testKey = useCallback(
     async (key: ByokKey) => {
-      if (key.storage !== ByokStorage.server || !workspaceServer.server) {
+      if (key.storage !== ByokStorage.server || !gql) {
         return;
       }
       setTestingKeyId(key.id);
       try {
-        await (workspaceServer.server.gql as GqlFn)({
+        await gql({
           query: probeWorkspaceByokProfileMutation,
           variables: {
             input: {
-              workspaceId: workspace.id,
+              workspaceId,
               profileId: key.id,
               checks: probeChecks(key.definition.models, false),
             },
@@ -196,7 +280,7 @@ export const WorkspaceByokSetting = () => {
         setTestingKeyId(null);
       }
     },
-    [load, workspace.id, workspaceServer.server]
+    [gql, load, workspaceId]
   );
 
   const reorderKey = useCallback(
@@ -225,8 +309,9 @@ export const WorkspaceByokSetting = () => {
       const nextBucketIds = nextBucket.map(key => key.id);
 
       if (targetKey.storage === ByokStorage.local) {
-        setLocalKeys(await reorderLocalKeys(workspace.id, nextBucketIds));
-      } else if (workspaceServer.server) {
+        if (!workspaceId) return;
+        setLocalKeys(await reorderLocalKeys(workspaceId, nextBucketIds));
+      } else if (gql) {
         if (nextBucket.some(key => key.revision === undefined)) {
           notify.error({
             title: byokT(t, 'notify.reload-required.title'),
@@ -235,11 +320,11 @@ export const WorkspaceByokSetting = () => {
           await load();
           return;
         }
-        await (workspaceServer.server.gql as GqlFn)({
+        await gql({
           query: reorderWorkspaceByokProfilesMutation,
           variables: {
             input: {
-              workspaceId: workspace.id,
+              workspaceId,
               profiles: nextBucket.flatMap(key =>
                 key.revision === undefined
                   ? []
@@ -256,18 +341,25 @@ export const WorkspaceByokSetting = () => {
         await load();
       }
     },
-    [draggingKey, keys, load, t, workspace.id, workspaceServer.server]
+    [draggingKey, gql, keys, load, t, workspaceId]
   );
 
   if (!settings) {
     return (
-      <SettingHeader title={byokT(t, 'title')} subtitle={byokT(t, 'loading')} />
+      <SettingHeader title={text('title')} subtitle={byokT(t, 'loading')} />
     );
   }
 
+  // Kamayuq (#33): el admin del servidor puede apagar las claves por espacio de
+  // trabajo. Las que ya existan se pueden ver y borrar, pero no agregar.
+  const workspaceKeysOff = !personal && !settings.policy.workspaceKeys;
+
   return (
     <>
-      <SettingHeader title={byokT(t, 'title')} subtitle={byokT(t, 'header')} />
+      <SettingHeader
+        title={text('title')}
+        subtitle={workspaceKeysOff ? byokT(t, 'disabled') : text('header')}
+      />
       <SettingWrapper>
         <div className={styles.stack}>
           <div className={styles.panel} data-testid="workspace-byok-keys">
@@ -275,19 +367,21 @@ export const WorkspaceByokSetting = () => {
               <div>
                 <div className={styles.title}>{byokT(t, 'keys.title')}</div>
                 <div className={styles.description}>
-                  {byokT(t, 'keys.description')}
+                  {text('keys.description')}
                 </div>
               </div>
-              <Button
-                variant="primary"
-                disabled={!canManageKeys}
-                onClick={() => {
-                  setEditingKey(null);
-                  setModalOpen(true);
-                }}
-              >
-                {byokT(t, 'action.add-key')}
-              </Button>
+              {workspaceKeysOff ? null : (
+                <Button
+                  variant="primary"
+                  disabled={!canManageKeys}
+                  onClick={() => {
+                    setEditingKey(null);
+                    setModalOpen(true);
+                  }}
+                >
+                  {byokT(t, 'action.add-key')}
+                </Button>
+              )}
             </div>
             {keys.length ? (
               <KeyList
@@ -333,7 +427,7 @@ export const WorkspaceByokSetting = () => {
               <div className={styles.empty} data-testid="workspace-byok-empty">
                 <div className={styles.title}>{byokT(t, 'empty.title')}</div>
                 <div className={styles.description}>
-                  {byokT(t, 'empty.description')}
+                  {text('empty.description')}
                 </div>
               </div>
             )}
@@ -357,7 +451,7 @@ export const WorkspaceByokSetting = () => {
         </div>
       </SettingWrapper>
       <AddKeyModal
-        workspaceId={workspace.id}
+        workspaceId={workspaceId}
         settings={settings}
         editingKey={editingKey}
         open={modalOpen}
@@ -373,7 +467,7 @@ export const WorkspaceByokSetting = () => {
         localStorageSupported={settings.localStorageSupported}
         canAddServerKey={canAddServerKey}
         canAddLocalKey={canAddLocalKey}
-        gql={workspaceServer.server?.gql as GqlFn | undefined}
+        gql={gql}
       />
     </>
   );

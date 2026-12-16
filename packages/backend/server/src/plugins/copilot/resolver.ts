@@ -28,10 +28,11 @@ import {
   TooManyRequest,
 } from '../../base';
 import { CurrentUser } from '../../core/auth';
+import { BackendRuntimeProvider } from '../../core/backend-runtime';
+import { FeatureService } from '../../core/features';
 import { DocAction, PermissionAccess } from '../../core/permission';
 import { UserType } from '../../core/user';
 import type { ListSessionOptions, UpdateChatSession } from '../../models';
-import { llmGetBuiltInRouteOptions } from '../../native';
 import { CompatHistoryProjector } from './compat/history-projector';
 import { ConversationInboxService } from './conversation/inbox';
 import { CopilotEnabled } from './feature';
@@ -314,12 +315,6 @@ class CopilotRouteTargetType {
 
   @Field(() => String)
   displayName!: string;
-
-  @Field(() => String)
-  minimumTier!: string;
-
-  @Field(() => Boolean)
-  available!: boolean;
 }
 
 @ObjectType('CopilotRouteOptions')
@@ -351,7 +346,9 @@ export class CopilotResolver {
     private readonly mutex: RequestMutex,
     private readonly chatSession: ChatSessionService,
     private readonly historyProjector: CompatHistoryProjector,
-    private readonly inbox: ConversationInboxService
+    private readonly inbox: ConversationInboxService,
+    private readonly backend: BackendRuntimeProvider,
+    private readonly features: FeatureService
   ) {}
 
   @ResolveField(() => CopilotRouteOptionsType, {
@@ -360,23 +357,20 @@ export class CopilotResolver {
     complexity: 2,
   })
   async routeOptions(
-    @CurrentUser() _user: CurrentUser,
+    @CurrentUser() user: CurrentUser,
     @Args('promptName') promptName: string
   ): Promise<CopilotRouteOptionsType | null> {
-    const options = llmGetBuiltInRouteOptions(promptName);
+    // Solo los modelos que la organización configuró en sus perfiles, y
+    // solo para quien puede usar la IA de la organización.
+    if (!(await this.features.canUseOrganizationAi(user.id))) return null;
+    const options = this.backend.copilotRouteOptions(promptName);
     if (!options) return null;
-    if (env.selfhosted) {
-      return { routeId: options.routeId, defaultTargetId: null, choices: [] };
-    }
-    // kamayuq: sin planes, todos los modelos disponibles para todos.
     return {
       routeId: options.routeId,
-      defaultTargetId: options.premiumDefaultTargetId ?? null,
+      defaultTargetId: options.defaultTargetId ?? null,
       choices: options.choices.map(choice => ({
         id: choice.id,
         displayName: choice.displayName,
-        minimumTier: choice.minimumTier,
-        available: true,
       })),
     };
   }

@@ -68,7 +68,6 @@ import serverNativeModule, {
 
 export type {
   BuiltInManagedTarget,
-  BuiltInManagedTargetTier,
   BuiltInRouteOptions,
   ByokCapabilityInput,
   ByokCatalogModelOutput,
@@ -79,6 +78,7 @@ export type {
   ByokModelDeclarationInput,
   ByokModelProbeCheckOutput,
   ByokModelProbeOutput,
+  ByokOwnerInput,
   ByokPolicyOutput,
   ByokProbeCheckInput,
   ByokProbeResultOutput,
@@ -727,6 +727,12 @@ export function llmGetBuiltInRouteOptions(
 }
 
 export const llmGetByokCatalog = nativeLlmModule.llmGetByokCatalog;
+
+/** Kamayuq (#33): campos de esquema que Gemini rechazó (ver provider_incidents.rs). */
+export const llmSetGeminiRejectedFields =
+  nativeLlmModule.llmSetGeminiRejectedFields;
+export const llmTakeAiProviderIncidents =
+  nativeLlmModule.llmTakeAiProviderIncidents;
 
 function stripLlmRequestMiddleware<
   T extends { middleware?: { request?: string[]; stream?: string[] } },

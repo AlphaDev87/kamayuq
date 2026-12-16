@@ -1,0 +1,5 @@
+query getWorkspaceAccessRequestsConfig($id: String!) {
+  workspace(id: $id) {
+    enableAccessRequests
+  }
+}

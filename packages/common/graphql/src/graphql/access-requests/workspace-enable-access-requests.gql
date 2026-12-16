@@ -1,0 +1,7 @@
+mutation setEnableAccessRequests($id: ID!, $enableAccessRequests: Boolean!) {
+  updateWorkspace(
+    input: { id: $id, enableAccessRequests: $enableAccessRequests }
+  ) {
+    id
+  }
+}

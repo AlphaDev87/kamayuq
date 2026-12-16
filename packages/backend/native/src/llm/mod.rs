@@ -3,17 +3,19 @@ pub(crate) mod byok;
 mod contract_schema;
 mod core;
 mod ffi;
-mod prompt_catalog;
+pub(crate) mod http_client;
+pub(crate) mod prompt_catalog;
+mod provider_incidents;
 pub(crate) mod route;
 
 pub use action::copilot_action_recipe;
 pub use byok::{
   ByokCapabilityInput, ByokCatalogModelOutput, ByokCatalogOutput, ByokCatalogProviderOutput, ByokEndpointInput,
-  ByokLocalLeaseOutput, ByokModelDeclarationInput, ByokModelProbeCheckOutput, ByokModelProbeOutput, ByokPolicyOutput,
-  ByokProbeCheckInput, ByokProbeResultOutput, ByokProbeStatusOutput, ByokProfileDefinitionInput, ByokProfileOutput,
-  ByokValidationOutput, CreateByokLocalLeaseInput, CreateByokLocalLeaseProviderInput, CreateByokProfileInput,
-  ProbeByokDraftInput, ProbeByokProfileInput, ReorderByokProfilesInput, ReplaceByokProfileInput,
-  RotateByokCredentialInput, byok_catalog,
+  ByokLocalLeaseOutput, ByokModelDeclarationInput, ByokModelProbeCheckOutput, ByokModelProbeOutput, ByokOwnerInput,
+  ByokPolicyOutput, ByokProbeCheckInput, ByokProbeResultOutput, ByokProbeStatusOutput, ByokProfileDefinitionInput,
+  ByokProfileOutput, ByokValidationOutput, CreateByokLocalLeaseInput, CreateByokLocalLeaseProviderInput,
+  CreateByokProfileInput, ProbeByokDraftInput, ProbeByokProfileInput, ReorderByokProfilesInput,
+  ReplaceByokProfileInput, RotateByokCredentialInput, byok_catalog,
 };
 
 pub use self::core::{
@@ -40,10 +42,8 @@ pub(crate) use ffi::{
   LlmDispatchPayload, LlmMiddlewarePayload, LlmRerankDispatchPayload, LlmStructuredDispatchPayload,
 };
 pub use prompt_catalog::llm_get_built_in_route_options;
-pub(crate) use route::Deployment;
-pub use route::{
-  CopilotAccessProjection, CopilotExecuteInput, CopilotManagedTier, CopilotRouteCheckInput, CopilotTargetOverrideInput,
-};
+pub use provider_incidents::{AiProviderIncident, llm_set_gemini_rejected_fields, llm_take_ai_provider_incidents};
+pub use route::{CopilotAccessProjection, CopilotExecuteInput, CopilotRouteCheckInput, CopilotTargetOverrideInput};
 
 pub(crate) use self::core::contracts::LlmImageRequestContract;
 

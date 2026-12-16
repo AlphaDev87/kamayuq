@@ -28,6 +28,14 @@ fn schema_for<T: JsonSchema>() -> Value {
   to_value(schema).expect("config schema should serialize")
 }
 
+fn tasks_schema() -> Value {
+  let properties = crate::llm::route::TASKS
+    .iter()
+    .map(|task| (task.to_string(), json!({ "type": "string", "minLength": 1 })))
+    .collect::<serde_json::Map<_, _>>();
+  json!({ "type": "object", "properties": properties, "additionalProperties": false })
+}
+
 fn descriptors() -> Vec<AppConfigDescriptor> {
   let defaults = CopilotRuntimeConfigFile::default();
   let mut allowed_providers_schema = schema_for::<Vec<String>>();
@@ -65,11 +73,29 @@ fn descriptors() -> Vec<AppConfigDescriptor> {
       internal: false,
     },
     AppConfigDescriptor {
+      key: "byok.workspaceKeys".to_string(),
+      description: "Allow workspace owners and admins to add AI provider keys for their workspace. Personal keys are \
+                    always available."
+        .to_string(),
+      default_value: json!(defaults.byok.workspace_keys),
+      schema: schema_for::<bool>(),
+      internal: false,
+    },
+    AppConfigDescriptor {
       key: "providers.profiles".to_string(),
-      description: "The profile list for copilot providers.".to_string(),
+      description: "The organization's AI providers: the key and the models everyone with organization AI access uses."
+        .to_string(),
       default_value: json!(defaults.providers.profiles),
       schema: schema_for::<Vec<CopilotManagedProfileConfigFile>>(),
-      internal: true,
+      internal: false,
+    },
+    AppConfigDescriptor {
+      key: "providers.tasks".to_string(),
+      description: "The organization model for each AI task. Tasks without a model use the built-in defaults."
+        .to_string(),
+      default_value: json!(defaults.providers.tasks),
+      schema: tasks_schema(),
+      internal: false,
     },
   ]
 }
@@ -92,6 +118,14 @@ fn validate_leaf(key: &str, value: Value) -> std::result::Result<(), RuntimeErro
     "byok.allowPrivateEndpoint" => {
       config.byok.allow_private_endpoint =
         from_value(value).map_err(|error| RuntimeError::json("invalid copilot BYOK private endpoint config", error))?;
+    }
+    "byok.workspaceKeys" => {
+      config.byok.workspace_keys =
+        from_value(value).map_err(|error| RuntimeError::json("invalid copilot BYOK workspace keys config", error))?;
+    }
+    "providers.tasks" => {
+      config.providers.tasks =
+        from_value(value).map_err(|error| RuntimeError::json("invalid copilot task models config", error))?;
     }
     "providers.profiles" => {
       config.providers.profiles =
@@ -157,11 +191,20 @@ mod tests {
         "byok.allowedProviders",
         "byok.allowCustomEndpoint",
         "byok.allowPrivateEndpoint",
+        "byok.workspaceKeys",
         "providers.profiles",
+        "providers.tasks",
       ]
     );
     assert_eq!(descriptors[0].default_value, json!(true));
-    assert!(descriptors[4].internal);
+    // Kamayuq (#33): las claves por espacio de trabajo están apagadas por defecto y
+    // los proveedores de la organización se editan desde el admin.
+    assert_eq!(descriptors[4].default_value, json!(false));
+    assert!(descriptors.iter().all(|descriptor| !descriptor.internal));
+    let tasks = |value| validate_app_config_value("copilot".to_string(), "providers.tasks".to_string(), value).unwrap();
+    assert!(tasks(json!({ "chat": "gemini-3.7-flash", "embedding": "gemini-embedding-001" })).is_empty());
+    assert!(!tasks(json!({ "unknown": "gemini-3.7-flash" })).is_empty());
+    assert!(!tasks(json!({ "chat": "" })).is_empty());
     assert!(
       validate_app_config_value(
         "copilot".to_string(),

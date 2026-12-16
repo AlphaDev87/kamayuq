@@ -2,13 +2,24 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { metrics } from '../../../base';
 import { Models } from '../../../models';
+import type { ByokOwner } from '../../../models/copilot-byok';
 import { type ByokFeatureKind, ByokProviderSource } from '../byok/types';
 
 export type CopilotRuntimeRouteIdentity = {
   profileId: string;
-  source: 'server' | 'local' | 'affine_cloud';
+  source: 'personal' | 'server' | 'local' | 'organization';
   provider: string;
   model: string;
+};
+
+const PROVIDER_SOURCES: Record<
+  CopilotRuntimeRouteIdentity['source'],
+  ByokProviderSource
+> = {
+  personal: ByokProviderSource.Personal,
+  server: ByokProviderSource.Server,
+  local: ByokProviderSource.Local,
+  organization: ByokProviderSource.Organization,
 };
 
 export type CopilotRuntimeEvent =
@@ -74,9 +85,10 @@ export class CopilotRuntimeEventConsumer {
     event: Extract<CopilotRuntimeEvent, { type: 'route_selected' }>,
     context: CopilotRuntimeEventContext
   ) {
-    if (context.workspaceId && event.route.source === 'server') {
+    const owner = this.storedKeyOwner(event.route, context);
+    if (owner) {
       await this.models.copilotWorkspaceByokConfig.touchUsed(
-        context.workspaceId,
+        owner,
         event.route.profileId
       );
     }
@@ -86,7 +98,7 @@ export class CopilotRuntimeEventConsumer {
     event: Extract<CopilotRuntimeEvent, { type: 'usage' }>,
     context: CopilotRuntimeEventContext
   ) {
-    if (!context.workspaceId || event.route.source === 'affine_cloud') {
+    if (!context.workspaceId) {
       return;
     }
     const usage = event.usage;
@@ -99,10 +111,7 @@ export class CopilotRuntimeEventConsumer {
       workspaceId: context.workspaceId,
       userId: context.userId,
       provider: event.route.provider,
-      providerSource:
-        event.route.source === 'server'
-          ? ByokProviderSource.Server
-          : ByokProviderSource.Local,
+      providerSource: PROVIDER_SOURCES[event.route.source],
       featureKind: context.featureKind,
       model: event.route.model,
       sessionId: context.sessionId,
@@ -126,12 +135,27 @@ export class CopilotRuntimeEventConsumer {
       feature: context.featureKind,
       reason: event.errorKind,
     });
-    if (context.workspaceId && event.route.source === 'server') {
+    const owner = this.storedKeyOwner(event.route, context);
+    if (owner) {
       await this.models.copilotWorkspaceByokConfig.markFailure(
-        context.workspaceId,
+        owner,
         event.route.profileId,
         event.errorKind
       );
     }
+  }
+
+  /** Dueño de la clave guardada en el servidor que atendió el pedido. */
+  private storedKeyOwner(
+    route: CopilotRuntimeRouteIdentity,
+    context: CopilotRuntimeEventContext
+  ): ByokOwner | null {
+    if (route.source === 'server' && context.workspaceId) {
+      return { workspaceId: context.workspaceId };
+    }
+    if (route.source === 'personal' && context.userId) {
+      return { userId: context.userId };
+    }
+    return null;
   }
 }

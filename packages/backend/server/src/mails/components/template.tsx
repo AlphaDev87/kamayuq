@@ -199,7 +199,15 @@ export function Template(props: PropsWithChildren) {
 
   return (
     <Html>
-      <Head />
+      <Head>
+        {/* Kamayuq (#36): el diseño es claro. Sin esto, Apple Mail lo oscurece
+            solo y el nombre del logo (texto oscuro) queda sobre fondo oscuro. */}
+        <meta name="color-scheme" content="light only" />
+        <meta name="supported-color-schemes" content="light only" />
+        <style>
+          {':root{color-scheme:light only;supported-color-schemes:light only;}'}
+        </style>
+      </Head>
       <Body style={{ backgroundColor: '#f6f7fb', overflow: 'hidden' }}>
         <Container
           style={{

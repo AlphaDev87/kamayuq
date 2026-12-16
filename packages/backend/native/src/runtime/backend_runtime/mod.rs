@@ -36,9 +36,9 @@ pub(super) use super::{
   napi_error, to_napi_error,
 };
 use crate::llm::{
-  ByokLocalLeaseOutput, ByokPolicyOutput, ByokProbeResultOutput, ByokProfileOutput, CreateByokLocalLeaseInput,
-  CreateByokProfileInput, ProbeByokDraftInput, ProbeByokProfileInput, ReorderByokProfilesInput,
-  ReplaceByokProfileInput, RotateByokCredentialInput,
+  ByokLocalLeaseOutput, ByokOwnerInput, ByokPolicyOutput, ByokProbeResultOutput, ByokProfileOutput,
+  CreateByokLocalLeaseInput, CreateByokProfileInput, ProbeByokDraftInput, ProbeByokProfileInput,
+  ReorderByokProfilesInput, ReplaceByokProfileInput, RotateByokCredentialInput,
 };
 
 pub(super) fn token_hash(token: &str) -> String {
@@ -472,10 +472,9 @@ impl BackendRuntime {
   }
 
   #[napi]
-  pub async fn list_byok_profiles(&self, workspace_id: String) -> Result<Vec<ByokProfileOutput>> {
-    byok::list(&self.pool().await?, &workspace_id)
-      .await
-      .map_err(to_napi_error)
+  pub async fn list_byok_profiles(&self, owner: ByokOwnerInput) -> Result<Vec<ByokProfileOutput>> {
+    let owner = byok::ByokOwner::from_input(&owner).map_err(to_napi_error)?;
+    byok::list(&self.pool().await?, &owner).await.map_err(to_napi_error)
   }
 
   #[napi]
@@ -485,36 +484,36 @@ impl BackendRuntime {
 
   #[napi]
   pub async fn create_byok_profile(&self, input: CreateByokProfileInput) -> Result<ByokProfileOutput> {
-    let workspace_id = input.workspace_id.clone();
+    let owner = byok::ByokOwner::from_input(&input.owner).map_err(to_napi_error)?;
     let config = self.config()?;
     let policy = config.byok_policy();
     let profile = byok::create(&self.pool().await?, config.private_key.as_bytes(), &policy, input)
       .await
       .map_err(to_napi_error)?;
-    self.reconcile_embedding_workspace(&workspace_id).await?;
+    self.reconcile_byok_owner(&owner).await?;
     Ok(profile)
   }
 
   #[napi]
   pub async fn replace_byok_profile(&self, input: ReplaceByokProfileInput) -> Result<ByokProfileOutput> {
-    let workspace_id = input.workspace_id.clone();
+    let owner = byok::ByokOwner::from_input(&input.owner).map_err(to_napi_error)?;
     let config = self.config()?;
     let policy = config.byok_policy();
     let profile = byok::replace(&self.pool().await?, config.private_key.as_bytes(), &policy, input)
       .await
       .map_err(to_napi_error)?;
-    self.reconcile_embedding_workspace(&workspace_id).await?;
+    self.reconcile_byok_owner(&owner).await?;
     Ok(profile)
   }
 
   #[napi]
   pub async fn rotate_byok_credential(&self, input: RotateByokCredentialInput) -> Result<ByokProfileOutput> {
-    let workspace_id = input.workspace_id.clone();
+    let owner = byok::ByokOwner::from_input(&input.owner).map_err(to_napi_error)?;
     let config = self.config()?;
     let profile = byok::rotate(&self.pool().await?, config.private_key.as_bytes(), input)
       .await
       .map_err(to_napi_error)?;
-    self.reconcile_embedding_workspace(&workspace_id).await?;
+    self.reconcile_byok_owner(&owner).await?;
     Ok(profile)
   }
 
@@ -537,19 +536,20 @@ impl BackendRuntime {
   }
 
   #[napi]
-  pub async fn delete_byok_profile(&self, workspace_id: String, profile_id: String) -> Result<bool> {
-    let deleted = byok::delete(&self.pool().await?, &workspace_id, &profile_id)
+  pub async fn delete_byok_profile(&self, owner: ByokOwnerInput, profile_id: String) -> Result<bool> {
+    let owner = byok::ByokOwner::from_input(&owner).map_err(to_napi_error)?;
+    let deleted = byok::delete(&self.pool().await?, &owner, &profile_id)
       .await
       .map_err(to_napi_error)?;
-    self.reconcile_embedding_workspace(&workspace_id).await?;
+    self.reconcile_byok_owner(&owner).await?;
     Ok(deleted)
   }
 
   #[napi]
   pub async fn reorder_byok_profiles(&self, input: ReorderByokProfilesInput) -> Result<Vec<ByokProfileOutput>> {
-    let workspace_id = input.workspace_id.clone();
+    let owner = byok::ByokOwner::from_input(&input.owner).map_err(to_napi_error)?;
     let profiles = byok::reorder(&self.pool().await?, input).await.map_err(to_napi_error)?;
-    self.reconcile_embedding_workspace(&workspace_id).await?;
+    self.reconcile_byok_owner(&owner).await?;
     Ok(profiles)
   }
 
@@ -560,6 +560,15 @@ impl BackendRuntime {
     byok::create_local_lease(&self.pool().await?, config.private_key.as_bytes(), &policy, input)
       .await
       .map_err(to_napi_error)
+  }
+
+  /// Las claves de un espacio de trabajo pueden cambiar el modelo de
+  /// embeddings; las personales no (los embeddings usan la organización).
+  async fn reconcile_byok_owner(&self, owner: &byok::ByokOwner) -> Result<()> {
+    match owner.workspace_id() {
+      Some(workspace_id) => self.reconcile_embedding_workspace(workspace_id).await,
+      None => Ok(()),
+    }
   }
 
   pub(crate) async fn pool(&self) -> RuntimeResult<PgPool> {

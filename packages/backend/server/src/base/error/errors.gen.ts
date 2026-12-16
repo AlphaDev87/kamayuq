@@ -951,9 +951,9 @@ export class MemberQuotaExceeded extends UserFriendlyError {
   }
 }
 
-export class CopilotQuotaExceeded extends UserFriendlyError {
+export class CopilotOrganizationAiNotAllowed extends UserFriendlyError {
   constructor(message?: string) {
-    super('quota_exceeded', 'copilot_quota_exceeded', message);
+    super('action_forbidden', 'copilot_organization_ai_not_allowed', message);
   }
 }
 @ObjectType()
@@ -1298,7 +1298,7 @@ export enum ErrorNames {
   BLOB_QUOTA_EXCEEDED,
   STORAGE_QUOTA_EXCEEDED,
   MEMBER_QUOTA_EXCEEDED,
-  COPILOT_QUOTA_EXCEEDED,
+  COPILOT_ORGANIZATION_AI_NOT_ALLOWED,
   RUNTIME_CONFIG_NOT_FOUND,
   INVALID_RUNTIME_CONFIG_TYPE,
   MAILER_SERVICE_IS_NOT_CONFIGURED,

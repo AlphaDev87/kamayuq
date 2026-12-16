@@ -2,6 +2,25 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type AccessRequestType {
+  createdAt: DateTime!
+  decidedAt: DateTime
+  email: String!
+  id: ID!
+  name: String!
+  reason: String
+
+  """pending, approved, completed or declined"""
+  status: String!
+  workspaceId: String!
+  workspaceName: String!
+}
+
+type AccessRequestWorkspaceType {
+  id: ID!
+  name: String!
+}
+
 type AdminAllSharedLink {
   docId: String!
   docUpdatedAt: DateTime
@@ -230,6 +249,20 @@ enum AiJobStatus {
   finished
   pending
   running
+}
+
+type AiProviderIncidentType {
+  autoFixed: Boolean!
+  detail: String!
+  field: String
+  id: String!
+
+  """schema_field_rejected (fixed automatically) or request_rejected"""
+  kind: String!
+  model: String
+  occurredAt: DateTime!
+  provider: String!
+  tool: String
 }
 
 type AlreadyInSpaceDataType {
@@ -611,10 +644,8 @@ type CopilotRouteOptions {
 }
 
 type CopilotRouteTarget {
-  available: Boolean!
   displayName: String!
   id: String!
-  minimumTier: String!
 }
 
 type CopilotSessionType {
@@ -725,7 +756,9 @@ input CreateWorkspaceByokProfileInput {
   enabled: Boolean!
   name: String!
   provider: ByokProvider!
-  workspaceId: String!
+
+  """Sin espacio de trabajo: clave personal de quien hace el pedido"""
+  workspaceId: String
 }
 
 type CredentialsRequirementType {
@@ -931,11 +964,11 @@ enum ErrorNames {
   COPILOT_FAILED_TO_GENERATE_EMBEDDING
   COPILOT_FAILED_TO_GENERATE_TEXT
   COPILOT_MESSAGE_NOT_FOUND
+  COPILOT_ORGANIZATION_AI_NOT_ALLOWED
   COPILOT_PROMPT_INVALID
   COPILOT_PROMPT_NOT_FOUND
   COPILOT_PROVIDER_NOT_SUPPORTED
   COPILOT_PROVIDER_SIDE_ERROR
-  COPILOT_QUOTA_EXCEEDED
   COPILOT_SELECTED_SOURCES_FAILED
   COPILOT_SELECTED_SOURCES_LIMIT_EXCEEDED
   COPILOT_SELECTED_SOURCES_PROCESSING
@@ -1067,6 +1100,7 @@ type ExpectToUpdateDocUserRoleDataType {
 
 enum FeatureType {
   Admin
+  OrganizationAi
 }
 
 input ForkChatSessionInput {
@@ -1483,6 +1517,7 @@ type Mutation {
 
   """Update workspace flags for admin"""
   adminUpdateWorkspace(input: AdminUpdateWorkspaceInput!): AdminWorkspace
+  approveAccessRequest(id: String!): Boolean!
   approveMember(userId: String!, workspaceId: String!): Boolean!
 
   """Ban an user"""
@@ -1518,6 +1553,7 @@ type Mutation {
   createWorkspace(init: Upload): WorkspaceType!
   createWorkspaceByokLocalLease(input: CreateWorkspaceByokLocalLeaseInput!): CreateWorkspaceByokLocalLeaseResultType!
   createWorkspaceByokProfile(input: CreateWorkspaceByokProfileInput!): WorkspaceByokProfileType!
+  declineAccessRequest(id: String!): Boolean!
   deleteAccount: DeleteAccount!
   deleteAuthSigningKey(id: String!): [AuthSigningKeyType!]!
   deleteBlob(hash: String @deprecated(reason: "use parameter [key]"), key: String, permanently: Boolean! = false, workspaceId: String!): Boolean!
@@ -1531,7 +1567,12 @@ type Mutation {
   """Delete a user account"""
   deleteUser(id: String!): DeleteAccount!
   deleteWorkspace(id: String!): Boolean!
-  deleteWorkspaceByokProfile(profileId: ID!, workspaceId: String!): Boolean!
+  deleteWorkspaceByokProfile(
+    profileId: ID!
+
+    """Sin espacio de trabajo: clave personal de quien hace el pedido"""
+    workspaceId: String
+  ): Boolean!
 
   """Reenable an banned user"""
   enableUser(id: String!): UserType!
@@ -1569,6 +1610,14 @@ type Mutation {
   removeWorkspaceArtifact(artifactId: String!, workspaceId: String!): Boolean!
   reorderWorkspaceByokProfiles(input: ReorderWorkspaceByokProfilesInput!): [WorkspaceByokProfileType!]!
   replaceWorkspaceByokProfile(input: ReplaceWorkspaceByokProfileInput!): WorkspaceByokProfileType!
+
+  """
+  Ask for access to a workspace. Always answers the same, so it does not reveal who has an account.
+  """
+  requestAccess(input: RequestAccessInput!): Boolean!
+
+  """Send again the link to choose a password (a new one)"""
+  resendAccessRequest(id: String!): Boolean!
 
   """Resolve a comment or not"""
   resolveComment(input: CommentResolveInput!): Boolean!
@@ -1822,13 +1871,17 @@ input ProbeWorkspaceByokDraftInput {
   expectedRevision: SafeInt
   profileId: ID
   provider: ByokProvider!
-  workspaceId: String!
+
+  """Sin espacio de trabajo: clave personal de quien hace el pedido"""
+  workspaceId: String
 }
 
 input ProbeWorkspaceByokProfileInput {
   checks: [WorkspaceByokProbeCheckInput!]!
   profileId: ID!
-  workspaceId: String!
+
+  """Sin espacio de trabajo: clave personal de quien hace el pedido"""
+  workspaceId: String
 }
 
 """The mode which the public doc default in"""
@@ -1844,6 +1897,14 @@ type PublicUserType {
 }
 
 type Query {
+  """Workspaces that accept access requests"""
+  accessRequestWorkspaces: [AccessRequestWorkspaceType!]!
+
+  """
+  Access requests of a workspace (owners and admins), or of every workspace (server admins)
+  """
+  accessRequests(status: [String!], workspaceId: String): [AccessRequestType!]!
+
   """List all shared links across workspaces for admin panel"""
   adminAllSharedLinks(filter: AdminAllSharedLinksFilterInput, pagination: PaginationInput!): PaginatedAdminAllSharedLink!
 
@@ -1861,6 +1922,12 @@ type Query {
 
   """Workspaces count for admin"""
   adminWorkspacesCount(filter: ListWorkspaceInput!): Int!
+
+  """AI models that the organization providers can use"""
+  aiModelCatalog: WorkspaceByokCatalogType!
+
+  """Latest AI provider incidents (requests the provider rejected)"""
+  aiProviderIncidents(limit: SafeInt! = 50): [AiProviderIncidentType!]!
 
   """get the whole app configuration"""
   appConfig: JSONObject!
@@ -1940,7 +2007,9 @@ type RemoveAvatar {
 
 input ReorderWorkspaceByokProfilesInput {
   profiles: [WorkspaceByokProfileOrderInput!]!
-  workspaceId: String!
+
+  """Sin espacio de trabajo: clave personal de quien hace el pedido"""
+  workspaceId: String
 }
 
 input ReplaceWorkspaceByokProfileInput {
@@ -1951,7 +2020,9 @@ input ReplaceWorkspaceByokProfileInput {
   expectedRevision: SafeInt!
   name: String!
   profileId: ID!
-  workspaceId: String!
+
+  """Sin espacio de trabajo: clave personal de quien hace el pedido"""
+  workspaceId: String
 }
 
 input ReplyCreateInput {
@@ -1988,6 +2059,13 @@ input ReplyUpdateInput {
   id: ID!
 }
 
+input RequestAccessInput {
+  email: String!
+  name: String!
+  reason: String
+  workspaceId: String!
+}
+
 type ResponseTooLargeErrorDataType {
   limitBytes: Int!
   receivedBytes: Int!
@@ -2008,7 +2086,9 @@ input RotateWorkspaceByokCredentialInput {
   credential: String!
   expectedRevision: SafeInt!
   profileId: ID!
-  workspaceId: String!
+
+  """Sin espacio de trabajo: clave personal de quien hace el pedido"""
+  workspaceId: String
 }
 
 type RuntimeConfigNotFoundDataType {
@@ -2345,6 +2425,9 @@ input UpdateWorkspaceCalendarsInput {
 }
 
 input UpdateWorkspaceInput {
+  """The workspace is listed in the public form to request access"""
+  enableAccessRequests: Boolean
+
   """Enable AI"""
   enableAi: Boolean
 
@@ -2407,6 +2490,12 @@ type UserSettingsType {
 type UserType {
   """User avatar url"""
   avatarUrl: String
+
+  """Claves de IA personales"""
+  byokSettings: WorkspaceByokSettingsType!
+
+  """Uso de las claves de IA personales"""
+  byokUsage(from: DateTime!, to: DateTime!): [WorkspaceByokUsagePointType!]!
   calendarAccounts: [CalendarAccountObjectType!]!
   copilot(workspaceId: String): Copilot!
 
@@ -2523,6 +2612,11 @@ type WorkspaceByokPolicyType {
   customEndpointMode: ByokCustomEndpointMode!
   enabled: Boolean!
   privateEndpointSupported: Boolean!
+
+  """
+  Whether workspace owners and admins may add AI keys for their workspace
+  """
+  workspaceKeys: Boolean!
 }
 
 input WorkspaceByokProbeCheckInput {
@@ -2567,15 +2661,20 @@ type WorkspaceByokProfileType {
   provider: ByokProvider!
   revision: SafeInt!
   sortOrder: SafeInt!
+
+  """Persona dueña de la clave, si es personal"""
+  userId: String
   validation: WorkspaceByokValidationType
-  workspaceId: String!
+
+  """Espacio de trabajo dueño de la clave; vacío si es personal"""
+  workspaceId: String
 }
 
 type WorkspaceByokSettingsType {
   catalog: WorkspaceByokCatalogType!
   policy: WorkspaceByokPolicyType!
   profiles: [WorkspaceByokProfileType!]!
-  workspaceId: String!
+  workspaceId: String
 }
 
 type WorkspaceByokUsagePointType {
@@ -2719,6 +2818,9 @@ type WorkspaceType {
   doc(docId: String!): DocType!
   docs(pagination: PaginationInput!): PaginatedDocType!
   embedding: CopilotWorkspaceConfig!
+
+  """The workspace is listed in the public form to request access"""
+  enableAccessRequests: Boolean!
 
   """Enable AI"""
   enableAi: Boolean!

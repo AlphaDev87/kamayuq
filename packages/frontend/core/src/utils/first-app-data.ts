@@ -1,5 +1,5 @@
 import { DebugLogger } from '@affine/debug';
-import { DEFAULT_WORKSPACE_NAME } from '@affine/env/constant';
+import { I18n } from '@affine/i18n';
 
 import type { WorkspacesService } from '../modules/workspace';
 
@@ -42,7 +42,8 @@ export function createFirstAppData(workspacesService: WorkspacesService) {
   firstAppDataPromise ??= buildNewWorkspace(
     workspacesService,
     'local',
-    DEFAULT_WORKSPACE_NAME
+    // Kamayuq: nombre en el idioma de la persona (antes "Demo Workspace" fijo en inglés)
+    I18n['com.affine.workspace.local.default-name']()
   ).finally(() => {
     firstAppDataPromise = undefined;
   });
