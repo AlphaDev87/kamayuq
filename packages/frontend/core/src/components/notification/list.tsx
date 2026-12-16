@@ -20,6 +20,7 @@ import { WorkspacesService } from '@affine/core/modules/workspace';
 import { extractEmojiIcon } from '@affine/core/utils';
 import { UserFriendlyError } from '@affine/error';
 import type {
+  AccessRequestReviewNotificationBodyType,
   InvitationAcceptedNotificationBodyType,
   InvitationBlockedNotificationBodyType,
   InvitationNotificationBodyType,
@@ -284,6 +285,8 @@ const NotificationItem = ({ notification }: { notification: Notification }) => {
     <InvitationReviewDeclinedNotificationItem notification={notification} />
   ) : type === NotificationType.InvitationReviewApproved ? (
     <InvitationReviewApprovedNotificationItem notification={notification} />
+  ) : type === NotificationType.AccessRequestReview ? (
+    <AccessRequestReviewNotificationItem notification={notification} />
   ) : (
     <div className={styles.itemContainer}>
       <Avatar size={22} />
@@ -418,6 +421,68 @@ const InvitationReviewRequestNotificationItem = ({
           />
         </span>
         <div className={styles.itemDate}>
+          {i18nTime(notification.createdAt, {
+            relative: true,
+          })}
+        </div>
+      </div>
+      <DeleteButton notification={notification} />
+    </div>
+  );
+};
+
+// kamayuq (#73): alguien sin cuenta pidió acceso a un espacio.
+const AccessRequestReviewNotificationItem = ({
+  notification,
+}: {
+  notification: Notification;
+}) => {
+  const notificationListService = useService(NotificationListService);
+  const { jumpToWorkspaceSettings } = useNavigateHelper();
+  const t = useI18n();
+  const body = notification.body as AccessRequestReviewNotificationBodyType;
+  const workspaceInactived = !body.workspace;
+  const handleClick = useCallback(() => {
+    notificationListService.readNotification(notification.id).catch(err => {
+      console.error(err);
+    });
+    if (body.target === 'admin') {
+      window.location.assign('/admin/access-requests');
+      return;
+    }
+    if (!body.workspace?.id) {
+      return;
+    }
+    jumpToWorkspaceSettings(body.workspace.id, {
+      tab: 'workspace:members',
+      scrollAnchor: 'access-requests',
+    });
+  }, [body, jumpToWorkspaceSettings, notification, notificationListService]);
+
+  return (
+    <div
+      className={styles.itemContainer}
+      onClick={handleClick}
+      data-testid="access-request-notification"
+    >
+      <Avatar size={22} name={body.name} />
+      <div className={styles.itemMain}>
+        <span>
+          <Trans
+            i18nKey={'com.affine.notification.access-request'}
+            components={{
+              1: <b className={styles.itemNameLabel} />,
+              2: <WorkspaceNameWithIcon data-inactived={workspaceInactived} />,
+            }}
+            values={{
+              username: body.name,
+              workspaceName:
+                body.workspace?.name ?? t['com.affine.inactive-workspace'](),
+            }}
+          />
+        </span>
+        <div className={styles.itemDate}>
+          {body.email} ·{' '}
           {i18nTime(notification.createdAt, {
             relative: true,
           })}

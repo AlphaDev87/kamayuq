@@ -8648,6 +8648,16 @@ export const TypedTrans: {
         ["1"]: JSX.Element;
     }>>;
     /**
+      * `<1>{{username}}</1> asked for access to <2>{{workspaceName}}</2>`
+      */
+    ["com.affine.notification.access-request"]: ComponentType<TypedTransProps<Readonly<{
+        username: string;
+        workspaceName: string;
+    }>, {
+        ["1"]: JSX.Element;
+        ["2"]: JSX.Element;
+    }>>;
+    /**
       * `<1>{{username}}</1> has requested to join <2>{{workspaceName}}</2>`
       */
     ["com.affine.notification.invitation-review-request"]: ComponentType<TypedTransProps<Readonly<{

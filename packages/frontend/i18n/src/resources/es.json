@@ -1651,6 +1651,7 @@
   "com.affine.notification.loading-more": "Cargando más...",
   "com.affine.notification.empty.description": "Aquí recibirás las notificaciones de @menciones e invitaciones a espacios de trabajo.",
   "com.affine.notification.invitation-accepted": "<1>{{username}}</1> ha aceptado tu invitación",
+  "com.affine.notification.access-request": "<1>{{username}}</1> pidió acceso a <2>{{workspaceName}}</2>",
   "com.affine.notification.invitation-review-request": "<1>{{username}}</1> ha solicitado unirse a <2>{{workspaceName}}</2>",
   "com.affine.notification.invitation-review-declined": "<1>{{username}}</1> ha rechazado tu solicitud para unirte a <2>{{workspaceName}}</2>",
   "com.affine.notification.invitation-review-approved": "<1>{{username}}</1> ha aprobado tu solicitud para unirte a <2>{{workspaceName}}</2>",

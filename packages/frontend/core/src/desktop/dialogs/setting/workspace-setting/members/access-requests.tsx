@@ -2,6 +2,7 @@ import { Button, notify, Switch } from '@affine/component';
 import { SettingRow } from '@affine/component/setting-components';
 import { useAsyncCallback } from '@affine/core/components/hooks/affine-async-hooks';
 import { WorkspaceServerService } from '@affine/core/modules/cloud';
+import { NotificationCountService } from '@affine/core/modules/notification';
 import { WorkspaceMembersService } from '@affine/core/modules/permissions';
 import { WorkspaceQuotaService } from '@affine/core/modules/quota';
 import {
@@ -14,7 +15,7 @@ import {
   setEnableAccessRequestsMutation,
 } from '@affine/graphql';
 import { useI18n } from '@affine/i18n';
-import { useService } from '@toeverything/infra';
+import { useLiveData, useService } from '@toeverything/infra';
 import { useCallback, useEffect, useState } from 'react';
 
 import * as styles from './styles.css';
@@ -35,6 +36,11 @@ export const AccessRequestsSection = ({
   const server = useService(WorkspaceServerService).server;
   const membersService = useService(WorkspaceMembersService);
   const quotaService = useService(WorkspaceQuotaService);
+  // El contador de la campana cambia en vivo cuando llega una solicitud o
+  // cuando otro revisor la decide (#73): con eso la lista se refresca sola.
+  const notificationCount = useLiveData(
+    useService(NotificationCountService).count$
+  );
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [requests, setRequests] = useState<AccessRequest[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
@@ -57,7 +63,7 @@ export const AccessRequestsSection = ({
 
   useEffect(() => {
     load().catch(console.error);
-  }, [load]);
+  }, [load, notificationCount]);
 
   const toggle = useAsyncCallback(
     async (checked: boolean) => {

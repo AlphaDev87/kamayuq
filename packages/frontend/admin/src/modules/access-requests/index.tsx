@@ -15,9 +15,11 @@ import {
 import { useCallback, useState } from 'react';
 
 import { Header } from '../header';
+import { ACCESS_REQUESTS_REFRESH_MS, useRefreshAccessRequests } from './hooks';
 
 // Kamayuq (#35): todas las solicitudes de acceso del servidor. Los dueños y
 // administradores de cada espacio ven las suyas en la configuración del espacio.
+// La lista y el contador del menú se refrescan solos (#73).
 
 type AccessRequest = AccessRequestsQuery['accessRequests'][number];
 
@@ -141,13 +143,14 @@ function AccessRequestRow({
 
 export function AccessRequestsPage() {
   const [filter, setFilter] = useState(0);
-  const { data, mutate } = useQuery({
-    query: accessRequestsQuery,
-    variables: { status: FILTERS[filter].status as string[] | undefined },
-  });
-  const onChanged = useCallback(() => {
-    mutate().catch(console.error);
-  }, [mutate]);
+  const { data } = useQuery(
+    {
+      query: accessRequestsQuery,
+      variables: { status: FILTERS[filter].status as string[] | undefined },
+    },
+    { refreshInterval: ACCESS_REQUESTS_REFRESH_MS }
+  );
+  const onChanged = useRefreshAccessRequests();
   const requests = data.accessRequests;
 
   return (

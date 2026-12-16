@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 
 import { NotificationNotFound, PaginationInput, URLHelper } from '../../base';
 import {
+  AccessRequestReviewNotificationCreate,
   CommentNotification,
   CommentNotificationCreate,
   DEFAULT_WORKSPACE_NAME,
@@ -424,6 +425,26 @@ export class NotificationService {
     );
   }
 
+  // kamayuq (#73): el mail lo manda AccessRequestService; esto es el aviso en
+  // la campana.
+  async createAccessRequestReview(
+    input: AccessRequestReviewNotificationCreate
+  ) {
+    const notification =
+      await this.models.notification.createAccessRequestReview(input);
+    await this.publishCountChanged(input.userId, 'created');
+    return notification;
+  }
+
+  /** Una solicitud se decidió: los avisos de los demás revisores ya no van. */
+  async readAccessRequestReviews(accessRequestId: string) {
+    const userIds =
+      await this.models.notification.readAccessRequestReviews(accessRequestId);
+    await Promise.all(
+      userIds.map(userId => this.publishCountChanged(userId, 'read'))
+    );
+  }
+
   async createInvitationReviewApproved(input: InvitationNotificationCreate) {
     const workspaceId = input.body.workspaceId;
     const userId = input.userId;
@@ -566,7 +587,12 @@ export class NotificationService {
     );
 
     // fill user info
-    const userIds = new Set(notifications.map(n => n.body.createdByUserId));
+    // Los avisos de solicitudes de acceso (#73) no tienen autor con cuenta.
+    const createdBy = (n: (typeof notifications)[number]) => {
+      const body = n.body as UnionNotificationBody;
+      return 'createdByUserId' in body ? body.createdByUserId : undefined;
+    };
+    const userIds = new Set(notifications.flatMap(n => createdBy(n) ?? []));
     const users = await this.models.user.getPublicUsers(Array.from(userIds));
     const userInfos = new Map(users.map(u => [u.id, u]));
 
@@ -607,7 +633,7 @@ export class NotificationService {
         // set type to body.type to improve type inference on frontend
         type: n.type,
         workspace: workspaceInfos.get(n.body.workspaceId),
-        createdByUser: userInfos.get(n.body.createdByUserId),
+        createdByUser: userInfos.get(createdBy(n) ?? ''),
       },
     }));
   }

@@ -37,6 +37,22 @@ export interface Scalars {
   Upload: { input: File; output: File };
 }
 
+export interface AccessRequestReviewNotificationBodyType {
+  __typename?: 'AccessRequestReviewNotificationBodyType';
+  accessRequestId: Scalars['ID']['output'];
+  /** The user who created the notification, maybe null when user is deleted or sent by system */
+  createdByUser: Maybe<PublicUserType>;
+  /** Email of the person asking for access */
+  email: Scalars['String']['output'];
+  /** Name of the person asking for access */
+  name: Scalars['String']['output'];
+  /** Where to review it: workspace or admin */
+  target: Scalars['String']['output'];
+  /** The type of the notification */
+  type: NotificationType;
+  workspace: Maybe<NotificationWorkspaceType>;
+}
+
 export interface AccessRequestType {
   __typename?: 'AccessRequestType';
   createdAt: Scalars['DateTime']['output'];
@@ -2307,6 +2323,7 @@ export interface NotificationObjectTypeEdge {
 
 /** Notification type */
 export enum NotificationType {
+  AccessRequestReview = 'AccessRequestReview',
   Comment = 'Comment',
   CommentMention = 'CommentMention',
   Invitation = 'Invitation',
@@ -2989,6 +3006,7 @@ export interface TranscriptionSourceAudioType {
 }
 
 export type UnionNotificationBodyType =
+  | AccessRequestReviewNotificationBodyType
   | InvitationAcceptedNotificationBodyType
   | InvitationBlockedNotificationBodyType
   | InvitationNotificationBodyType
