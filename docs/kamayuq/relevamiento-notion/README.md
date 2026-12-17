@@ -4,19 +4,20 @@ Fecha: 2026-12-17
 
 Este relevamiento describe Notion tal como es hoy: funciones, estética y reglas de negocio. Es el primer paso de la fase 4. Con esto vamos a decidir qué replicar en Kamayuq y qué no, y después armar el plan. Acá no hay decisiones, solo lo que hace Notion.
 
-Fuentes: el centro de ayuda oficial (notion.com/help), el changelog (notion.com/releases), la referencia de la API (developers.notion.com), la página de precios y mediciones propias sobre páginas públicas de Notion, sin iniciar sesión. Cada documento cita sus fuentes por sección. Lo que no se pudo confirmar está marcado "(sin confirmar)" y lo que sale de fuentes no oficiales, "(fuente de terceros)".
+Fuentes: el centro de ayuda oficial (notion.com/help), el changelog (notion.com/releases), la referencia de la API (developers.notion.com), la página de precios, mediciones propias sobre páginas públicas de Notion y un recorrido por la app con sesión iniciada, en una página de prueba (documento 6). Cada documento cita sus fuentes por sección. Lo que no se pudo confirmar está marcado "(sin confirmar)" y lo que sale de fuentes no oficiales, "(fuente de terceros)".
 
 ## Documentos
 
-| #   | Documento                                                      | Qué cubre                                                                                                                                                                                 |
-| --- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | [Editor y bloques](01-editor-bloques.md)                       | El modelo de bloques, el catálogo completo, los menús `/` y `@`, atajos, formato, comentarios, sugerencias, historial y bloqueo de página                                                 |
-| 2   | [Bases de datos](02-bases-de-datos.md)                         | Fuentes de datos, todos los tipos de propiedad, relaciones, rollups, fórmulas (unas 90 funciones), vistas, filtros, formularios, botones, automatizaciones, permisos, importar y exportar |
-| 3   | [Organización y colaboración](03-organizacion-colaboracion.md) | Espacios y teamspaces, barra lateral, formas de abrir una página, permisos e invitados, búsqueda, notificaciones, wikis, plantillas, papelera, sin conexión, primer uso, Notion Sites     |
-| 4   | [Planes, IA, API y seguridad](04-planes-ia-api.md)             | Precios y límites por plan, reglas de facturación, Notion AI y agentes, la API y el MCP, integraciones, seguridad y límites técnicos                                                      |
-| 5   | [Estética e interfaz](05-estetica-ux.md)                       | Tipografía, paleta medida en claro y oscuro, espaciado, iconos y portadas, patrones de interacción, vistas de base, móvil y personalidad visual                                           |
+| #   | Documento                                                      | Qué cubre                                                                                                                                                                                   |
+| --- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | [Editor y bloques](01-editor-bloques.md)                       | El modelo de bloques, el catálogo completo, los menús `/` y `@`, atajos, formato, comentarios, sugerencias, historial y bloqueo de página                                                   |
+| 2   | [Bases de datos](02-bases-de-datos.md)                         | Fuentes de datos, todos los tipos de propiedad, relaciones, rollups, fórmulas (unas 90 funciones), vistas, filtros, formularios, botones, automatizaciones, permisos, importar y exportar   |
+| 3   | [Organización y colaboración](03-organizacion-colaboracion.md) | Espacios y teamspaces, barra lateral, formas de abrir una página, permisos e invitados, búsqueda, notificaciones, wikis, plantillas, papelera, sin conexión, primer uso, Notion Sites       |
+| 4   | [Planes, IA, API y seguridad](04-planes-ia-api.md)             | Precios y límites por plan, reglas de facturación, Notion AI y agentes, la API y el MCP, integraciones, seguridad y límites técnicos                                                        |
+| 5   | [Estética e interfaz](05-estetica-ux.md)                       | Tipografía, paleta medida en claro y oscuro, espaciado, iconos y portadas, patrones de interacción, vistas de base, móvil y personalidad visual                                             |
+| 6   | [La app con sesión iniciada](06-app-con-sesion.md)             | Barra lateral real, página nueva, el menú `/` completo en español, menús de página, Compartir, tipos de propiedad, configuración de vistas, relaciones, y la prueba de agrupar por relación |
 
-Las capturas de páginas públicas de Notion están en [capturas/](capturas/). El documento 5 dice qué muestra cada una.
+Las capturas están en [capturas/](capturas/). Las de páginas públicas las describe el documento 5; las de la app, que llevan el prefijo `app-`, el documento 6.
 
 ## Lo más importante
 
@@ -62,9 +63,11 @@ Las capturas de páginas públicas de Notion están en [capturas/](capturas/). E
 
 ## Lo que este relevamiento no cubre
 
-- **La app con sesión iniciada**: no se pudo medir la barra lateral real, el menú `/`, la página nueva vacía ni los toasts, porque no se inició sesión en ninguna cuenta. Esas partes salen de la ayuda y de terceros. Capturas de un Notion en uso las completarían.
-- **El espacio de Notion del usuario**: el conector de Notion no estaba conectado. Con él se podría relevar un espacio real.
-- **La comparación con lo que Kamayuq ya tiene**: una primera versión, de diciembre de 2026, está en [plan-fase-4-notion.md](../plan-fase-4-notion.md). Se actualiza cuando decidamos qué replicar.
+- **La Configuración del espacio** (preferencias, miembros, teamspaces): no se pudo abrir en el recorrido con sesión.
+- **El primer uso de una cuenta nueva:** sale de análisis de terceros. Lo resolvería una cuenta de prueba.
+- **Las fórmulas que leen relaciones a dos saltos:** documentadas, pero no probadas.
+- **El espacio de Notion de la Red:** serviría para priorizar según lo que de verdad se usa. Lo permitiría el conector de Notion, que hoy está desconectado.
+- **La comparación con lo que Kamayuq ya tiene:** una primera versión, de diciembre de 2026, está en [plan-fase-4-notion.md](../plan-fase-4-notion.md). Se actualiza cuando decidamos qué replicar.
 
 ## Próximo paso
 
