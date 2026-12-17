@@ -43,7 +43,9 @@ export function getBuildConfig(
         appVersion: pkg.version,
         // editorVersion: pkg.dependencies['@blocksuite/affine'],
         editorVersion: pkg.version,
-        changelogUrl: 'https://affine.pro/what-is-new',
+        changelogUrl: 'https://github.com/AlphaDev87/kamayuq/releases',
+        serverUrl: process.env.KAMAYUQ_SERVER_URL ?? 'https://kamayuq.com.ar',
+        releasesRepo: 'AlphaDev87/kamayuq',
         imageProxyUrl: '/api/worker/image-proxy',
         linkPreviewUrl: '/api/worker/link-preview',
       };
@@ -52,14 +54,12 @@ export function getBuildConfig(
       return {
         ...this.stable,
         appBuildType: 'beta' as const,
-        changelogUrl: 'https://github.com/toeverything/AFFiNE/releases',
       };
     },
     get internal() {
       return {
         ...this.stable,
         appBuildType: 'internal' as const,
-        changelogUrl: 'https://github.com/toeverything/AFFiNE/releases',
       };
     },
     // canary will be aggressive and enable all features
@@ -67,7 +67,6 @@ export function getBuildConfig(
       return {
         ...this.stable,
         appBuildType: 'canary' as const,
-        changelogUrl: 'https://github.com/toeverything/AFFiNE/releases',
       };
     },
   };

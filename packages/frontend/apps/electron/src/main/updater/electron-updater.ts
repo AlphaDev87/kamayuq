@@ -85,7 +85,10 @@ export const registerUpdater = async () => {
     return;
   }
 
-  const allowAutoUpdate = true;
+  // macOS only installs an update signed with the same Developer ID, and
+  // kamayuq is not signed (see forge.config.mjs): there the app announces the
+  // new version and opens its release page to download it by hand.
+  const allowAutoUpdate = process.platform !== 'darwin';
 
   autoUpdater.logger = logger;
   autoUpdater.autoDownload = false;

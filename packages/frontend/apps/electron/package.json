@@ -5,11 +5,11 @@
   "main": "./dist/main.js",
   "author": "kamayuq",
   "repository": {
-    "url": "https://github.com/toeverything/AFFiNE",
+    "url": "https://github.com/AlphaDev87/kamayuq",
     "type": "git"
   },
-  "description": "AFFiNE Desktop App",
-  "homepage": "https://github.com/toeverything/AFFiNE",
+  "description": "Kamayuq",
+  "homepage": "https://kamayuq.com.ar",
   "exports": {
     "./helper/exposed": "./src/helper/exposed.ts",
     "./main/exposed": "./src/main/exposed.ts",
@@ -85,9 +85,9 @@
   "build": {
     "protocols": [
       {
-        "name": "affine",
+        "name": "kamayuq",
         "schemes": [
-          "affine"
+          "kamayuq"
         ]
       }
     ]

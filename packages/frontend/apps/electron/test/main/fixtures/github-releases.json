@@ -1,0 +1,287 @@
+[
+  {
+    "url": "https://github.com/AlphaDev87/kamayuq/releases/tag/v9.9.9",
+    "name": "9.9.9",
+    "tag_name": "v9.9.9",
+    "draft": true,
+    "prerelease": false,
+    "published_at": "2026-12-16T00:00:00Z",
+    "assets": []
+  },
+  {
+    "url": "https://github.com/toeverything/AFFiNE/releases/tag/v0.18.0",
+    "name": "0.18.0",
+    "tag_name": "v0.18.0",
+    "published_at": "2024-11-13T07:43:22Z",
+    "assets": [
+      {
+        "name": "affine-0.18.0-stable-linux-x64.appimage",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1000",
+        "size": 178308288,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.18.0/affine-0.18.0-stable-linux-x64.appimage"
+      },
+      {
+        "name": "affine-0.18.0-stable-linux-x64.zip",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1001",
+        "size": 176405078,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.18.0/affine-0.18.0-stable-linux-x64.zip"
+      },
+      {
+        "name": "affine-0.18.0-stable-macos-arm64.dmg",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1002",
+        "size": 168093091,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.18.0/affine-0.18.0-stable-macos-arm64.dmg"
+      },
+      {
+        "name": "affine-0.18.0-stable-macos-arm64.zip",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1003",
+        "size": 167540517,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.18.0/affine-0.18.0-stable-macos-arm64.zip"
+      },
+      {
+        "name": "affine-0.18.0-stable-macos-x64.dmg",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1004",
+        "size": 175029125,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.18.0/affine-0.18.0-stable-macos-x64.dmg"
+      },
+      {
+        "name": "affine-0.18.0-stable-macos-x64.zip",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1005",
+        "size": 174752343,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.18.0/affine-0.18.0-stable-macos-x64.zip"
+      },
+      {
+        "name": "affine-0.18.0-stable-windows-x64.exe",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1006",
+        "size": 177757416,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.18.0/affine-0.18.0-stable-windows-x64.exe"
+      },
+      {
+        "name": "affine-0.18.0-stable-windows-x64.nsis.exe",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1007",
+        "size": 130302976,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.18.0/affine-0.18.0-stable-windows-x64.nsis.exe"
+      },
+      {
+        "name": "codecov.yml",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1008",
+        "size": 91,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.18.0/codecov.yml"
+      },
+      {
+        "name": "latest-linux.yml",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1009",
+        "size": 539,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.18.0/latest-linux.yml"
+      },
+      {
+        "name": "latest-mac.yml",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1010",
+        "size": 865,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.18.0/latest-mac.yml"
+      },
+      {
+        "name": "latest.yml",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1011",
+        "size": 540,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.18.0/latest.yml"
+      },
+      {
+        "name": "web-static.zip",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1012",
+        "size": 61989498,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.18.0/web-static.zip"
+      }
+    ],
+    "draft": false,
+    "prerelease": false
+  },
+  {
+    "url": "https://github.com/toeverything/AFFiNE/releases/tag/v0.17.0-canary.7",
+    "name": "0.17.0-canary.7",
+    "tag_name": "v0.17.0-canary.7",
+    "published_at": "2024-08-29T08:20:54Z",
+    "assets": [
+      {
+        "name": "affine-0.17.0-canary.7-canary-linux-x64.appimage",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1100",
+        "size": 181990592,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.17.0-canary.7/affine-0.17.0-canary.7-canary-linux-x64.appimage"
+      },
+      {
+        "name": "affine-0.17.0-canary.7-canary-linux-x64.zip",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1101",
+        "size": 180105256,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.17.0-canary.7/affine-0.17.0-canary.7-canary-linux-x64.zip"
+      },
+      {
+        "name": "affine-0.17.0-canary.7-canary-macos-arm64.dmg",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1102",
+        "size": 170556866,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.17.0-canary.7/affine-0.17.0-canary.7-canary-macos-arm64.dmg"
+      },
+      {
+        "name": "affine-0.17.0-canary.7-canary-macos-arm64.zip",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1103",
+        "size": 170382513,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.17.0-canary.7/affine-0.17.0-canary.7-canary-macos-arm64.zip"
+      },
+      {
+        "name": "affine-0.17.0-canary.7-canary-macos-x64.dmg",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1104",
+        "size": 176815834,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.17.0-canary.7/affine-0.17.0-canary.7-canary-macos-x64.dmg"
+      },
+      {
+        "name": "affine-0.17.0-canary.7-canary-macos-x64.zip",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1105",
+        "size": 176948223,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.17.0-canary.7/affine-0.17.0-canary.7-canary-macos-x64.zip"
+      },
+      {
+        "name": "affine-0.17.0-canary.7-canary-windows-x64.exe",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1106",
+        "size": 182557416,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.17.0-canary.7/affine-0.17.0-canary.7-canary-windows-x64.exe"
+      },
+      {
+        "name": "affine-0.17.0-canary.7-canary-windows-x64.nsis.exe",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1107",
+        "size": 133493672,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.17.0-canary.7/affine-0.17.0-canary.7-canary-windows-x64.nsis.exe"
+      },
+      {
+        "name": "affine-0.17.0-canary.7-canary-windows-arm64.exe",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1108",
+        "size": 182557416,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.17.0-canary.7/affine-0.17.0-canary.7-canary-windows-arm64.exe"
+      },
+      {
+        "name": "affine-0.17.0-canary.7-canary-windows-arm64.nsis.exe",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1109",
+        "size": 133493672,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.17.0-canary.7/affine-0.17.0-canary.7-canary-windows-arm64.nsis.exe"
+      },
+      {
+        "name": "codecov.yml",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1110",
+        "size": 91,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.17.0-canary.7/codecov.yml"
+      },
+      {
+        "name": "latest-linux.yml",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1111",
+        "size": 575,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.17.0-canary.7/latest-linux.yml"
+      },
+      {
+        "name": "latest-mac.yml",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1112",
+        "size": 919,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.17.0-canary.7/latest-mac.yml"
+      },
+      {
+        "name": "latest.yml",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1113",
+        "size": 576,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.17.0-canary.7/latest.yml"
+      },
+      {
+        "name": "web-static.zip",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1114",
+        "size": 61555023,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.17.0-canary.7/web-static.zip"
+      }
+    ],
+    "draft": false,
+    "prerelease": true
+  },
+  {
+    "url": "https://github.com/toeverything/AFFiNE/releases/tag/v0.16.3-beta.2",
+    "name": "0.16.3-beta.2",
+    "tag_name": "v0.16.3-beta.2",
+    "published_at": "2024-08-14T06:56:25Z",
+    "assets": [
+      {
+        "name": "affine-0.16.3-beta.2-beta-linux-x64.appimage",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1200",
+        "size": 178308288,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.16.3-beta.2/affine-0.16.3-beta.2-beta-linux-x64.appimage"
+      },
+      {
+        "name": "affine-0.16.3-beta.2-beta-linux-x64.zip",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1201",
+        "size": 176402697,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.16.3-beta.2/affine-0.16.3-beta.2-beta-linux-x64.zip"
+      },
+      {
+        "name": "affine-0.16.3-beta.2-beta-macos-arm64.dmg",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1202",
+        "size": 168063426,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.16.3-beta.2/affine-0.16.3-beta.2-beta-macos-arm64.dmg"
+      },
+      {
+        "name": "affine-0.16.3-beta.2-beta-macos-arm64.zip",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1203",
+        "size": 167528680,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.16.3-beta.2/affine-0.16.3-beta.2-beta-macos-arm64.zip"
+      },
+      {
+        "name": "affine-0.16.3-beta.2-beta-macos-x64.dmg",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1204",
+        "size": 175049454,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.16.3-beta.2/affine-0.16.3-beta.2-beta-macos-x64.dmg"
+      },
+      {
+        "name": "affine-0.16.3-beta.2-beta-macos-x64.zip",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1205",
+        "size": 174740492,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.16.3-beta.2/affine-0.16.3-beta.2-beta-macos-x64.zip"
+      },
+      {
+        "name": "affine-0.16.3-beta.2-beta-windows-x64.exe",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1206",
+        "size": 177771240,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.16.3-beta.2/affine-0.16.3-beta.2-beta-windows-x64.exe"
+      },
+      {
+        "name": "affine-0.16.3-beta.2-beta-windows-x64.nsis.exe",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1207",
+        "size": 130309240,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.16.3-beta.2/affine-0.16.3-beta.2-beta-windows-x64.nsis.exe"
+      },
+      {
+        "name": "codecov.yml",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1208",
+        "size": 91,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.16.3-beta.2/codecov.yml"
+      },
+      {
+        "name": "latest-linux.yml",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1209",
+        "size": 561,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.16.3-beta.2/latest-linux.yml"
+      },
+      {
+        "name": "latest-mac.yml",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1210",
+        "size": 897,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.16.3-beta.2/latest-mac.yml"
+      },
+      {
+        "name": "latest.yml",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1211",
+        "size": 562,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.16.3-beta.2/latest.yml"
+      },
+      {
+        "name": "web-static.zip",
+        "url": "https://api.github.com/repos/AlphaDev87/kamayuq/releases/assets/1212",
+        "size": 61990155,
+        "browser_download_url": "https://github.com/toeverything/AFFiNE/releases/download/v0.16.3-beta.2/web-static.zip"
+      }
+    ],
+    "draft": false,
+    "prerelease": true
+  }
+]

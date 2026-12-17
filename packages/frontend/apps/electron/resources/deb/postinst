@@ -1,5 +1,5 @@
 #!/bin/sh
 set -e
 
-BUILD_TYPE=$(ls /usr/lib | grep '^affine')
-install -Dm0644 /usr/lib/${BUILD_TYPE}/resources/affine.metainfo.xml /usr/share/metainfo/affine.metainfo.xml
+APP_DIR=$(ls /usr/lib | grep -i '^kamayuq' | head -n 1)
+install -Dm0644 "/usr/lib/${APP_DIR}/resources/kamayuq.metainfo.xml" /usr/share/metainfo/kamayuq.metainfo.xml

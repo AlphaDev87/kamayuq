@@ -13,12 +13,13 @@ import type { ServerConfig, ServerMetadata } from './types';
 export const BUILD_IN_SERVERS: (ServerMetadata & { config: ServerConfig })[] = [
   {
     id: 'affine-cloud',
-    // TODO(desktop phase): the desktop app needs the URL of a kamayuq
-    // server; in development it is the local server.
-    baseUrl:
-      BUILD_CONFIG.isElectron && BUILD_CONFIG.debug
+    // The desktop app is not served by the server: it connects to the one
+    // chosen at build time (the local server in development).
+    baseUrl: BUILD_CONFIG.isElectron
+      ? BUILD_CONFIG.debug
         ? 'http://localhost:8080'
-        : location.origin,
+        : BUILD_CONFIG.serverUrl
+      : location.origin,
     config: {
       serverName: DEFAULT_SELF_HOSTED_SERVER_NAME,
       features: [],
