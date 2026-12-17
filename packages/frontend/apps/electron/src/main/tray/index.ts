@@ -12,6 +12,7 @@ import { map, shareReplay } from 'rxjs';
 import { isMacOS } from '../../shared/utils';
 import { applicationMenuSubjects } from '../application-menu';
 import { beforeAppQuit } from '../cleanup';
+import { t } from '../i18n';
 import { logger } from '../logger';
 import {
   appGroups$,
@@ -90,7 +91,7 @@ class TrayState implements Disposable {
     .resize({ width: 18, height: 18 });
 
   // tray's tooltip
-  tooltip: string = 'AFFiNE';
+  tooltip: string = app.getName();
 
   constructor() {
     this.icon.setTemplateImage(true);
@@ -103,7 +104,7 @@ class TrayState implements Disposable {
       key: 'primary',
       getConfig: () => [
         {
-          label: 'Open Journal',
+          label: t('Abrir el diario de hoy', 'Open Journal'),
           icon: icons.journal,
           click: () => {
             logger.info('User action: Open Journal');
@@ -112,7 +113,7 @@ class TrayState implements Disposable {
           },
         },
         {
-          label: 'New Page',
+          label: t('Nueva página', 'New Page'),
           icon: icons.page,
           click: () => {
             logger.info('User action: New Page');
@@ -121,7 +122,7 @@ class TrayState implements Disposable {
           },
         },
         {
-          label: 'New Edgeless',
+          label: t('Nuevo sin bordes', 'New Edgeless'),
           icon: icons.edgeless,
           click: () => {
             logger.info('User action: New Edgeless');
@@ -142,12 +143,12 @@ class TrayState implements Disposable {
       const items: TrayMenuConfig = [];
       if (!MeetingsSettingsState.value.enabled) {
         items.push({
-          label: 'Meetings are disabled',
+          label: t('Las reuniones están desactivadas', 'Meetings are disabled'),
           disabled: true,
         });
       } else if (!checkCanRecordMeeting()) {
         items.push({
-          label: 'Required permissions not granted',
+          label: t('Faltan permisos', 'Required permissions not granted'),
           disabled: true,
         });
       } else {
@@ -179,11 +180,14 @@ class TrayState implements Disposable {
 
           items.push(
             {
-              label: 'Start Recording Meeting',
+              label: t('Grabar reunión', 'Start Recording Meeting'),
               icon: icons.record,
               submenu: [
                 {
-                  label: 'System audio (all audio will be recorded)',
+                  label: t(
+                    'Audio del sistema (se graba todo el audio)',
+                    'System audio (all audio will be recorded)'
+                  ),
                   icon: icons.monitor,
                   click: () => {
                     logger.info(
@@ -201,8 +205,11 @@ class TrayState implements Disposable {
           );
         } else {
           const recordingLabel = recordingStatus.appName
-            ? `Recording (${recordingStatus.appName})`
-            : 'Recording';
+            ? t(
+                `Grabando (${recordingStatus.appName})`,
+                `Recording (${recordingStatus.appName})`
+              )
+            : t('Grabando', 'Recording');
 
           // recording is active
           items.push(
@@ -212,7 +219,7 @@ class TrayState implements Disposable {
               disabled: true,
             },
             {
-              label: 'Stop',
+              label: t('Detener', 'Stop'),
               disabled: recordingStatus.status !== 'recording',
               click: () => {
                 logger.info('User action: Stop Recording');
@@ -228,7 +235,7 @@ class TrayState implements Disposable {
       }
       if (checkRecordingAvailable()) {
         items.push({
-          label: `Meetings Settings...`,
+          label: t('Configuración de reuniones…', 'Meetings Settings...'),
           click: () => {
             activateMainWindow();
             applicationMenuSubjects.openInSettingModal$.next({
@@ -252,14 +259,14 @@ class TrayState implements Disposable {
       key: 'secondary',
       getConfig: () => [
         {
-          label: 'Open AFFiNE',
+          label: t(`Abrir ${app.getName()}`, `Open ${app.getName()}`),
           click: () => {
             logger.info('User action: Open AFFiNE');
             activateMainWindow();
           },
         },
         {
-          label: 'Menubar settings...',
+          label: t('Configuración de la barra de menú…', 'Menubar settings...'),
           click: () => {
             activateMainWindow();
             applicationMenuSubjects.openInSettingModal$.next({
@@ -269,7 +276,7 @@ class TrayState implements Disposable {
           },
         },
         {
-          label: `About ${app.getName()}`,
+          label: t(`Acerca de ${app.getName()}`, `About ${app.getName()}`),
           click: () => {
             activateMainWindow();
             applicationMenuSubjects.openInSettingModal$.next({
@@ -279,7 +286,10 @@ class TrayState implements Disposable {
         },
         'separator',
         {
-          label: 'Quit AFFiNE Completely...',
+          label: t(
+            `Salir de ${app.getName()}`,
+            `Quit ${app.getName()} Completely...`
+          ),
           click: () => {
             logger.info('User action: Quit AFFiNE Completely');
             app.quit();

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<component type="desktop-application">
+  <id>ar.com.kamayuq.app</id>
+  <name>Kamayuq</name>
+  <summary>Documentos, pizarras y bases de datos para trabajar en equipo</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <url type="homepage">https://kamayuq.com.ar</url>
+  <url type="vcs-browser">https://github.com/AlphaDev87/kamayuq</url>
+  <developer id="ar.com.kamayuq">
+    <name>Kamayuq</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>Office</category>
+  </categories>
+  <keywords>
+    <keyword>notas</keyword>
+    <keyword>documentos</keyword>
+  </keywords>
+  <branding>
+    <color type="primary">#ACC38F</color>
+  </branding>
+  <recommends>
+    <display_length compare="ge">800</display_length>
+    <internet>always</internet>
+  </recommends>
+  <provides>
+    <mediatype>x-scheme-handler/kamayuq</mediatype>
+  </provides>
+  <description>
+    <p>Kamayuq es el espacio de trabajo de la organización: documentos, pizarras y bases de datos en un mismo lugar, con asistente de IA.</p>
+  </description>
+  <launchable type="desktop-id">kamayuq.desktop</launchable>
+</component>

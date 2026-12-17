@@ -9,10 +9,10 @@ export const OAuthProviderSchema = z.enum([
 
 export const OAuthClientSchema = z.enum([
   'web',
-  'affine',
-  'affine-canary',
-  'affine-beta',
-  'affine-dev',
+  'kamayuq',
+  'kamayuq-canary',
+  'kamayuq-beta',
+  'kamayuq-dev',
 ]);
 
 export const OAuthPreflightBodySchema = z

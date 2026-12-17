@@ -39,19 +39,17 @@ describe('testing for client update', () => {
   ];
 
   const basicRequestHandlers = [
-    http.get('https://affine.pro/api/worker/releases', async ({ request }) => {
-      const url = new URL(request.url);
-      const buffer = await fs.readFile(
-        path.join(
-          __dirname,
-          'fixtures',
-          'candidates',
-          `${url.searchParams.get('channel')}.json`
-        )
-      );
-      const content = buffer.toString();
-      return HttpResponse.text(content);
-    }),
+    http.get(
+      `https://api.github.com/repos/${BUILD_CONFIG.releasesRepo}/releases`,
+      async () => {
+        // GitHub lists every release, newest first: a draft, then stable,
+        // canary and beta
+        const buffer = await fs.readFile(
+          path.join(__dirname, 'fixtures', 'github-releases.json')
+        );
+        return HttpResponse.text(buffer.toString());
+      }
+    ),
     ...flatten(
       expectReleaseList.map(({ version }) => {
         return [

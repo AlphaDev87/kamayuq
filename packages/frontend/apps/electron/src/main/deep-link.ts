@@ -12,9 +12,9 @@ import {
   showMainWindow,
 } from './windows-manager';
 
-let protocol = buildType === 'stable' ? 'affine' : `affine-${buildType}`;
+let protocol = buildType === 'stable' ? 'kamayuq' : `kamayuq-${buildType}`;
 if (isDev) {
-  protocol = 'affine-dev';
+  protocol = 'kamayuq-dev';
 }
 
 const authMethods = new Set(['magic-link', 'oauth', 'open-app-signin']);

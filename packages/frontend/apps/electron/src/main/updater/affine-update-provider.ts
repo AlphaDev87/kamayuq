@@ -33,6 +33,8 @@ interface GithubRelease {
   assets: Array<{
     name: string;
     url: string;
+    // GitHub API: `url` is the API endpoint, this one is the file itself
+    browser_download_url?: string;
     size: number;
   }>;
 }
@@ -43,10 +45,14 @@ interface UpdateProviderOptions {
 }
 
 export class AFFiNEUpdateProvider extends Provider<GithubUpdateInfo> {
+  /**
+   * kamayuq publishes the desktop app as releases of its GitHub repository
+   * (BUILD_CONFIG.releasesRepo); the public API lists them without a token.
+   */
   static configFeed(options: UpdateProviderOptions): CustomPublishOptions {
     return {
       provider: 'custom',
-      feedUrl: 'https://affine.pro/api/worker/releases',
+      feedUrl: `https://api.github.com/repos/${BUILD_CONFIG.releasesRepo}/releases`,
       updateProvider: AFFiNEUpdateProvider,
       ...options,
     };
@@ -62,8 +68,7 @@ export class AFFiNEUpdateProvider extends Provider<GithubUpdateInfo> {
 
   get feedUrl(): URL {
     const url = new URL(this.options.feedUrl);
-    url.searchParams.set('channel', this.options.channel);
-    url.searchParams.set('minimal', 'true');
+    url.searchParams.set('per_page', '30');
 
     return url;
   }
@@ -74,7 +79,7 @@ export class AFFiNEUpdateProvider extends Provider<GithubUpdateInfo> {
     const releasesJsonStr = await this.httpRequest(
       this.feedUrl,
       {
-        accept: 'application/json',
+        accept: 'application/vnd.github+json',
         'cache-control': 'no-cache',
       },
       cancellationToken
@@ -86,7 +91,15 @@ export class AFFiNEUpdateProvider extends Provider<GithubUpdateInfo> {
       );
     }
 
-    const releases = JSON.parse(releasesJsonStr);
+    const releases = (JSON.parse(releasesJsonStr) as GithubRelease[])
+      .filter(release => isReleaseForChannel(release, this.options.channel))
+      .map(release => ({
+        ...release,
+        assets: release.assets.map(asset => ({
+          ...asset,
+          url: asset.browser_download_url ?? asset.url,
+        })),
+      }));
 
     if (releases.length === 0) {
       throw new Error(
@@ -94,7 +107,7 @@ export class AFFiNEUpdateProvider extends Provider<GithubUpdateInfo> {
       );
     }
 
-    const latestRelease = releases[0] as GithubRelease;
+    const latestRelease = releases[0];
     const tag = latestRelease.tag_name;
 
     const channelFileName = 'latest.yml';
@@ -171,6 +184,24 @@ export class AFFiNEUpdateProvider extends Provider<GithubUpdateInfo> {
         info: file,
       }));
   }
+}
+
+/**
+ * GitHub lists every release of the repository, newest first: stable takes
+ * the ones not marked as pre-release, other channels the ones tagged with
+ * their name (v1.2.0-beta.1).
+ */
+export function isReleaseForChannel(
+  release: Pick<GithubRelease, 'draft' | 'prerelease' | 'tag_name'>,
+  channel: string
+) {
+  if (release.draft) {
+    return false;
+  }
+  if (channel === 'stable') {
+    return !release.prerelease;
+  }
+  return release.tag_name.includes(`-${channel}`);
 }
 
 type VersionDistribution = 'canary' | 'beta' | 'stable';

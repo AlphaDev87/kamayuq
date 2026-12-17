@@ -1,5 +1,6 @@
 import cp from 'node:child_process';
-import { readdir, rm, symlink } from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
+import { cp as copyDir, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,6 +26,68 @@ const fromBuildIdentifier = utils.fromBuildIdentifier;
 const linuxMimeTypes = [`x-scheme-handler/${productName.toLowerCase()}`];
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
+
+const REPO_ROOT = path.join(__dirname, '..', '..', '..', '..');
+
+// Left out of the esbuild bundle (scripts/common.ts `external`): they ship in
+// the package's node_modules with everything they depend on.
+const BUNDLE_EXTERNALS = ['electron-updater', 'yjs', 'semver'];
+
+function findPackageDir(name, fromDir) {
+  let dir = fromDir;
+  while (dir.startsWith(REPO_ROOT)) {
+    const candidate = path.join(dir, 'node_modules', name);
+    if (existsSync(path.join(candidate, 'package.json'))) {
+      return candidate;
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  throw new Error(`Cannot find ${name} from ${fromDir}`);
+}
+
+/**
+ * Copies the bundle externals and their dependencies into the packaged app,
+ * keeping yarn's layout (nested node_modules when versions differ). The
+ * project's own node_modules is not packaged (see `ignore`).
+ */
+async function copyBundleExternals(buildPath) {
+  const copied = new Set();
+  const visit = async (name, fromDir) => {
+    if (name === 'electron') return;
+    const dir = findPackageDir(name, fromDir);
+    if (copied.has(dir)) return;
+    copied.add(dir);
+    const relative = path
+      .relative(REPO_ROOT, dir)
+      .split(path.sep)
+      .join('/')
+      .replace(/^.*?node_modules\//, '');
+    await copyDir(dir, path.join(buildPath, 'node_modules', relative), {
+      recursive: true,
+      dereference: true,
+      filter: source => !/[\\/]node_modules[\\/]\.bin([\\/]|$)/.test(source),
+    });
+    const pkg = JSON.parse(
+      readFileSync(path.join(dir, 'package.json'), 'utf8')
+    );
+    for (const dependency of Object.keys({
+      ...pkg.dependencies,
+      ...pkg.optionalDependencies,
+    })) {
+      try {
+        await visit(dependency, dir);
+      } catch (error) {
+        // optional dependencies for other platforms are not installed
+        if (!pkg.optionalDependencies?.[dependency]) throw error;
+      }
+    }
+  };
+  for (const name of BUNDLE_EXTERNALS) {
+    await visit(name, __dirname);
+  }
+}
 
 const DEFAULT_ELECTRON_LOCALES_KEEP = new Set([
   'en',
@@ -170,7 +233,7 @@ const makers = [
       config: {
         format: 'ULMO',
         icon: icnsPath,
-        name: 'AFFiNE',
+        name: productName,
         'icon-size': 128,
         background: path.join(
           __dirname,
@@ -204,7 +267,7 @@ const makers = [
   {
     name: '@electron-forge/maker-zip',
     config: {
-      name: 'affine',
+      name: 'kamayuq',
       iconUrl: icoPath,
       setupIcon: icoPath,
       platforms: ['darwin', 'linux', 'win32'],
@@ -261,60 +324,6 @@ const makers = [
       },
     },
   },
-  !process.env.SKIP_BUNDLE && {
-    name: '@electron-forge/maker-flatpak',
-    platforms: ['linux'],
-    /** @type {import('@electron-forge/maker-flatpak').MakerFlatpakConfig} */
-    config: {
-      options: {
-        mimeType: linuxMimeTypes,
-        productName,
-        bin: productName,
-        id: fromBuildIdentifier(appIdMap),
-        icon: { '64x64': iconX64PngPath, '512x512': iconX512PngPath },
-        branch: buildType,
-        runtime: 'org.freedesktop.Platform',
-        runtimeVersion: '25.08',
-        sdk: 'org.freedesktop.Sdk',
-        base: 'org.electronjs.Electron2.BaseApp',
-        baseVersion: '25.08',
-        files: [
-          [
-            './resources/affine.metainfo.xml',
-            '/usr/share/metainfo/affine.metainfo.xml',
-          ],
-        ],
-        modules: [
-          {
-            name: 'zypak',
-            sources: [
-              {
-                type: 'git',
-                url: 'https://github.com/refi64/zypak',
-                tag: 'v2025.09',
-              },
-            ],
-          },
-        ],
-        finishArgs: [
-          // Wayland/X11 Rendering
-          '--socket=wayland',
-          '--socket=x11',
-          '--share=ipc',
-          // Open GL
-          '--device=dri',
-          // Audio output
-          '--socket=pulseaudio',
-          // Read/write home directory access
-          '--filesystem=home',
-          // Allow communication with network
-          '--share=network',
-          // System notifications with libnotify
-          '--talk-name=org.freedesktop.Notifications',
-        ],
-      },
-    },
-  },
 ].filter(Boolean);
 
 console.log('makers', makers);
@@ -328,10 +337,16 @@ export default {
     name: productName,
     appBundleId: fromBuildIdentifier(appIdMap),
     icon: icnsPath,
-    osxSign: {
-      identity: 'Developer ID Application: TOEVERYTHING PTE. LTD.',
-      'hardened-runtime': true,
-    },
+    // Signed with a Developer ID only when APPLE_SIGN_IDENTITY is set (kamayuq
+    // has none: see docs/kamayuq/evaluacion-escritorio.md). Otherwise the
+    // postPackage hook signs it ad hoc, so macOS shows the "unidentified
+    // developer" warning instead of reporting the app as damaged.
+    osxSign: process.env.APPLE_SIGN_IDENTITY
+      ? {
+          identity: process.env.APPLE_SIGN_IDENTITY,
+          'hardened-runtime': true,
+        }
+      : undefined,
     electronZipDir: process.env.ELECTRON_FORGE_ELECTRON_ZIP_DIR,
     osxNotarize: process.env.APPLE_ID
       ? {
@@ -344,7 +359,7 @@ export default {
     // We need the following line for updater
     extraResource: [
       './resources/app-update.yml',
-      ...(platform === 'linux' ? ['./resources/affine.metainfo.xml'] : []),
+      ...(platform === 'linux' ? ['./resources/kamayuq.metainfo.xml'] : []),
     ],
     protocols: [
       {
@@ -363,12 +378,19 @@ export default {
       /\/forge\.config\.mjs$/,
       /\/dev-app-update\.yml$/,
       /\/resources\/app-update\.yml$/,
+      // previous builds and sources: only dist/ and resources/ are needed
+      /^\/out($|\/)/,
+      /^\/src($|\/)/,
+      // copied by copyBundleExternals instead
+      /^\/node_modules($|\/)/,
     ],
+    prune: false,
     afterCopy: [
       (buildPath, _electronVersion, targetPlatform, _arch, done) => {
         Promise.all([
           trimElectronFrameworkLocales(buildPath, targetPlatform),
           trimElectronPakLocales(buildPath, targetPlatform),
+          copyBundleExternals(buildPath),
         ])
           .then(() => done())
           .catch(done);
@@ -377,7 +399,7 @@ export default {
     asar: true,
     extendInfo: {
       NSAudioCaptureUsageDescription:
-        'Please allow access in order to capture audio from other apps by AFFiNE.',
+        'Kamayuq necesita acceso para grabar el audio de otras apps durante una reunión.',
     },
   },
   makers,
@@ -399,17 +421,20 @@ export default {
       // so stable and canary will not share the same app data
       packageJson.productName = productName;
     },
-    prePackage: async () => {
-      if (!process.env.HOIST_NODE_MODULES) {
-        await rm(path.join(__dirname, 'node_modules'), {
-          recursive: true,
-          force: true,
-        });
-
-        await symlink(
-          path.join(__dirname, '..', '..', '..', 'node_modules'),
-          path.join(__dirname, 'node_modules')
+    postPackage: async (_, { platform, outputPaths }) => {
+      if (platform !== 'darwin' || process.env.APPLE_SIGN_IDENTITY) {
+        return;
+      }
+      for (const outputPath of outputPaths) {
+        const appPath = path.join(outputPath, `${productName}.app`);
+        const result = cp.spawnSync(
+          'codesign',
+          ['--force', '--deep', '--sign', '-', appPath],
+          { stdio: 'inherit' }
         );
+        if (result.status !== 0) {
+          throw new Error(`Ad hoc signing failed for ${appPath}`);
+        }
       }
     },
     generateAssets: async (_, platform, arch) => {

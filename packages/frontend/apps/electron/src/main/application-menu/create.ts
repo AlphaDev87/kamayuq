@@ -1,6 +1,7 @@
 import { app, Menu } from 'electron';
 
 import { isMacOS } from '../../shared/utils';
+import { t } from '../i18n';
 import { logger, revealLogFile } from '../logger';
 import { uiSubjects } from '../ui/subject';
 import { checkForUpdates } from '../updater';
@@ -36,7 +37,10 @@ export function createApplicationMenu() {
             label: app.name,
             submenu: [
               {
-                label: `About ${app.getName()}`,
+                label: t(
+                  `Acerca de ${app.getName()}`,
+                  `About ${app.getName()}`
+                ),
                 click: async () => {
                   await showMainWindow();
                   applicationMenuSubjects.openInSettingModal$.next({
@@ -45,24 +49,30 @@ export function createApplicationMenu() {
                 },
               },
               { type: 'separator' },
-              { role: 'services' },
+              { role: 'services', label: t('Servicios', 'Services') },
               { type: 'separator' },
-              { role: 'hide' },
-              { role: 'hideOthers' },
-              { role: 'unhide' },
+              {
+                role: 'hide',
+                label: t(`Ocultar ${app.getName()}`, `Hide ${app.getName()}`),
+              },
+              { role: 'hideOthers', label: t('Ocultar otros', 'Hide Others') },
+              { role: 'unhide', label: t('Mostrar todo', 'Show All') },
               { type: 'separator' },
-              { role: 'quit' },
+              {
+                role: 'quit',
+                label: t(`Salir de ${app.getName()}`, `Quit ${app.getName()}`),
+              },
             ],
           },
         ]
       : []),
     // { role: 'fileMenu' }
     {
-      label: 'File',
+      label: t('Archivo', 'File'),
       submenu: [
         {
           id: MENUITEM_NEW_PAGE,
-          label: 'New Doc',
+          label: t('Nuevo documento', 'New Doc'),
           accelerator: isMac ? 'Cmd+N' : 'Ctrl+N',
           click: async () => {
             await initAndShowMainWindow();
@@ -74,34 +84,50 @@ export function createApplicationMenu() {
     },
     // { role: 'editMenu' }
     {
-      label: 'Edit',
+      label: t('Edición', 'Edit'),
       submenu: [
-        { role: 'undo' },
-        { role: 'redo' },
+        { role: 'undo', label: t('Deshacer', 'Undo') },
+        { role: 'redo', label: t('Rehacer', 'Redo') },
         { type: 'separator' },
-        { role: 'cut' },
-        { role: 'copy' },
-        { role: 'paste' },
+        { role: 'cut', label: t('Cortar', 'Cut') },
+        { role: 'copy', label: t('Copiar', 'Copy') },
+        { role: 'paste', label: t('Pegar', 'Paste') },
         ...(isMac
           ? [
-              { role: 'pasteAndMatchStyle' },
-              { role: 'delete' },
-              { role: 'selectAll' },
+              {
+                role: 'pasteAndMatchStyle',
+                label: t('Pegar con el mismo estilo', 'Paste and Match Style'),
+              },
+              { role: 'delete', label: t('Eliminar', 'Delete') },
+              { role: 'selectAll', label: t('Seleccionar todo', 'Select All') },
               { type: 'separator' },
               {
-                label: 'Speech',
-                submenu: [{ role: 'startSpeaking' }, { role: 'stopSpeaking' }],
+                label: t('Voz', 'Speech'),
+                submenu: [
+                  {
+                    role: 'startSpeaking',
+                    label: t('Iniciar locución', 'Start Speaking'),
+                  },
+                  {
+                    role: 'stopSpeaking',
+                    label: t('Detener locución', 'Stop Speaking'),
+                  },
+                ],
               },
             ]
-          : [{ role: 'delete' }, { type: 'separator' }, { role: 'selectAll' }]),
+          : [
+              { role: 'delete', label: t('Eliminar', 'Delete') },
+              { type: 'separator' },
+              { role: 'selectAll', label: t('Seleccionar todo', 'Select All') },
+            ]),
       ],
     },
     // { role: 'viewMenu' }
     {
-      label: 'View',
+      label: t('Ver', 'View'),
       submenu: [
         {
-          label: 'Reload',
+          label: t('Recargar', 'Reload'),
           accelerator: 'CommandOrControl+R',
           click() {
             reloadView().catch(console.error);
@@ -109,9 +135,10 @@ export function createApplicationMenu() {
         },
         {
           role: 'windowMenu',
+          label: t('Ventana', 'Window'),
         },
         {
-          label: 'Open devtools',
+          label: t('Abrir herramientas de desarrollo', 'Open devtools'),
           accelerator: isMac ? 'Cmd+Option+I' : 'Ctrl+Shift+I',
           click: () => {
             const workerContents = Array.from(
@@ -167,17 +194,20 @@ export function createApplicationMenu() {
           },
         },
         { type: 'separator' },
-        { role: 'resetZoom' },
-        { role: 'zoomIn' },
+        { role: 'resetZoom', label: t('Tamaño real', 'Actual Size') },
+        { role: 'zoomIn', label: t('Acercar', 'Zoom In') },
         ...(!isMacOS()
           ? [{ role: 'zoomIn', accelerator: 'Ctrl+=', visible: false }]
           : []),
-        { role: 'zoomOut' },
-        { type: 'separator' },
-        { role: 'togglefullscreen' },
+        { role: 'zoomOut', label: t('Alejar', 'Zoom Out') },
         { type: 'separator' },
         {
-          label: 'New tab',
+          role: 'togglefullscreen',
+          label: t('Pantalla completa', 'Toggle Full Screen'),
+        },
+        { type: 'separator' },
+        {
+          label: t('Nueva pestaña', 'New tab'),
           accelerator: 'CommandOrControl+T',
           click() {
             logger.info('New tab with shortcut');
@@ -185,7 +215,7 @@ export function createApplicationMenu() {
           },
         },
         {
-          label: 'Close view',
+          label: t('Cerrar pestaña', 'Close tab'),
           accelerator: 'CommandOrControl+W',
           click() {
             logger.info('Close view with shortcut');
@@ -194,7 +224,7 @@ export function createApplicationMenu() {
           },
         },
         {
-          label: 'Undo close tab',
+          label: t('Reabrir pestaña cerrada', 'Reopen closed tab'),
           accelerator: 'CommandOrControl+Shift+T',
           click() {
             logger.info('Undo close tab with shortcut');
@@ -208,21 +238,21 @@ export function createApplicationMenu() {
           };
           return {
             acceleratorWorksWhenHidden: true,
-            label: `Switch to tab ${n}`,
+            label: t(`Ir a la pestaña ${n}`, `Switch to tab ${n}`),
             accelerator: shortcut,
             click: listener,
             visible: false,
           };
         }),
         {
-          label: 'Switch to next tab',
+          label: t('Pestaña siguiente', 'Next tab'),
           accelerator: 'Control+Tab',
           click: () => {
             switchToNextTab();
           },
         },
         {
-          label: 'Switch to previous tab',
+          label: t('Pestaña anterior', 'Previous tab'),
           accelerator: 'Control+Shift+Tab',
           click: () => {
             switchToPreviousTab();
@@ -248,36 +278,30 @@ export function createApplicationMenu() {
     },
     {
       role: 'help',
+      label: t('Ayuda', 'Help'),
       submenu: [
         {
-          label: 'Learn More',
+          label: t(
+            'Abrir Kamayuq en el navegador',
+            'Open Kamayuq in the browser'
+          ),
           click: async () => {
             // oxlint-disable-next-line no-var-requires
             const { shell } = require('electron');
-            await shell.openExternal('https://affine.pro/');
+            await shell.openExternal(BUILD_CONFIG.serverUrl);
           },
         },
         {
-          label: 'Open log file',
+          label: t('Abrir el registro', 'Open log file'),
           click: async () => {
             await revealLogFile();
           },
         },
         {
-          label: 'Check for Updates',
+          label: t('Buscar actualizaciones', 'Check for Updates'),
           click: async () => {
             await initAndShowMainWindow();
             await checkForUpdates();
-          },
-        },
-        {
-          label: 'Documentation',
-          click: async () => {
-            // oxlint-disable-next-line no-var-requires
-            const { shell } = require('electron');
-            await shell.openExternal(
-              'https://docs.affine.pro/docs/hello-bonjour-aloha-你好'
-            );
           },
         },
       ],
