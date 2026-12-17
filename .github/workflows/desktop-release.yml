@@ -95,7 +95,7 @@ jobs:
             target: aarch64-apple-darwin
             os: macos
           - name: macOS x64
-            runner: macos-latest
+            runner: macos-15-intel
             platform: darwin
             arch: x64
             target: x86_64-apple-darwin
