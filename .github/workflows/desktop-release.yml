@@ -155,11 +155,24 @@ jobs:
       - name: Empaquetar (Mac y Linux)
         if: matrix.spec.os != 'windows'
         run: yarn affine @affine/electron make --platform=${{ matrix.spec.platform }} --arch=${{ matrix.spec.arch }}
+      - name: Limpiar dependencias anidadas (Windows)
+        if: matrix.spec.os == 'windows'
+        shell: bash
+        run: |
+          rm -rf packages/frontend/apps/electron/node_modules/@affine/nbstore/node_modules/@blocksuite/affine/node_modules
+          rm -rf packages/frontend/apps/electron/node_modules/@affine/native/node_modules
       - name: Empaquetar (Windows)
         if: matrix.spec.os == 'windows'
-        run: |
-          yarn affine @affine/electron package --platform=${{ matrix.spec.platform }} --arch=${{ matrix.spec.arch }}
-          yarn affine @affine/electron make-nsis --platform=${{ matrix.spec.platform }} --arch=${{ matrix.spec.arch }}
+        timeout-minutes: 40
+        run: yarn affine @affine/electron package --platform=${{ matrix.spec.platform }} --arch=${{ matrix.spec.arch }}
+        env:
+          DEBUG: 'electron-packager,electron-forge:*'
+      - name: Instalador NSIS (Windows)
+        if: matrix.spec.os == 'windows'
+        timeout-minutes: 40
+        run: yarn affine @affine/electron make-nsis --platform=${{ matrix.spec.platform }} --arch=${{ matrix.spec.arch }}
+        env:
+          DEBUG: 'affine:*,electron-builder'
 
       - name: Juntar los instaladores
         shell: bash
