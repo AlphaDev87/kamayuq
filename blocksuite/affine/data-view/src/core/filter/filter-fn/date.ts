@@ -41,9 +41,10 @@ export const dateFilter = [
     },
     defaultValue: args => addDays(args[0], 1).getTime(),
   }),
-  // kamayuq: exact day and dates relative to today, as in Notion
+  // kamayuq: exact day and dates relative to today, as in Notion.
+  // Filters are looked up by name: names must not repeat other filters.
   createFilter({
-    name: 'is',
+    name: 'isOnDay',
     self: t.date.instance(),
     args: [t.date.instance()] as const,
     label: 'Is',
