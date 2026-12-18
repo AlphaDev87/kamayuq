@@ -10,6 +10,7 @@ import { CalloutKeymapExtension } from './callout-keymap';
 import { calloutSlashMenuConfig } from './configs/slash-menu';
 import { createBuiltinToolbarConfigExtension } from './configs/toolbar';
 import { effects } from './effects';
+import { CalloutMarkdownExtension } from './markdown';
 
 export class CalloutViewExtension extends ViewExtensionProvider {
   override name = 'affine-callout-block';
@@ -25,6 +26,7 @@ export class CalloutViewExtension extends ViewExtensionProvider {
       FlavourExtension('affine:callout'),
       BlockViewExtension('affine:callout', literal`affine-callout`),
       CalloutKeymapExtension,
+      CalloutMarkdownExtension,
       SlashMenuConfigExtension('affine:callout', calloutSlashMenuConfig),
       ...createBuiltinToolbarConfigExtension('affine:callout'),
     ]);
