@@ -674,8 +674,8 @@ describe('kanban', () => {
           }
         ).options ?? [];
       expect(options.map(option => option.value)).toEqual([
-        'Todo',
-        'In Progress',
+        'Not started',
+        'In progress',
         'Done',
       ]);
     });

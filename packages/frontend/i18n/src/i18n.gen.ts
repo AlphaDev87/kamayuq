@@ -7633,6 +7633,22 @@ export function useAFFiNEI18N(): {
         readonly level: string;
     }): string;
     /**
+      * `Status`
+      */
+    ["com.kamayuq.database.status.column"](): string;
+    /**
+      * `Not started`
+      */
+    ["com.kamayuq.database.status.not-started"](): string;
+    /**
+      * `In progress`
+      */
+    ["com.kamayuq.database.status.in-progress"](): string;
+    /**
+      * `Done`
+      */
+    ["com.kamayuq.database.status.done"](): string;
+    /**
       * `An internal error occurred.`
       */
     ["error.INTERNAL_SERVER_ERROR"](): string;

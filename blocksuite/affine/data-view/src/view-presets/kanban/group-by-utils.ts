@@ -1,14 +1,14 @@
-import { nanoid } from '@blocksuite/store';
-
 import type { GroupBy } from '../../core/common/types.js';
-import { getTagColor } from '../../core/component/tags/colors.js';
+import {
+  createStatusOptions,
+  getStatusLabels,
+} from '../../core/component/tags/status.js';
 import type { DataSource } from '../../core/data-source/base.js';
 import { defaultGroupBy } from '../../core/group-by/default.js';
 import { getGroupByService } from '../../core/group-by/matcher.js';
 
 type KanbanGroupCapability = 'mutable' | 'immutable' | 'none';
 
-const KANBAN_DEFAULT_STATUS_OPTIONS = ['Todo', 'In Progress', 'Done'];
 const SHOW_EMPTY_GROUPS_BY_DEFAULT = new Set(['select', 'multi-select']);
 
 export const getKanbanDefaultHideEmpty = (groupName?: string): boolean => {
@@ -96,20 +96,17 @@ export const ensureKanbanGroupColumn = (
     return columnId;
   }
 
+  // kamayuq: a translated "Status" column (status type when available)
   const statusId = dataSource.propertyAdd('end', {
-    type: 'select',
-    name: 'Status',
+    type: dataSource.propertyMetaGet('status') ? 'status' : 'select',
+    name: getStatusLabels().column,
   });
   if (!statusId) {
     return;
   }
 
   dataSource.propertyDataSet(statusId, {
-    options: KANBAN_DEFAULT_STATUS_OPTIONS.map(value => ({
-      id: nanoid(),
-      value,
-      color: getTagColor(),
-    })),
+    options: createStatusOptions(),
   });
 
   return statusId;
