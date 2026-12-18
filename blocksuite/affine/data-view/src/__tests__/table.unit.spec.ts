@@ -233,6 +233,15 @@ describe('number formatter', () => {
     expect(formatNumber(value, 'currencyUSD')).toBe(expected);
   });
 
+  test('formats Argentine pesos with Intl currency rules', () => {
+    const expected = new Intl.NumberFormat(navigator.language, {
+      style: 'currency',
+      currency: 'ARS',
+      currencyDisplay: 'symbol',
+    }).format(1500.5);
+    expect(formatNumber(1500.5, 'currencyARS')).toBe(expected);
+  });
+
   test('parses grouped number string pasted from clipboard', () => {
     expect(parseNumber('11,451.4')).toBe(11451.4);
   });
