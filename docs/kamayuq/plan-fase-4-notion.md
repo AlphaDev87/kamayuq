@@ -1,54 +1,41 @@
-# kamayuq: bases de datos relacionales al nivel de Notion — plan
+# kamayuq: bases de datos y funciones al nivel de Notion — plan
 
-Fecha: 2026-12-07
+Fecha: 2026-12-07 · Actualizado: 2026-12-17
 
 ## Resumen
 
-Las bases de datos de kamayuq ganan relaciones, rollups, vistas enlazadas y fórmulas en la **fase 4 (funciones estilo Notion)**, que ya estaba en el plan. Se divide en tres tramos: 4a columnas nuevas, 4b motor relacional y 4c fórmulas y vistas nuevas.
+La fase 4 acerca Kamayuq a Notion, sobre todo en las bases de datos. El 2026-12-17 se hizo un [relevamiento completo de Notion](relevamiento-notion/README.md) y un [filtro](relevamiento-notion/filtro-fase-4.md) que cruza cada función con lo que Kamayuq ya tiene. De ahí salen tres tramos, ordenados de lo más barato a lo más caro:
 
-Ordenar por varios criterios y filtrar con grupos Y/O ya funciona en AFFiNE, así que no hace falta construirlo. El canvas (modo edgeless) es una ventaja sobre Notion, no algo que falte.
+- **4.1, básico y de complejidad baja:** 14 piezas (issues #85 a #98, etiqueta `fase-4-notion`), en curso en la rama `fase-4-1`.
+- **4.2, el núcleo de complejidad media:** fecha con hora y rango, vistas lista y galería, cada fila como página, base como página completa, importar CSV, mejor importación de Notion, vista lateral y bloquear página.
+- **4.3, complejidad alta:** relaciones y rollups, vistas vinculadas, fórmulas y columnas en modo página.
 
-Todo esto vive dentro de los documentos y no necesita migraciones del servidor. Por eso no frena el corte a producción y se puede hacer antes o después de él.
+La versión anterior de este plan ponía las relaciones primero. Ahora quedan para el final de la fase, porque son lo más caro, y antes van las piezas baratas que se notan en el uso diario.
 
-## Lo que AFFiNE ya tiene
+Casi todo vive dentro de los documentos y no necesita migraciones del servidor.
 
-Revisado en el código de blocksuite el 7 de diciembre de 2026.
+## Lo que Kamayuq ya tiene
 
-| Función                                                                                                           | Estado                        | Dónde está                                                                                                                                                                                               |
-| ----------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ordenar por varios criterios (1º prioridad, 2º fecha, 3º nombre)                                                  | Funciona                      | [sort/manager.ts](../../blocksuite/affine/data-view/src/core/sort/manager.ts) (lista `sortBy`)                                                                                                           |
-| Filtros con grupos Y/O anidados                                                                                   | Funciona, con pantalla        | [filter/types.ts](../../blocksuite/affine/data-view/src/core/filter/types.ts) y [group-panel-view.ts](../../blocksuite/affine/data-view/src/widget-presets/quick-setting-bar/filter/group-panel-view.ts) |
-| Agrupar filas por columna                                                                                         | Funciona                      | [core/group-by](../../blocksuite/affine/data-view/src/core/group-by)                                                                                                                                     |
-| Vistas tabla, kanban y calendario                                                                                 | Funcionan                     | [view-presets](../../blocksuite/affine/data-view/src/view-presets)                                                                                                                                       |
-| Estadísticas al pie de columna                                                                                    | Funcionan                     | [view-presets/table/stats](../../blocksuite/affine/data-view/src/view-presets/table/stats)                                                                                                               |
-| Columnas: texto, número, selección simple y múltiple, fecha, casilla, progreso, imagen, enlace, fecha de creación | Funcionan                     | [database/src/properties/index.ts](../../blocksuite/affine/blocks/database/src/properties/index.ts)                                                                                                      |
-| Bloque que junta bloques de todas las páginas (por ejemplo, tareas)                                               | Funciona                      | [blocks/data-view](../../blocksuite/affine/blocks/data-view/src/data-source.ts) (lee todos los documentos del espacio)                                                                                   |
-| Propiedades de página y colecciones con reglas                                                                    | Funcionan                     | [workspace-property](../../packages/frontend/core/src/modules/workspace-property) y [collection-rules](../../packages/frontend/core/src/modules/collection-rules)                                        |
-| Canvas, mapas mentales y pizarra                                                                                  | Funcionan, Notion no lo tiene | modo edgeless                                                                                                                                                                                            |
+Revisado en el código el 2026-12-17. El detalle de editor, organización e interfaz está en el [filtro](relevamiento-notion/filtro-fase-4.md#lo-que-kamayuq-ya-tiene-y-notion-también).
 
-La base de datos guarda todo dentro de su bloque: `columns`, `views` y `cells` (fila → columna → valor). Cada fila es un bloque hijo. Ese bloque es el único que conoce sus datos, y de ahí salen las tres brechas grandes.
+| Función                                        | Estado                                                                                                                                                            | Dónde está                                                                                                                                                        |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ordenar por varios criterios                   | Funciona                                                                                                                                                          | [sort/manager.ts](../../blocksuite/affine/data-view/src/core/sort/manager.ts)                                                                                     |
+| Filtros con grupos Y/O anidados                | Funciona; en fechas solo antes y después                                                                                                                          | [filter/types.ts](../../blocksuite/affine/data-view/src/core/filter/types.ts)                                                                                     |
+| Agrupar filas por columna                      | Funciona (selección, texto, número, casilla, fecha, persona); sin subagrupar                                                                                      | [core/group-by](../../blocksuite/affine/data-view/src/core/group-by)                                                                                              |
+| Vistas tabla, tablero y calendario             | Funcionan; el calendario solo por mes                                                                                                                             | [views/index.ts](../../blocksuite/affine/blocks/database/src/views/index.ts)                                                                                      |
+| Estadísticas al pie de columna                 | Funcionan, solo en tabla                                                                                                                                          | [core/statistics](../../blocksuite/affine/data-view/src/core/statistics)                                                                                          |
+| Columnas de blocksuite                         | texto, número (con monedas), selección simple y múltiple, fecha (sin hora ni rango), casilla, progreso, enlace, fecha de creación. Imagen existe pero está oculta | [database/src/properties/index.ts](../../blocksuite/affine/blocks/database/src/properties/index.ts)                                                               |
+| Columnas que agrega el frontend                | **persona, archivo y creado por**                                                                                                                                 | [database-block/properties](../../packages/frontend/core/src/blocksuite/database-block/properties/index.ts)                                                       |
+| Abrir una fila                                 | Peek centrado; para escribir adentro hay que crear una página enlazada                                                                                            | [database-block.ts](../../blocksuite/affine/blocks/database/src/database-block.ts)                                                                                |
+| Bloque que junta las tareas de todo el espacio | Existe, pero está apagado por la bandera `enable_block_query` (issue #98)                                                                                         | [blocks/data-view](../../blocksuite/affine/blocks/data-view/src/data-source.ts)                                                                                   |
+| Propiedades de página y colecciones con reglas | Funcionan                                                                                                                                                         | [workspace-property](../../packages/frontend/core/src/modules/workspace-property) y [collection-rules](../../packages/frontend/core/src/modules/collection-rules) |
+| Importar y exportar bases                      | Importa desde Notion (HTML) con seis tipos de columna; exporta a Markdown y HTML; sin CSV                                                                         | [adapters](../../blocksuite/affine/blocks/database/src/adapters)                                                                                                  |
+| Canvas, mapas mentales y pizarra               | Funcionan; Notion no lo tiene                                                                                                                                     | modo edgeless                                                                                                                                                     |
 
-## Lo que falta frente a Notion
+La base de datos guarda todo dentro de su bloque: `columns`, `views` y `cells` (fila → columna → valor). Cada fila es un bloque hijo. Ese bloque es el único que conoce sus datos, y de ahí salen las brechas grandes del tramo 4.3.
 
-Las relaciones son la brecha más importante: sin ellas no se puede armar un CRM ni un proyecto con sus tareas. Ordenado de más a menos importante para el usuario; el costo es una estimación para una persona trabajando sobre el código actual.
-
-| #   | Función                                                                             | Para qué sirve                                                                             | Costo estimado                                  | Tramo                |
-| --- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------- | -------------------- |
-| 1   | Relaciones entre bases                                                              | Vincular filas de dos bases (proyecto ↔ tareas, cliente ↔ contactos)                       | Alto, 3 a 4 semanas                             | 4b                   |
-| 2   | Rollups                                                                             | Traer y resumir datos de la base relacionada (cantidad de tareas abiertas, suma de montos) | Medio, 1 a 2 semanas, después de las relaciones | 4b                   |
-| 3   | Vistas enlazadas                                                                    | Mostrar una base existente en otra página, con sus propios filtros, orden y tipo de vista  | Medio, 2 semanas                                | 4b                   |
-| 4   | Fórmulas                                                                            | Columnas calculadas: días de atraso, totales, estados derivados                            | Alto, 3 semanas                                 | 4c                   |
-| 5   | Columnas nuevas: persona, archivo, última edición, autor, ID único, email, teléfono | Datos comunes que hoy se cargan como texto                                                 | Bajo, 2 a 4 días cada una                       | 4a                   |
-| 6   | Vista línea de tiempo (Gantt)                                                       | Planificar proyectos con fechas de inicio y fin                                            | Medio, 2 semanas                                | 4c                   |
-| 7   | Vista galería                                                                       | Tarjetas con imagen de portada                                                             | Bajo, 1 semana                                  | 4c                   |
-| 8   | Plantillas de fila y botones                                                        | Crear una fila con valores ya cargados con un clic                                         | Medio, 1 a 2 semanas                            | 4c                   |
-| 9   | Formularios que cargan filas                                                        | Recibir datos sin dar acceso al espacio                                                    | Medio, 2 semanas                                | después de la fase 4 |
-| 10  | Automatizaciones de base (al cambiar el estado, asignar o avisar)                   | Ahorrar pasos repetidos en equipos                                                         | Alto                                            | después de la fase 4 |
-| 11  | Permisos por página e invitados a una sola página                                   | Colaborar con gente de afuera                                                              | Alto, toca el servidor                          | después de la fase 4 |
-
-Las estimaciones no están medidas: sirven para ordenar, no para comprometer fechas.
-
-## Diseño técnico
+## Diseño técnico (tramo 4.3)
 
 La clave es una referencia estable a una base de datos: `{docId, blockId}`. Con esa referencia se pueden hacer las relaciones, los rollups y las vistas enlazadas, por eso van juntas en el tramo 4b.
 
@@ -81,33 +68,24 @@ La clave es una referencia estable a una base de datos: `{docId, blockId}`. Con 
 
 ### Columnas y vistas nuevas
 
-- Persona, autor y última edición leen los miembros del espacio y el historial de la fila.
+- Persona y creado por ya existen (los agrega el frontend). Última edición y última edición por van en el tramo 4.1 (#91) y leen el historial de la fila.
 - Email, teléfono, ID único y archivo son variantes de las columnas existentes.
 - Línea de tiempo y galería son vistas nuevas en `data-view/src/view-presets`, al lado de tabla, kanban y calendario.
 
 ## Encaje en el plan por fases
 
-Todo entra en la fase 4, que ya estaba reservada para funciones estilo Notion. El plan está acordado pero no escrito en el repo: la fase 1 tiene sus issues (#6, #8 a #14) y el PR #15 abierto, y de la 2 en adelante todavía no hay issues.
+Las fases 0 a 3 están cerradas: base y staging, emancipación, rebranding y paridad (con el corte a producción del 2026-12-16), y la app de escritorio sin firmar (#78). La fase 4 es la actual.
 
 ```mermaid
 flowchart LR
-  F0["Fase 0<br/>Base y staging<br/>(hecha)"] --> F1["Fase 1<br/>Emancipación<br/>(en curso)"]
-  F1 --> F2["Fase 2<br/>Rebranding"] --> F3["Fase 3<br/>Escritorio"] --> F4["Fase 4<br/>Estilo Notion"] --> F5["Fase 5<br/>IA"]
+  F3["Fases 0–3<br/>(cerradas)"] --> F4["Fase 4<br/>Estilo Notion<br/>(en curso)"] --> F5["Fase 5<br/>IA"]
   subgraph F4T["Fase 4 en tres tramos"]
-    A["4a · Columnas nuevas<br/>(puede ir en paralelo a 2 y 3)"] --> B["4b · Motor relacional<br/>relaciones, rollups, vistas enlazadas"] --> C["4c · Fórmulas y vistas<br/>fórmulas, línea de tiempo, galería, plantillas"]
+    A["4.1 · Básico y barato<br/>14 piezas, #85–#98"] --> B["4.2 · Núcleo<br/>fila como página, vistas, CSV"] --> C["4.3 · Motor relacional<br/>relaciones, rollups, fórmulas"]
   end
   F4 -.-> F4T
 ```
 
-La fase 0 y staging están hechas, la 1 está en curso. El tramo 4a no depende de nada y se puede hacer en paralelo con las fases 2 y 3. El 4b es el núcleo y va primero dentro de la fase 4. El 4c usa las relaciones del 4b, porque los rollups y las fórmulas leen datos de otras bases.
-
-| Tramo | Qué incluye                                                                | Depende de                                                         | Estimación    |
-| ----- | -------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------- |
-| 4a    | Columnas nuevas (fila 5 de la tabla de brechas)                            | Nada                                                               | 2 a 3 semanas |
-| 4b    | Relaciones, rollups, vistas enlazadas (filas 1 a 3)                        | Nada; conviene después de la fase 2 para no tocar textos dos veces | 6 a 8 semanas |
-| 4c    | Fórmulas, línea de tiempo, galería, plantillas de fila (filas 4, 6, 7 y 8) | 4b                                                                 | 6 a 8 semanas |
-
-Que la fase 5 (IA) vaya después tiene una ventaja: la IA puede aprovechar las relaciones para responder sobre los datos de las bases. Formularios, automatizaciones y permisos por página quedan para después de la fase 4.
+El diseño técnico de abajo corresponde al tramo 4.3.
 
 ## Riesgos y decisiones abiertas
 
@@ -119,16 +97,15 @@ Que la fase 5 (IA) vaya después tiene una ventaja: la IA puede aprovechar las r
 | Exportar e importar                        | Markdown, HTML y PDF no saben qué hacer con relaciones ni fórmulas                                                    | Exportar el valor que se ve (títulos, resultado de la fórmula)                                                                           |
 | IA y búsqueda                              | El indexador y la IA no conocen los tipos nuevos                                                                      | Indexar el texto que se ve; dejar el resto para la fase 5                                                                                |
 
-Decisiones que tiene que tomar el producto:
+Decisiones que tiene que tomar el producto antes del tramo 4.3:
 
-- ¿Adelantar el tramo 4a junto con las fases 2 y 3, o esperar a la fase 4 completa?
-- ¿Relaciones de ida y vuelta siempre, o que el usuario elija? Notion deja elegir.
+- ¿Relaciones de ida y vuelta siempre, o que el usuario elija? Notion deja elegir, con límite y bidireccional opcional.
 - ¿Las fórmulas siguen la sintaxis de Notion, para que importar sea más fácil, o una propia y más simple?
-- ¿Hace falta importar bases de Notion con sus relaciones? Si es así, va como tarea aparte en 4b.
+- ¿Hace falta importar bases de Notion con sus relaciones?
 
 ## Próximos pasos
 
-- [ ] Cerrar la fase 1: CI en verde y merge del PR #15 a `staging`
-- [ ] Crear la etiqueta `fase-4-notion` en el repo y un issue por fila de la tabla de brechas (1 a 8)
-- [ ] Responder las decisiones abiertas antes de empezar 4b
+- [ ] Tramo 4.1: issues #85 a #98, en la rama `fase-4-1`
+- [ ] Crear los issues del tramo 4.2
+- [ ] Responder las decisiones abiertas antes del tramo 4.3
 - [ ] Prototipo corto del bloque de vista enlazada, para medir cuánto tarda en cargar una base de otro documento

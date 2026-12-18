@@ -138,25 +138,25 @@ Es la sección central de la fase 4.
 
 ## Resumen: el tramo 4.1
 
-Son 15 piezas, todas de complejidad baja, que se pueden hacer en este orden y probar de a una en staging:
+Son 15 piezas, todas de complejidad baja. Las 14 de código tienen su issue (#85 a #98, etiqueta `fase-4-notion`) y se pueden probar de a una en staging:
 
-| #   | Pieza                                            | Sección       |
-| --- | ------------------------------------------------ | ------------- |
-| 1   | Textos de ayuda de la página en español          | Interfaz      |
-| 2   | Lista desplegable desde el menú `/` y con atajo  | Editor        |
-| 3   | Columna Estado                                   | Bases         |
-| 4   | Columnas email y teléfono                        | Bases         |
-| 5   | Monedas, empezando por el peso argentino         | Bases         |
-| 6   | Ajustar texto en las celdas                      | Bases         |
-| 7   | Columnas última edición y última edición por     | Bases         |
-| 8   | Columna ID único                                 | Bases         |
-| 9   | Filtros de fecha relativos en las bases          | Bases         |
-| 10  | Portada de página                                | Editor        |
-| 11  | Video y audio desde el menú `/`                  | Editor        |
-| 12  | Índice como bloque                               | Editor        |
-| 13  | Atajo de Markdown para el destacado              | Editor        |
-| 14  | Evaluar el bloque "todas las tareas del espacio" | Bases         |
-| 15  | Corregir el plan anterior con este inventario    | Documentación |
+| #   | Pieza                                                                                                    | Sección       |
+| --- | -------------------------------------------------------------------------------------------------------- | ------------- |
+| 1   | Textos de ayuda de la página en español                                                                  | Interfaz      |
+| 2   | Lista desplegable desde el menú `/` y con atajo                                                          | Editor        |
+| 3   | Columna Estado                                                                                           | Bases         |
+| 4   | Columnas email y teléfono                                                                                | Bases         |
+| 5   | Monedas, empezando por el peso argentino                                                                 | Bases         |
+| 6   | Ajustar texto en las celdas                                                                              | Bases         |
+| 7   | Columnas última edición y última edición por                                                             | Bases         |
+| 8   | Columna ID único                                                                                         | Bases         |
+| 9   | Filtros de fecha relativos en las bases                                                                  | Bases         |
+| 10  | Portada de página                                                                                        | Editor        |
+| 11  | Video y audio desde el menú `/`                                                                          | Editor        |
+| 12  | Índice como bloque                                                                                       | Editor        |
+| 13  | Atajo de Markdown para el destacado                                                                      | Editor        |
+| 14  | Evaluar el bloque "todas las tareas del espacio"                                                         | Bases         |
+| 15  | Corregir el plan anterior con este inventario (hecho: [plan-fase-4-notion.md](../plan-fase-4-notion.md)) | Documentación |
 
 Después vienen:
 
