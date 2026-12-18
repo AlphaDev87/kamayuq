@@ -18,7 +18,8 @@ export const ListMarkdownExtension =
     // group 4: bullet
     // group 5: todo
     // group 6: todo checked
-    pattern: /^((\d+\.)|(-)|(\*)|(\[ ?\])|(\[x\]))\s$/,
+    // group 7: toggle (kamayuq: `>> `, since `> ` stays a quote)
+    pattern: /^((\d+\.)|(-)|(\*)|(\[ ?\])|(\[x\])|(>>))\s$/,
     action: ({ inlineEditor, pattern, inlineRange, prefixText }) => {
       if (inlineEditor.yTextString.slice(0, inlineRange.index).includes('\n')) {
         return;
@@ -35,6 +36,8 @@ export const ListMarkdownExtension =
         type = 'bulleted';
       } else if (match[5] || match[6]) {
         type = 'todo';
+      } else if (match[7]) {
+        type = 'toggle';
       } else {
         return;
       }

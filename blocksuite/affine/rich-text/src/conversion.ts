@@ -13,7 +13,7 @@ import {
   QuoteIcon,
   TextIcon,
 } from '@blocksuite/affine-components/icons';
-import { TeXIcon } from '@blocksuite/icons/lit';
+import { TeXIcon, ToggleRightIcon } from '@blocksuite/icons/lit';
 import type { TemplateResult } from 'lit';
 
 /**
@@ -111,6 +111,16 @@ export const textConversionConfigs: TextConversionConfig[] = [
     searchAlias: ['checkbox'],
     hotkey: null,
     icon: CheckBoxIcon,
+  },
+  // kamayuq: toggle lists were supported by the model but could not be created
+  {
+    flavour: 'affine:list',
+    type: 'toggle',
+    name: 'Toggle List',
+    description: 'Hide and show content inside.',
+    searchAlias: ['toggle', 'collapse', 'details'],
+    hotkey: null,
+    icon: ToggleRightIcon({ width: '20px', height: '20px' }),
   },
   {
     flavour: 'affine:code',
