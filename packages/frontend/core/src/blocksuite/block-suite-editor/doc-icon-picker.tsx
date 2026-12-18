@@ -20,6 +20,10 @@ const TitleContainer = ({
       data-has-icon={hasIcon ? 'true' : 'false'}
       style={{
         paddingBottom: 8,
+        // kamayuq: "Add cover" sits next to the icon
+        display: 'flex',
+        alignItems: 'flex-end',
+        gap: 8,
       }}
     >
       {children}
@@ -30,9 +34,12 @@ const TitleContainer = ({
 export const DocIconPicker = ({
   docId,
   readonly,
+  extra,
 }: {
   docId: string;
   readonly?: boolean;
+  /** kamayuq: rendered next to the icon (the "Add cover" button) */
+  extra?: React.ReactNode;
 }) => {
   const t = useI18n();
   const explorerIconService = useService(ExplorerIconService);
@@ -56,7 +63,9 @@ export const DocIconPicker = ({
   }
 
   if (isPlaceholder && !shouldShowAddIconOption) {
-    return null;
+    return extra ? (
+      <TitleContainer hasIcon={false}>{extra}</TitleContainer>
+    ) : null;
   }
 
   return (
@@ -84,6 +93,7 @@ export const DocIconPicker = ({
           </div>
         }
       />
+      {extra}
     </TitleContainer>
   );
 };

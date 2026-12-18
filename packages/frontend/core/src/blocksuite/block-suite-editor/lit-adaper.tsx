@@ -23,6 +23,7 @@ import { JournalService } from '@affine/core/modules/journal';
 import { useInsidePeekView } from '@affine/core/modules/peek-view';
 import { WorkspaceService } from '@affine/core/modules/workspace';
 import { ServerFeature } from '@affine/graphql';
+import { useI18n } from '@affine/i18n';
 import track from '@affine/track';
 import type { DocTitle } from '@blocksuite/affine/fragments/doc-title';
 import type { DocMode } from '@blocksuite/affine/model';
@@ -48,6 +49,7 @@ import {
   WorkspacePropertiesTable,
 } from '../../components/properties';
 import { BiDirectionalLinkPanel } from './bi-directional-link-panel';
+import { DocCover } from './doc-cover';
 import { DocIconPicker } from './doc-icon-picker';
 import { BlocksuiteEditorJournalDocTitle } from './journal-doc-title';
 import { StarterBar } from './starter-bar';
@@ -178,6 +180,7 @@ export const BlocksuiteDocEditor = forwardRef<
   const docRef = useRef<PageEditor | null>(null);
   const journalService = useService(JournalService);
   const isJournal = !!useLiveData(journalService.journalDate$(page.id));
+  const t = useI18n();
 
   const editorSettingService = useService(EditorSettingService);
 
@@ -257,10 +260,31 @@ export const BlocksuiteDocEditor = forwardRef<
     <>
       <div className={styles.affineDocViewport}>
         {!BUILD_CONFIG.isMobileEdition ? (
-          <DocIconPicker docId={page.id} readonly={readonly || shared} />
+          <>
+            <DocCover
+              page={page}
+              readonly={readonly || shared}
+              variant="banner"
+            />
+            <DocIconPicker
+              docId={page.id}
+              readonly={readonly || shared}
+              extra={
+                <DocCover
+                  page={page}
+                  readonly={readonly || shared}
+                  variant="add-button"
+                />
+              }
+            />
+          </>
         ) : null}
         {!isJournal ? (
-          <LitDocTitle doc={page} ref={onTitleRef} />
+          <LitDocTitle
+            doc={page}
+            ref={onTitleRef}
+            placeholder={t['com.kamayuq.editor.placeholder.title']()}
+          />
         ) : (
           <BlocksuiteEditorJournalDocTitle page={page} />
         )}

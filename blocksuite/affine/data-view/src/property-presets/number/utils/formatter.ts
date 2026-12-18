@@ -9,6 +9,14 @@ export const NumberFormatSchema = zod.enum([
   'currencyUSD',
   'currencyEUR',
   'currencyGBP',
+  // kamayuq: Latin American currencies
+  'currencyARS',
+  'currencyBRL',
+  'currencyCLP',
+  'currencyUYU',
+  'currencyMXN',
+  'currencyCOP',
+  'currencyPEN',
 ]);
 export type NumberFormat = zod.infer<typeof NumberFormatSchema>;
 
@@ -31,6 +39,13 @@ const numberFormatDefaultConfig: Record<
   currencyUSD: currency('USD'),
   currencyEUR: currency('EUR'),
   currencyGBP: currency('GBP'),
+  currencyARS: currency('ARS'),
+  currencyBRL: currency('BRL'),
+  currencyCLP: currency('CLP'),
+  currencyUYU: currency('UYU'),
+  currencyMXN: currency('MXN'),
+  currencyCOP: currency('COP'),
+  currencyPEN: currency('PEN'),
 };
 
 export function formatNumber(

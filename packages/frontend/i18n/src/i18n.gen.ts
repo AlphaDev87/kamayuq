@@ -7615,6 +7615,60 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.realtime.connection-error.timeout"](): string;
     /**
+      * `Title`
+      */
+    ["com.kamayuq.editor.placeholder.title"](): string;
+    /**
+      * `Type '/' for commands`
+      */
+    ["com.kamayuq.editor.placeholder.text"](): string;
+    /**
+      * `Type '/' for commands, 'space' for AI`
+      */
+    ["com.kamayuq.editor.placeholder.text-ai"](): string;
+    /**
+      * `Heading {{level}}`
+      */
+    ["com.kamayuq.editor.placeholder.heading"](options: {
+        readonly level: string;
+    }): string;
+    /**
+      * `Status`
+      */
+    ["com.kamayuq.database.status.column"](): string;
+    /**
+      * `Not started`
+      */
+    ["com.kamayuq.database.status.not-started"](): string;
+    /**
+      * `In progress`
+      */
+    ["com.kamayuq.database.status.in-progress"](): string;
+    /**
+      * `Done`
+      */
+    ["com.kamayuq.database.status.done"](): string;
+    /**
+      * `Add cover`
+      */
+    ["com.kamayuq.doc-cover.add"](): string;
+    /**
+      * `Change cover`
+      */
+    ["com.kamayuq.doc-cover.change"](): string;
+    /**
+      * `Remove`
+      */
+    ["com.kamayuq.doc-cover.remove"](): string;
+    /**
+      * `Upload image`
+      */
+    ["com.kamayuq.doc-cover.upload"](): string;
+    /**
+      * `Gradient`
+      */
+    ["com.kamayuq.doc-cover.gradient"](): string;
+    /**
       * `An internal error occurred.`
       */
     ["error.INTERNAL_SERVER_ERROR"](): string;

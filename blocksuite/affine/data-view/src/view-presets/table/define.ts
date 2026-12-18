@@ -11,6 +11,8 @@ export type TableViewColumn = {
   width: number;
   statCalcType?: string;
   hide?: boolean;
+  // kamayuq: show the whole text instead of one line
+  wrap?: boolean;
 };
 type DataType = {
   columns: TableViewColumn[];

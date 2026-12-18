@@ -55,6 +55,12 @@ export const DatabaseRendererTypes = {
     Renderer: SelectCell,
     name: 'com.affine.page-properties.property.select',
   },
+  // kamayuq: the status column is a select with preset options
+  status: {
+    Icon: SingleSelectIcon,
+    Renderer: SelectCell,
+    name: 'com.kamayuq.database.status.column',
+  },
   'multi-select': {
     Icon: MultiSelectIcon,
     Renderer: MultiSelectCell,

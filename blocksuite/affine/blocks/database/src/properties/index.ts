@@ -1,9 +1,15 @@
 import { propertyPresets } from '@blocksuite/data-view/property-presets';
 
+import {
+  emailColumnConfig,
+  phoneColumnConfig,
+} from './contact/cell-renderer.js';
 import { createdTimeColumnConfig } from './created-time/cell-renderer.js';
+import { lastEditedTimeColumnConfig } from './last-edited-time/cell-renderer.js';
 import { linkColumnConfig } from './link/cell-renderer.js';
 import { richTextColumnConfig } from './rich-text/cell-renderer.js';
 import { titleColumnConfig } from './title/cell-renderer.js';
+import { uniqueIdColumnConfig } from './unique-id/cell-renderer.js';
 
 export * from './converts.js';
 const {
@@ -13,6 +19,7 @@ const {
   numberPropertyConfig,
   progressPropertyConfig,
   selectPropertyConfig,
+  statusPropertyConfig,
 } = propertyPresets;
 export const databaseBlockProperties = {
   checkboxColumnConfig: checkboxPropertyConfig,
@@ -21,9 +28,14 @@ export const databaseBlockProperties = {
   numberColumnConfig: numberPropertyConfig,
   progressColumnConfig: progressPropertyConfig,
   selectColumnConfig: selectPropertyConfig,
+  statusColumnConfig: statusPropertyConfig,
   imageColumnConfig: propertyPresets.imagePropertyConfig,
   linkColumnConfig,
+  emailColumnConfig,
+  phoneColumnConfig,
   richTextColumnConfig,
   titleColumnConfig,
   createdTimeColumnConfig,
+  lastEditedTimeColumnConfig,
+  uniqueIdColumnConfig,
 };

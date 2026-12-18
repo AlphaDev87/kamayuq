@@ -15,7 +15,7 @@ export const calloutSlashMenuConfig: SlashMenuConfig = {
         figure: calloutTooltip,
         caption: 'Callout',
       },
-      searchAlias: ['callout'],
+      searchAlias: ['callout', 'destacado'],
       group: '0_Basic@9',
       when: ({ model }) => {
         return !isInsideBlockByFlavour(

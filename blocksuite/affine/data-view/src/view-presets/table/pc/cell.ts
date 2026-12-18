@@ -135,6 +135,7 @@ export class TableViewCellContainer extends SignalWatcher(
     const { view } = renderer;
     this.view.lockRows(this.isEditing$.value);
     this.dataset['editing'] = `${this.isEditing$.value}`;
+    this.dataset['wrap'] = `${this.column.wrap$.value}`;
     const props: CellRenderProps = {
       cell: this.cell$.value,
       isEditing$: this.isEditing$,

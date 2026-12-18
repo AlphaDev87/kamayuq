@@ -24,6 +24,7 @@ import { AffineThemeViewExtension } from '@affine/core/blocksuite/view-extension
 import { TurboRendererViewExtension } from '@affine/core/blocksuite/view-extensions/turbo-renderer';
 import { PeekViewService } from '@affine/core/modules/peek-view';
 import { DebugLogger } from '@affine/debug';
+import { I18n } from '@affine/i18n';
 import { tracker } from '@affine/track';
 import { DatabaseViewExtension } from '@blocksuite/affine/blocks/database/view';
 import { ParagraphViewExtension } from '@blocksuite/affine/blocks/paragraph/view';
@@ -245,39 +246,32 @@ class ViewProvider {
   };
 
   private readonly _configureParagraph = (enableAI?: boolean) => {
-    if (BUILD_CONFIG.isMobileEdition) {
-      this._manager.configure(ParagraphViewExtension, {
-        getPlaceholder: model => {
-          const placeholders = {
-            text: '',
-            h1: 'Heading 1',
-            h2: 'Heading 2',
-            h3: 'Heading 3',
-            h4: 'Heading 4',
-            h5: 'Heading 5',
-            h6: 'Heading 6',
-            quote: '',
-          };
-          return placeholders[model.props.type] ?? '';
-        },
-      });
-    } else if (enableAI) {
-      this._manager.configure(ParagraphViewExtension, {
-        getPlaceholder: model => {
-          const placeholders = {
-            text: "Type '/' for commands, 'space' for AI",
-            h1: 'Heading 1',
-            h2: 'Heading 2',
-            h3: 'Heading 3',
-            h4: 'Heading 4',
-            h5: 'Heading 5',
-            h6: 'Heading 6',
-            quote: '',
-          };
-          return placeholders[model.props.type] ?? '';
-        },
-      });
-    }
+    // kamayuq: placeholders go through i18n; they are read on every render,
+    // so a language change shows up on the next one
+    const text = BUILD_CONFIG.isMobileEdition
+      ? () => ''
+      : enableAI
+        ? () => I18n['com.kamayuq.editor.placeholder.text-ai']()
+        : () => I18n['com.kamayuq.editor.placeholder.text']();
+    this._manager.configure(ParagraphViewExtension, {
+      getPlaceholder: model => {
+        switch (model.props.type) {
+          case 'text':
+            return text();
+          case 'h1':
+          case 'h2':
+          case 'h3':
+          case 'h4':
+          case 'h5':
+          case 'h6':
+            return I18n['com.kamayuq.editor.placeholder.heading']({
+              level: model.props.type.slice(1),
+            });
+          default:
+            return '';
+        }
+      },
+    });
     return this.config;
   };
 

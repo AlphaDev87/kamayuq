@@ -378,13 +378,15 @@ html[data-theme] body [data-full-width-layout='true'] [class] {
    contenido centrado y texto cortado en --kmq-db-row-lines líneas con "…". Al editar se ve completa.
    Alto normal de AFFiNE: 34px (6px + 22px por línea + 6px). Para no cortar una línea por la mitad:
    alto >= 12px + 22px × líneas.
-   Celdas: dv-table-view-cell-container (tabla normal) y affine-database-virtual-cell-container (virtual). */
+   Celdas: dv-table-view-cell-container (tabla normal) y affine-database-virtual-cell-container (virtual).
+   Las columnas con "Wrap Text" (data-wrap='true') muestran el texto completo. */
 :root:root {
   --kmq-db-row-height: 51px; /* 1,5 × 34px */
   --kmq-db-row-lines: 1; /* ENTERO: con decimales el navegador ignora el recorte */
 }
 :is(dv-table-view-cell-container, affine-database-virtual-cell-container):not(
-  [data-editing='true']
+  [data-editing='true'],
+  [data-wrap='true']
 ) {
   min-height: var(--kmq-db-row-height);
   max-height: var(--kmq-db-row-height);
@@ -394,7 +396,8 @@ html[data-theme] body [data-full-width-layout='true'] [class] {
 /* El texto vive en un "v-line > div" con style="display: inline-block" en línea
    (std/src/inline/components/v-line.ts): solo se pisa con !important. */
 :is(dv-table-view-cell-container, affine-database-virtual-cell-container):not(
-    [data-editing='true']
+    [data-editing='true'],
+    [data-wrap='true']
   )
   v-line
   > div {

@@ -5,7 +5,10 @@ import type {
   ParagraphBlockModel,
 } from '@blocksuite/affine-model';
 import { getSelectedModelsCommand } from '@blocksuite/affine-shared/commands';
-import { FeatureFlagService } from '@blocksuite/affine-shared/services';
+import {
+  FeatureFlagService,
+  WriterInfoProvider,
+} from '@blocksuite/affine-shared/services';
 import {
   insertPositionToIndex,
   type InsertToPosition,
@@ -80,6 +83,44 @@ export class DatabaseBlockDataSource extends DataSourceBase {
           | ParagraphBlockModel
           | undefined;
         return model ? model.props['meta:createdBy'] : null;
+      },
+    },
+    // kamayuq: last edit of the row (falls back to its creation)
+    'last-edited-time': {
+      valueSet: () => {},
+      valueGet: (rowId: string) => {
+        const model = this.getModelById(rowId) as
+          | ParagraphBlockModel
+          | undefined;
+        if (!model) return null;
+        // read the signals so the cell refreshes when the row is edited
+        return (
+          model.props['meta:updatedAt$'].value ??
+          model.props['meta:createdAt$'].value
+        );
+      },
+    },
+    'last-edited-by': {
+      valueSet: () => {},
+      valueGet: (rowId: string) => {
+        const model = this.getModelById(rowId) as
+          | ParagraphBlockModel
+          | undefined;
+        if (!model) return null;
+        return (
+          model.props['meta:updatedBy$'].value ??
+          model.props['meta:createdBy$'].value
+        );
+      },
+    },
+    // kamayuq: stable number per row, assigned in order and never reused
+    'unique-id': {
+      valueSet: () => {},
+      valueGet: (rowId: string, propertyId: string) => {
+        const value = getCell(this._model, rowId, propertyId)?.value;
+        if (typeof value === 'number') return value;
+        this._scheduleUniqueIds(propertyId);
+        return null;
       },
     },
     type: {
@@ -260,8 +301,60 @@ export class DatabaseBlockDataSource extends DataSourceBase {
             columnId: propertyId,
             value: newValue,
           });
+          this._touchRow(rowId);
         }
       },
+    });
+  }
+
+  private readonly _pendingUniqueIds = new Set<string>();
+
+  private _scheduleUniqueIds(propertyId: string) {
+    if (this._model.store.readonly || this._pendingUniqueIds.has(propertyId)) {
+      return;
+    }
+    this._pendingUniqueIds.add(propertyId);
+    queueMicrotask(() => {
+      this._pendingUniqueIds.delete(propertyId);
+      this._assignUniqueIds(propertyId);
+    });
+  }
+
+  private _assignUniqueIds(propertyId: string) {
+    if (this.propertyTypeGet(propertyId) !== 'unique-id') return;
+    const rows = this._model.children.map(v => v.id);
+    let next = 1;
+    const data = this.propertyDataGet(propertyId) as { next?: number };
+    if (typeof data.next === 'number') next = data.next;
+    for (const rowId of rows) {
+      const value = getCell(this._model, rowId, propertyId)?.value;
+      if (typeof value === 'number' && value >= next) next = value + 1;
+    }
+    const cells: Record<string, number> = {};
+    for (const rowId of rows) {
+      const value = getCell(this._model, rowId, propertyId)?.value;
+      if (typeof value !== 'number') cells[rowId] = next++;
+    }
+    if (Object.keys(cells).length === 0) return;
+    this._model.store.withoutTransact(() => {
+      updateCells(this._model, propertyId, cells);
+      this.updateProperty(propertyId, () => ({ data: { ...data, next } }));
+    });
+  }
+
+  // kamayuq: cells live in the database block, so editing one does not
+  // update the row's meta; stamp it so "last edited" columns follow it
+  private _touchRow(rowId: string) {
+    const model = this.getModelById(rowId) as ParagraphBlockModel | undefined;
+    // rows are paragraphs; their meta props start undefined, so not in keys
+    if (!model || model.flavour !== 'affine:paragraph') return;
+    // without an account (local workspace) there is no writer: keep the time
+    const writer = this._model.store
+      .getOptional(WriterInfoProvider)
+      ?.getWriterInfo();
+    this._model.store.withoutTransact(() => {
+      model.props['meta:updatedAt'] = Date.now();
+      if (writer) model.props['meta:updatedBy'] = writer.id;
     });
   }
 
