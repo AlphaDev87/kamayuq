@@ -9,6 +9,7 @@ import { lastEditedTimeColumnConfig } from './last-edited-time/cell-renderer.js'
 import { linkColumnConfig } from './link/cell-renderer.js';
 import { richTextColumnConfig } from './rich-text/cell-renderer.js';
 import { titleColumnConfig } from './title/cell-renderer.js';
+import { uniqueIdColumnConfig } from './unique-id/cell-renderer.js';
 
 export * from './converts.js';
 const {
@@ -36,4 +37,5 @@ export const databaseBlockProperties = {
   titleColumnConfig,
   createdTimeColumnConfig,
   lastEditedTimeColumnConfig,
+  uniqueIdColumnConfig,
 };

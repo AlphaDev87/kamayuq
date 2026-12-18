@@ -11,6 +11,7 @@ import { LinkCell } from './properties/link/cell-renderer';
 import { RichTextCell } from './properties/rich-text/cell-renderer';
 import { IconCell } from './properties/title/icon';
 import { HeaderAreaTextCell } from './properties/title/text';
+import { UniqueIdCell } from './properties/unique-id/cell-renderer';
 
 export function effects() {
   customElements.define('affine-database-title', DatabaseTitle);
@@ -25,6 +26,7 @@ export function effects() {
     'affine-database-last-edited-time-cell',
     LastEditedTimeCell
   );
+  customElements.define('affine-database-unique-id-cell', UniqueIdCell);
   customElements.define('center-peek', CenterPeek);
   customElements.define('database-datasource-note-renderer', NoteRenderer);
   customElements.define('database-datasource-block-renderer', BlockRenderer);

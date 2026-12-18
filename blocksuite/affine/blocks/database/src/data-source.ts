@@ -106,6 +106,16 @@ export class DatabaseBlockDataSource extends DataSourceBase {
         return model.props['meta:updatedBy'] ?? model.props['meta:createdBy'];
       },
     },
+    // kamayuq: stable number per row, assigned in order and never reused
+    'unique-id': {
+      valueSet: () => {},
+      valueGet: (rowId: string, propertyId: string) => {
+        const value = getCell(this._model, rowId, propertyId)?.value;
+        if (typeof value === 'number') return value;
+        this._scheduleUniqueIds(propertyId);
+        return null;
+      },
+    },
     type: {
       valueSet: () => {},
       valueGet: (rowId: string) => {
@@ -287,6 +297,41 @@ export class DatabaseBlockDataSource extends DataSourceBase {
           this._touchRow(rowId);
         }
       },
+    });
+  }
+
+  private readonly _pendingUniqueIds = new Set<string>();
+
+  private _scheduleUniqueIds(propertyId: string) {
+    if (this._model.store.readonly || this._pendingUniqueIds.has(propertyId)) {
+      return;
+    }
+    this._pendingUniqueIds.add(propertyId);
+    queueMicrotask(() => {
+      this._pendingUniqueIds.delete(propertyId);
+      this._assignUniqueIds(propertyId);
+    });
+  }
+
+  private _assignUniqueIds(propertyId: string) {
+    if (this.propertyTypeGet(propertyId) !== 'unique-id') return;
+    const rows = this._model.children.map(v => v.id);
+    let next = 1;
+    const data = this.propertyDataGet(propertyId) as { next?: number };
+    if (typeof data.next === 'number') next = data.next;
+    for (const rowId of rows) {
+      const value = getCell(this._model, rowId, propertyId)?.value;
+      if (typeof value === 'number' && value >= next) next = value + 1;
+    }
+    const cells: Record<string, number> = {};
+    for (const rowId of rows) {
+      const value = getCell(this._model, rowId, propertyId)?.value;
+      if (typeof value !== 'number') cells[rowId] = next++;
+    }
+    if (Object.keys(cells).length === 0) return;
+    this._model.store.withoutTransact(() => {
+      updateCells(this._model, propertyId, cells);
+      this.updateProperty(propertyId, () => ({ data: { ...data, next } }));
     });
   }
 
