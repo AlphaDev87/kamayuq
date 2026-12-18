@@ -7615,6 +7615,24 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.realtime.connection-error.timeout"](): string;
     /**
+      * `Title`
+      */
+    ["com.kamayuq.editor.placeholder.title"](): string;
+    /**
+      * `Type '/' for commands`
+      */
+    ["com.kamayuq.editor.placeholder.text"](): string;
+    /**
+      * `Type '/' for commands, 'space' for AI`
+      */
+    ["com.kamayuq.editor.placeholder.text-ai"](): string;
+    /**
+      * `Heading {{level}}`
+      */
+    ["com.kamayuq.editor.placeholder.heading"](options: {
+        readonly level: string;
+    }): string;
+    /**
       * `An internal error occurred.`
       */
     ["error.INTERNAL_SERVER_ERROR"](): string;

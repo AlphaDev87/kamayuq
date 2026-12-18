@@ -62,7 +62,7 @@ export class DocTitle extends WithDisposable(ShadowlessElement) {
     }
 
     .doc-title-container-empty::before {
-      content: 'Title';
+      content: attr(data-placeholder);
       color: var(--affine-placeholder-color);
       position: absolute;
       opacity: 0.5;
@@ -217,6 +217,7 @@ export class DocTitle extends WithDisposable(ShadowlessElement) {
           isEmpty ? 'doc-title-container-empty' : ''
         }"
         data-block-is-title="true"
+        data-placeholder=${this.placeholder}
       >
         <rich-text
           .yText=${this._rootModel?.props.title.yText}
@@ -244,4 +245,8 @@ export class DocTitle extends WithDisposable(ShadowlessElement) {
 
   @property({ attribute: false })
   accessor wrapText = true;
+
+  // kamayuq: the app passes a translated placeholder
+  @property({ attribute: false })
+  accessor placeholder = 'Title';
 }

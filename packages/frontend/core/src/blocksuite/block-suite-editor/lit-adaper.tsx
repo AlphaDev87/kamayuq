@@ -23,6 +23,7 @@ import { JournalService } from '@affine/core/modules/journal';
 import { useInsidePeekView } from '@affine/core/modules/peek-view';
 import { WorkspaceService } from '@affine/core/modules/workspace';
 import { ServerFeature } from '@affine/graphql';
+import { useI18n } from '@affine/i18n';
 import track from '@affine/track';
 import type { DocTitle } from '@blocksuite/affine/fragments/doc-title';
 import type { DocMode } from '@blocksuite/affine/model';
@@ -178,6 +179,7 @@ export const BlocksuiteDocEditor = forwardRef<
   const docRef = useRef<PageEditor | null>(null);
   const journalService = useService(JournalService);
   const isJournal = !!useLiveData(journalService.journalDate$(page.id));
+  const t = useI18n();
 
   const editorSettingService = useService(EditorSettingService);
 
@@ -260,7 +262,11 @@ export const BlocksuiteDocEditor = forwardRef<
           <DocIconPicker docId={page.id} readonly={readonly || shared} />
         ) : null}
         {!isJournal ? (
-          <LitDocTitle doc={page} ref={onTitleRef} />
+          <LitDocTitle
+            doc={page}
+            ref={onTitleRef}
+            placeholder={t['com.kamayuq.editor.placeholder.title']()}
+          />
         ) : (
           <BlocksuiteEditorJournalDocTitle page={page} />
         )}
