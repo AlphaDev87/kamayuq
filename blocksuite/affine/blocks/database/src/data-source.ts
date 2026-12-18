@@ -93,7 +93,11 @@ export class DatabaseBlockDataSource extends DataSourceBase {
           | ParagraphBlockModel
           | undefined;
         if (!model) return null;
-        return model.props['meta:updatedAt'] ?? model.props['meta:createdAt'];
+        // read the signals so the cell refreshes when the row is edited
+        return (
+          model.props['meta:updatedAt$'].value ??
+          model.props['meta:createdAt$'].value
+        );
       },
     },
     'last-edited-by': {
@@ -103,7 +107,10 @@ export class DatabaseBlockDataSource extends DataSourceBase {
           | ParagraphBlockModel
           | undefined;
         if (!model) return null;
-        return model.props['meta:updatedBy'] ?? model.props['meta:createdBy'];
+        return (
+          model.props['meta:updatedBy$'].value ??
+          model.props['meta:createdBy$'].value
+        );
       },
     },
     // kamayuq: stable number per row, assigned in order and never reused
@@ -339,14 +346,15 @@ export class DatabaseBlockDataSource extends DataSourceBase {
   // update the row's meta; stamp it so "last edited" columns follow it
   private _touchRow(rowId: string) {
     const model = this.getModelById(rowId) as ParagraphBlockModel | undefined;
-    if (!model || !model.keys.includes('meta:updatedAt')) return;
+    // rows are paragraphs; their meta props start undefined, so not in keys
+    if (!model || model.flavour !== 'affine:paragraph') return;
+    // without an account (local workspace) there is no writer: keep the time
     const writer = this._model.store
       .getOptional(WriterInfoProvider)
       ?.getWriterInfo();
-    if (!writer) return;
     this._model.store.withoutTransact(() => {
       model.props['meta:updatedAt'] = Date.now();
-      model.props['meta:updatedBy'] = writer.id;
+      if (writer) model.props['meta:updatedBy'] = writer.id;
     });
   }
 
