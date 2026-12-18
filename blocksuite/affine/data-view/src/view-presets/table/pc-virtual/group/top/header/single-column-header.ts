@@ -15,6 +15,7 @@ import {
   MoveRightIcon,
   SortIcon,
   ViewIcon,
+  WrapIcon,
 } from '@blocksuite/icons/lit';
 import { ShadowlessElement } from '@blocksuite/std';
 import { css } from 'lit';
@@ -247,6 +248,15 @@ export class DatabaseHeaderColumn extends SignalWatcher(
                 hide: () => !this.column.hideCanSet,
                 select: () => {
                   this.column.hideSet(true);
+                },
+              }),
+              // kamayuq: wrap the text of the column
+              menu.action({
+                name: 'Wrap Text',
+                prefix: WrapIcon(),
+                isSelected: this.column.wrap$.value,
+                select: () => {
+                  this.column.wrapSet(!this.column.wrap$.value);
                 },
               }),
             ],

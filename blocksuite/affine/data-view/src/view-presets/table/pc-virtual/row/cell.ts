@@ -168,6 +168,7 @@ export class DatabaseCellContainer extends SignalWatcher(
     const { view } = renderer;
     this.view.lockRows(this.isEditing$.value);
     this.dataset['editing'] = `${this.isEditing$.value}`;
+    this.dataset['wrap'] = `${this.column$.value?.wrap$.value ?? false}`;
     const props: CellRenderProps = {
       cell: this.cell$.value,
       isEditing$: this.isEditing$,

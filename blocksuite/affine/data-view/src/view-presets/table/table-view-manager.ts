@@ -403,6 +403,13 @@ export class TableProperty extends PropertyBase {
     return false;
   });
 
+  // kamayuq: wrap the text of this column's cells
+  wrap$ = computed(() => this.viewData$.value?.wrap ?? false);
+
+  wrapSet(wrap: boolean): void {
+    this.viewDataUpdate(() => ({ wrap }));
+  }
+
   statCalcOp$ = computed(() => {
     return this.viewData$.value?.statCalcType;
   });
