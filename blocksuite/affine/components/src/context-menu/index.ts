@@ -14,6 +14,7 @@ export * from './menu-all';
 export * from './menu-divider';
 export * from './menu-renderer';
 export * from './sub-menu';
+export * from './translate';
 
 export function effects() {
   customElements.define('affine-menu', MenuComponent);

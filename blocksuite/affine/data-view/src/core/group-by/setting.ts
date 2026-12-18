@@ -2,6 +2,7 @@ import {
   dropdownSubMenuMiddleware,
   menu,
   type MenuConfig,
+  menuT,
 } from '@blocksuite/affine-components/context-menu';
 import { SignalWatcher, WithDisposable } from '@blocksuite/global/lit';
 import { DeleteIcon, InvisibleIcon, ViewIcon } from '@blocksuite/icons/lit';
@@ -356,7 +357,7 @@ export const buildGroupSettingItems = (
                     <div
                       style="display:flex;align-items:center;gap:4px;font-size:14px;line-height:20px;color:var(--affine-text-secondary-color);margin-left:30px;"
                     >
-                      ${dateModeLabel(group.groupInfo$.value?.config.name)}
+                      ${menuT(dateModeLabel(group.groupInfo$.value?.config.name))}
                     </div>
                   `,
                   options: {
@@ -388,7 +389,7 @@ export const buildGroupSettingItems = (
                                     ? 'var(--affine-text-emphasis-color)'
                                     : 'var(--affine-text-secondary-color)'
                                 }"
-                                >${label}</span
+                                >${menuT(label)}</span
                               >`;
                             },
                             isSelected:
@@ -447,7 +448,7 @@ export const buildGroupSettingItems = (
                                           ? 'var(--affine-text-emphasis-color)'
                                           : 'var(--affine-text-secondary-color)'
                                       }"
-                                      >${label}</span
+                                      >${menuT(label)}</span
                                     >`;
                                   },
                                   isSelected:
@@ -495,7 +496,7 @@ export const buildGroupSettingItems = (
                                   ? 'var(--affine-text-emphasis-color)'
                                   : 'var(--affine-text-secondary-color)'
                               }"
-                              >Oldest first</span
+                              >${menuT('Oldest first')}</span
                             >`;
                           },
                           isSelected: group.sortAsc$.value,
@@ -514,7 +515,7 @@ export const buildGroupSettingItems = (
                                   ? 'var(--affine-text-emphasis-color)'
                                   : 'var(--affine-text-secondary-color)'
                               }"
-                              >Newest first</span
+                              >${menuT('Newest first')}</span
                             >`;
                           },
                           isSelected: !group.sortAsc$.value,

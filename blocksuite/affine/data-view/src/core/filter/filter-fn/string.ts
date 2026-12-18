@@ -1,3 +1,5 @@
+import { menuT } from '@blocksuite/affine-components/context-menu';
+
 import { t } from '../../logical/type-presets.js';
 import { createFilter } from './create.js';
 
@@ -18,7 +20,7 @@ export const stringFilter = [
     self: t.string.instance(),
     args: [t.string.instance()] as const,
     label: 'Does no contains',
-    shortString: v => (v ? `: Not ${v.value}` : undefined),
+    shortString: v => (v ? `: ${menuT('Not')} ${v.value}` : undefined),
     impl: (self = '', value) => {
       return !self.toLowerCase().includes(value.toLowerCase());
     },
@@ -28,7 +30,7 @@ export const stringFilter = [
     self: t.string.instance(),
     args: [t.string.instance()] as const,
     label: 'Starts with',
-    shortString: v => (v ? `: Starts with ${v.value}` : undefined),
+    shortString: v => (v ? `: ${menuT('Starts with')} ${v.value}` : undefined),
     impl: (self = '', value) => {
       return self.toLowerCase().startsWith(value.toLowerCase());
     },
@@ -39,7 +41,7 @@ export const stringFilter = [
     self: t.string.instance(),
     args: [t.string.instance()] as const,
     label: 'Ends with',
-    shortString: v => (v ? `: Ends with ${v.value}` : undefined),
+    shortString: v => (v ? `: ${menuT('Ends with')} ${v.value}` : undefined),
     impl: (self = '', value) => {
       return self.toLowerCase().endsWith(value.toLowerCase());
     },
@@ -61,7 +63,7 @@ export const stringFilter = [
     self: t.string.instance(),
     args: [t.string.instance()] as const,
     label: 'Is not',
-    shortString: v => (v ? `: Not ${v.value}` : undefined),
+    shortString: v => (v ? `: ${menuT('Not')} ${v.value}` : undefined),
     impl: (self = '', value) => {
       return self.toLowerCase() != value.toLowerCase();
     },

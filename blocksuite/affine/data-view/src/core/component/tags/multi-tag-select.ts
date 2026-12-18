@@ -1,6 +1,7 @@
 import {
   createPopup,
   menu,
+  menuT,
   popMenu,
   type PopupTarget,
   popupTargetFromElement,
@@ -378,7 +379,9 @@ export class MultiTagSelect extends SignalWatcher(
           'layer/insideBorder/border'
         )};margin: 4px 0;"
       ></div>
-      <div class="${selectOptionsTipsStyle}">Select tag or create one</div>
+      <div class="${selectOptionsTipsStyle}">
+        ${menuT('Select tag or create one')}
+      </div>
       <div data-testid="tag-option-list" class="${selectOptionsContainerStyle}">
         ${repeat(
           this.tagManager.filteredOptions$.value,

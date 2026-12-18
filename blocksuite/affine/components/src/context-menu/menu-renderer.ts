@@ -26,6 +26,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 
 import type { MenuFocusable } from './focusable.js';
 import { Menu, type MenuConfig, type MenuOptions } from './menu.js';
+import { menuT } from './translate.js';
 import type { MenuComponentInterface } from './types.js';
 
 export class MenuComponent
@@ -234,7 +235,7 @@ export class MenuComponent
         <div
           style="flex:1;font-weight:500;font-size: 14px;line-height: 22px;color: var(--affine-text-primary-color)"
         >
-          ${title.text}
+          ${menuT(title.text)}
         </div>
         ${title.postfix?.()}
         ${
