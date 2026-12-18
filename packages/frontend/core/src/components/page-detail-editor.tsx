@@ -54,19 +54,17 @@ export const PageDetailEditor = ({
   }, [editor, readonly]);
 
   return (
-    <>
-      <BlockSuiteEditor
-        className={clsx(styles.editor, {
-          'full-screen': !isSharedMode && fullWidthLayout,
-          'is-public': isSharedMode,
-        })}
-        mode={mode}
-        defaultOpenProperty={defaultOpenProperty}
-        page={editor.doc.blockSuiteDoc}
-        shared={isSharedMode}
-        readonly={readonly}
-        onEditorReady={onLoad}
-      />
-    </>
+    <BlockSuiteEditor
+      className={clsx(styles.editor, {
+        'full-screen': !isSharedMode && fullWidthLayout,
+        'is-public': isSharedMode,
+      })}
+      mode={mode}
+      defaultOpenProperty={defaultOpenProperty}
+      page={editor.doc.blockSuiteDoc}
+      shared={isSharedMode}
+      readonly={readonly}
+      onEditorReady={onLoad}
+    />
   );
 };

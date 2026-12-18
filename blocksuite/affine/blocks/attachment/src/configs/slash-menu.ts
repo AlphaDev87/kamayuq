@@ -1,13 +1,13 @@
 import { openSingleFileWith } from '@blocksuite/affine-shared/utils';
 import { type SlashMenuConfig } from '@blocksuite/affine-widget-slash-menu';
-import type { BlockStdScope } from '@blocksuite/std';
-import type { BlockModel } from '@blocksuite/store';
 import {
   ExportToPdfIcon,
   FileIcon,
   MicrophoneIcon,
   PlayIcon,
 } from '@blocksuite/icons/lit';
+import type { BlockStdScope } from '@blocksuite/std';
+import type { BlockModel } from '@blocksuite/store';
 
 import { addSiblingAttachmentBlocks } from '../utils';
 import { AttachmentTooltip, PDFTooltip } from './tooltips';
