@@ -6,9 +6,9 @@ Fecha: 2026-12-07 · Actualizado: 2026-12-17
 
 La fase 4 acerca Kamayuq a Notion, sobre todo en las bases de datos. El 2026-12-17 se hizo un [relevamiento completo de Notion](relevamiento-notion/README.md) y un [filtro](relevamiento-notion/filtro-fase-4.md) que cruza cada función con lo que Kamayuq ya tiene. De ahí salen tres tramos, ordenados de lo más barato a lo más caro:
 
-- **4.1, básico y de complejidad baja:** 14 piezas (issues #85 a #98, etiqueta `fase-4-notion`), en curso en la rama `fase-4-1`.
-- **4.2, el núcleo de complejidad media:** fecha con hora y rango, vistas lista y galería, cada fila como página, base como página completa, importar CSV, mejor importación de Notion, vista lateral y bloquear página.
-- **4.3, complejidad alta:** relaciones y rollups, vistas vinculadas, fórmulas y columnas en modo página.
+- **4.1, básico y de complejidad baja:** 14 piezas (issues #85 a #98, etiqueta `fase-4-notion`), hechas en la rama `fase-4-1` salvo dos que pasan a tramos siguientes: el índice como bloque (#96, a 4.2) y el bloque "todas las tareas" (#98, a 4.3). El detalle está en [filtro-fase-4.md](relevamiento-notion/filtro-fase-4.md#resultado-del-tramo-41).
+- **4.2, el núcleo de complejidad media:** índice como bloque, fecha con hora y rango, vistas lista y galería, cada fila como página, base como página completa, importar CSV, mejor importación de Notion, vista lateral y bloquear página.
+- **4.3, complejidad alta:** relaciones y rollups, vistas vinculadas (y con ellas una vista de todas las tareas del espacio), fórmulas y columnas en modo página.
 
 La versión anterior de este plan ponía las relaciones primero. Ahora quedan para el final de la fase, porque son lo más caro, y antes van las piezas baratas que se notan en el uso diario.
 
@@ -68,7 +68,7 @@ La clave es una referencia estable a una base de datos: `{docId, blockId}`. Con 
 
 ### Columnas y vistas nuevas
 
-- Persona y creado por ya existen (los agrega el frontend). Última edición y última edición por van en el tramo 4.1 (#91) y leen el historial de la fila.
+- Persona y creado por ya existen (los agrega el frontend). Última edición y última edición por llegaron en el tramo 4.1 (#91): leen la fecha y el autor de la última edición de la fila, que ahora también se actualizan al editar una celda.
 - Email, teléfono, ID único y archivo son variantes de las columnas existentes.
 - Línea de tiempo y galería son vistas nuevas en `data-view/src/view-presets`, al lado de tabla, kanban y calendario.
 
@@ -105,7 +105,7 @@ Decisiones que tiene que tomar el producto antes del tramo 4.3:
 
 ## Próximos pasos
 
-- [ ] Tramo 4.1: issues #85 a #98, en la rama `fase-4-1`
+- [x] Tramo 4.1: issues #85 a #98, en la rama `fase-4-1` (#96 pasa a 4.2 y #98 a 4.3)
 - [ ] Crear los issues del tramo 4.2
 - [ ] Responder las decisiones abiertas antes del tramo 4.3
 - [ ] Prototipo corto del bloque de vista enlazada, para medir cuánto tarda en cargar una base de otro documento

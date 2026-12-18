@@ -158,9 +158,30 @@ Son 15 piezas, todas de complejidad baja. Las 14 de código tienen su issue (#85
 | 14  | Evaluar el bloque "todas las tareas del espacio"                                                         | Bases         |
 | 15  | Corregir el plan anterior con este inventario (hecho: [plan-fase-4-notion.md](../plan-fase-4-notion.md)) | Documentación |
 
+## Resultado del tramo 4.1
+
+| #   | Issue | Resultado                                                                                                                                                                 |
+| --- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | #85   | Hecho. Título, párrafos y encabezados muestran la ayuda en el idioma de la app.                                                                                           |
+| 2   | #86   | Hecho. "Toggle List" en el menú `/` y atajo `>>` + espacio (`>` + espacio sigue siendo cita). Los desplegables importados de Notion quedan como desplegables.             |
+| 3   | #87   | Hecho. Columna "Status" con Sin empezar, En curso y Listo. El tablero, cuando crea su columna de agrupación, también usa estas opciones.                                  |
+| 4   | #88   | Hecho. Columnas "Email" y "Phone" con enlaces `mailto:` y `tel:` cuando el valor es válido.                                                                               |
+| 5   | #89   | Hecho. Peso argentino primero, y además real, pesos chileno, uruguayo, mexicano y colombiano, y sol peruano.                                                              |
+| 6   | #90   | Hecho. "Wrap Text" en el menú de cada columna de la tabla. Se guarda por vista.                                                                                           |
+| 7   | #91   | Hecho. Columnas "Last Edited Time" y "Last Edited By". Editar una celda ahora actualiza la última edición de su fila.                                                     |
+| 8   | #92   | Hecho. Columna "Unique ID": numera las filas en orden, las nuevas reciben el siguiente número y los números de filas borradas no se reusan. Sin prefijo por ahora.        |
+| 9   | #93   | Hecho. Filtros de fecha "Is", "On or before", "On or after", "Today", "Yesterday", "Tomorrow", "This week", "This month", "Past 7 days" y "Next 7 days".                  |
+| 10  | #94   | Hecho. "Agregar portada" sobre el título: degradados con la paleta de Kamayuq o una imagen subida. Se guarda en las propiedades del documento.                            |
+| 11  | #95   | Hecho. "Video" y "Audio" en el menú `/`: suben el archivo y lo muestran con reproductor.                                                                                  |
+| 12  | #96   | **Pasa a 4.2.** Hace falta un tipo de bloque nuevo, y las versiones que no lo conocen (como la de escritorio ya instalada) fallan al abrir una página que lo tenga.       |
+| 13  | #97   | Hecho. `!>` + espacio al comienzo de un párrafo lo convierte en destacado.                                                                                                |
+| 14  | #98   | **Pasa a 4.3.** El bloque es experimental, nunca salió en upstream, carga en memoria todos los documentos del espacio y no se puede acotar. Va con las vistas vinculadas. |
+
+Los nombres de los tipos de columna y de los filtros siguen en inglés, como los que ya existían: el menú de las bases no está traducido. Traducirlo entero es una tarea aparte.
+
 Después vienen:
 
-- **4.2:** fecha con hora y rango, vistas lista y galería, cada fila como página, base como página completa, importar CSV, mejor importación de Notion, vista lateral y bloquear página.
+- **4.2:** índice como bloque, fecha con hora y rango, vistas lista y galería, cada fila como página, base como página completa, importar CSV, mejor importación de Notion, vista lateral y bloquear página.
 - **4.3:** relaciones y rollups, vistas vinculadas, fórmulas y columnas en modo página.
 
 El plan anterior ponía las relaciones primero. Esta propuesta las deja para el final de la fase porque son lo más caro. Antes se juntan las piezas baratas que ya se notan en el uso diario.
