@@ -5,7 +5,10 @@ import type {
   ParagraphBlockModel,
 } from '@blocksuite/affine-model';
 import { getSelectedModelsCommand } from '@blocksuite/affine-shared/commands';
-import { FeatureFlagService } from '@blocksuite/affine-shared/services';
+import {
+  FeatureFlagService,
+  WriterInfoProvider,
+} from '@blocksuite/affine-shared/services';
 import {
   insertPositionToIndex,
   type InsertToPosition,
@@ -80,6 +83,27 @@ export class DatabaseBlockDataSource extends DataSourceBase {
           | ParagraphBlockModel
           | undefined;
         return model ? model.props['meta:createdBy'] : null;
+      },
+    },
+    // kamayuq: last edit of the row (falls back to its creation)
+    'last-edited-time': {
+      valueSet: () => {},
+      valueGet: (rowId: string) => {
+        const model = this.getModelById(rowId) as
+          | ParagraphBlockModel
+          | undefined;
+        if (!model) return null;
+        return model.props['meta:updatedAt'] ?? model.props['meta:createdAt'];
+      },
+    },
+    'last-edited-by': {
+      valueSet: () => {},
+      valueGet: (rowId: string) => {
+        const model = this.getModelById(rowId) as
+          | ParagraphBlockModel
+          | undefined;
+        if (!model) return null;
+        return model.props['meta:updatedBy'] ?? model.props['meta:createdBy'];
       },
     },
     type: {
@@ -260,8 +284,24 @@ export class DatabaseBlockDataSource extends DataSourceBase {
             columnId: propertyId,
             value: newValue,
           });
+          this._touchRow(rowId);
         }
       },
+    });
+  }
+
+  // kamayuq: cells live in the database block, so editing one does not
+  // update the row's meta; stamp it so "last edited" columns follow it
+  private _touchRow(rowId: string) {
+    const model = this.getModelById(rowId) as ParagraphBlockModel | undefined;
+    if (!model || !model.keys.includes('meta:updatedAt')) return;
+    const writer = this._model.store
+      .getOptional(WriterInfoProvider)
+      ?.getWriterInfo();
+    if (!writer) return;
+    this._model.store.withoutTransact(() => {
+      model.props['meta:updatedAt'] = Date.now();
+      model.props['meta:updatedBy'] = writer.id;
     });
   }
 

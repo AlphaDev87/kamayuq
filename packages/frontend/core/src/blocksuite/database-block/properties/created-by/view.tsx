@@ -109,7 +109,8 @@ const MemberPreview = ({
   );
 };
 
-const CreatedByCell = forwardRef(CreatedByCellComponent);
+// kamayuq: also used by the "last edited by" column
+export const CreatedByCell = forwardRef(CreatedByCellComponent);
 
 export const createdByPropertyConfig =
   createdByPropertyModelConfig.createPropertyMeta({
