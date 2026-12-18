@@ -260,10 +260,24 @@ export const BlocksuiteDocEditor = forwardRef<
     <>
       <div className={styles.affineDocViewport}>
         {!BUILD_CONFIG.isMobileEdition ? (
-          <div className={styles.docHeader}>
-            <DocCover page={page} readonly={readonly || shared} />
-            <DocIconPicker docId={page.id} readonly={readonly || shared} />
-          </div>
+          <>
+            <DocCover
+              page={page}
+              readonly={readonly || shared}
+              variant="banner"
+            />
+            <DocIconPicker
+              docId={page.id}
+              readonly={readonly || shared}
+              extra={
+                <DocCover
+                  page={page}
+                  readonly={readonly || shared}
+                  variant="add-button"
+                />
+              }
+            />
+          </>
         ) : null}
         {!isJournal ? (
           <LitDocTitle

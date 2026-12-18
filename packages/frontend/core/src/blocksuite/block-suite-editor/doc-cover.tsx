@@ -56,24 +56,36 @@ const useBlobUrl = (store: Store, value: string | undefined) => {
 export const DocCover = ({
   page,
   readonly,
+  variant,
 }: {
   page: Store;
   readonly?: boolean;
+  /** banner: the cover itself; add-button: "Add cover" next to "Add icon" */
+  variant: 'banner' | 'add-button';
 }) => {
   const docsService = useService(DocsService);
   const record = useLiveData(docsService.list.doc$(page.id));
   if (!record) return null;
-  return <DocCoverInner page={page} record={record} readonly={readonly} />;
+  return (
+    <DocCoverInner
+      page={page}
+      record={record}
+      readonly={readonly}
+      variant={variant}
+    />
+  );
 };
 
 const DocCoverInner = ({
   page,
   record,
   readonly,
+  variant,
 }: {
   page: Store;
   record: DocRecord;
   readonly?: boolean;
+  variant: 'banner' | 'add-button';
 }) => {
   const t = useI18n();
   const properties = useLiveData(record.properties$);
@@ -122,8 +134,8 @@ const DocCoverInner = ({
     return GRADIENTS[index] ?? GRADIENTS[0];
   }, [cover]);
 
-  if (!cover) {
-    if (readonly || BUILD_CONFIG.isMobileEdition) return null;
+  if (variant === 'add-button') {
+    if (cover || readonly || BUILD_CONFIG.isMobileEdition) return null;
     return (
       <Menu items={menuItems} rootOptions={{ modal: false }}>
         <button className={styles.addCover} data-testid="doc-add-cover">
@@ -134,6 +146,8 @@ const DocCoverInner = ({
     );
   }
 
+  if (!cover) return null;
+
   let content: ReactNode = null;
   if (!background) {
     const src = cover.startsWith(BLOB_PREFIX) ? blobUrl : cover;
@@ -143,27 +157,29 @@ const DocCoverInner = ({
   }
 
   return (
-    <div
-      className={styles.cover}
-      style={background ? { background } : undefined}
-      data-testid="doc-cover"
-    >
-      {content}
-      {readonly ? null : (
-        <div className={styles.coverActions}>
-          <Menu items={menuItems} rootOptions={{ modal: false }}>
-            <button className={styles.coverButton}>
-              {t['com.kamayuq.doc-cover.change']()}
+    <div className={styles.coverRow}>
+      <div
+        className={styles.cover}
+        style={background ? { background } : undefined}
+        data-testid="doc-cover"
+      >
+        {content}
+        {readonly ? null : (
+          <div className={styles.coverActions}>
+            <Menu items={menuItems} rootOptions={{ modal: false }}>
+              <button className={styles.coverButton}>
+                {t['com.kamayuq.doc-cover.change']()}
+              </button>
+            </Menu>
+            <button
+              className={styles.coverButton}
+              onClick={() => setCover(undefined)}
+            >
+              {t['com.kamayuq.doc-cover.remove']()}
             </button>
-          </Menu>
-          <button
-            className={styles.coverButton}
-            onClick={() => setCover(undefined)}
-          >
-            {t['com.kamayuq.doc-cover.remove']()}
-          </button>
-        </div>
-      )}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

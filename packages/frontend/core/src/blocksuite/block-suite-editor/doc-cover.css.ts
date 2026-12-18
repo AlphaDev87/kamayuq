@@ -1,12 +1,20 @@
 import { cssVarV2 } from '@toeverything/theme/v2';
 import { style } from '@vanilla-extract/css';
 
+// same width as the title (doc-title.ts: .doc-title-container)
+export const coverRow = style({
+  boxSizing: 'border-box',
+  width: '100%',
+  maxWidth: 'var(--affine-editor-width)',
+  margin: '24px auto 0',
+  padding: '0 var(--affine-editor-side-padding, 24px)',
+});
+
 export const cover = style({
   position: 'relative',
   width: '100%',
   height: 200,
   borderRadius: 8,
-  marginBottom: 16,
   overflow: 'hidden',
   backgroundSize: 'cover',
   backgroundPosition: 'center',
@@ -52,14 +60,20 @@ export const addCover = style({
   alignItems: 'center',
   gap: 4,
   padding: 4,
-  marginBottom: 8,
   border: 'none',
   borderRadius: 4,
   background: 'transparent',
   cursor: 'pointer',
   fontSize: 12,
   color: cssVarV2.text.secondary,
+  // shown when hovering the icon row or the title, as in Notion
+  opacity: 0,
+  transition: 'opacity 0.15s',
   ':hover': { background: cssVarV2.layer.background.hoverOverlay },
+  selectors: {
+    '.doc-icon-container:hover &, .doc-icon-container:has(+ * .doc-title-container:hover) &, &:focus-visible, &[data-state="open"]':
+      { opacity: 1 },
+  },
   '@media': {
     print: { display: 'none' },
   },
