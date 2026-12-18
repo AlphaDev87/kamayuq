@@ -49,6 +49,7 @@ import {
   WorkspacePropertiesTable,
 } from '../../components/properties';
 import { BiDirectionalLinkPanel } from './bi-directional-link-panel';
+import { DocCover } from './doc-cover';
 import { DocIconPicker } from './doc-icon-picker';
 import { BlocksuiteEditorJournalDocTitle } from './journal-doc-title';
 import { StarterBar } from './starter-bar';
@@ -259,7 +260,10 @@ export const BlocksuiteDocEditor = forwardRef<
     <>
       <div className={styles.affineDocViewport}>
         {!BUILD_CONFIG.isMobileEdition ? (
-          <DocIconPicker docId={page.id} readonly={readonly || shared} />
+          <div className={styles.docHeader}>
+            <DocCover page={page} readonly={readonly || shared} />
+            <DocIconPicker docId={page.id} readonly={readonly || shared} />
+          </div>
         ) : null}
         {!isJournal ? (
           <LitDocTitle

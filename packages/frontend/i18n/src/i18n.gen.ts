@@ -7649,6 +7649,26 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.database.status.done"](): string;
     /**
+      * `Add cover`
+      */
+    ["com.kamayuq.doc-cover.add"](): string;
+    /**
+      * `Change cover`
+      */
+    ["com.kamayuq.doc-cover.change"](): string;
+    /**
+      * `Remove`
+      */
+    ["com.kamayuq.doc-cover.remove"](): string;
+    /**
+      * `Upload image`
+      */
+    ["com.kamayuq.doc-cover.upload"](): string;
+    /**
+      * `Gradient`
+      */
+    ["com.kamayuq.doc-cover.gradient"](): string;
+    /**
       * `An internal error occurred.`
       */
     ["error.INTERNAL_SERVER_ERROR"](): string;

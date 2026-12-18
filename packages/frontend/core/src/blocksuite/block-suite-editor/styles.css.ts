@@ -86,3 +86,11 @@ export const docPropertiesTable = style({
     },
   },
 });
+
+// kamayuq: cover (full row) + "add cover" and icon picker side by side
+export const docHeader = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'flex-end',
+  columnGap: 8,
+});

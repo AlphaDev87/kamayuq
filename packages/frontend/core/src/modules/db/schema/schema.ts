@@ -27,6 +27,8 @@ export const AFFiNE_WORKSPACE_DB_SCHEMA = {
     edgelessColorTheme: f.string().optional(),
     journal: f.string().optional(),
     pageWidth: f.string().optional(),
+    // kamayuq: page cover (see blocksuite-editor/doc-cover.tsx)
+    cover: f.string().optional(),
     isTemplate: f.boolean().optional(),
     integrationType: integrationType.optional(),
     createdBy: f.string().optional(),
