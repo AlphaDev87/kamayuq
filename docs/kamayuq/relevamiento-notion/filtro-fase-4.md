@@ -177,7 +177,7 @@ Son 15 piezas, todas de complejidad baja. Las 14 de código tienen su issue (#85
 | 13  | #97   | Hecho. `!>` + espacio al comienzo de un párrafo lo convierte en destacado.                                                                                                |
 | 14  | #98   | **Pasa a 4.3.** El bloque es experimental, nunca salió en upstream, carga en memoria todos los documentos del espacio y no se puede acotar. Va con las vistas vinculadas. |
 
-Los nombres de los tipos de columna y de los filtros siguen en inglés, como los que ya existían: el menú de las bases no está traducido. Traducirlo entero es una tarea aparte.
+Los menús de las bases (tipos de columna, filtros, orden, vistas) se tradujeron después, en el PR #100. En español, los nombres en inglés de la tabla aparecen traducidos.
 
 Después vienen:
 

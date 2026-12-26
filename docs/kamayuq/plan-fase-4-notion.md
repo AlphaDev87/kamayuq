@@ -1,6 +1,6 @@
 # kamayuq: bases de datos y funciones al nivel de Notion — plan
 
-Fecha: 2026-12-07 · Actualizado: 2026-12-17
+Fecha: 2026-12-07 · Actualizado: 2026-12-26
 
 ## Resumen
 
@@ -18,20 +18,20 @@ Casi todo vive dentro de los documentos y no necesita migraciones del servidor.
 
 Revisado en el código el 2026-12-17. El detalle de editor, organización e interfaz está en el [filtro](relevamiento-notion/filtro-fase-4.md#lo-que-kamayuq-ya-tiene-y-notion-también).
 
-| Función                                        | Estado                                                                                                                                                            | Dónde está                                                                                                                                                        |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ordenar por varios criterios                   | Funciona                                                                                                                                                          | [sort/manager.ts](../../blocksuite/affine/data-view/src/core/sort/manager.ts)                                                                                     |
-| Filtros con grupos Y/O anidados                | Funciona; en fechas solo antes y después                                                                                                                          | [filter/types.ts](../../blocksuite/affine/data-view/src/core/filter/types.ts)                                                                                     |
-| Agrupar filas por columna                      | Funciona (selección, texto, número, casilla, fecha, persona); sin subagrupar                                                                                      | [core/group-by](../../blocksuite/affine/data-view/src/core/group-by)                                                                                              |
-| Vistas tabla, tablero y calendario             | Funcionan; el calendario solo por mes                                                                                                                             | [views/index.ts](../../blocksuite/affine/blocks/database/src/views/index.ts)                                                                                      |
-| Estadísticas al pie de columna                 | Funcionan, solo en tabla                                                                                                                                          | [core/statistics](../../blocksuite/affine/data-view/src/core/statistics)                                                                                          |
-| Columnas de blocksuite                         | texto, número (con monedas), selección simple y múltiple, fecha (sin hora ni rango), casilla, progreso, enlace, fecha de creación. Imagen existe pero está oculta | [database/src/properties/index.ts](../../blocksuite/affine/blocks/database/src/properties/index.ts)                                                               |
-| Columnas que agrega el frontend                | **persona, archivo y creado por**                                                                                                                                 | [database-block/properties](../../packages/frontend/core/src/blocksuite/database-block/properties/index.ts)                                                       |
-| Abrir una fila                                 | Peek centrado; para escribir adentro hay que crear una página enlazada                                                                                            | [database-block.ts](../../blocksuite/affine/blocks/database/src/database-block.ts)                                                                                |
-| Bloque que junta las tareas de todo el espacio | Existe, pero está apagado por la bandera `enable_block_query` (issue #98)                                                                                         | [blocks/data-view](../../blocksuite/affine/blocks/data-view/src/data-source.ts)                                                                                   |
-| Propiedades de página y colecciones con reglas | Funcionan                                                                                                                                                         | [workspace-property](../../packages/frontend/core/src/modules/workspace-property) y [collection-rules](../../packages/frontend/core/src/modules/collection-rules) |
-| Importar y exportar bases                      | Importa desde Notion (HTML) con seis tipos de columna; exporta a Markdown y HTML; sin CSV                                                                         | [adapters](../../blocksuite/affine/blocks/database/src/adapters)                                                                                                  |
-| Canvas, mapas mentales y pizarra               | Funcionan; Notion no lo tiene                                                                                                                                     | modo edgeless                                                                                                                                                     |
+| Función                                        | Estado                                                                                                                                                                      | Dónde está                                                                                                                                                        |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ordenar por varios criterios                   | Funciona                                                                                                                                                                    | [sort/manager.ts](../../blocksuite/affine/data-view/src/core/sort/manager.ts)                                                                                     |
+| Filtros con grupos Y/O anidados                | Funciona; en fechas, también por día y relativos (#93)                                                                                                                      | [filter/types.ts](../../blocksuite/affine/data-view/src/core/filter/types.ts)                                                                                     |
+| Agrupar filas por columna                      | Funciona (selección, texto, número, casilla, fecha, persona); sin subagrupar                                                                                                | [core/group-by](../../blocksuite/affine/data-view/src/core/group-by)                                                                                              |
+| Vistas tabla, tablero y calendario             | Funcionan; el calendario solo por mes                                                                                                                                       | [views/index.ts](../../blocksuite/affine/blocks/database/src/views/index.ts)                                                                                      |
+| Estadísticas al pie de columna                 | Funcionan, solo en tabla                                                                                                                                                    | [core/statistics](../../blocksuite/affine/data-view/src/core/statistics)                                                                                          |
+| Columnas de blocksuite                         | texto, número (con monedas), selección simple y múltiple, fecha (con hora y rango desde #101), casilla, progreso, enlace, fecha de creación. Imagen existe pero está oculta | [database/src/properties/index.ts](../../blocksuite/affine/blocks/database/src/properties/index.ts)                                                               |
+| Columnas que agrega el frontend                | **persona, archivo y creado por**                                                                                                                                           | [database-block/properties](../../packages/frontend/core/src/blocksuite/database-block/properties/index.ts)                                                       |
+| Abrir una fila                                 | Peek centrado; para escribir adentro hay que crear una página enlazada                                                                                                      | [database-block.ts](../../blocksuite/affine/blocks/database/src/database-block.ts)                                                                                |
+| Bloque que junta las tareas de todo el espacio | Existe, pero está apagado por la bandera `enable_block_query` (issue #98)                                                                                                   | [blocks/data-view](../../blocksuite/affine/blocks/data-view/src/data-source.ts)                                                                                   |
+| Propiedades de página y colecciones con reglas | Funcionan                                                                                                                                                                   | [workspace-property](../../packages/frontend/core/src/modules/workspace-property) y [collection-rules](../../packages/frontend/core/src/modules/collection-rules) |
+| Importar y exportar bases                      | Importa desde Notion (HTML) con seis tipos de columna; exporta a Markdown y HTML; sin CSV                                                                                   | [adapters](../../blocksuite/affine/blocks/database/src/adapters)                                                                                                  |
+| Canvas, mapas mentales y pizarra               | Funcionan; Notion no lo tiene                                                                                                                                               | modo edgeless                                                                                                                                                     |
 
 La base de datos guarda todo dentro de su bloque: `columns`, `views` y `cells` (fila → columna → valor). Cada fila es un bloque hijo. Ese bloque es el único que conoce sus datos, y de ahí salen las brechas grandes del tramo 4.3.
 
@@ -72,6 +72,14 @@ La clave es una referencia estable a una base de datos: `{docId, blockId}`. Con 
 - Email, teléfono, ID único y archivo son variantes de las columnas existentes.
 - Línea de tiempo y galería son vistas nuevas en `data-view/src/view-presets`, al lado de tabla, kanban y calendario.
 
+## Diseño técnico: fecha con hora y rango (#101)
+
+- Un día solo se sigue guardando como número. Una fecha con hora o con fin se guarda como `{ start, end?, time? }` ([value.ts](../../blocksuite/affine/data-view/src/property-presets/date/value.ts)). Las celdas existentes no cambian.
+- Una versión vieja de la app (por ejemplo, la de escritorio ya instalada) muestra vacías las celdas con hora o rango, pero no las borra.
+- Los filtros, el orden y el agrupado usan la fecha de inicio.
+- El calendario dibuja el rango si la vista no tiene una columna de fin. Al mover la fila se conservan la hora y la duración.
+- La IA lee y escribe la hora en ISO con zona horaria, y el rango como `inicio/fin`.
+
 ## Encaje en el plan por fases
 
 Las fases 0 a 3 están cerradas: base y staging, emancipación, rebranding y paridad (con el corte a producción del 2026-12-16), y la app de escritorio sin firmar (#78). La fase 4 es la actual.
@@ -85,7 +93,7 @@ flowchart LR
   F4 -.-> F4T
 ```
 
-El diseño técnico de abajo corresponde al tramo 4.3.
+El diseño técnico de arriba corresponde al tramo 4.3, salvo donde se indica un issue de la 4.2.
 
 ## Riesgos y decisiones abiertas
 
@@ -105,7 +113,15 @@ Decisiones que tiene que tomar el producto antes del tramo 4.3:
 
 ## Próximos pasos
 
-- [x] Tramo 4.1: issues #85 a #98, en la rama `fase-4-1` (#96 pasa a 4.2 y #98 a 4.3)
-- [ ] Crear los issues del tramo 4.2
+- [x] Tramo 4.1: issues #85 a #98 (#96 pasa a 4.2 y #98 a 4.3), en staging desde los PR #99 y #100
+- [ ] Probar el tramo 4.1 en staging y pasarlo a `main` y a producción
+- [x] Crear los issues del tramo 4.2: #101 a #109, más #96
+- [ ] Tramo 4.2, en la rama `fase-4-2`:
+  - [x] Fecha con hora y rango (#101)
+  - [ ] Cada fila como página (#104)
+  - [ ] Vista lista (#102) y vista galería (#103)
+  - [ ] Base como página completa (#105)
+  - [ ] Importar CSV (#106) y más tipos de columna desde Notion (#107)
+  - [ ] Vista lateral (#108), bloquear página (#109) e índice como bloque (#96)
 - [ ] Responder las decisiones abiertas antes del tramo 4.3
 - [ ] Prototipo corto del bloque de vista enlazada, para medir cuánto tarda en cargar una base de otro documento
