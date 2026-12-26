@@ -118,6 +118,7 @@ export class CellBase<
       value: value,
       data: this.property.data$.value,
       dataSource: this.view.manager.dataSource,
+      oldValue: this.value$.value,
     });
     this.dataSource.cellValueChange(this.rowId, this.propertyId, rawValue);
   }

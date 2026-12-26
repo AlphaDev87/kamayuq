@@ -3,6 +3,7 @@ import { signal } from '@preact/signals-core';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { DataSource } from '../core/data-source/base.js';
+import { datePropertyModelConfig } from '../property-presets/date/define.js';
 import {
   CalendarSingleView,
   type CalendarStoredViewData,
@@ -14,7 +15,6 @@ import {
 } from '../view-presets/calendar/pc/actions.js';
 import { getCalendarDndEntity } from '../view-presets/calendar/pc/dnd.js';
 import { viewConverts } from '../view-presets/convert.js';
-
 const day = (value: string) => new Date(`${value}T00:00:00`).getTime();
 
 const createCalendarView = (options?: {
@@ -808,5 +808,50 @@ describe('calendar dnd payload', () => {
     expect(
       getCalendarDndEntity({ bsEntity: { type: 'doc', docId: 'doc-1' } })
     ).toEqual({ type: 'doc', docId: 'doc-1' });
+  });
+});
+
+describe('calendar with the range of the date itself', () => {
+  const start = day('2026-05-15');
+  const end = day('2026-05-17');
+  const setup = () => {
+    const calendar = createCalendarView({ startColumnId: 'date' });
+    calendar.values.set('row-1:date', { start, end });
+    // the mock keeps raw values: read and write dates as the real column does
+    const metaGet = calendar.view.manager.dataSource.propertyMetaGet;
+    calendar.view.manager.dataSource.propertyMetaGet = ((type: string) =>
+      type === 'date'
+        ? { type, config: datePropertyModelConfig.config }
+        : metaGet(type)) as typeof metaGet;
+    return calendar;
+  };
+
+  it('shows it as a range that can be resized', () => {
+    const { view } = setup();
+    expect(view.rowEntries$.value[0]).toMatchObject({
+      startAt: start,
+      endAt: end,
+      canResizeRange: true,
+    });
+  });
+
+  it('resizing changes one edge and never crosses the other', () => {
+    const { view, values } = setup();
+    view.resizeRowRange('row-1', 'end', day('2026-05-19'));
+    expect(values.get('row-1:date')).toEqual({
+      start,
+      end: day('2026-05-19'),
+    });
+    view.resizeRowRange('row-1', 'end', day('2026-05-10'));
+    expect(values.get('row-1:date')).toEqual({ start, end: start });
+  });
+
+  it('moving to another day keeps the length', () => {
+    const { view, values } = setup();
+    view.moveRowToDate('row-1', day('2026-05-20'));
+    expect(values.get('row-1:date')).toEqual({
+      start: day('2026-05-20'),
+      end: day('2026-05-22'),
+    });
   });
 });

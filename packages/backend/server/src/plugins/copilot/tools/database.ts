@@ -266,7 +266,7 @@ const cells = z
       value: z
         .string()
         .describe(
-          'The value as text. select: the option; multi-select: options separated by commas; checkbox: true or false; date: YYYY-MM-DD; text and title cells can mention pages with [Page title](doc:<doc_id>). An empty value clears the cell.'
+          'The value as text. select: the option; multi-select: options separated by commas; checkbox: true or false; date: YYYY-MM-DD, or YYYY-MM-DDTHH:mm with a UTC offset (-03:00) to include the time, and start/end for a range; text and title cells can mention pages with [Page title](doc:<doc_id>). An empty value clears the cell.'
         ),
     })
   )

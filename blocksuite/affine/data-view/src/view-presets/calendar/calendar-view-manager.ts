@@ -19,6 +19,12 @@ import {
   SingleViewBase,
 } from '../../core/view-manager/single-view.js';
 import type { ViewManager } from '../../core/view-manager/view-manager.js';
+import {
+  type DateValue,
+  fromDateParts,
+  toDateParts,
+  withTimeOf,
+} from '../../property-presets/date/value.js';
 import { getCalendarExternalSources } from './source.js';
 import type {
   CalendarEntry,
@@ -292,8 +298,10 @@ export class CalendarSingleView extends SingleViewBase<CalendarStoredViewData> {
     }
     const endMapping = this.endDateMapping$.value;
     return this.rows$.value.flatMap(row => {
-      const startAt = this.cellGetOrCreate(row.rowId, mapping.propertyId)
-        .jsonValue$.value;
+      const startCell = this.cellGetOrCreate(row.rowId, mapping.propertyId);
+      const startAt = startCell.jsonValue$.value;
+      // kamayuq: without an end column, the date's own range is used
+      const dateParts = toDateParts(startCell.value$.value as DateValue | null);
       if (!isValidTimestamp(startAt)) {
         return [];
       }
@@ -301,7 +309,7 @@ export class CalendarSingleView extends SingleViewBase<CalendarStoredViewData> {
         endMapping.status === 'ready'
           ? this.cellGetOrCreate(row.rowId, endMapping.propertyId).jsonValue$
               .value
-          : undefined;
+          : dateParts?.end;
       const titleColumn = this.mainProperties$.value.titleColumn ?? 'title';
       const titleCell = this.cellGetOrCreate(row.rowId, titleColumn);
       const jsonTitle = titleCell.jsonValue$.value;
@@ -342,7 +350,9 @@ export class CalendarSingleView extends SingleViewBase<CalendarStoredViewData> {
         endAt: isValidTimestamp(endAt) && endAt >= startAt ? endAt : undefined,
         titleSegments,
         cardProperties,
-        canResizeRange: endMapping.status === 'ready' && !this.readonly$.value,
+        canResizeRange:
+          (endMapping.status === 'ready' || dateParts?.end !== undefined) &&
+          !this.readonly$.value,
       } satisfies CalendarRowEntry;
     });
   });
@@ -543,10 +553,24 @@ export class CalendarSingleView extends SingleViewBase<CalendarStoredViewData> {
   resizeRowRange(rowId: string, edge: 'start' | 'end', date: number | Date) {
     const startMapping = this.startDateMapping$.value;
     const endMapping = this.endDateMapping$.value;
-    if (startMapping.status !== 'ready' || endMapping.status !== 'ready') {
+    if (startMapping.status !== 'ready') {
       return;
     }
     const startCell = this.cellGetOrCreate(rowId, startMapping.propertyId);
+    if (endMapping.status !== 'ready') {
+      const parts = toDateParts(startCell.value$.value as DateValue | null);
+      if (parts?.end === undefined) return;
+      const day = toTimestamp(date);
+      const current = edge === 'start' ? parts.start : parts.end;
+      let next = parts.time ? withTimeOf(day, current) : day;
+      // an edge never crosses the other one
+      next =
+        edge === 'start'
+          ? Math.min(next, parts.end)
+          : Math.max(next, parts.start);
+      startCell.valueSet(fromDateParts({ ...parts, [edge]: next }));
+      return;
+    }
     const endCell = this.cellGetOrCreate(rowId, endMapping.propertyId);
     const startAt = startCell.jsonValue$.value;
     const endAt = endCell.jsonValue$.value;

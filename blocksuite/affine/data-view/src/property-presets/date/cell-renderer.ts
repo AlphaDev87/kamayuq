@@ -2,12 +2,10 @@ import {
   popMenu,
   popupTargetFromElement,
 } from '@blocksuite/affine-components/context-menu';
-import { DatePicker } from '@blocksuite/affine-components/date-picker';
 import { createLitPortal } from '@blocksuite/affine-components/portal';
 import { IS_MOBILE } from '@blocksuite/global/env';
-import { flip, offset } from '@floating-ui/dom';
+import { flip, offset, shift } from '@floating-ui/dom';
 import { computed, signal } from '@preact/signals-core';
-import { format } from 'date-fns/format';
 import { html } from 'lit';
 
 import { BaseCellRenderer } from '../../core/property/index.js';
@@ -18,9 +16,11 @@ import {
   datePickerContainerStyle,
   dateValueContainerStyle,
 } from './cell-renderer-css.js';
+import { DateValueEditor } from './date-value-editor.js';
 import { datePropertyModelConfig } from './define.js';
+import { type DateValue, formatDateValue } from './value.js';
 
-export class DateCell extends BaseCellRenderer<number, number> {
+export class DateCell extends BaseCellRenderer<DateValue, number> {
   private _prevPortalAbortController: AbortController | null = null;
 
   private readonly openDatePicker = () => {
@@ -30,7 +30,7 @@ export class DateCell extends BaseCellRenderer<number, number> {
     )
       return;
 
-    this.tempValue$.value = this.value ? new Date(this.value) : undefined;
+    this.tempValue$.value = this.value ?? undefined;
 
     this._prevPortalAbortController?.abort();
     const abortController = new AbortController();
@@ -57,21 +57,10 @@ export class DateCell extends BaseCellRenderer<number, number> {
                 ${this.formattedTempValue$.value}
               </div>`,
             () => {
-              const datePicker = new DatePicker();
-              datePicker.padding = 0;
-              datePicker.value = this.tempValue$.value?.getTime() ?? Date.now();
-              datePicker.onChange = (date: Date) => {
-                this.tempValue$.value = date;
-              };
-              datePicker.onClear = () => {
-                this.tempValue$.value = undefined;
-              };
-              datePicker.onEscape = () => {
-                abortController.abort();
-              };
-              requestAnimationFrame(() => datePicker.focusDateCell());
+              const editor = this.createEditor(abortController);
+              editor.popup = false;
               return html` <div class="${datePickerContainerStyle}">
-                ${datePicker}
+                ${editor}
               </div>`;
             },
           ],
@@ -81,26 +70,21 @@ export class DateCell extends BaseCellRenderer<number, number> {
       const { portal } = createLitPortal({
         abortController,
         closeOnClickAway: true,
+        // the editor's styles live in the document
+        shadowDom: false,
         computePosition: {
           referenceElement: this,
           placement: 'bottom',
-          middleware: [offset(10), flip()],
+          middleware: [
+            offset(10),
+            flip(),
+            shift({ crossAxis: true, padding: 8 }),
+          ],
         },
         template: () => {
-          const datePicker = new DatePicker();
-          datePicker.value = this.tempValue$.value?.getTime() ?? Date.now();
-          datePicker.popup = true;
-          datePicker.onClear = () => {
-            this.tempValue$.value = undefined;
-          };
-          datePicker.onChange = (date: Date) => {
-            this.tempValue$.value = date;
-          };
-          datePicker.onEscape = () => {
-            abortController.abort();
-          };
-          requestAnimationFrame(() => datePicker.focusDateCell());
-          return datePicker;
+          const editor = this.createEditor(abortController);
+          requestAnimationFrame(() => editor.focusCalendar());
+          return editor;
         },
       });
       // TODO: use z-index from variable,
@@ -111,37 +95,33 @@ export class DateCell extends BaseCellRenderer<number, number> {
     }
   };
 
+  private createEditor(abortController: AbortController) {
+    const editor = new DateValueEditor();
+    editor.value = this.tempValue$.value;
+    editor.onChange = value => {
+      this.tempValue$.value = value;
+    };
+    editor.onClose = () => abortController.abort();
+    return editor;
+  }
+
   private readonly updateValue = () => {
     const tempValue = this.tempValue$.value;
-    const currentValue = this.value;
-
-    if (
-      (!tempValue && !currentValue) ||
-      (tempValue && currentValue && tempValue.getTime() === currentValue)
-    ) {
-      return;
+    const text = (value?: DateValue | null) => JSON.stringify(value ?? null);
+    if (text(tempValue) !== text(this.value)) {
+      this.valueSetNextTick(tempValue);
     }
-
-    const time = tempValue?.getTime();
-    this.valueSetNextTick(time);
     this.tempValue$.value = undefined;
   };
 
-  tempValue$ = signal<Date | undefined>();
+  tempValue$ = signal<DateValue | undefined>();
 
-  format(value?: Date) {
-    return value ? format(value, 'yyyy/MM/dd') : '';
-  }
-
-  formattedTempValue$ = computed(() => {
-    return this.format(this.tempValue$.value);
-  });
-  formattedValue$ = computed(() => {
-    return (
-      this.formattedTempValue$.value ||
-      this.format(this.value ? new Date(this.value) : undefined)
-    );
-  });
+  formattedTempValue$ = computed(() => formatDateValue(this.tempValue$.value));
+  formattedValue$ = computed(() =>
+    this.isEditing$.value
+      ? this.formattedTempValue$.value
+      : formatDateValue(this.value)
+  );
 
   override afterEnterEditingMode() {
     this.openDatePicker();
