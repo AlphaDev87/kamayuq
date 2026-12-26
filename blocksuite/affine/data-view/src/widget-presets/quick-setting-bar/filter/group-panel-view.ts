@@ -1,5 +1,6 @@
 import {
   menu,
+  menuT,
   popFilterableSimpleMenu,
   popMenu,
   type PopupTarget,
@@ -348,7 +349,7 @@ export class FilterGroupView extends SignalWatcher(ShadowlessElement) {
           };
           let op: TemplateResult;
           if (i === 0) {
-            op = html` <div class="filter-group-op">Where</div>`;
+            op = html` <div class="filter-group-op">${menuT('Where')}</div>`;
           } else {
             op = html`
               <div

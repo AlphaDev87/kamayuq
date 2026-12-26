@@ -1,6 +1,7 @@
 import {
   menu,
   type MenuConfig,
+  menuT,
   popFilterableSimpleMenu,
   popupTargetFromElement,
 } from '@blocksuite/affine-components/context-menu';
@@ -925,7 +926,9 @@ export class CalendarViewUI extends DataViewUIBase<CalendarViewUILogic> {
     }
     return html`<div class="calendar-empty-month-hint">
       <div class="calendar-empty-month-hint-copy">
-        <span class="calendar-empty-month-hint-title">Nothing here yet</span>
+        <span class="calendar-empty-month-hint-title"
+          >${menuT('Nothing here yet')}</span
+        >
         <span class="calendar-empty-month-hint-body">
           Add a row to any date, it'll appear here on the calendar.
         </span>
@@ -941,7 +944,7 @@ export class CalendarViewUI extends DataViewUIBase<CalendarViewUILogic> {
                     getDefaultCreateDate(this.logic.currentMonth)
                   )}
               >
-                ${PlusIcon()}<span>New row</span>
+                ${PlusIcon()}<span>${menuT('New row')}</span>
               </button>`
         }
         <button
@@ -984,7 +987,7 @@ export class CalendarViewUI extends DataViewUIBase<CalendarViewUILogic> {
                     class="calendar-today-button"
                     @click=${() => this.logic.goToday()}
                   >
-                    <span>Today</span>
+                    <span>${menuT('Today')}</span>
                   </button>`
             }
             <button
@@ -1069,7 +1072,7 @@ export class CalendarViewUI extends DataViewUIBase<CalendarViewUILogic> {
                                   @click=${() =>
                                     this.logic.createRowOnDate(day.date)}
                                 >
-                                  ${PlusIcon()}<span>New row</span>
+                                  ${PlusIcon()}<span>${menuT('New row')}</span>
                                 </button>`
                               : nothing
                           }
@@ -1121,7 +1124,9 @@ export class CalendarViewUI extends DataViewUIBase<CalendarViewUILogic> {
                       event.currentTarget as HTMLElement
                     )}
                 >
-                  ${TodayIcon()}<span>Select or create date property</span>
+                  ${TodayIcon()}<span
+                    >${menuT('Select or create date property')}</span
+                  >
                 </button>
               </div>`
             : nothing

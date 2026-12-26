@@ -1,5 +1,6 @@
 import {
   menu,
+  menuT,
   popFilterableSimpleMenu,
   popupTargetFromElement,
 } from '@blocksuite/affine-components/context-menu';
@@ -212,7 +213,9 @@ export class MobileTableGroup extends SignalWatcher(
                 data-test-id="affine-database-add-row-button"
                 role="button"
               >
-                ${PlusIcon()}<span style="font-size: 12px">New Record</span>
+                ${PlusIcon()}<span style="font-size: 12px"
+                  >${menuT('New Record')}</span
+                >
               </div>
             </div>`
       }

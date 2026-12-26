@@ -9,6 +9,7 @@ import type { StyleInfo } from 'lit-html/directives/style-map.js';
 
 import { MenuFocusable } from './focusable.js';
 import type { Menu } from './menu.js';
+import { menuT } from './translate.js';
 import type { MenuItemRender } from './types.js';
 
 export type MenuInputData = {
@@ -119,7 +120,7 @@ export class MenuInput extends MenuFocusable {
       }}"
       @blur="${this.onBlur}"
       @input="${this.onInput}"
-      placeholder="${this.data.placeholder ?? ''}"
+      placeholder="${menuT(this.data.placeholder ?? '')}"
       @keypress="${this.stopPropagation}"
       @keydown="${this.onKeydown}"
       @copy="${this.stopPropagation}"

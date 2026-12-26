@@ -15,6 +15,7 @@ import { ifDefined } from 'lit-html/directives/if-defined.js';
 
 import { MenuFocusable } from './focusable.js';
 import type { Menu } from './menu.js';
+import { menuT } from './translate.js';
 import type { MenuClass, MenuItemRender } from './types.js';
 
 export type MenuButtonData = {
@@ -218,7 +219,7 @@ export const menuButtonItems = {
           return html`
             ${config.prefix}
             <div class="affine-menu-action-text">
-              ${config.label?.() ?? config.name} ${config.info}
+              ${config.label?.() ?? menuT(config.name)} ${config.info}
             </div>
             ${config.postfix ?? (config.isSelected ? DoneIcon() : undefined)}
           `;
@@ -256,7 +257,7 @@ export const menuButtonItems = {
               : CheckBoxUnIcon()
           }
           <div class="affine-menu-action-text">
-            ${config.label?.() ?? config.name}
+            ${config.label?.() ?? menuT(config.name)}
           </div>
           ${config.postfix}
         `,
@@ -292,7 +293,7 @@ export const menuButtonItems = {
         content: () => html`
           ${config.prefix}
           <div class="affine-menu-action-text">
-            ${config.label?.() ?? config.name}
+            ${config.label?.() ?? menuT(config.name)}
           </div>
           <toggle-switch
             .on="${config.on}"

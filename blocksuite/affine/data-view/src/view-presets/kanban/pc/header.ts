@@ -1,5 +1,6 @@
 import {
   menu,
+  menuT,
   popMenu,
   popupTargetFromElement,
 } from '@blocksuite/affine-components/context-menu';
@@ -66,7 +67,9 @@ export class KanbanHeader extends SignalWatcher(
     return html`
       <div></div>
       <div>
-        <div class="select-group" @click="${this.clickGroup}">Group</div>
+        <div class="select-group" @click="${this.clickGroup}">
+          ${menuT('Group')}
+        </div>
       </div>
     `;
   }

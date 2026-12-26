@@ -1,5 +1,6 @@
 import {
   menu,
+  menuT,
   popFilterableSimpleMenu,
   popupTargetFromElement,
 } from '@blocksuite/affine-components/context-menu';
@@ -130,7 +131,7 @@ export class MobileKanbanGroup extends SignalWatcher(
                 >
                   ${AddCursorIcon()}
                 </div>
-                Add
+                ${menuT('Add')}
               </div>`
         }
       </div>

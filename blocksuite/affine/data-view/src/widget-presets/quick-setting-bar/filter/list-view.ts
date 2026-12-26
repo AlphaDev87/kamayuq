@@ -1,4 +1,5 @@
 import {
+  menuT,
   type PopupTarget,
   popupTargetFromElement,
 } from '@blocksuite/affine-components/context-menu';
@@ -140,7 +141,7 @@ export class FilterBar extends SignalWatcher(ShadowlessElement) {
       class="filter-bar-add-filter dv-icon-16 dv-round-4 dv-hover"
       @click="${this.addFilter}"
     >
-      ${PlusIcon()} Add filter
+      ${PlusIcon()} ${menuT('Add filter')}
     </div>`;
   };
 

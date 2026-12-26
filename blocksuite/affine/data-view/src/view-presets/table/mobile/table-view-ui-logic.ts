@@ -1,5 +1,6 @@
 import {
   menu,
+  menuT,
   popMenu,
   popupTargetFromElement,
 } from '@blocksuite/affine-components/context-menu';
@@ -90,7 +91,7 @@ export class MobileTableViewUILogic extends DataViewUILogicBase<
         @click="${add}"
       >
         <div class="dv-icon-16" style="display:flex;">${AddCursorIcon()}</div>
-        <div>New Group</div>
+        <div>${menuT('New Group')}</div>
       </div>
     </div>`;
   };

@@ -1,3 +1,4 @@
+import { menuT } from '@blocksuite/affine-components/context-menu';
 import { addDays } from 'date-fns/addDays';
 import { endOfDay } from 'date-fns/endOfDay';
 import { endOfMonth } from 'date-fns/endOfMonth';
@@ -113,7 +114,7 @@ function relativeDateFilters() {
       self: t.date.instance(),
       args: [] as const,
       label,
-      shortString: () => `: ${label}`,
+      shortString: () => `: ${menuT(label)}`,
       impl: self => {
         if (self == null) return false;
         const [from, to] = range(new Date());

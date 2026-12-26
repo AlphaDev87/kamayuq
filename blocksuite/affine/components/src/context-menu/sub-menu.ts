@@ -16,6 +16,7 @@ import { MenuButton } from './button.js';
 import { MenuFocusable } from './focusable.js';
 import { Menu, type MenuOptions } from './menu.js';
 import { popMenu, popupTargetFromElement } from './menu-renderer.js';
+import { menuT } from './translate.js';
 import type { MenuItemRender } from './types.js';
 
 export type MenuSubMenuData = {
@@ -257,7 +258,7 @@ export const subMenuItems = {
         content: () =>
           html`${config.prefix}
             <div class="affine-menu-action-text">
-              ${config.label?.() ?? config.name}
+              ${config.label?.() ?? menuT(config.name)}
             </div>
             ${config.postfix}
             ${config.disableArrow ? nothing : ArrowRightSmallIcon()} `,

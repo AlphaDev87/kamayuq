@@ -3,6 +3,7 @@ import { computed, signal } from '@preact/signals-core';
 import type { TemplateResult } from 'lit';
 
 import { MenuFocusable } from './focusable.js';
+import { menuT } from './translate.js';
 import type { MenuComponentInterface } from './types.js';
 
 export type MenuConfig = (
@@ -161,7 +162,11 @@ export class Menu {
   }
 
   search(name: string) {
-    return name.toLowerCase().includes(this.searchName$.value.toLowerCase());
+    const query = this.searchName$.value.toLowerCase();
+    return (
+      name.toLowerCase().includes(query) ||
+      menuT(name).toLowerCase().includes(query)
+    );
   }
 
   setFocusOnly(ele?: MenuFocusable) {
