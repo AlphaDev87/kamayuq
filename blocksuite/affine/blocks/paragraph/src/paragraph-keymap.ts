@@ -1,6 +1,7 @@
 import { textKeymap } from '@blocksuite/affine-inline-preset';
 import {
   CalloutBlockModel,
+  ListBlockModel,
   ParagraphBlockModel,
   ParagraphBlockSchema,
 } from '@blocksuite/affine-model';
@@ -166,6 +167,22 @@ export const ParagraphKeymapExtension = KeymapExtension(
 
           focusTextModel(std, newId);
 
+          return true;
+        }
+
+        // kamayuq: Enter on an empty last line leaves the toggle, as in Notion
+        if (
+          model.props.text.length === 0 &&
+          model.children.length === 0 &&
+          matchModels(model.parent, [ListBlockModel]) &&
+          model.parent.props.type === 'toggle' &&
+          model.parent.children.at(-1) === model
+        ) {
+          std.command
+            .chain()
+            .pipe(canDedentParagraphCommand)
+            .pipe(dedentParagraphCommand)
+            .run();
           return true;
         }
 

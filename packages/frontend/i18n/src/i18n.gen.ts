@@ -7913,6 +7913,10 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.empty"](): string;
     /**
+      * `Empty toggle. Click to add content.`
+      */
+    ["com.kamayuq.menu.empty-toggle-click-to-add-content"](): string;
+    /**
       * `End Date`
       */
     ["com.kamayuq.menu.end-date"](): string;
@@ -8388,6 +8392,10 @@ export function useAFFiNEI18N(): {
       * `Today`
       */
     ["com.kamayuq.menu.today"](): string;
+    /**
+      * `Toggle`
+      */
+    ["com.kamayuq.menu.toggle"](): string;
     /**
       * `Tomorrow`
       */

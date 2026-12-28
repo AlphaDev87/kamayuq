@@ -118,7 +118,7 @@ export const textConversionConfigs: TextConversionConfig[] = [
     type: 'toggle',
     name: 'Toggle List',
     description: 'Hide and show content inside.',
-    searchAlias: ['toggle', 'collapse', 'details'],
+    searchAlias: ['toggle', 'collapse', 'details', 'desplegable'],
     hotkey: null,
     icon: ToggleRightIcon({ width: '20px', height: '20px' }),
   },
