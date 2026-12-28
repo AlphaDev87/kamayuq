@@ -7,8 +7,6 @@ import {
   BulletedList04Icon,
   CheckBoxCheckSolidIcon,
   CheckBoxUnIcon,
-  ToggleDownIcon,
-  ToggleRightIcon,
 } from '@blocksuite/icons/lit';
 import { html } from 'lit';
 
@@ -67,10 +65,20 @@ export function getListIcon(
     case 'toggle':
       return html`<div
         contenteditable="false"
-        class="affine-list-block__prefix"
+        class="affine-list-block__prefix affine-list-block__toggle"
         @click=${onClick}
       >
-        ${showChildren ? ToggleDownIcon() : ToggleRightIcon()}
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 12 12"
+          fill="currentColor"
+          style=${showChildren ? 'transform: rotate(90deg)' : ''}
+        >
+          <path
+            d="M3 1.6v8.8c0 .5.5.7.9.5l6.6-4.4a.6.6 0 0 0 0-1L3.9 1.1c-.4-.2-.9 0-.9.5Z"
+          />
+        </svg>
       </div>`;
     default:
       console.error('Unknown list type', model.props.type, model);

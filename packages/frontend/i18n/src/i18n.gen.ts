@@ -8381,6 +8381,14 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.not"](): string;
     /**
+      * `Toggle`
+      */
+    ["com.kamayuq.menu.toggle"](): string;
+    /**
+      * `Empty toggle. Click to add content.`
+      */
+    ["com.kamayuq.menu.empty-toggle-click-to-add-content"](): string;
+    /**
       * `An internal error occurred.`
       */
     ["error.INTERNAL_SERVER_ERROR"](): string;

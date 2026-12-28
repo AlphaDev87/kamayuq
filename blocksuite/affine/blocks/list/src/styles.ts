@@ -9,6 +9,23 @@ export const listPrefix = css`
     position: relative;
   }
 
+  .affine-list-block__toggle {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    color: var(--affine-icon-color);
+    cursor: pointer;
+  }
+  .affine-list-block__toggle > svg {
+    transition: transform 0.15s ease;
+  }
+  .affine-list-block__toggle:hover {
+    background: var(--affine-hover-color);
+  }
+
   .affine-list-block__numbered {
     min-width: 22px;
     height: 24px;
@@ -59,6 +76,35 @@ export const listBlockStyles = css`
   }
   .affine-list-rich-text-wrapper rich-text {
     flex: 1;
+  }
+
+  .affine-list-toggle-placeholder {
+    position: absolute;
+    top: 0;
+    left: 24px;
+    color: var(--affine-text-secondary-color);
+    opacity: 0.7;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .affine-list-toggle-empty {
+    margin: 4px 0;
+    padding: 2px 0;
+    border-radius: 4px;
+    color: var(--affine-text-secondary-color);
+    opacity: 0.7;
+    cursor: pointer;
+    user-select: none;
+  }
+  .affine-list-toggle-empty:hover {
+    background: var(--affine-hover-color);
+  }
+  @media print {
+    .affine-list-toggle-placeholder,
+    .affine-list-toggle-empty {
+      display: none;
+    }
   }
 
   .affine-list--checked {

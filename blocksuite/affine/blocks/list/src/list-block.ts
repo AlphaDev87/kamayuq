@@ -1,11 +1,12 @@
 import '@blocksuite/affine-shared/commands';
 
 import { CaptionedBlockComponent } from '@blocksuite/affine-components/caption';
+import { menuT } from '@blocksuite/affine-components/context-menu';
 import { playCheckAnimation } from '@blocksuite/affine-components/icons';
 import { TOGGLE_BUTTON_PARENT_CLASS } from '@blocksuite/affine-components/toggle-button';
 import { DefaultInlineManagerExtension } from '@blocksuite/affine-inline-preset';
 import type { ListBlockModel } from '@blocksuite/affine-model';
-import type { RichText } from '@blocksuite/affine-rich-text';
+import { focusTextModel, type RichText } from '@blocksuite/affine-rich-text';
 import {
   BLOCK_CHILDREN_CONTAINER_PADDING_LEFT,
   EDGELESS_TOP_CONTENTEDITABLE_SELECTOR,
@@ -44,6 +45,7 @@ export class ListBlockComponent extends CaptionedBlockComponent<ListBlockModel> 
         this._readonlyCollapsed = !this._readonlyCollapsed;
       } else {
         this.store.captureSync();
+        this._moveCursorToTitle();
         this.store.updateBlock(this.model, {
           collapsed: !this.model.props.collapsed,
         });
@@ -91,6 +93,30 @@ export class ListBlockComponent extends CaptionedBlockComponent<ListBlockModel> 
     }
     return this.rootComponent;
   }
+
+  // kamayuq: closing a toggle must not leave the cursor in the hidden content
+  private _moveCursorToTitle() {
+    if (this.model.props.collapsed) return;
+    const text = this.host.selection.find(TextSelection);
+    if (!text) return;
+    let parent = this.store.getParent(text.from.blockId);
+    while (parent && parent.id !== this.model.id) {
+      parent = this.store.getParent(parent);
+    }
+    if (parent) {
+      focusTextModel(this.std, this.model.id, this.model.props.text.length);
+    }
+  }
+
+  // kamayuq: an open toggle without content offers to write inside
+  private readonly _onClickEmptyToggle = (e: MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    if (this.store.readonly) return;
+    this.store.captureSync();
+    const id = this.store.addBlock('affine:paragraph', {}, this.model);
+    focusTextModel(this.std, id);
+  };
 
   private _select() {
     const selection = this.host.selection;
@@ -148,6 +174,7 @@ export class ListBlockComponent extends CaptionedBlockComponent<ListBlockModel> 
       ? this._readonlyCollapsed
       : model.props.collapsed;
 
+    const isToggle = model.props.type === 'toggle';
     const listIcon = getListIcon(model, !collapsed, _onClickIcon);
 
     const textAlignStyle = styleMap({
@@ -161,6 +188,18 @@ export class ListBlockComponent extends CaptionedBlockComponent<ListBlockModel> 
         display: collapsed ? 'none' : undefined,
       })}
     >
+      ${
+        isToggle && this.model.children.length === 0 && !this.store.readonly
+          ? html`<div
+              class="affine-list-toggle-empty"
+              data-testid="toggle-empty"
+              contenteditable="false"
+              @click=${this._onClickEmptyToggle}
+            >
+              ${menuT('Empty toggle. Click to add content.')}
+            </div>`
+          : nothing
+      }
       ${this.renderChildren(this.model)}
     </div>`;
 
@@ -173,9 +212,12 @@ export class ListBlockComponent extends CaptionedBlockComponent<ListBlockModel> 
               this.model.props.type === 'todo' && this.model.props.checked,
             [TOGGLE_BUTTON_PARENT_CLASS]: true,
           })}
+          @compositionstart=${() => (this._composing = true)}
+          @compositionend=${() => (this._composing = false)}
         >
           ${
-            this.model.children.length > 0
+            // the icon of a toggle already opens and closes it
+            this.model.children.length > 0 && !isToggle
               ? html`
                   <blocksuite-toggle-button
                     .collapsed=${collapsed}
@@ -209,6 +251,18 @@ export class ListBlockComponent extends CaptionedBlockComponent<ListBlockModel> 
             .verticalScrollContainerGetter=${() =>
               getViewportElement(this.host)}
           ></rich-text>
+          ${
+            isToggle &&
+            !this._composing &&
+            this.model.props.text.deltas$.value.length === 0
+              ? html`<div
+                  class="affine-list-toggle-placeholder"
+                  contenteditable="false"
+                >
+                  ${menuT('Toggle')}
+                </div>`
+              : nothing
+          }
         </div>
 
         ${children} ${widgets}
@@ -218,6 +272,9 @@ export class ListBlockComponent extends CaptionedBlockComponent<ListBlockModel> 
 
   @state()
   private accessor _readonlyCollapsed = false;
+
+  @state()
+  private accessor _composing = false;
 
   @query('rich-text')
   private accessor _richTextElement: RichText | null = null;
