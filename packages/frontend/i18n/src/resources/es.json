@@ -2065,6 +2065,8 @@
   "com.kamayuq.menu.yellow": "Amarillo",
   "com.kamayuq.menu.yesterday": "Ayer",
   "com.kamayuq.menu.not": "No es",
+  "com.kamayuq.menu.toggle": "Desplegable",
+  "com.kamayuq.menu.empty-toggle-click-to-add-content": "Desplegable vacío. Haz clic para agregar contenido.",
   "error.INTERNAL_SERVER_ERROR": "Ocurrió un error interno.",
   "error.NETWORK_ERROR": "Error de red.",
   "error.TOO_MANY_REQUEST": "Demasiadas solicitudes.",

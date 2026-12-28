@@ -114,6 +114,44 @@ export const splitListCommand: Command<{
 
   let newListId: string | null = null;
 
+  /**
+   * kamayuq: a toggle keeps its content, as in Notion
+   *
+   * at the start of the title: a new empty toggle goes above
+   * open: the rest of the title goes inside, as a paragraph
+   * closed: the rest of the title goes to another closed toggle below
+   */
+  if (model.props.type === 'toggle') {
+    const { collapsed } = model.props;
+    let focusId = model.id;
+    if (inlineIndex === 0) {
+      doc.addBlock(
+        'affine:list',
+        { type: 'toggle', collapsed },
+        parent,
+        modelIndex
+      );
+    } else {
+      const text = model.props.text.split(inlineIndex);
+      focusId = collapsed
+        ? doc.addBlock(
+            'affine:list',
+            { type: 'toggle', collapsed, text },
+            parent,
+            modelIndex + 1
+          )
+        : doc.addBlock('affine:paragraph', { text }, model, 0);
+    }
+    host.updateComplete
+      .then(() => {
+        focusTextModel(std, focusId);
+      })
+      .catch(console.error);
+
+    next();
+    return;
+  }
+
   if (model.children.length > 0 && !model.props.collapsed) {
     const afterText = model.props.text.split(inlineIndex);
     if (inlineIndex === 0) {

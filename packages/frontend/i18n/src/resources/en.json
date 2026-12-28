@@ -2065,6 +2065,8 @@
   "com.kamayuq.menu.yellow": "Yellow",
   "com.kamayuq.menu.yesterday": "Yesterday",
   "com.kamayuq.menu.not": "Not",
+  "com.kamayuq.menu.toggle": "Toggle",
+  "com.kamayuq.menu.empty-toggle-click-to-add-content": "Empty toggle. Click to add content.",
   "error.INTERNAL_SERVER_ERROR": "An internal error occurred.",
   "error.NETWORK_ERROR": "Network error.",
   "error.TOO_MANY_REQUEST": "Too many requests.",
