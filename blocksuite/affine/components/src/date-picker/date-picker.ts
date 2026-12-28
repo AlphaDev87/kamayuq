@@ -12,6 +12,7 @@ import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 
+import { menuT } from '../context-menu/translate.js';
 import { arrowLeftIcon } from './icons.js';
 import { datePickerStyle } from './style.js';
 import { getMonthMatrix, toDate } from './utils.js';
@@ -89,7 +90,7 @@ export class DatePicker extends WithDisposable(LitElement) {
   }
 
   get dayLabel() {
-    return days[this.day];
+    return menuT(days[this.day]);
   }
 
   get minHeight() {
@@ -102,7 +103,7 @@ export class DatePicker extends WithDisposable(LitElement) {
   }
 
   get monthLabel() {
-    return months[this.month];
+    return menuT(months[this.month]);
   }
 
   get year() {
@@ -165,7 +166,7 @@ export class DatePicker extends WithDisposable(LitElement) {
               this._onChange(new Date());
             }}
           >
-            <span>TODAY</span>
+            <span>${menuT('Today')}</span>
           </button>`
         )}
       </div>
@@ -187,7 +188,7 @@ export class DatePicker extends WithDisposable(LitElement) {
                 class="footer-button interactive"
                 @click=${() => this.onClear?.()}
               >
-                Clear
+                ${menuT('Clear')}
               </button>
             </div>`
           : nothing
@@ -197,7 +198,7 @@ export class DatePicker extends WithDisposable(LitElement) {
   /** Week header */
   private _dayHeaderRenderer() {
     return html`<div class="days-header">
-      ${days.map(day => html`<div class="date-cell">${day}</div>`)}
+      ${days.map(day => html`<div class="date-cell">${menuT(day)}</div>`)}
     </div>`;
   }
 
@@ -273,7 +274,7 @@ export class DatePicker extends WithDisposable(LitElement) {
           });
           return html`<button
             tabindex=${this._monthCursor === index ? 0 : -1}
-            aria-label=${month}
+            aria-label=${menuT(month)}
             class=${classes}
             @click=${() => {
               this._cursor.setMonth(index);
@@ -282,7 +283,7 @@ export class DatePicker extends WithDisposable(LitElement) {
               this._getMatrix();
             }}
           >
-            ${month}
+            ${menuT(month)}
           </button>`;
         })}
       </div>`;

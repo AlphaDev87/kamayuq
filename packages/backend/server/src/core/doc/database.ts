@@ -172,6 +172,24 @@ const isoDate = (value: number) => {
   return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10);
 };
 
+/**
+ * Un día se guarda como número; una fecha con hora o con fin, como
+ * `{ start, end?, time? }` (ver `property-presets/date/value.ts` en el editor).
+ * El rango se lee y se escribe como intervalo ISO: `inicio/fin`.
+ */
+function readDate(value: unknown): string | null {
+  if (typeof value === 'number') return isoDate(value);
+  const start = field(value, 'start');
+  if (typeof start !== 'number') return null;
+  const end = field(value, 'end');
+  const edge = (at: number) =>
+    field(value, 'time') === true && !Number.isNaN(new Date(at).getTime())
+      ? new Date(at).toISOString().replace(/:\d\d\.\d{3}Z$/, 'Z')
+      : isoDate(at);
+  const from = edge(start);
+  return from && typeof end === 'number' ? `${from}/${edge(end)}` : from;
+}
+
 function readCell(
   column: Column,
   row: Y.Map<unknown> | undefined,
@@ -204,7 +222,7 @@ function readCell(
     case 'checkbox':
       return value === true;
     case 'date':
-      return typeof value === 'number' ? isoDate(value) : null;
+      return readDate(value);
     default:
       if (value instanceof Y.Text) return value.toString();
       return typeof value === 'object' ? null : value;
@@ -469,7 +487,7 @@ class DatabaseEditor {
         return (
           parseDate(value) ??
           fail(
-            `Column "${column.name}": "${raw}" is not a date (use YYYY-MM-DD).`
+            `Column "${column.name}": "${raw}" is not a date (use YYYY-MM-DD, or YYYY-MM-DDTHH:mm with a UTC offset such as -03:00; for a range, start/end).`
           )
         );
       case 'link':
@@ -619,13 +637,35 @@ function textFrom(raw: string, workspaceId: string): Y.Text {
   return text;
 }
 
-/** Fecha `YYYY-MM-DD` (al mediodía UTC, así se ve el mismo día en cualquier zona) o ISO. */
-function parseDate(value: string): number | undefined {
+type DateEdge = { at: number; time: boolean };
+
+/**
+ * Fecha `YYYY-MM-DD` (al mediodía UTC, así se ve el mismo día en cualquier zona)
+ * o fecha y hora ISO. La hora necesita su zona: el servidor no conoce la de la
+ * persona.
+ */
+function parseDateEdge(value: string): DateEdge | undefined {
   const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  const time = day
-    ? Date.UTC(Number(day[1]), Number(day[2]) - 1, Number(day[3]), 12)
-    : Date.parse(value);
-  return Number.isFinite(time) ? time : undefined;
+  if (day) {
+    const at = Date.UTC(Number(day[1]), Number(day[2]) - 1, Number(day[3]), 12);
+    return { at, time: false };
+  }
+  if (!/^\d{4}-\d{2}-\d{2}T.*(Z|[+-]\d{2}:?\d{2})$/.test(value)) return;
+  const at = Date.parse(value);
+  return Number.isFinite(at) ? { at, time: true } : undefined;
+}
+
+function parseDate(value: string): number | Y.Map<unknown> | undefined {
+  const edges = value.split('/').map(edge => parseDateEdge(edge.trim()));
+  const [start, end] = edges;
+  if (!start || edges.length > 2 || (edges.length === 2 && !end)) return;
+  if (end && (end.time !== start.time || end.at < start.at)) return;
+  if (!end && !start.time) return start.at;
+  return toYMap({
+    start: start.at,
+    ...(end ? { end: end.at } : {}),
+    ...(start.time ? { time: true } : {}),
+  });
 }
 
 export type NewColumn = {

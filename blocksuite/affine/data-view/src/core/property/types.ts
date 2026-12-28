@@ -47,6 +47,8 @@ export type PropertyConfig<Data, RawValue = unknown, JsonValue = unknown> = {
       config: WithCommonPropertyConfig<{
         value: JsonValue;
         data: Data;
+        // kamayuq: raw value being replaced, to keep what the json value lacks
+        oldValue?: RawValue;
       }>
     ) => RawValue | undefined;
     setValue?: (

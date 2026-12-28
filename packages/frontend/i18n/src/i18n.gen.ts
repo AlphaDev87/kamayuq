@@ -7701,6 +7701,10 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.and"](): string;
     /**
+      * `Apr`
+      */
+    ["com.kamayuq.menu.apr"](): string;
+    /**
       * `Argentine Peso`
       */
     ["com.kamayuq.menu.argentine-peso"](): string;
@@ -7708,6 +7712,10 @@ export function useAFFiNEI18N(): {
       * `Attachment`
       */
     ["com.kamayuq.menu.attachment"](): string;
+    /**
+      * `Aug`
+      */
+    ["com.kamayuq.menu.aug"](): string;
     /**
       * `Average`
       */
@@ -7733,13 +7741,13 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.calendar"](): string;
     /**
-      * `Calendar View`
-      */
-    ["com.kamayuq.menu.calendar-view"](): string;
-    /**
       * `Calendar by`
       */
     ["com.kamayuq.menu.calendar-by"](): string;
+    /**
+      * `Calendar View`
+      */
+    ["com.kamayuq.menu.calendar-view"](): string;
     /**
       * `Checkbox`
       */
@@ -7756,6 +7764,10 @@ export function useAFFiNEI18N(): {
       * `Chinese Yuan`
       */
     ["com.kamayuq.menu.chinese-yuan"](): string;
+    /**
+      * `Clear`
+      */
+    ["com.kamayuq.menu.clear"](): string;
     /**
       * `Colombian Peso`
       */
@@ -7837,6 +7849,10 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.day"](): string;
     /**
+      * `Dec`
+      */
+    ["com.kamayuq.menu.dec"](): string;
+    /**
       * `Delete`
       */
     ["com.kamayuq.menu.delete"](): string;
@@ -7897,6 +7913,10 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.empty"](): string;
     /**
+      * `Empty toggle. Click to add content.`
+      */
+    ["com.kamayuq.menu.empty-toggle-click-to-add-content"](): string;
+    /**
       * `End Date`
       */
     ["com.kamayuq.menu.end-date"](): string;
@@ -7917,6 +7937,10 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.expand-row"](): string;
     /**
+      * `Feb`
+      */
+    ["com.kamayuq.menu.feb"](): string;
+    /**
       * `Filter`
       */
     ["com.kamayuq.menu.filter"](): string;
@@ -7928,6 +7952,10 @@ export function useAFFiNEI18N(): {
       * `Filters`
       */
     ["com.kamayuq.menu.filters"](): string;
+    /**
+      * `Fr`
+      */
+    ["com.kamayuq.menu.fr"](): string;
     /**
       * `Green`
       */
@@ -7945,13 +7973,17 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.group-by"](): string;
     /**
+      * `Hide empty groups`
+      */
+    ["com.kamayuq.menu.hide-empty-groups"](): string;
+    /**
       * `Hide In View`
       */
     ["com.kamayuq.menu.hide-in-view"](): string;
     /**
-      * `Hide empty groups`
+      * `Include Time`
       */
-    ["com.kamayuq.menu.hide-empty-groups"](): string;
+    ["com.kamayuq.menu.include-time"](): string;
     /**
       * `Indian Rupee`
       */
@@ -8005,9 +8037,21 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.is-unchecked"](): string;
     /**
+      * `Jan`
+      */
+    ["com.kamayuq.menu.jan"](): string;
+    /**
       * `Japanese Yen`
       */
     ["com.kamayuq.menu.japanese-yen"](): string;
+    /**
+      * `Jul`
+      */
+    ["com.kamayuq.menu.jul"](): string;
+    /**
+      * `Jun`
+      */
+    ["com.kamayuq.menu.jun"](): string;
     /**
       * `Kanban View`
       */
@@ -8029,9 +8073,17 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.magenta"](): string;
     /**
+      * `Mar`
+      */
+    ["com.kamayuq.menu.mar"](): string;
+    /**
       * `Max`
       */
     ["com.kamayuq.menu.max"](): string;
+    /**
+      * `May`
+      */
+    ["com.kamayuq.menu.may"](): string;
     /**
       * `Median`
       */
@@ -8048,6 +8100,10 @@ export function useAFFiNEI18N(): {
       * `Min`
       */
     ["com.kamayuq.menu.min"](): string;
+    /**
+      * `Mo`
+      */
+    ["com.kamayuq.menu.mo"](): string;
     /**
       * `Month`
       */
@@ -8081,6 +8137,10 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.new"](): string;
     /**
+      * `New filter`
+      */
+    ["com.kamayuq.menu.new-filter"](): string;
+    /**
       * `New Group`
       */
     ["com.kamayuq.menu.new-group"](): string;
@@ -8088,10 +8148,6 @@ export function useAFFiNEI18N(): {
       * `New Record`
       */
     ["com.kamayuq.menu.new-record"](): string;
-    /**
-      * `New filter`
-      */
-    ["com.kamayuq.menu.new-filter"](): string;
     /**
       * `New row`
       */
@@ -8113,6 +8169,10 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.none"](): string;
     /**
+      * `Not`
+      */
+    ["com.kamayuq.menu.not"](): string;
+    /**
       * `Not Empty`
       */
     ["com.kamayuq.menu.not-empty"](): string;
@@ -8120,6 +8180,10 @@ export function useAFFiNEI18N(): {
       * `Nothing here yet`
       */
     ["com.kamayuq.menu.nothing-here-yet"](): string;
+    /**
+      * `Nov`
+      */
+    ["com.kamayuq.menu.nov"](): string;
     /**
       * `Number`
       */
@@ -8132,6 +8196,10 @@ export function useAFFiNEI18N(): {
       * `Number With Commas`
       */
     ["com.kamayuq.menu.number-with-commas"](): string;
+    /**
+      * `Oct`
+      */
+    ["com.kamayuq.menu.oct"](): string;
     /**
       * `Oldest first`
       */
@@ -8233,6 +8301,10 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.remove-grouping"](): string;
     /**
+      * `Sa`
+      */
+    ["com.kamayuq.menu.sa"](): string;
+    /**
       * `Select`
       */
     ["com.kamayuq.menu.select"](): string;
@@ -8244,6 +8316,10 @@ export function useAFFiNEI18N(): {
       * `Select tag or create one`
       */
     ["com.kamayuq.menu.select-tag-or-create-one"](): string;
+    /**
+      * `Sep`
+      */
+    ["com.kamayuq.menu.sep"](): string;
     /**
       * `Sort`
       */
@@ -8257,6 +8333,10 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.sort-descending"](): string;
     /**
+      * `Start Date`
+      */
+    ["com.kamayuq.menu.start-date"](): string;
+    /**
       * `Start week on`
       */
     ["com.kamayuq.menu.start-week-on"](): string;
@@ -8268,6 +8348,10 @@ export function useAFFiNEI18N(): {
       * `Status`
       */
     ["com.kamayuq.menu.status"](): string;
+    /**
+      * `Su`
+      */
+    ["com.kamayuq.menu.su"](): string;
     /**
       * `Sum`
       */
@@ -8285,6 +8369,10 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.text"](): string;
     /**
+      * `Th`
+      */
+    ["com.kamayuq.menu.th"](): string;
+    /**
       * `This month`
       */
     ["com.kamayuq.menu.this-month"](): string;
@@ -8292,6 +8380,10 @@ export function useAFFiNEI18N(): {
       * `This week`
       */
     ["com.kamayuq.menu.this-week"](): string;
+    /**
+      * `Time`
+      */
+    ["com.kamayuq.menu.time"](): string;
     /**
       * `Title`
       */
@@ -8301,9 +8393,17 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.today"](): string;
     /**
+      * `Toggle`
+      */
+    ["com.kamayuq.menu.toggle"](): string;
+    /**
       * `Tomorrow`
       */
     ["com.kamayuq.menu.tomorrow"](): string;
+    /**
+      * `Tu`
+      */
+    ["com.kamayuq.menu.tu"](): string;
     /**
       * `Type`
       */
@@ -8312,10 +8412,6 @@ export function useAFFiNEI18N(): {
       * `Type a value...`
       */
     ["com.kamayuq.menu.type-a-value"](): string;
-    /**
-      * `US Dollar`
-      */
-    ["com.kamayuq.menu.us-dollar"](): string;
     /**
       * `Unchecked`
       */
@@ -8337,6 +8433,10 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.uruguayan-peso"](): string;
     /**
+      * `US Dollar`
+      */
+    ["com.kamayuq.menu.us-dollar"](): string;
+    /**
       * `Values`
       */
     ["com.kamayuq.menu.values"](): string;
@@ -8348,6 +8448,10 @@ export function useAFFiNEI18N(): {
       * `View settings`
       */
     ["com.kamayuq.menu.view-settings"](): string;
+    /**
+      * `We`
+      */
+    ["com.kamayuq.menu.we"](): string;
     /**
       * `Week`
       */
@@ -8376,18 +8480,6 @@ export function useAFFiNEI18N(): {
       * `Yesterday`
       */
     ["com.kamayuq.menu.yesterday"](): string;
-    /**
-      * `Not`
-      */
-    ["com.kamayuq.menu.not"](): string;
-    /**
-      * `Toggle`
-      */
-    ["com.kamayuq.menu.toggle"](): string;
-    /**
-      * `Empty toggle. Click to add content.`
-      */
-    ["com.kamayuq.menu.empty-toggle-click-to-add-content"](): string;
     /**
       * `An internal error occurred.`
       */

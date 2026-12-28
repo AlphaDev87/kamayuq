@@ -429,3 +429,29 @@ test('views are added, changed and deleted', t => {
     message: /at least one view/,
   });
 });
+
+test('dates can have a time and an end', t => {
+  const { doc, rowIds } = tasksDoc();
+  const read = (value: string) => {
+    updateDatabaseRows(doc, WS, undefined, [
+      { rowId: rowIds[0], cells: cells({ Vence: value }) },
+    ]);
+    return readDatabases(doc)[0].rows[0].cells.Vence;
+  };
+  t.is(read('2026-12-20'), '2026-12-20');
+  t.is(read('2026-12-20/2026-12-22'), '2026-12-20/2026-12-22');
+  t.is(read('2026-12-20T15:30-03:00'), '2026-12-20T18:30Z');
+  t.is(
+    read('2026-12-20T15:00-03:00/2026-12-20T16:00-03:00'),
+    '2026-12-20T18:00Z/2026-12-20T19:00Z'
+  );
+  // Sin zona, con el fin antes del inicio o mezclando formatos no se escribe.
+  for (const value of [
+    '2026-12-20T15:30',
+    '2026-12-22/2026-12-20',
+    '2026-12-20/2026-12-21T10:00Z',
+    'mañana',
+  ]) {
+    t.throws(() => read(value), { message: /is not a date/ }, value);
+  }
+});
