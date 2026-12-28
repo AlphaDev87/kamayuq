@@ -1,6 +1,6 @@
 # kamayuq: bases de datos y funciones al nivel de Notion — plan
 
-Fecha: 2026-12-07 · Actualizado: 2026-12-26
+Fecha: 2026-12-07 · Actualizado: 2026-12-28
 
 ## Resumen
 
@@ -114,7 +114,7 @@ Decisiones que tiene que tomar el producto antes del tramo 4.3:
 ## Próximos pasos
 
 - [x] Tramo 4.1: issues #85 a #98 (#96 pasa a 4.2 y #98 a 4.3), en staging desde los PR #99 y #100
-- [ ] Probar el tramo 4.1 en staging y pasarlo a `main` y a producción
+- [ ] Probar en staging con los [casos de prueba manuales](pruebas-fase-4.md) y pasar a `main` y a producción
 - [x] Crear los issues del tramo 4.2: #101 a #109, más #96
 - [ ] Tramo 4.2, en la rama `fase-4-2`:
   - [x] Fecha con hora y rango (#101)
