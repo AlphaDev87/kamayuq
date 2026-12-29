@@ -584,6 +584,15 @@ export class DragEventWatcher {
       )
     ) {
       this._dropToModel(snapshot, parent.id, index).catch(console.error);
+      // kamayuq: open the toggle that receives the blocks, so they stay visible
+      if (
+        result.placement === 'in' &&
+        matchModels(parent, [ListBlockModel]) &&
+        parent.props.type === 'toggle' &&
+        parent.props.collapsed
+      ) {
+        store.updateBlock(parent, { collapsed: false });
+      }
       return;
     }
 

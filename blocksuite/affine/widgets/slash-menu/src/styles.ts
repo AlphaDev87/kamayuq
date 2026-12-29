@@ -75,6 +75,11 @@ export const styles = css`
     height: 100%;
   }
 
+  .slash-menu-item-shortcut {
+    font-size: var(--affine-font-xs);
+    color: var(--affine-text-secondary-color);
+  }
+
   .slash-menu-item.ask-ai {
     color: var(--affine-brand-color);
   }

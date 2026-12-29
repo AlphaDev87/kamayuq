@@ -115,6 +115,14 @@ export const indentListCommand: Command<{
   store.captureSync();
 
   store.moveBlocks([model], previousSibling);
+  // kamayuq: open the toggle that receives the block, so it stays visible
+  if (
+    matchModels(previousSibling, [ListBlockModel]) &&
+    previousSibling.props.type === 'toggle' &&
+    previousSibling.props.collapsed
+  ) {
+    store.updateBlock(previousSibling, { collapsed: false });
+  }
   correctNumberedListsOrderToPrev(store, model);
   if (nextSibling) correctNumberedListsOrderToPrev(store, nextSibling);
 

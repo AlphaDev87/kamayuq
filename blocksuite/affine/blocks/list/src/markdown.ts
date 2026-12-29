@@ -69,6 +69,11 @@ export const ListMarkdownExtension =
             text: model.text?.clone(),
             children: model.children,
             ...(type === 'todo' ? { checked } : {}),
+            // kamayuq: a new toggle is closed, as in Notion; if the block
+            // already has content it stays open, so nothing gets hidden
+            ...(type === 'toggle'
+              ? { collapsed: model.children.length === 0 }
+              : {}),
           },
           parent,
           index

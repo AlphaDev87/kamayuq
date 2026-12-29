@@ -1,3 +1,4 @@
+import { menuT } from '@blocksuite/affine-components/context-menu';
 import {
   formatBlockCommand,
   type TextFormatConfig,
@@ -62,9 +63,18 @@ const noteSlashMenuConfig: SlashMenuConfig = {
 
     ...textConversionConfigs
       .filter(i => i.flavour === 'affine:list')
-      .map((config, index) =>
-        createConversionItem(config, `1_List@${index++}`)
-      ),
+      .map((config, index) => {
+        const item = createConversionItem(config, `1_List@${index++}`);
+        if (config.type !== 'toggle') return item;
+        return {
+          ...item,
+          label: () => menuT(config.name),
+          get description() {
+            return config.description && menuT(config.description);
+          },
+          shortcut: '>>',
+        };
+      }),
 
     ...textAlignConfigs.map((config, index) =>
       createAlignItem(config, `2_Align@${index++}`)

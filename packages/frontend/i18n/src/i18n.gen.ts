@@ -7913,9 +7913,13 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.empty"](): string;
     /**
-      * `Empty toggle. Click to add content.`
+      * `Empty toggle. Click or add blocks inside.`
       */
-    ["com.kamayuq.menu.empty-toggle-click-to-add-content"](): string;
+    ["com.kamayuq.menu.empty-toggle-click-or-add-blocks-inside"](): string;
+    /**
+      * `Hide and show content inside.`
+      */
+    ["com.kamayuq.menu.hide-and-show-content-inside"](): string;
     /**
       * `End Date`
       */
@@ -8396,6 +8400,10 @@ export function useAFFiNEI18N(): {
       * `Toggle`
       */
     ["com.kamayuq.menu.toggle"](): string;
+    /**
+      * `Toggle List`
+      */
+    ["com.kamayuq.menu.toggle-list"](): string;
     /**
       * `Tomorrow`
       */

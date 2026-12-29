@@ -134,6 +134,15 @@ export const dedentListCommand: Command<{
    */
   const nextSiblings = store.getNexts(model); // [eee]
   store.moveBlocks(nextSiblings, model);
+  // kamayuq: open the toggle that receives the blocks, so they stay visible
+  if (
+    nextSiblings.length > 0 &&
+    matchModels(model, [ListBlockModel]) &&
+    model.props.type === 'toggle' &&
+    model.props.collapsed
+  ) {
+    store.updateBlock(model, { collapsed: false });
+  }
   /**
    * eee
    */

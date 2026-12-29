@@ -150,8 +150,10 @@ export class SlashMenu extends WithDisposable(LitElement) {
       );
 
       this._filteredItems = this._filteredItems.concat(
-        queue.filter(({ name, searchAlias = [] }) =>
-          [name, ...searchAlias].some(str => isFuzzyMatch(str, searchStr))
+        queue.filter(({ name, label, searchAlias = [] }) =>
+          [label?.() ?? name, name, ...searchAlias].some(str =>
+            isFuzzyMatch(str, searchStr)
+          )
         )
       );
 
@@ -171,8 +173,8 @@ export class SlashMenu extends WithDisposable(LitElement) {
 
     this._filteredItems.sort((a, b) => {
       return -(
-        substringMatchScore(a.name, searchStr) -
-        substringMatchScore(b.name, searchStr)
+        substringMatchScore(a.label?.() ?? a.name, searchStr) -
+        substringMatchScore(b.label?.() ?? b.name, searchStr)
       );
     });
 
@@ -424,7 +426,7 @@ export class InnerSlashMenu extends WithDisposable(LitElement) {
   };
 
   private readonly _renderActionItem = (item: SlashMenuActionItem) => {
-    const { name, icon, description, tooltip } = item;
+    const { name, label, icon, description, shortcut, tooltip } = item;
 
     const hover = item === this._activeItem;
 
@@ -432,7 +434,7 @@ export class InnerSlashMenu extends WithDisposable(LitElement) {
       class="slash-menu-item ${slashItemClassName(item)}"
       width="100%"
       height="44px"
-      text=${name}
+      text=${label?.() ?? name}
       subText=${ifDefined(description)}
       data-testid="${name}"
       hover=${hover}
@@ -443,6 +445,7 @@ export class InnerSlashMenu extends WithDisposable(LitElement) {
       @click=${() => this.context.onClickItem(item)}
     >
       ${icon && html`<div class="slash-menu-item-icon">${icon}</div>`}
+      ${shortcut && html`<div slot="suffix" class="slash-menu-item-shortcut">${shortcut}</div>`}
       ${
         tooltip &&
         html`<affine-tooltip
@@ -481,7 +484,7 @@ export class InnerSlashMenu extends WithDisposable(LitElement) {
   };
 
   private readonly _renderSubMenuItem = (item: SlashMenuSubMenu) => {
-    const { name, icon, description } = item;
+    const { name, label, icon, description } = item;
 
     const hover = item === this._activeItem;
 
@@ -489,7 +492,7 @@ export class InnerSlashMenu extends WithDisposable(LitElement) {
       class="slash-menu-item ${slashItemClassName(item)}"
       width="100%"
       height="44px"
-      text=${name}
+      text=${label?.() ?? name}
       subText=${ifDefined(description)}
       data-testid="${name}"
       hover=${hover}
@@ -519,7 +522,9 @@ export class InnerSlashMenu extends WithDisposable(LitElement) {
       return;
     }
 
-    const ele = shadowRoot.querySelector(`icon-button[text="${item.name}"]`);
+    const ele = shadowRoot.querySelector(
+      `icon-button[data-testid="${item.name}"]`
+    );
     if (!ele) {
       return;
     }

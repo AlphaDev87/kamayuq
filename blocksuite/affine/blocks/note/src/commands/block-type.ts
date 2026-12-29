@@ -77,6 +77,16 @@ export const updateBlockType: Command<
     );
   }
 
+  // kamayuq: a new toggle is closed, as in Notion; if the block already has
+  // content it stays open, so nothing gets hidden
+  const getProps = (model: BlockModel) => {
+    if (flavour !== 'affine:list' || props?.type !== 'toggle') return props;
+    if (matchModels(model, [ListBlockModel]) && model.props.type === 'toggle') {
+      return props;
+    }
+    return { collapsed: model.children.length === 0, ...props };
+  };
+
   const mergeToCode: Command<{}, { updatedBlocks: BlockModel[] }> = (
     _,
     next
@@ -262,6 +272,7 @@ export const updateBlockType: Command<
           ) {
             return;
           }
+          const props = getProps(model);
           if (model.flavour === flavour) {
             doc.updateBlock(model, props ?? {});
             newModels.push(model);
