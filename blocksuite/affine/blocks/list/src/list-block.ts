@@ -28,7 +28,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 
 import { correctNumberedListsOrderToPrev } from './commands/utils.js';
-import { listBlockStyles } from './styles.js';
+import { listBlockStyles, TOGGLE_CONTENT_PADDING_LEFT } from './styles.js';
 import { getListIcon } from './utils/get-list-icon.js';
 
 export class ListBlockComponent extends CaptionedBlockComponent<ListBlockModel> {
@@ -184,7 +184,7 @@ export class ListBlockComponent extends CaptionedBlockComponent<ListBlockModel> 
     const children = html`<div
       class="affine-block-children-container"
       style=${styleMap({
-        paddingLeft: `${BLOCK_CHILDREN_CONTAINER_PADDING_LEFT}px`,
+        paddingLeft: `${isToggle ? TOGGLE_CONTENT_PADDING_LEFT : BLOCK_CHILDREN_CONTAINER_PADDING_LEFT}px`,
         display: collapsed ? 'none' : undefined,
       })}
     >
@@ -196,7 +196,7 @@ export class ListBlockComponent extends CaptionedBlockComponent<ListBlockModel> 
               contenteditable="false"
               @click=${this._onClickEmptyToggle}
             >
-              ${menuT('Empty toggle. Click to add content.')}
+              ${menuT('Empty toggle. Click or add blocks inside.')}
             </div>`
           : nothing
       }
@@ -279,7 +279,9 @@ export class ListBlockComponent extends CaptionedBlockComponent<ListBlockModel> 
   @query('rich-text')
   private accessor _richTextElement: RichText | null = null;
 
-  override accessor blockContainerStyles = {
-    margin: 'var(--affine-list-margin, 10px 0)',
-  };
+  override get blockContainerStyles() {
+    // kamayuq: toggles are closer to each other, as in Notion
+    const margin = this.model.props.type$.value === 'toggle' ? 6 : 10;
+    return { margin: `var(--affine-list-margin, ${margin}px 0)` };
+  }
 }

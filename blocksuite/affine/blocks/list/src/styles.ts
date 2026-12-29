@@ -1,5 +1,8 @@
 import { css } from 'lit';
 
+// kamayuq: the arrow (24px) and its gap (6px); the content lines up with the title
+export const TOGGLE_CONTENT_PADDING_LEFT = 30;
+
 export const listPrefix = css`
   .affine-list-block__prefix {
     display: flex;
@@ -13,11 +16,15 @@ export const listPrefix = css`
     flex-shrink: 0;
     width: 24px;
     height: 24px;
+    margin-right: 6px;
     align-items: center;
     justify-content: center;
     border-radius: 4px;
     color: var(--affine-icon-color);
     cursor: pointer;
+  }
+  .affine-list-block__toggle.has-content {
+    color: var(--affine-text-primary-color);
   }
   .affine-list-block__toggle > svg {
     transition: transform 0.15s ease;
@@ -81,7 +88,7 @@ export const listBlockStyles = css`
   .affine-list-toggle-placeholder {
     position: absolute;
     top: 0;
-    left: 24px;
+    left: ${TOGGLE_CONTENT_PADDING_LEFT}px;
     color: var(--affine-text-secondary-color);
     opacity: 0.7;
     pointer-events: none;
@@ -89,8 +96,8 @@ export const listBlockStyles = css`
   }
 
   .affine-list-toggle-empty {
-    margin: 4px 0;
-    padding: 2px 0;
+    margin: 3px 0 5px -8px;
+    padding: 7px 8px;
     border-radius: 4px;
     color: var(--affine-text-secondary-color);
     opacity: 0.7;

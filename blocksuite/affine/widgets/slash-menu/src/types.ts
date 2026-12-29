@@ -14,7 +14,16 @@ export type SlashMenuTooltip = {
 
 type SlashMenuItemBase = {
   name: string;
+  /**
+   * kamayuq: the visible (and searchable) name in the user's language; `name`
+   * stays as the identifier of the item
+   */
+  label?: () => string;
   description?: string;
+  /**
+   * kamayuq: the Markdown shortcut shown at the end of the item
+   */
+  shortcut?: string;
   icon?: TemplateResult;
   /**
    * This field defines sorting and grouping of menu items like VSCode.

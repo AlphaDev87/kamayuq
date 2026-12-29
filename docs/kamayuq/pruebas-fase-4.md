@@ -8,12 +8,12 @@ Los casos con ⚠️ todavía no los probó nadie: conviene empezar por esos. Ma
 
 ## Desplegable (#86, PR #111)
 
-- [ ] **D-01 · Crear.** En una línea vacía, escribí `>>` y un espacio. → Aparece una sola flecha y "Desplegable" en gris como título.
-- [ ] **D-02 · Buscar en el menú.** Escribí `/desplegable`. → Aparece la opción "Toggle List" (el nombre todavía está en inglés) y al elegirla crea el bloque.
-- [ ] **D-03 · Escribir adentro con Enter.** Con el desplegable abierto, escribí un título y apretá Enter. → El cursor baja a una línea con sangría, dentro del desplegable.
-- [ ] **D-04 · Escribir adentro con un clic.** Abrí un desplegable sin contenido. → Muestra "Desplegable vacío. Haz clic para agregar contenido."; al hacer clic, el aviso desaparece y podés escribir.
+- [ ] **D-01 · Crear.** En una línea vacía, escribí `>>` y un espacio. → Aparece cerrado, con una sola flecha gris y "Desplegable" en gris como título.
+- [ ] **D-02 · Buscar en el menú.** Escribí `/desplegable`. → Aparece "Lista desplegable", con el atajo `>>` a la derecha, y al elegirla crea el bloque cerrado.
+- [ ] **D-03 · Escribir adentro con Enter.** Escribí un título, abrí el desplegable con la flecha, poné el cursor al final del título y apretá Enter. → El cursor baja a una línea con sangría, dentro del desplegable.
+- [ ] **D-04 · Escribir adentro con un clic.** Abrí un desplegable sin contenido. → Muestra "Bloque desplegable vacío. Haz clic o agrega bloques dentro."; al hacer clic, el aviso desaparece, podés escribir y la flecha pasa de gris a blanca (negra en el tema claro).
 - [ ] **D-05 · Salir.** Al final del contenido, apretá Enter dos veces. → La línea vacía sale del desplegable y seguís escribiendo afuera.
-- [ ] **D-06 · Enter con el desplegable cerrado.** Cerralo, poné el cursor al final del título y apretá Enter. → Crea otro desplegable cerrado debajo. El contenido del primero no cambia.
+- [ ] **D-06 · Enter con el desplegable cerrado.** Creá uno, escribí "Item 1", Enter, "Item 2", Enter, "Item 3". → Quedan tres desplegables cerrados, uno debajo del otro. Con uno cerrado que tenga contenido, Enter tampoco lo cambia.
 - [ ] **D-07 · Cerrar con el cursor adentro.** Escribí adentro y, sin mover el cursor, cerralo con la flecha y seguí escribiendo. → El texto va al título, no al contenido oculto.
 - [ ] **D-08 · Enter al principio del título.** → Aparece un desplegable vacío arriba. El original conserva título y contenido.
 - [ ] **D-09 · Enter en medio del título, abierto.** → Lo que estaba a la derecha del cursor pasa a ser la primera línea de adentro.
@@ -23,6 +23,7 @@ Los casos con ⚠️ todavía no los probó nadie: conviene empezar por esos. Ma
 - [ ] **D-13 · Tema oscuro.** Cambiá el tema. → La flecha y los textos de ayuda se leen bien en los dos.
 - [ ] ⚠️ **D-14 · Arrastrar un bloque.** Arrastrá un párrafo hacia adentro del desplegable y después hacia afuera. → Queda donde lo soltaste y no se pierde.
 - [ ] ⚠️ **D-15 · Uno dentro de otro.** Creá un desplegable adentro de otro y cerrá el de afuera. → Se oculta todo; al abrirlo, el de adentro sigue igual.
+- [ ] ⚠️ **D-19 · Mover hacia uno cerrado.** Con un desplegable cerrado, poné el cursor en el bloque de abajo y apretá Tab; repetí arrastrándolo hasta el borde derecho del desplegable. → El desplegable se abre y el bloque queda a la vista.
 - [ ] ⚠️ **D-16 · Pizarra.** Pasá la página a modo pizarra y repetí D-03, D-04 y D-07.
 - [ ] ⚠️ **D-17 · Celular.** Abrí la página desde el celular y repetí D-03, D-04 y D-05.
 - [ ] ⚠️ **D-18 · Páginas viejas.** Abrí una página anterior que ya tenga desplegables. → Se ven con la flecha nueva y con su contenido.
@@ -77,4 +78,4 @@ Preparación: insertá una tabla con `/`, agregá una columna de tipo "Fecha" y 
 
 ## Pendiente conocido
 
-"Untitled", "Table View", "Title" y los nombres del menú `/` todavía salen en inglés. No hace falta reportarlos.
+"Untitled", "Table View", "Title" y los demás nombres del menú `/` todavía salen en inglés. No hace falta reportarlos.

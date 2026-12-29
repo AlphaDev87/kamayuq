@@ -1,4 +1,4 @@
-import { ParagraphBlockModel } from '@blocksuite/affine-model';
+import { ListBlockModel, ParagraphBlockModel } from '@blocksuite/affine-model';
 import {
   calculateCollapsedSiblings,
   matchModels,
@@ -58,6 +58,15 @@ export const dedentBlock: Command<{
   try {
     const nextSiblings = store.getNexts(model);
     store.moveBlocks(nextSiblings, model);
+    // kamayuq: open the toggle that receives the blocks, so they stay visible
+    if (
+      nextSiblings.length > 0 &&
+      matchModels(model, [ListBlockModel]) &&
+      model.props.type === 'toggle' &&
+      model.props.collapsed
+    ) {
+      store.updateBlock(model, { collapsed: false });
+    }
     store.moveBlocks([model], grandParent, parent, false);
   } catch {
     return;

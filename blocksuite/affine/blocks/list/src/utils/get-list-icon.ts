@@ -65,7 +65,7 @@ export function getListIcon(
     case 'toggle':
       return html`<div
         contenteditable="false"
-        class="affine-list-block__prefix affine-list-block__toggle"
+        class=${`affine-list-block__prefix affine-list-block__toggle ${model.children.length > 0 ? 'has-content' : ''}`}
         @click=${onClick}
       >
         <svg
