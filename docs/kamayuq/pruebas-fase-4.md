@@ -21,7 +21,7 @@ Los casos con ⚠️ todavía no los probó nadie: conviene empezar por esos. Ma
 - [ ] **D-11 · Deshacer.** Repetí D-03 y D-09 y apretá Cmd+Z (Ctrl+Z en Windows). → Vuelve al estado anterior sin perder texto.
 - [ ] **D-12 · Recargar.** Dejá un desplegable con contenido y recargá. → El título y el contenido siguen ahí.
 - [ ] **D-13 · Tema oscuro.** Cambiá el tema. → La flecha y los textos de ayuda se leen bien en los dos.
-- [ ] ⚠️ **D-14 · Arrastrar un bloque.** Arrastrá un párrafo hacia adentro del desplegable y después hacia afuera. → Queda donde lo soltaste y no se pierde.
+- [ ] ⚠️ **D-14 · Arrastrar un bloque.** Abrí un desplegable vacío y arrastrá un párrafo hacia adentro, primero en línea recta desde la manija y después llevando el puntero sobre el texto. Repetilo con uno que ya tenga contenido y después sacá el párrafo. → La línea de color marca dónde va a caer, con sangría si es adentro; el bloque queda ahí y no se pierde. Cmd+Z lo devuelve.
 - [ ] ⚠️ **D-15 · Uno dentro de otro.** Creá un desplegable adentro de otro y cerrá el de afuera. → Se oculta todo; al abrirlo, el de adentro sigue igual.
 - [ ] ⚠️ **D-19 · Mover hacia uno cerrado.** Con un desplegable cerrado, poné el cursor en el bloque de abajo y apretá Tab; repetí arrastrándolo hasta el borde derecho del desplegable. → El desplegable se abre y el bloque queda a la vista.
 - [ ] ⚠️ **D-16 · Pizarra.** Pasá la página a modo pizarra y repetí D-03, D-04 y D-07.

@@ -105,6 +105,13 @@ declare module '@blocksuite/std' {
     blocks: DragBlockPayload;
   }
 }
+
+/**
+ * kamayuq: width of the margin at the left of the note, where the drag handle
+ * is, that also accepts blocks in page mode.
+ */
+const PAGE_DROP_MARGIN = 80;
+
 export class DragEventWatcher {
   dropIndicator: null | DropIndicator = null;
 
@@ -189,13 +196,158 @@ export class DragEventWatcher {
     return null;
   };
 
+  private readonly _isOpenToggle = (
+    model: BlockModel | null
+  ): model is ListBlockModel =>
+    !!model &&
+    matchModels(model, [ListBlockModel]) &&
+    model.props.type === 'toggle' &&
+    !model.props.collapsed;
+
+  /**
+   * kamayuq: the pointer can be out of any block while dragging: in the left
+   * margin when going straight up or down from the handle, or over a floating
+   * widget. Returns the block of the note at that height.
+   */
+  private readonly _getBlockAtHeight = (
+    point: Point
+  ): BlockComponent | null => {
+    if (this.mode !== 'page') return null;
+    for (const note of this.std.store.root?.children ?? []) {
+      if (!matchModels(note, [NoteBlockModel])) continue;
+      const rect = this.std.view.getBlock(note.id)?.getBoundingClientRect();
+      if (
+        !rect ||
+        point.x > rect.right ||
+        point.x < rect.left - PAGE_DROP_MARGIN ||
+        point.y < rect.top ||
+        point.y > rect.bottom
+      ) {
+        continue;
+      }
+      let closest: BlockComponent | null = null;
+      let minDistance = Infinity;
+      for (const child of note.children) {
+        const view = this.std.view.getBlock(child.id);
+        if (!view) continue;
+        const { top, bottom, height } = getRectByBlockComponent(view);
+        // the content of a collapsed heading is hidden
+        if (!height) continue;
+        const distance = Math.max(top - point.y, point.y - bottom, 0);
+        if (distance < minDistance) {
+          minDistance = distance;
+          closest = view;
+        }
+      }
+      return closest;
+    }
+    return null;
+  };
+
+  private readonly _resolveDropTarget = (
+    target: { element: Element; data: DropPayload },
+    point: Point
+  ): { block: BlockComponent; payload: DropPayload } | null => {
+    const block = this._getBlockAtHeight(point);
+    // the reported target is sticky: it can be one the pointer already left
+    if (block && !block.contains(target.element)) {
+      const { top, height } = getRectByBlockComponent(block);
+      const edge = point.y < top + height / 2 ? 'top' : 'bottom';
+      return { block, payload: { ...target.data, edge } };
+    }
+    const element = target.element as BlockComponent;
+    // in page mode, the root only stands for the blocks found at that height
+    if (this.mode === 'page' && element.model.role === 'root') return null;
+    return { block: element, payload: target.data };
+  };
+
+  /**
+   * kamayuq: the drop target is sticky, so the pointer can already be out of
+   * `dropBlock`. Returns the open toggle the pointer is really on, if any.
+   */
+  private readonly _getOpenToggleAtPoint = (
+    dropBlock: BlockComponent,
+    point: Point
+  ): BlockComponent | null => {
+    let block = dropBlock;
+    while (true) {
+      const { top, bottom } = getRectByBlockComponent(block);
+      if (point.y >= top && point.y <= bottom) break;
+      const parent = this.std.store.getParent(block.model);
+      const parentView =
+        this._isOpenToggle(parent) && this.std.view.getBlock(parent.id);
+      if (!parentView) break;
+      block = parentView;
+    }
+    return this._isOpenToggle(block.model) ? block : null;
+  };
+
+  /**
+   * kamayuq: everything between the title of an open toggle and its bottom is
+   * its content, no matter how far to the left or right the pointer is.
+   */
+  private readonly _getToggleDropResult = (
+    toggle: BlockComponent,
+    draggedIds: string[],
+    point: Point
+  ): DropResult | null => {
+    const height = 3 * this.widget.scale.peek();
+    const beside = (
+      block: BlockComponent,
+      placement: 'before' | 'after'
+    ): DropResult => {
+      const rect = getRectByBlockComponent(block);
+      const y = placement === 'after' ? rect.bottom : rect.top - height;
+      return {
+        placement,
+        rect: Rect.fromLWTH(rect.left, rect.width, y, height),
+        modelState: { model: block.model, rect, element: block },
+      };
+    };
+
+    const title = toggle
+      .querySelector('.affine-list-rich-text-wrapper > rich-text')
+      ?.getBoundingClientRect();
+    const rect = getRectByBlockComponent(toggle);
+    if (!title || point.y > rect.bottom) return beside(toggle, 'after');
+    if (point.y < title.top + title.height / 2) return beside(toggle, 'before');
+
+    const { children } = toggle.model;
+    if (children.length === 0) {
+      return {
+        placement: 'in',
+        rect: Rect.fromLWTH(title.left, title.width, title.bottom, height),
+        modelState: { model: toggle.model, rect, element: toggle },
+      };
+    }
+
+    const views = children
+      .filter(child => !draggedIds.includes(child.id))
+      .map(child => this.std.view.getBlock(child.id))
+      .filter(view => !!view);
+    for (const view of views) {
+      const { top, bottom } = getRectByBlockComponent(view);
+      if (
+        this._isOpenToggle(view.model) &&
+        point.y >= top &&
+        point.y <= bottom
+      ) {
+        return this._getToggleDropResult(view, draggedIds, point);
+      }
+      if (point.y < (top + bottom) / 2) return beside(view, 'before');
+    }
+    const lastView = last(views);
+    return lastView ? beside(lastView, 'after') : null;
+  };
+
   /**
    * When dragging, should update indicator position and target drop block id
    */
   private readonly _getDropResult = (
     dropBlock: BlockComponent,
     dragPayload: DragBlockPayload,
-    dropPayload: DropPayload
+    dropPayload: DropPayload,
+    point: Point
   ): DropResult | null => {
     const dropModel = dropBlock.model;
 
@@ -211,6 +363,28 @@ export class DragEventWatcher {
     const isDropOnNoteBlock = matchModels(dropModel, [NoteBlockModel]);
 
     const schema = this.std.store.schema;
+
+    // kamayuq: a block can't be dropped into its own content
+    const draggedIds =
+      dragPayload.from.docId === this.widget.store.id
+        ? snapshot.content.map(block => block.id)
+        : [];
+    let ancestor: BlockModel | null = dropModel;
+    while (ancestor) {
+      if (draggedIds.includes(ancestor.id)) return null;
+      ancestor = this.std.store.getParent(ancestor);
+    }
+
+    const toggle = this._getOpenToggleAtPoint(dropBlock, point);
+    if (
+      toggle &&
+      snapshot.content.every(block =>
+        schema.safeValidate(block.flavour, 'affine:list')
+      )
+    ) {
+      return this._getToggleDropResult(toggle, draggedIds, point);
+    }
+
     const edge = dropPayload.edge;
     const scale = this.widget.scale.peek();
     let result: DropResult | null = null;
@@ -313,7 +487,8 @@ export class DragEventWatcher {
       const dropResult = this._getDropResult(
         dropBlock,
         dragPayload,
-        dropPayload
+        dropPayload,
+        point
       );
       this._updateDropResult(dropResult);
     }
@@ -530,9 +705,14 @@ export class DragEventWatcher {
     dropBlock: BlockComponent,
     dragPayload: DragBlockPayload,
     dropPayload: DropPayload,
-    _: Point
+    point: Point
   ) => {
-    const result = this._getDropResult(dropBlock, dragPayload, dropPayload);
+    const result = this._getDropResult(
+      dropBlock,
+      dragPayload,
+      dropPayload,
+      point
+    );
     const snapshot = dragPayload?.bsEntity?.snapshot;
 
     if (!result || !snapshot || snapshot.content.length === 0) return;
@@ -1530,8 +1710,6 @@ export class DragEventWatcher {
     if (
       // affine:surface block can't be drop target in any modes
       matchModels(view.model, [SurfaceBlockModel]) ||
-      // in page mode, blocks other than root block can be drop target
-      (this.mode === 'page' && view.model.role === 'root') ||
       // in edgeless mode, only root and note block can be drop target
       (this.mode === 'edgeless' &&
         !matchModels(view.model, [NoteBlockModel]) &&
@@ -1639,14 +1817,10 @@ export class DragEventWatcher {
           location.current.input.clientY
         );
         const dragPayload = source.data;
-        const dropPayload = target.data;
+        const resolved = this._resolveDropTarget(target, point);
+        if (!resolved) return;
 
-        this._onDrop(
-          target.element as BlockComponent,
-          dragPayload,
-          dropPayload,
-          point
-        );
+        this._onDrop(resolved.block, dragPayload, resolved.payload, point);
       },
       onDrag: ({ location, source }) => {
         if (
@@ -1664,14 +1838,13 @@ export class DragEventWatcher {
           location.current.input.clientY
         );
         const dragPayload = source.data;
-        const dropPayload = target.data;
+        const resolved = this._resolveDropTarget(target, point);
+        if (!resolved) {
+          this._resetDropResult();
+          return;
+        }
 
-        this._onDragMove(
-          point,
-          dragPayload,
-          dropPayload,
-          target.element as BlockComponent
-        );
+        this._onDragMove(point, dragPayload, resolved.payload, resolved.block);
       },
     });
   }
