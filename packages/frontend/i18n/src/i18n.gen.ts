@@ -7669,6 +7669,14 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.doc-cover.gradient"](): string;
     /**
+      * `12 Hours`
+      */
+    ["com.kamayuq.menu.12-hours"](): string;
+    /**
+      * `24 Hours`
+      */
+    ["com.kamayuq.menu.24-hours"](): string;
+    /**
       * `Add`
       */
     ["com.kamayuq.menu.add"](): string;
@@ -7841,6 +7849,10 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.date-by"](): string;
     /**
+      * `Date Format`
+      */
+    ["com.kamayuq.menu.date-format"](): string;
+    /**
       * `Date range`
       */
     ["com.kamayuq.menu.date-range"](): string;
@@ -7848,6 +7860,10 @@ export function useAFFiNEI18N(): {
       * `Day`
       */
     ["com.kamayuq.menu.day"](): string;
+    /**
+      * `Day/Month/Year`
+      */
+    ["com.kamayuq.menu.day-month-year"](): string;
     /**
       * `Dec`
       */
@@ -7892,6 +7908,10 @@ export function useAFFiNEI18N(): {
       * `Does not contains one of`
       */
     ["com.kamayuq.menu.does-not-contains-one-of"](): string;
+    /**
+      * `Done`
+      */
+    ["com.kamayuq.menu.done"](): string;
     /**
       * `Duplicate`
       */
@@ -7961,6 +7981,10 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.fr"](): string;
     /**
+      * `Full Date`
+      */
+    ["com.kamayuq.menu.full-date"](): string;
+    /**
       * `Green`
       */
     ["com.kamayuq.menu.green"](): string;
@@ -7976,6 +8000,10 @@ export function useAFFiNEI18N(): {
       * `Group By`
       */
     ["com.kamayuq.menu.group-by"](): string;
+    /**
+      * `Hidden`
+      */
+    ["com.kamayuq.menu.hidden"](): string;
     /**
       * `Hide empty groups`
       */
@@ -8109,9 +8137,17 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.mo"](): string;
     /**
+      * `Editing databases on mobile is off. Turn it on in Settings › Experimental Features, or edit from a computer.`
+      */
+    ["com.kamayuq.menu.mobile-database-editing-is-off"](): string;
+    /**
       * `Month`
       */
     ["com.kamayuq.menu.month"](): string;
+    /**
+      * `Month/Day/Year`
+      */
+    ["com.kamayuq.menu.month-day-year"](): string;
     /**
       * `Move Down`
       */
@@ -8188,6 +8224,10 @@ export function useAFFiNEI18N(): {
       * `Nov`
       */
     ["com.kamayuq.menu.nov"](): string;
+    /**
+      * `Now`
+      */
+    ["com.kamayuq.menu.now"](): string;
     /**
       * `Number`
       */
@@ -8301,6 +8341,10 @@ export function useAFFiNEI18N(): {
       */
     ["com.kamayuq.menu.relative"](): string;
     /**
+      * `Relative`
+      */
+    ["com.kamayuq.menu.relative-date"](): string;
+    /**
       * `Remove Grouping`
       */
     ["com.kamayuq.menu.remove-grouping"](): string;
@@ -8324,6 +8368,10 @@ export function useAFFiNEI18N(): {
       * `Sep`
       */
     ["com.kamayuq.menu.sep"](): string;
+    /**
+      * `Short Date`
+      */
+    ["com.kamayuq.menu.short-date"](): string;
     /**
       * `Sort`
       */
@@ -8388,6 +8436,10 @@ export function useAFFiNEI18N(): {
       * `Time`
       */
     ["com.kamayuq.menu.time"](): string;
+    /**
+      * `Time Format`
+      */
+    ["com.kamayuq.menu.time-format"](): string;
     /**
       * `Title`
       */
@@ -8480,6 +8532,10 @@ export function useAFFiNEI18N(): {
       * `Year`
       */
     ["com.kamayuq.menu.year"](): string;
+    /**
+      * `Year/Month/Day`
+      */
+    ["com.kamayuq.menu.year-month-day"](): string;
     /**
       * `Yellow`
       */

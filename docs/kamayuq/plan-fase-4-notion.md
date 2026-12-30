@@ -79,6 +79,9 @@ La clave es una referencia estable a una base de datos: `{docId, blockId}`. Con 
 - Los filtros, el orden y el agrupado usan la fecha de inicio.
 - El calendario dibuja el rango si la vista no tiene una columna de fin. Al mover la fila se conservan la hora y la duración.
 - La IA lee y escribe la hora en ISO con zona horaria, y el rango como `inicio/fin`.
+- El formato de fecha y de hora es de la columna (`dateFormat` y `timeFormat` en sus datos). Sin elegir uno, sigue el idioma de quien mira: `28/12/2026` en español.
+- Al copiar o exportar, el texto va siempre como `2026-12-28`; al pegar se acepta también el formato de la columna.
+- Los recordatorios se hacen después, aparte: necesitan trabajo en el servidor. La zona horaria por celda queda descartada (decisión del 2026-12-30).
 
 ## Encaje en el plan por fases
 

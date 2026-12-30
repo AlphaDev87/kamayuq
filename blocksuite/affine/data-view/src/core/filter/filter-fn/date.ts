@@ -3,13 +3,13 @@ import { addDays } from 'date-fns/addDays';
 import { endOfDay } from 'date-fns/endOfDay';
 import { endOfMonth } from 'date-fns/endOfMonth';
 import { endOfWeek } from 'date-fns/endOfWeek';
-import { format } from 'date-fns/format';
 import { isSameDay } from 'date-fns/isSameDay';
 import { startOfDay } from 'date-fns/startOfDay';
 import { startOfMonth } from 'date-fns/startOfMonth';
 import { startOfWeek } from 'date-fns/startOfWeek';
 import { subDays } from 'date-fns/subDays';
 
+import { formatDateValue } from '../../../property-presets/date/format.js';
 import { t } from '../../logical/type-presets.js';
 import { createFilter } from './create.js';
 
@@ -19,7 +19,7 @@ export const dateFilter = [
     self: t.date.instance(),
     args: [t.date.instance()] as const,
     label: 'Before',
-    shortString: v => (v ? ` < ${format(v.value, 'yyyy/MM/dd')}` : undefined),
+    shortString: v => (v ? ` < ${formatDateValue(v.value)}` : undefined),
     impl: (self, value) => {
       if (self == null) {
         return false;
@@ -33,7 +33,7 @@ export const dateFilter = [
     self: t.date.instance(),
     args: [t.date.instance()] as const,
     label: 'After',
-    shortString: v => (v ? ` > ${format(v.value, 'yyyy/MM/dd')}` : undefined),
+    shortString: v => (v ? ` > ${formatDateValue(v.value)}` : undefined),
     impl: (self, value) => {
       if (self == null) {
         return false;
@@ -49,7 +49,7 @@ export const dateFilter = [
     self: t.date.instance(),
     args: [t.date.instance()] as const,
     label: 'Is',
-    shortString: v => (v ? `: ${format(v.value, 'yyyy/MM/dd')}` : undefined),
+    shortString: v => (v ? `: ${formatDateValue(v.value)}` : undefined),
     impl: (self, value) => self != null && isSameDay(self, value),
     defaultValue: args => args[0],
   }),
@@ -58,7 +58,7 @@ export const dateFilter = [
     self: t.date.instance(),
     args: [t.date.instance()] as const,
     label: 'On or before',
-    shortString: v => (v ? ` ≤ ${format(v.value, 'yyyy/MM/dd')}` : undefined),
+    shortString: v => (v ? ` ≤ ${formatDateValue(v.value)}` : undefined),
     impl: (self, value) => self != null && self <= endOfDay(value).getTime(),
     defaultValue: args => args[0],
   }),
@@ -67,7 +67,7 @@ export const dateFilter = [
     self: t.date.instance(),
     args: [t.date.instance()] as const,
     label: 'On or after',
-    shortString: v => (v ? ` ≥ ${format(v.value, 'yyyy/MM/dd')}` : undefined),
+    shortString: v => (v ? ` ≥ ${formatDateValue(v.value)}` : undefined),
     impl: (self, value) => self != null && self >= startOfDay(value).getTime(),
     defaultValue: args => args[0],
   }),

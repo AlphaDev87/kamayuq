@@ -12,3 +12,10 @@ export * from './selection.js';
 export * from './service';
 export * from './utils/block-utils';
 export * from '@blocksuite/data-view';
+export {
+  type DateDisplay,
+  type DateValue,
+  formatDateValue,
+  moveDateValue,
+  toDateParts,
+} from '@blocksuite/data-view/property-presets';

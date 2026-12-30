@@ -374,7 +374,7 @@ export class MobileMenuComponent
           margin-right: 10px;
          "
         >
-          Done
+          ${menuT('Done')}
         </div>
       </div>
     `;

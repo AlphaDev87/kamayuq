@@ -13,7 +13,8 @@ export const dateCellStyle = css({
   backgroundColor: 'transparent',
   fontSize: 'var(--data-view-cell-text-size)',
   lineHeight: 'var(--data-view-cell-text-line-height)',
-  height: 'var(--data-view-cell-text-line-height)',
+  // a range can take two lines
+  minHeight: 'var(--data-view-cell-text-line-height)',
 });
 
 export const dateValueContainerStyle = css({

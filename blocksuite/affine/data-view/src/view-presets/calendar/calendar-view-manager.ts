@@ -20,6 +20,10 @@ import {
 } from '../../core/view-manager/single-view.js';
 import type { ViewManager } from '../../core/view-manager/view-manager.js';
 import {
+  type DateDisplay,
+  formatDateValue,
+} from '../../property-presets/date/format.js';
+import {
   type DateValue,
   fromDateParts,
   toDateParts,
@@ -330,7 +334,13 @@ export class CalendarSingleView extends SingleViewBase<CalendarStoredViewData> {
       const cardProperties = this.visibleCardProperties$.value.flatMap(
         property => {
           const cell = this.cellGetOrCreate(row.rowId, property.id);
-          const value = cell.stringValue$.value;
+          const value =
+            property.type$.value === 'date'
+              ? formatDateValue(
+                  cell.value$.value as DateValue | null,
+                  property.data$.value as DateDisplay
+                )
+              : cell.stringValue$.value;
           if (!value) {
             return [];
           }

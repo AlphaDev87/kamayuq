@@ -23,6 +23,7 @@ import { html } from 'lit/static-html.js';
 
 import { inputConfig, typeConfig } from '../../../core/common/property-menu.js';
 import type { Property } from '../../../core/view-manager/property.js';
+import { dateFormatConfig } from '../../../property-presets/date/format-menu.js';
 import { numberFormats } from '../../../property-presets/number/utils/formats.js';
 import { DEFAULT_COLUMN_TITLE_HEIGHT } from '../consts.js';
 import type { TableProperty, TableSingleView } from '../table-view-manager.js';
@@ -104,6 +105,7 @@ export class MobileTableColumnHeader extends SignalWatcher(
             },
           }),
           // Number format end
+          dateFormatConfig(this.column),
           menu.group({
             items: [
               menu.action({

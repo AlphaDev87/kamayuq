@@ -24,7 +24,7 @@ import { FilterOptionsGroup } from '../filter/options';
 import type { PropertyValueProps } from '../properties/types';
 import * as styles from './date.css';
 
-const useParsedDate = (value: string) => {
+const useParsedDate = (value: string, text?: string) => {
   const parsedValue =
     typeof value === 'string' && value.match(/^\d{4}-\d{2}-\d{2}$/)
       ? value
@@ -36,7 +36,8 @@ const useParsedDate = (value: string) => {
   return {
     parsedValue,
     displayValue:
-      displayValue ??
+      (parsedValue && text) ||
+      displayValue ||
       t['com.affine.page-properties.property-value-placeholder'](),
   };
 };
@@ -45,8 +46,9 @@ export const DateValue = ({
   value,
   onChange,
   readonly,
-}: PropertyValueProps) => {
-  const { parsedValue, displayValue } = useParsedDate(value);
+  displayValue: text,
+}: PropertyValueProps & { displayValue?: string }) => {
+  const { parsedValue, displayValue } = useParsedDate(value, text);
 
   if (readonly) {
     return (

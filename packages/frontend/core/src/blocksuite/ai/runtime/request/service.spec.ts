@@ -12,6 +12,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { DelegatedEditorHost } from '../frontend/delegated-editor-host';
 import { readNodes } from '../frontend/live-projection';
+import { actionDefinitions } from './action-definitions';
 import { type CopilotClient, Endpoint } from './copilot-client';
 import { textToText, toImage } from './message-transport';
 import { AIRequestService } from './service';
@@ -456,6 +457,14 @@ describe('AIRequestService action definitions', () => {
     expect(values.slice(1).map(value => value?.type)).toEqual(
       document.surfaceElements.map((element: { type: string }) => element.type)
     );
+  });
+
+  test('the chat sends the time zone of the user', () => {
+    expect(
+      actionDefinitions.chat.buildParams?.({ input: 'hola' } as never)
+    ).toMatchObject({
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    });
   });
 
   test('routes action-stream requests through action endpoint', async () => {

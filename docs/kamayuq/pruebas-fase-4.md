@@ -32,10 +32,10 @@ Los casos con ⚠️ todavía no los probó nadie: conviene empezar por esos. Ma
 
 Preparación: insertá una tabla con `/`, agregá una columna de tipo "Fecha" y creá tres filas.
 
-- [ ] **F-01 · Un día.** Hacé clic en la celda y elegí un día. → La celda muestra la fecha como `2026/12/28`. El panel está en español: meses, días y opciones.
-- [ ] **F-02 · Incluir hora.** Activá "Incluir hora". → Se agrega 09:00. Cambiala a 14:30 → la celda muestra `2026/12/28 14:30`.
+- [ ] **F-01 · Un día.** Hacé clic en la celda y elegí un día. → La celda muestra la fecha como `28/12/2026`. El panel está en español: meses, días y opciones.
+- [ ] **F-02 · Incluir hora.** Activá "Incluir hora". → Se agrega 09:00. Cambiala a 14:30 → la celda muestra `28/12/2026 14:30`.
 - [ ] **F-03 · Rango.** En otra fila, elegí un día, activá "Fecha de fin" y elegí un día posterior. → La celda muestra las dos fechas.
-- [ ] **F-04 · Rango con hora.** Activá "Incluir hora" en el rango de F-03. → El inicio queda a las 09:00 y el fin a las 10:00, y se pueden cambiar por separado.
+- [ ] **F-04 · Rango con hora.** Activá "Incluir hora" en el rango de F-03. → El inicio y el fin quedan a las 09:00 (si son el mismo día, el fin queda a las 10:00), y se pueden cambiar por separado.
 - [ ] **F-05 · Fin anterior al inicio.** En un rango, elegí un fin anterior al inicio. → Las dos fechas quedan en el día elegido; nunca un rango al revés.
 - [ ] **F-06 · Quitar.** Desactivá "Incluir hora" y "Fecha de fin". → Queda solo el día de inicio.
 - [ ] **F-07 · Borrar.** Tocá "Borrar". → La celda queda vacía.
@@ -47,10 +47,15 @@ Preparación: insertá una tabla con `/`, agregá una columna de tipo "Fecha" y 
 - [ ] ⚠️ **F-13 · Mover en el calendario.** Arrastrá a otro día una fila con rango y hora. → Conserva la hora y la duración.
 - [ ] ⚠️ **F-14 · Estirar en el calendario.** Arrastrá el borde de una fila con rango. → Cambia la fecha de fin, y la celda de la tabla también.
 - [ ] ⚠️ **F-15 · Copiar y pegar.** Copiá una celda con rango y hora y pegala en otra fila. → Queda igual a la original.
-- [ ] ⚠️ **F-16 · Celular.** Repetí F-01 a F-03 desde el celular. → El panel entra en la pantalla y se puede usar.
+- [ ] ⚠️ **F-16 · Celular.** Repetí F-01 a F-03 desde el celular. Antes, en el celular, activá Configuración › Experimental Features › Enable Mobile Database Editing: sin eso las bases son de solo lectura. → El panel entra en la pantalla y se puede usar; "Listo" guarda.
 - [ ] ⚠️ **F-17 · Chasqui escribe.** Pedile: "agregá una fila con la reunión del 5 de enero de 15:00 a 16:30". → La celda muestra ese día y esas horas, sin corrimiento horario.
 - [ ] ⚠️ **F-18 · Chasqui lee.** Preguntale cuándo es esa reunión. → Responde el mismo día y las mismas horas.
 - [ ] ⚠️ **F-19 · Dos sesiones.** Abrí la base en dos navegadores y cambiá una fecha en uno. → El otro se actualiza solo.
+- [ ] **F-20 · Escribir la fecha.** Abrí una celda vacía y escribí `5/1/2027` y Enter. → Queda ese día. Con `31/02/2027` no cambia nada.
+- [ ] **F-21 · Formato de fecha.** En el panel, abrí "Formato de fecha" y probá cada opción. → Cambia en toda la columna, no solo en esa celda. También está en el menú de la columna.
+- [ ] **F-22 · Formato de hora.** Con "Incluir hora" activado, probá 12 horas, 24 horas y Oculto. → Cambia en toda la columna; con Oculto la hora se conserva pero no se ve.
+- [ ] **F-23 · Rango en el calendario del panel.** Abrí una celda con rango. → Los días del rango están pintados y hoy se ve con un círculo rojo.
+- [ ] **F-24 · Panel de información.** Abrí una página que sea fila de una base, desplegá "Información" y la sección de la base. → La fecha se ve con su hora y su fin; al cambiar el día se conservan.
 
 **Esperado, no es un error:** una app de escritorio instalada antes de este cambio muestra vacías las celdas con hora o rango. No las borra.
 
