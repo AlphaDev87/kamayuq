@@ -68,6 +68,8 @@ export const actionDefinitions = {
         scopeSelectors: options.scopeSelectors,
         focusSelectors: options.focusSelectors,
         ...(options.docId ? { currentDocId: options.docId } : {}),
+        // kamayuq: the hours of a date column are read and written with it
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       };
     },
   },

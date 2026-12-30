@@ -40,6 +40,7 @@ import {
   droppable,
 } from '../../../../core/utils/wc-dnd/dnd-context.js';
 import type { Property } from '../../../../core/view-manager/property.js';
+import { dateFormatConfig } from '../../../../property-presets/date/format-menu.js';
 import { numberFormats } from '../../../../property-presets/number/utils/formats.js';
 import {
   createDefaultShowQuickSettingBar,
@@ -240,6 +241,7 @@ export class DatabaseHeaderColumn extends SignalWatcher(
             },
           }),
           // Number format end
+          dateFormatConfig(this.column),
           menu.group({
             items: [
               menu.action({

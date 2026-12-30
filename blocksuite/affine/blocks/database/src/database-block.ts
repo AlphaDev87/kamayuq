@@ -1,6 +1,7 @@
 import { CaptionedBlockComponent } from '@blocksuite/affine-components/caption';
 import {
   menu,
+  menuT,
   popMenu,
   popupTargetFromElement,
 } from '@blocksuite/affine-components/context-menu';
@@ -403,8 +404,7 @@ export class DatabaseBlockComponent extends CaptionedBlockComponent<DatabaseBloc
                 whiteSpace: 'wrap',
               })}
             >
-              Mobile database editing is not supported yet. You can open it in
-              experimental features, or edit it in desktop mode.
+              ${menuT('Mobile database editing is off')}
             </div>`,
             accent: 'warning',
             onClose: () => {

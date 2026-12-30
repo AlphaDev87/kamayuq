@@ -1,6 +1,6 @@
 import { clamp } from '@blocksuite/global/gfx';
 import { WithDisposable } from '@blocksuite/global/lit';
-import { isSameDay, isSameMonth, isToday } from 'date-fns';
+import { isSameDay, isSameMonth, isToday, startOfDay } from 'date-fns';
 import {
   html,
   LitElement,
@@ -39,6 +39,8 @@ export interface DateCell {
   isToday: boolean;
   notCurrentMonth: boolean;
   selected?: boolean;
+  inRange?: boolean;
+  rangeEdge?: boolean;
   tabIndex?: number;
 }
 
@@ -122,6 +124,8 @@ export class DatePicker extends WithDisposable(LitElement) {
       'date-cell--today': cell.isToday,
       'date-cell--not-curr-month': cell.notCurrentMonth,
       'date-cell--selected': !!cell.selected,
+      'date-cell--in-range': !!cell.inRange,
+      'date-cell--range-edge': !!cell.rangeEdge,
     });
     const dateRaw = `${cell.date.getFullYear()}-${cell.date.getMonth()}-${cell.date.getDate()}(${cell.date.getDay()})`;
     return html`<button
@@ -163,10 +167,11 @@ export class DatePicker extends WithDisposable(LitElement) {
             aria-label="today"
             class="action-label interactive today"
             @click=${() => {
-              this._onChange(new Date());
+              this._onChange(new Date(), !this.onNow);
+              this.onNow?.();
             }}
           >
-            <span>${menuT('Today')}</span>
+            <span>${menuT(this.onNow ? 'Now' : 'Today')}</span>
           </button>`
         )}
       </div>
@@ -203,6 +208,7 @@ export class DatePicker extends WithDisposable(LitElement) {
   }
 
   private _getMatrix() {
+    const [from, to] = this.range ?? [];
     this._matrix = getMonthMatrix(this._cursor).map(row => {
       return row.map(date => {
         const tabIndex = isSameDay(date, this._cursor) ? 0 : -1;
@@ -212,6 +218,15 @@ export class DatePicker extends WithDisposable(LitElement) {
           isToday: isToday(date),
           notCurrentMonth: !isSameMonth(date, this._cursor),
           selected: this.value ? isSameDay(date, toDate(this.value)) : false,
+          inRange:
+            from !== undefined &&
+            to !== undefined &&
+            date >= startOfDay(from) &&
+            date <= startOfDay(to),
+          rangeEdge:
+            from !== undefined &&
+            to !== undefined &&
+            (isSameDay(date, from) || isSameDay(date, to)),
           tabIndex,
         } satisfies DateCell;
       });
@@ -577,6 +592,8 @@ export class DatePicker extends WithDisposable(LitElement) {
       // this._getMatrix();
       if (this.value) this._onChange(toDate(this.value), false);
       else this._getMatrix();
+    } else if (_changedProperties.has('range')) {
+      this._getMatrix();
     }
   }
 
@@ -616,6 +633,14 @@ export class DatePicker extends WithDisposable(LitElement) {
 
   @property({ attribute: false })
   accessor onEscape: ((value: Date) => void) | undefined = undefined;
+
+  /** kamayuq: replaces "Today" with "Now", for dates with a time */
+  @property({ attribute: false })
+  accessor onNow: (() => void) | undefined = undefined;
+
+  /** kamayuq: days to highlight, both included */
+  @property({ attribute: false })
+  accessor range: [start: number, end: number] | undefined = undefined;
 
   /** card padding in px */
   @property({ type: Number })

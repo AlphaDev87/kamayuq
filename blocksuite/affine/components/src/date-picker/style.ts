@@ -155,17 +155,40 @@ export const datePickerStyle = css`
   }
 
   .date-cell.date-cell--not-curr-month {
-    opacity: 0.1;
+    opacity: 0.35;
   }
 
   .date-cell.date-cell--today {
-    color: var(--affine-primary-color);
+    background: var(--affine-error-color);
+    color: var(--affine-pure-white);
+    border-radius: 50%;
     font-weight: 600;
+  }
+
+  /* the band also covers the gap between days */
+  .date-cell.date-cell--in-range::after {
+    inset: 0 calc(var(--gap-h) / -2);
+    border-radius: 0;
+    background: color-mix(
+      in srgb,
+      var(--affine-primary-color) 22%,
+      transparent
+    );
+  }
+
+  .date-cell.date-cell--range-edge {
+    background: color-mix(
+      in srgb,
+      var(--affine-primary-color) 55%,
+      transparent
+    );
+    border-radius: 8px;
   }
 
   .date-cell.date-cell--selected {
     background: var(--affine-primary-color);
     color: var(--affine-pure-white);
+    border-radius: 8px;
     font-weight: 500;
   }
 

@@ -1,5 +1,4 @@
 import { format } from 'date-fns/format';
-import { isSameDay } from 'date-fns/isSameDay';
 import { isValid } from 'date-fns/isValid';
 import { parse } from 'date-fns/parse';
 import { startOfDay } from 'date-fns/startOfDay';
@@ -81,33 +80,20 @@ export const moveDateValue = (
   };
 };
 
-const formatParts = (
-  value: DateValue | null | undefined,
-  dayFormat: string,
-  shortEnd: boolean
-) => {
+/** Text to copy, export or convert; `parseDateValue` reads it back. */
+export const dateValueToString = (value: DateValue | null | undefined) => {
   const parts = toDateParts(value);
   if (!parts) return '';
-  const { start, end, time } = parts;
-  const full = time ? `${dayFormat} HH:mm` : dayFormat;
-  if (end === undefined) return format(start, full);
-  const sameDay = shortEnd && isSameDay(start, end);
-  if (sameDay && !time) return format(start, full);
-  return `${format(start, full)}${RANGE_SEPARATOR}${format(
-    end,
-    sameDay ? 'HH:mm' : full
-  )}`;
+  const pattern = parts.time ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd';
+  return [parts.start, parts.end]
+    .filter(edge => edge !== undefined)
+    .map(edge => format(edge, pattern))
+    .join(RANGE_SEPARATOR);
 };
 
-/** Text of the cell. */
-export const formatDateValue = (value: DateValue | null | undefined) =>
-  formatParts(value, 'yyyy/MM/dd', true);
-
-/** Text to copy, export or convert; `parseDateValue` reads it back. */
-export const dateValueToString = (value: DateValue | null | undefined) =>
-  formatParts(value, 'yyyy-MM-dd', false);
-
 const parseEdge = (text: string) => {
+  // date-fns also reads a year of one digit
+  if (!/^\s*\d{4}-/.test(text)) return;
   for (const [pattern, time] of [
     ['yyyy-MM-dd HH:mm', true],
     ['yyyy-MM-dd', false],

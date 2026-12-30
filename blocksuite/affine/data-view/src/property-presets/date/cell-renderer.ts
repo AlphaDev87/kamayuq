@@ -18,9 +18,10 @@ import {
 } from './cell-renderer-css.js';
 import { DateValueEditor } from './date-value-editor.js';
 import { datePropertyModelConfig } from './define.js';
-import { type DateValue, formatDateValue } from './value.js';
+import { type DateDisplay, formatDateValue } from './format.js';
+import type { DateValue } from './value.js';
 
-export class DateCell extends BaseCellRenderer<DateValue, number> {
+export class DateCell extends BaseCellRenderer<DateValue, number, DateDisplay> {
   private _prevPortalAbortController: AbortController | null = null;
 
   private readonly openDatePicker = () => {
@@ -43,6 +44,9 @@ export class DateCell extends BaseCellRenderer<DateValue, number> {
     );
     this._prevPortalAbortController = abortController;
     if (IS_MOBILE) {
+      // the menu renders its items again with every change
+      const editor = this.createEditor(abortController);
+      editor.popup = false;
       popMenu(popupTargetFromElement(this), {
         options: {
           title: {
@@ -56,13 +60,8 @@ export class DateCell extends BaseCellRenderer<DateValue, number> {
               html` <div class="${dateValueContainerStyle}">
                 ${this.formattedTempValue$.value}
               </div>`,
-            () => {
-              const editor = this.createEditor(abortController);
-              editor.popup = false;
-              return html` <div class="${datePickerContainerStyle}">
-                ${editor}
-              </div>`;
-            },
+            () =>
+              html` <div class="${datePickerContainerStyle}">${editor}</div>`,
           ],
         },
       });
@@ -74,16 +73,18 @@ export class DateCell extends BaseCellRenderer<DateValue, number> {
         shadowDom: false,
         computePosition: {
           referenceElement: this,
-          placement: 'bottom',
+          placement: 'bottom-start',
+          // the panel grows with its options and has to stay on the screen
+          autoUpdate: true,
           middleware: [
-            offset(10),
+            offset(4),
             flip(),
             shift({ crossAxis: true, padding: 8 }),
           ],
         },
         template: () => {
           const editor = this.createEditor(abortController);
-          requestAnimationFrame(() => editor.focusCalendar());
+          requestAnimationFrame(() => editor.focusStart());
           return editor;
         },
       });
@@ -101,7 +102,15 @@ export class DateCell extends BaseCellRenderer<DateValue, number> {
     editor.onChange = value => {
       this.tempValue$.value = value;
     };
-    editor.onClose = () => abortController.abort();
+    editor.display = this.property.data$.value;
+    editor.onDisplayChange = display => {
+      this.property.dataUpdate(() => display);
+    };
+    editor.onClose = () => {
+      abortController.abort();
+      // the shortcuts of the editor, like undo, need the focus back
+      this.closest<HTMLElement>('editor-host')?.focus({ preventScroll: true });
+    };
     return editor;
   }
 
@@ -116,11 +125,13 @@ export class DateCell extends BaseCellRenderer<DateValue, number> {
 
   tempValue$ = signal<DateValue | undefined>();
 
-  formattedTempValue$ = computed(() => formatDateValue(this.tempValue$.value));
+  formattedTempValue$ = computed(() =>
+    formatDateValue(this.tempValue$.value, this.property.data$.value)
+  );
   formattedValue$ = computed(() =>
     this.isEditing$.value
       ? this.formattedTempValue$.value
-      : formatDateValue(this.value)
+      : formatDateValue(this.value, this.property.data$.value)
   );
 
   override afterEnterEditingMode() {
